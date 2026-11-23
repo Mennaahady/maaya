@@ -65,12 +65,13 @@ h1:focus, h2:focus { outline: none; }
 }
 .nav-item[aria-current="page"] { color: var(--plum); }
 .nav-item .icon { width: 22px; height: 22px; }
-.nav-item.is-share { flex: 0 0 64px; }
-.nav-item.is-share .nav-icon {
-  width: 48px; height: 48px; margin-top: -24px; display: grid; place-items: center; border-radius: 50%;
-  background: var(--coral-deep); color: #fff; border: 4px solid var(--card);
+.nav-item.is-agent { flex: 0 0 68px; }
+.nav-item.is-agent .nav-icon {
+  width: 56px; height: 56px; margin-top: -26px; display: grid; place-items: center; border-radius: 50%; overflow: hidden;
+  background: var(--cream); border: 4px solid var(--card); box-shadow: 0 0 0 1.5px var(--hair), 0 6px 16px rgba(55, 17, 68, .18);
 }
-.nav-item.is-share[aria-current="page"] { color: var(--plum); }
+.nav-item.is-agent[aria-current="page"] .nav-icon { box-shadow: 0 0 0 2.5px var(--plum), 0 6px 16px rgba(55, 17, 68, .18); }
+.agent-mark { width: 94%; height: auto; display: block; }
 
 .icon { width: 20px; height: 20px; flex: none; }
 
@@ -203,9 +204,9 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; margin:
   .nav-item { display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 99px; font-size: 15px; flex: none; }
   .nav-item:hover { background: var(--lilac); }
   .nav-item[aria-current="page"] { background: var(--lilac); }
-  .nav-item.is-share, .nav-item.is-share[aria-current="page"] { flex: none; width: auto; background: var(--coral-deep); color: #fff; margin-block: 6px; }
-  .nav-item.is-share:hover { background: var(--ink); }
-  .nav-item.is-share .nav-icon { width: auto; height: auto; margin: 0; display: inline-flex; background: transparent; color: inherit; border: 0; }
+  .nav-item.is-agent, .nav-item.is-agent[aria-current="page"] { flex: none; width: auto; background: var(--coral-deep); color: #fff; margin-block: 6px; }
+  .nav-item.is-agent:hover { background: var(--ink); }
+  .nav-item.is-agent .nav-icon, .nav-item.is-agent[aria-current="page"] .nav-icon { width: 34px; height: 34px; margin: 0; border: 0; box-shadow: none; }
   .app-content { padding: 48px 40px 56px; max-width: 880px; width: 100%; margin-inline: 0; }
 }
 @media (min-width: 1180px) {

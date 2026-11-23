@@ -42,11 +42,12 @@ export default function HomeScreen() {
     setSubmitted(false);
   }
 
+  // The Mashya agent (the M mark) is the middle button; it opens Get Help.
   const nav: { id: View; icon: IconName; label: string; name: string }[] = [
     { id: 'home', icon: 'home', label: t.home, name: t.home },
-    { id: 'help', icon: 'help', label: t.get, name: t.get },
-    { id: 'share', icon: 'plus', label: t.navShare, name: t.share },
     { id: 'explore', icon: 'explore', label: t.navExplore, name: t.explore },
+    { id: 'help', icon: 'help', label: t.assistant, name: `${t.assistant} — ${t.get}` },
+    { id: 'share', icon: 'plus', label: t.navShare, name: t.share },
     { id: 'journeys', icon: 'journeys', label: t.journeys, name: t.journeys },
   ];
 
@@ -68,8 +69,12 @@ export default function HomeScreen() {
         </header>
         <nav className="app-nav" aria-label={t.navLabel}>
           {nav.map(item => (
-            <button key={item.id} type="button" className={item.id === 'share' ? 'nav-item is-share' : 'nav-item'} aria-label={item.name} aria-current={view === item.id ? 'page' : undefined} onClick={() => openView(item.id)}>
-              <span className="nav-icon"><Icon name={item.icon} /></span>
+            <button key={item.id} type="button" className={item.id === 'help' ? 'nav-item is-agent' : 'nav-item'} aria-label={item.name} aria-current={view === item.id ? 'page' : undefined} onClick={() => openView(item.id)}>
+              <span className="nav-icon">
+                {item.id === 'help'
+                  ? <Image className="agent-mark" src="/mashya-mark.webp" alt="" width={225} height={175} />
+                  : <Icon name={item.icon} />}
+              </span>
               <span className="nav-label" aria-hidden="true">{item.label}</span>
             </button>
           ))}
