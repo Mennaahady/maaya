@@ -1,0 +1,64 @@
+import type { Language } from '@/lib/i18n/direction';
+
+export type Copy = {
+  tagline: string; title: string; intro: string; ask: string; placeholder: string; privacy: string; go: string;
+  get: string; share: string; explore: string; journeys: string; categories: string; procedures: string; legal: string;
+  home: string; people: string; today: string; action: string; caseType: string; otherType: string; citizen: string; continue: string;
+  limitation: string; official: string; source: string; completed: string; checklist: string; savedHere: string;
+  shareTitle: string; sharePrompt: string; review: string; pending: string; learnTitle: string; empty: string;
+  partner: string; partnerEmpty: string; sponsored: string; footer: string; fromSources: string; whatPeopleSay: string; demo: string; selectType: string; privacyLabel: string;
+  resultTitle: string; concept: string; saved: string; journeyEmpty: string;
+  navShare: string; navExplore: string; aiTag: string; assistant: string; pickUp: string; shortcuts: string[];
+  howTitle: string; howBody: string; reactSame: string; reactDiff: string; draftTitle: string; edit: string;
+  nothingYet: string; verifiable: string; published: string; checked: string; navLabel: string; language: string;
+  poaTitle: string; poaSteps: string[]; mainAction: string; consent: string;
+};
+
+export const copy: Record<Language, Copy> = {
+  en: {
+    tagline: 'A little less figuring it out alone.', title: 'What do you need to get done today?',
+    intro: 'Real-life know-how from people who’ve been there. Find a next step, share what happened, and make the everyday stuff easier.',
+    ask: 'Start with what’s on your mind', placeholder: 'Tell us what you’re trying to do…', privacy: 'Leave out ID numbers and private details.', go: 'Find my next step',
+    get: 'Get help', share: 'Share my experience', explore: 'Explore experiences', journeys: 'My journeys', categories: 'A few places to start', procedures: 'Everyday procedures', legal: 'Legal & paperwork',
+    home: 'Home', people: 'From people, for people', today: 'A clearer next step', action: 'Choose your path', caseType: 'General power of attorney for cases', otherType: 'Something else', citizen: 'I’m an Egyptian citizen', continue: 'Show me what’s known',
+    limitation: 'We don’t have enough verified information for this situation yet. We’ll say what is known and link you to a safe place to check.', official: 'FROM THE SOURCES', source: 'Open source', fromSources: 'FROM THE SOURCES', whatPeopleSay: 'WHAT PEOPLE SAY', completed: 'Done', checklist: 'Your small checklist', savedHere: 'Prototype only: progress stays in this page and is not saved to an account.',
+    shareTitle: 'What happened when you tried it?', sharePrompt: 'Your experience can help someone take their next step.', review: 'Review my story', pending: 'Prototype only: this draft is not sent or published. A real community would review it before anyone could see it.',
+    learnTitle: 'Real people. Real context.', empty: 'No community stories here yet. We won’t fill this with made-up experiences.', partner: 'Good local finds', partnerEmpty: 'We’re still meeting local businesses. No partner offers are live yet.', sponsored: 'Paid partner', footer: 'Made for getting through the everyday, together.', demo: 'A first look at Mashya', selectType: 'What kind of paperwork?', privacyLabel: 'Your details stay in this browser demo.', resultTitle: 'Your next steps', concept: 'Concept preview • Nothing submitted or stored', saved: 'Added to My Journeys in this browser demo.', journeyEmpty: 'No journeys yet. Start with a source-backed Get Help flow and add its steps to your list.',
+    navShare: 'Share', navExplore: 'Explore', aiTag: 'Not an official source', assistant: 'Mashya', pickUp: 'Pick up your journey',
+    shortcuts: ['Everyday procedures', 'Legal & paperwork', 'Home & housing', 'Everyday life'],
+    howTitle: 'When stories arrive', howBody: 'You will be able to mark “I experienced this too” or “My experience was different”. Counts show how many people matched, not whether something is correct.',
+    reactSame: 'I experienced this too', reactDiff: 'My experience was different', draftTitle: 'Your draft', edit: 'Edit',
+    nothingYet: 'Nothing here yet', verifiable: 'What we can verify', published: 'Published', checked: 'Checked', navLabel: 'Main navigation', language: 'Language',
+    poaTitle: 'Remote general power of attorney for cases',
+    poaSteps: [
+      'Sign in to Egypt Digital and select the remote general power of attorney for cases.',
+      'Enter the transaction details and pay the fee shown on the official service.',
+      'Use the Digital Identity app for eligibility and intent verification, then electronic signing.',
+      'Follow the official service for delivery instructions.',
+    ],
+    mainAction: 'Mashya home', consent: 'I reviewed this draft and want to submit it for moderation.',
+  },
+  ar: {
+    tagline: 'مش لازم تفهم كل حاجة لوحدك.', title: 'محتاج تخلّص إيه النهارده؟',
+    intro: 'خبرة حقيقية من ناس عدّت بنفس المواقف. اعرف خطوتك الجاية، شارك اللي حصل، وخلي تفاصيل الحياة اليومية أسهل.',
+    ask: 'ابدأ من اللي في بالك', placeholder: 'احكيلنا بتحاول تعمل إيه…', privacy: 'من غير أرقام هوية أو تفاصيل خاصة.', go: 'اعرف خطوتك الجاية',
+    get: 'محتاج مساعدة', share: 'احكيلنا حصل معاك إيه', explore: 'شوف تجارب الناس', journeys: 'مشاويري', categories: 'نبدأ منين؟', procedures: 'إجراءات يومية', legal: 'ورق وحاجات قانونية',
+    home: 'الرئيسية', people: 'من الناس للناس', today: 'خطوة أوضح', action: 'اختار طريقك', caseType: 'توكيل عام رسمي في القضايا', otherType: 'نوع تاني', citizen: 'أنا مواطن/ة مصري/ة', continue: 'ورّيني المتاح',
+    limitation: 'لسه ماعندناش معلومات موثوقة كفاية للحالة دي. هنوضح المتاح ونوصلك لمكان آمن للتأكد.', official: 'من المصادر', source: 'افتح المصدر', fromSources: 'من المصادر', whatPeopleSay: 'اللي الناس بتقوله', completed: 'تم', checklist: 'قائمة خطواتك', savedHere: 'نسخة تجريبية: التقدم موجود في الصفحة دي ومش محفوظ في حساب.',
+    shareTitle: 'حصل إيه لما جرّبت؟', sharePrompt: 'تجربتك ممكن تساعد حد يعرف خطوته الجاية.', review: 'راجع حكايتي', pending: 'نسخة تجريبية: الحكاية مش بتتبعت أو بتتنشر. المجتمع الحقيقي بيراجعها قبل ما حد يشوفها.',
+    learnTitle: 'ناس حقيقية. تفاصيل تفرق.', empty: 'لسه مافيش حكايات من المجتمع هنا. مش هنخترع تجارب.', partner: 'أماكن حلوة قريبة', partnerEmpty: 'لسه بنتعرف على المحلات والأماكن المحلية. مافيش عروض شغالة دلوقتي.', sponsored: 'شريك مدفوع', footer: 'الحياة أسهل لما نعدّيها سوا.', demo: 'تجربة أولية لماشية', selectType: 'نوع الورق إيه؟', privacyLabel: 'تفاصيلك بتفضل في النسخة التجريبية دي.', resultTitle: 'خطواتك الجاية', concept: 'عرض تجريبي • ما اتبعتش أو اتحفظت بيانات', saved: 'اتضافت لمشاويري في النسخة التجريبية دي.', journeyEmpty: 'لسه مافيش مشاوير. ابدأ بمعلومة موثوقة واضيف خطواتها لقائمتك.',
+    navShare: 'احكي', navExplore: 'تجارب', aiTag: 'مش مصدر رسمي', assistant: 'ماشية', pickUp: 'كمّل مشوارك',
+    shortcuts: ['إجراءات يومية', 'ورق وحاجات قانونية', 'البيت والسكن', 'الحياة اليومية'],
+    howTitle: 'لما الحكايات توصل', howBody: 'هتقدر تختار «حصل معايا برضه» أو «حصل معايا غير كده». الأرقام بتقول كام واحد حصل معاه زيك، مش إن المعلومة صح.',
+    reactSame: 'حصل معايا برضه', reactDiff: 'حصل معايا غير كده', draftTitle: 'مسودتك', edit: 'عدّل',
+    nothingYet: 'لسه مافيش حاجة هنا', verifiable: 'المتاح للتأكد', published: 'تاريخ النشر', checked: 'تاريخ المراجعة', navLabel: 'القائمة الرئيسية', language: 'اللغة',
+    poaTitle: 'توكيل عام رسمي عن القضايا عن بُعد',
+    poaSteps: [
+      'سجّل الدخول على منصة مصر الرقمية واختار خدمة التوكيل العام الرسمي في القضايا عن بُعد.',
+      'اكتب بيانات المعاملة وادفع الرسوم الظاهرة على الخدمة الرسمية.',
+      'استخدم تطبيق الهوية الرقمية للتحقق من الأهلية والنية، ثم التوقيع الإلكتروني.',
+      'اتبع تعليمات الخدمة الرسمية لاستلام التوكيل.',
+    ],
+    mainAction: 'ماشية — الرئيسية', consent: 'راجعت الحكاية وعايز/ة أبعتها للمراجعة.',
+  },
+};
