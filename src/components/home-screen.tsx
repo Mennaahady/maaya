@@ -7,6 +7,8 @@ import { getRemotePoaGuidance, type GuidanceResult } from '@/lib/guidance/remote
 import { copy } from './home-copy';
 import { AiDot } from './ahwa/ai-dot';
 import { Icon, type IconName } from './ahwa/icons';
+import { Road, type Stop } from './ahwa/road';
+import { Sunrise } from './ahwa/sunrise';
 
 type View = 'home' | 'help' | 'share' | 'explore' | 'journeys';
 
@@ -27,6 +29,14 @@ export default function HomeScreen() {
   const journeyGuidance = getRemotePoaGuidance({ citizen: true, poaType: 'cases' });
   const numbers = new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en');
   const done = checked.filter(Boolean).length;
+  const hereIndex = checked.findIndex(value => !value);
+
+  // Source dates are stored in English. In Arabic they are shown in Arabic month names and numerals.
+  const formatDate = (value: string) => {
+    if (language !== 'ar') return value;
+    const parsed = new Date(`${value} 12:00 UTC`);
+    return Number.isNaN(parsed.getTime()) ? value : new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(parsed);
+  };
 
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = dir; }, [language, dir]);
 
@@ -42,7 +52,11 @@ export default function HomeScreen() {
     setSubmitted(false);
   }
 
-  // The Mashya agent (the M mark) is the middle button; it opens Get Help.
+  function startWith(text: string) {
+    setQuestion(text);
+    document.getElementById('question')?.focus();
+  }
+
   const nav: { id: View; icon: IconName; label: string; name: string }[] = [
     { id: 'home', icon: 'home', label: t.home, name: t.home },
     { id: 'explore', icon: 'explore', label: t.navExplore, name: t.explore },
@@ -52,11 +66,84 @@ export default function HomeScreen() {
   ];
 
   const steps = guidance?.status === 'supported' ? (language === 'en' ? guidance.steps : t.poaSteps) : [];
+  const enSteps = journeyGuidance.status === 'supported' ? journeyGuidance.steps : [];
+  const stepText = (index: number) => (language === 'en' ? enSteps[index] : t.poaSteps[index]);
+  const stateOf = (index: number): Stop['state'] => (checked[index] ? 'done' : index === hereIndex ? 'here' : 'todo');
+  const dot = <span className="stop-dot" aria-hidden="true" />;
+
+  const roadStops: Stop[] = journeySaved
+    ? t.poaSteps.map((_, index) => ({
+        key: `home-${index}`,
+        state: stateOf(index),
+        content: (<>{dot}<p className="stop-text">{checked[index] && <span className="sr-only">{t.completed}: </span>}{stepText(index)}</p></>),
+      }))
+    : [
+        { key: 'start', state: 'here', content: (<>{dot}<p className="stop-text"><strong>{t.roadHere}</strong> {t.roadStart}</p></>) },
+        { key: 'next', state: 'todo', content: (<>{dot}<p className="stop-text muted">{t.roadEmpty}</p></>) },
+      ];
+
+  const assistant = (
+    <section className="assistant" aria-label={t.assistant}>
+      <div className="voice"><AiDot state="idle" /><b>{t.assistant}</b><span className="note-tag">{t.aiTag}</span></div>
+      <p className="say">{t.selectType}</p>
+      <div className="options">
+        <label className={poaType === 'cases' ? 'option selected' : 'option'}><input type="radio" name="poa" checked={poaType === 'cases'} onChange={() => setPoaType('cases')} />{t.caseType}</label>
+        <label className={poaType === 'other' ? 'option selected' : 'option'}><input type="radio" name="poa" checked={poaType === 'other'} onChange={() => setPoaType('other')} />{t.otherType}</label>
+      </div>
+      <label className="check-line"><input type="checkbox" checked={citizen} onChange={e => setCitizen(e.target.checked)} />{t.citizen}</label>
+      <button type="button" className="btn on-dark" onClick={() => setGuidance(getRemotePoaGuidance({ citizen, poaType }))}>{t.continue}<Icon name="arrow" mirror /></button>
+    </section>
+  );
+
+  const helpStops: Stop[] = [
+    { key: 'ask', state: guidance ? 'done' : 'here', content: (<>{dot}{assistant}</>) },
+    ...(guidance
+      ? [
+          {
+            key: 'source',
+            state: 'here' as const,
+            content: (
+              <>
+                {dot}
+                <section className="source" aria-labelledby="source-title">
+                  <h3 id="source-title">{guidance.status === 'supported' ? t.official : t.verifiable}</h3>
+                  {guidance.status === 'supported'
+                    ? <><p className="proc">{language === 'en' ? guidance.title : t.poaTitle}</p><ol>{steps.map(step => <li key={step}>{step}</li>)}</ol></>
+                    : <p>{language === 'en' ? guidance.message : t.limitation}</p>}
+                  <p className="source-line">
+                    <span dir={language === 'ar' ? 'rtl' : 'ltr'}>{language === 'en' ? guidance.source.title : t.poaSource}</span>
+                    <span>{t.checked} {formatDate(guidance.source.checkedAt)}</span>
+                    <span>{t.published} {formatDate(guidance.source.publishedDate)}</span>
+                    <a href={guidance.source.url} target="_blank" rel="noreferrer">{t.source}</a>
+                  </p>
+                  {guidance.status === 'supported' && <button type="button" className="btn" onClick={() => setJourneySaved(true)}>{t.journeys} +</button>}
+                  {journeySaved && <p className="notice" role="status">{t.saved}</p>}
+                  <p className="notice">{t.concept}</p>
+                </section>
+              </>
+            ),
+          },
+          {
+            key: 'people',
+            state: 'todo' as const,
+            content: (
+              <>
+                {dot}
+                <section className="people" aria-labelledby="people-title">
+                  <h3 id="people-title">{t.whatPeopleSay}</h3>
+                  <p className="gap">{t.empty}</p>
+                </section>
+              </>
+            ),
+          },
+        ]
+      : [{ key: 'next', state: 'todo' as const, content: (<>{dot}<p className="stop-text muted">{t.helpNext}</p></>) }]),
+  ];
 
   return (
     <main className="app" lang={language} dir={dir}>
-      <div className="app-rail">
-        <header className="app-top">
+      <div className="chrome">
+        <header className="topbar">
           <a className="brand" href="#content" onClick={e => { e.preventDefault(); openView('home'); }} aria-label={t.mainAction}>
             <Image className="brand-logo" src="/mashya-lockup.webp" alt="Mashya ماشية" width={190} height={64} priority />
           </a>
@@ -67,158 +154,142 @@ export default function HomeScreen() {
             </select>
           </label>
         </header>
-        <nav className="app-nav" aria-label={t.navLabel}>
+        <nav className="tabbar" aria-label={t.navLabel}>
           {nav.map(item => (
-            <button key={item.id} type="button" className={item.id === 'help' ? 'nav-item is-agent' : 'nav-item'} aria-label={item.name} aria-current={view === item.id ? 'page' : undefined} onClick={() => openView(item.id)}>
-              <span className="nav-icon">
+            <button key={item.id} type="button" className={item.id === 'help' ? 'tab is-agent' : 'tab'} aria-label={item.name} aria-current={view === item.id ? 'page' : undefined} onClick={() => openView(item.id)}>
+              <span className="tab-icon">
                 {item.id === 'help'
                   ? <Image className="agent-mark" src="/mashya-mark.webp" alt="" width={225} height={175} />
                   : <Icon name={item.icon} />}
               </span>
-              <span className="nav-label" aria-hidden="true">{item.label}</span>
+              <span className="tab-label" aria-hidden="true">{item.label}</span>
             </button>
           ))}
         </nav>
       </div>
 
-      <div className="app-content" id="content">
+      <div className="stage" id="content">
         {view === 'home' && (
-          <section className="view" aria-live="polite">
-            <div>
-              <p className="eyebrow"><span className="eyebrow-dot" />{t.demo}</p>
-              <h1 id="view-title" tabIndex={-1}>{t.title}</h1>
-              <p className="lede">{t.intro}</p>
-            </div>
-            <form className="ask-card" onSubmit={e => { e.preventDefault(); openView('help'); }}>
-              <div className="ask-head"><AiDot /><span>{t.assistant}</span><span className="tag-ai">{t.aiTag}</span></div>
-              <label htmlFor="question">{t.ask}</label>
-              <textarea id="question" rows={2} maxLength={500} value={question} onChange={e => setQuestion(e.target.value)} placeholder={t.placeholder} />
-              <div className="ask-foot"><span className="privacy-note">{t.privacy}</span><button className="btn-primary" type="submit">{t.go}</button></div>
-            </form>
-            {journeySaved && (
-              <button type="button" className="continue-card" onClick={() => openView('journeys')}>
-                <small>{t.pickUp}</small>
-                <strong>{t.poaTitle}</strong>
-                <div className="hair" role="progressbar" aria-label={t.checklist} aria-valuemin={0} aria-valuemax={checked.length} aria-valuenow={done}><i style={{ width: `${(done / checked.length) * 100}%` }} /></div>
-                <small>{numbers.format(done)} / {numbers.format(checked.length)}</small>
-              </button>
-            )}
-            <h2 className="section-title">{t.action}</h2>
-            <div className="action-grid">
-              <button type="button" className="action-card" onClick={() => openView('help')}><span className="action-icon"><Icon name="help" /></span><strong>{t.get}</strong><small>{t.today}</small></button>
-              <button type="button" className="action-card" onClick={() => openView('share')}><span className="action-icon"><Icon name="plus" /></span><strong>{t.share}</strong><small>{t.sharePrompt}</small></button>
-              <button type="button" className="action-card" onClick={() => openView('explore')}><span className="action-icon"><Icon name="explore" /></span><strong>{t.explore}</strong><small>{t.learnTitle}</small></button>
-              <button type="button" className="action-card" onClick={() => openView('journeys')}><span className="action-icon"><Icon name="journeys" /></span><strong>{t.journeys}</strong><small>{t.checklist}</small></button>
-            </div>
-            <ul className="chips" aria-label={t.categories}>{t.shortcuts.map(label => <li key={label}>{label}</li>)}</ul>
-            <aside className="partner" aria-labelledby="partner-title">
-              <div><p className="eyebrow">{t.sponsored}</p><h2 id="partner-title">{t.partner}</h2><p>{t.partnerEmpty}</p></div>
+          <div className="view home" aria-live="polite">
+            <section className="hero">
+              <div className="hero-copy">
+                <Sunrise />
+                <h1 id="view-title" tabIndex={-1}>{t.title}</h1>
+                <p className="lede">{t.intro}</p>
+              </div>
+              <form className="ask" onSubmit={e => { e.preventDefault(); openView('help'); }}>
+                <div className="voice"><AiDot /><b>{t.assistant}</b><span className="note-tag">{t.aiTag}</span></div>
+                <label htmlFor="question">{t.ask}</label>
+                <textarea id="question" rows={2} maxLength={500} value={question} onChange={e => setQuestion(e.target.value)} placeholder={t.placeholder} />
+                <div className="ask-foot">
+                  <span className="privacy">{t.privacy}</span>
+                  <button className="btn" type="submit">{t.go}<Icon name="arrow" mirror /></button>
+                </div>
+              </form>
+              <div className="tiles" aria-hidden="true" />
+            </section>
+
+            <section className="starts" aria-labelledby="starts-title">
+              <h2 id="starts-title">{t.startsTitle}</h2>
+              <ul>
+                {t.starts.map(text => (
+                  <li key={text}><button type="button" className="start-row" onClick={() => startWith(text)}><span>{text}</span><Icon name="arrow" mirror /></button></li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="road-section" aria-labelledby="road-title">
+              <h2 id="road-title">{t.roadTitle}</h2>
+              <Road stops={roadStops} label={t.roadTitle} />
+              {journeySaved && <button type="button" className="btn ghost" onClick={() => openView('journeys')}>{t.pickUp}<Icon name="arrow" mirror /></button>}
+            </section>
+
+            <aside className="people" aria-labelledby="home-people-title">
+              <h2 id="home-people-title">{t.whatPeopleSay}</h2>
+              <p className="gap">{t.empty}</p>
             </aside>
-          </section>
+
+            <aside className="partner" aria-labelledby="partner-title">
+              <div className="partner-head"><h2 id="partner-title">{t.partner}</h2><span className="paid-flag">{t.sponsored}</span></div>
+              <p>{t.partnerEmpty}</p>
+            </aside>
+          </div>
         )}
 
         {view === 'help' && (
-          <section className="view" aria-live="polite">
-            <header className="view-head">
-              <AiDot state="idle" />
-              <div><p className="eyebrow">{t.get}</p><h2 id="view-title" tabIndex={-1}>{t.resultTitle}</h2></div>
-              <span className="tag-ai">{t.aiTag}</span>
-            </header>
-            {question && <p className="bubble-user">{question}</p>}
-            <div className="ai-surface">
-              <p className="ai-say">{t.selectType}</p>
-              <div className="choice-row">
-                <label className={poaType === 'cases' ? 'choice selected' : 'choice'}><input type="radio" name="poa" checked={poaType === 'cases'} onChange={() => setPoaType('cases')} />{t.caseType}</label>
-                <label className={poaType === 'other' ? 'choice selected' : 'choice'}><input type="radio" name="poa" checked={poaType === 'other'} onChange={() => setPoaType('other')} />{t.otherType}</label>
-              </div>
-              <label className="check-line"><input type="checkbox" checked={citizen} onChange={e => setCitizen(e.target.checked)} />{t.citizen}</label>
-              <button type="button" className="btn-primary" style={{ justifySelf: 'start' }} onClick={() => setGuidance(getRemotePoaGuidance({ citizen, poaType }))}>{t.continue}</button>
-            </div>
-            {guidance && (
-              <div className="help-grid">
-                <section className="source-block" aria-label={t.fromSources}>
-                  <p className="block-label">{guidance.status === 'supported' ? t.official : t.verifiable}</p>
-                  {guidance.status === 'supported'
-                    ? <><h3>{language === 'en' ? guidance.title : t.poaTitle}</h3><ol>{steps.map(step => <li key={step}>{step}</li>)}</ol></>
-                    : <p>{language === 'en' ? guidance.message : t.limitation}</p>}
-                  <p className="source-line">
-                    <span>{guidance.source.title}</span>
-                    <span>{t.checked} {guidance.source.checkedAt}</span>
-                    <span>{t.published} {guidance.source.publishedDate}</span>
-                    <a href={guidance.source.url} target="_blank" rel="noreferrer">{t.source}</a>
-                  </p>
-                  {guidance.status === 'supported' && <button type="button" className="btn-primary" style={{ justifySelf: 'start' }} onClick={() => setJourneySaved(true)}>{t.journeys} +</button>}
-                  {journeySaved && <p className="note" role="status">{t.saved}</p>}
-                  <p className="note">{t.concept}</p>
-                </section>
-                <section className="people-block" aria-label={t.whatPeopleSay}>
-                  <p className="block-label">{t.whatPeopleSay}</p>
-                  <p className="empty-text">{t.empty}</p>
-                </section>
-              </div>
-            )}
-          </section>
+          <div className="view help" aria-live="polite">
+            <h2 id="view-title" tabIndex={-1} className="view-title">{t.resultTitle}</h2>
+            {question && <p className="you"><span>{t.youAsked}</span>{question}</p>}
+            <Road stops={helpStops} label={t.resultTitle} animate={Boolean(guidance)} />
+          </div>
         )}
 
         {view === 'share' && (
-          <section className="view">
-            <div><p className="eyebrow">{t.share}</p><h2 id="view-title" tabIndex={-1}>{t.shareTitle}</h2><p className="lede">{t.sharePrompt}</p></div>
+          <div className="view share">
+            <h2 id="view-title" tabIndex={-1} className="view-title">{t.shareTitle}</h2>
+            <p className="lede dark">{t.sharePrompt}</p>
             {!submitted ? (
-              <form className="share-form" onSubmit={e => { e.preventDefault(); setSubmitted(true); }}>
+              <form className="write" onSubmit={e => { e.preventDefault(); setSubmitted(true); }}>
                 <label className="sr-only" htmlFor="story">{t.shareTitle}</label>
                 <textarea id="story" rows={6} value={story} onChange={e => setStory(e.target.value)} placeholder={t.placeholder} />
                 <label className="check-line"><input type="checkbox" required />{t.consent}</label>
-                <button className="btn-primary" type="submit" style={{ justifySelf: 'start' }}>{t.review}</button>
+                <button className="btn" type="submit">{t.review}<Icon name="arrow" mirror /></button>
               </form>
             ) : (
-              <div className="draft-card">
-                <p className="draft-head"><Icon name="check" />{t.draftTitle}</p>
-                {story && <p className="draft-text">{story}</p>}
-                <p className="note" role="status">{t.pending}</p>
-                <button type="button" className="btn-ghost" onClick={() => setSubmitted(false)}>{t.edit}</button>
-              </div>
+              <section className="people draft" aria-labelledby="draft-title">
+                <h3 id="draft-title">{t.draftTitle}</h3>
+                {story && <p className="quote">{story}</p>}
+                <p className="notice" role="status">{t.pending}</p>
+                <button type="button" className="btn ghost" onClick={() => setSubmitted(false)}>{t.edit}</button>
+              </section>
             )}
-          </section>
+          </div>
         )}
 
         {view === 'explore' && (
-          <section className="view">
-            <div><p className="eyebrow">{t.explore}</p><h2 id="view-title" tabIndex={-1}>{t.learnTitle}</h2></div>
-            <section className="community-block" aria-label={t.whatPeopleSay}>
-              <p className="block-label">{t.whatPeopleSay}</p>
-              <p className="empty-text">{t.empty}</p>
+          <div className="view explore">
+            <h2 id="view-title" tabIndex={-1} className="view-title">{t.learnTitle}</h2>
+            <section className="people community-block" aria-labelledby="explore-people-title">
+              <h3 id="explore-people-title">{t.whatPeopleSay}</h3>
+              <p className="gap">{t.empty}</p>
             </section>
-            <div className="how-box">
-              <strong>{t.howTitle}</strong>
+            <div className="how">
+              <h3>{t.howTitle}</h3>
               <p>{t.howBody}</p>
-              <div className="pill-demo" aria-hidden="true"><span>{t.reactSame}</span><span>{t.reactDiff}</span></div>
+              <div className="how-demo" aria-hidden="true"><span>{t.reactSame}</span><span>{t.reactDiff}</span></div>
             </div>
-          </section>
+          </div>
         )}
 
         {view === 'journeys' && (
-          <section className="view">
-            <div><p className="eyebrow">{t.journeys}</p><h2 id="view-title" tabIndex={-1}>{t.checklist}</h2></div>
-            <p className="note">{t.savedHere}</p>
+          <div className="view journeys">
+            <h2 id="view-title" tabIndex={-1} className="view-title">{t.checklist}</h2>
+            <p className="notice">{t.savedHere}</p>
             {journeySaved && journeyGuidance.status === 'supported' ? (
               <>
-                <div className="hair" role="progressbar" aria-label={t.checklist} aria-valuemin={0} aria-valuemax={checked.length} aria-valuenow={done}><i style={{ width: `${(done / checked.length) * 100}%` }} /></div>
-                <p className="progress-text">{numbers.format(done)} / {numbers.format(checked.length)}</p>
-                <div className="journey-list">
-                  {journeyGuidance.steps.map((item, index) => (
-                    <label className="journey-step" key={item}>
-                      <input type="checkbox" checked={checked[index]} onChange={e => setChecked(current => current.map((value, i) => i === index ? e.target.checked : value))} />
-                      <span className="step-count">{numbers.format(index + 1)}</span>
-                      <span>{language === 'en' ? item : t.poaSteps[index]}</span>
-                      <small>{t.completed}</small>
-                    </label>
-                  ))}
-                </div>
+                <p className="progress">{numbers.format(done)} / {numbers.format(checked.length)}</p>
+                <Road
+                  label={t.checklist}
+                  stops={enSteps.map((_, index) => ({
+                    key: `step-${index}`,
+                    state: stateOf(index),
+                    content: (
+                      <label className="step">
+                        <input className="stop-dot" type="checkbox" checked={checked[index]} onChange={e => setChecked(current => current.map((value, i) => i === index ? e.target.checked : value))} />
+                        <span className="stop-text"><b>{numbers.format(index + 1)}</b> {stepText(index)}</span>
+                      </label>
+                    ),
+                  }))}
+                />
               </>
             ) : (
-              <div className="empty-state"><p>{t.journeyEmpty}</p><button type="button" className="btn-primary" onClick={() => openView('help')}>{t.get}</button></div>
+              <div className="empty">
+                <Road label={t.roadTitle} stops={roadStops} />
+                <p className="muted">{t.journeyEmpty}</p>
+                <button type="button" className="btn" onClick={() => openView('help')}>{t.get}<Icon name="arrow" mirror /></button>
+              </div>
             )}
-          </section>
+          </div>
         )}
 
         <footer className="site-footer"><span>{t.footer}</span><span>{t.privacyLabel}</span></footer>

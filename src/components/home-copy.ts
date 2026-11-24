@@ -12,16 +12,17 @@ export type Copy = {
   howTitle: string; howBody: string; reactSame: string; reactDiff: string; draftTitle: string; edit: string;
   nothingYet: string; verifiable: string; published: string; checked: string; navLabel: string; language: string;
   poaTitle: string; poaSteps: string[]; mainAction: string; consent: string;
+  startsTitle: string; starts: string[]; roadTitle: string; roadEmpty: string; roadHere: string; roadStart: string; youAsked: string; poaSource: string; helpNext: string;
 };
 
 export const copy: Record<Language, Copy> = {
   en: {
     tagline: 'A little less figuring it out alone.', title: 'What do you need to get done today?',
-    intro: 'Real-life know-how from people who’ve been there. Find a next step, share what happened, and make the everyday stuff easier.',
+    intro: 'Lease, electricity, internet, school, residency. Get a next step from a source you can check, and see what happened to people who did it before you.',
     ask: 'Start with what’s on your mind', placeholder: 'Tell us what you’re trying to do…', privacy: 'Leave out ID numbers and private details.', go: 'Find my next step',
     get: 'Get help', share: 'Share my experience', explore: 'Explore experiences', journeys: 'My journeys', categories: 'A few places to start', procedures: 'Everyday procedures', legal: 'Legal & paperwork',
     home: 'Home', people: 'From people, for people', today: 'A clearer next step', action: 'Choose your path', caseType: 'General power of attorney for cases', otherType: 'Something else', citizen: 'I’m an Egyptian citizen', continue: 'Show me what’s known',
-    limitation: 'We don’t have enough verified information for this situation yet. We’ll say what is known and link you to a safe place to check.', official: 'FROM THE SOURCES', source: 'Open source', fromSources: 'FROM THE SOURCES', whatPeopleSay: 'WHAT PEOPLE SAY', completed: 'Done', checklist: 'Your small checklist', savedHere: 'Prototype only: progress stays in this page and is not saved to an account.',
+    limitation: 'We don’t have enough verified information for this situation yet. We’ll say what is known and link you to a safe place to check.', official: 'From the sources', source: 'Open source', fromSources: 'From the sources', whatPeopleSay: 'What people say', completed: 'Done', checklist: 'Your small checklist', savedHere: 'Prototype only: progress stays in this page and is not saved to an account.',
     shareTitle: 'What happened when you tried it?', sharePrompt: 'Your experience can help someone take their next step.', review: 'Review my story', pending: 'Prototype only: this draft is not sent or published. A real community would review it before anyone could see it.',
     learnTitle: 'Real people. Real context.', empty: 'No community stories here yet. We won’t fill this with made-up experiences.', partner: 'Good local finds', partnerEmpty: 'We’re still meeting local businesses. No partner offers are live yet.', sponsored: 'Paid partner', footer: 'Made for getting through the everyday, together.', demo: 'A first look at Mashya', selectType: 'What kind of paperwork?', privacyLabel: 'Your details stay in this browser demo.', resultTitle: 'Your next steps', concept: 'Concept preview • Nothing submitted or stored', saved: 'Added to My Journeys in this browser demo.', journeyEmpty: 'No journeys yet. Start with a source-backed Get Help flow and add its steps to your list.',
     navShare: 'Share', navExplore: 'Explore', aiTag: 'Not an official source', assistant: 'Mashya', pickUp: 'Pick up your journey',
@@ -37,10 +38,13 @@ export const copy: Record<Language, Copy> = {
       'Follow the official service for delivery instructions.',
     ],
     mainAction: 'Mashya home', consent: 'I reviewed this draft and want to submit it for moderation.',
+    startsTitle: 'Settling in? Start here',
+    starts: ['Sign or check my lease', 'Get electricity and water in my name', 'Set up internet at home', 'Register a child at school or nursery', 'Sort out my residency papers', 'Find a plumber or repair person'],
+    roadTitle: 'Your road', roadEmpty: 'Ask for help and the steps land here as stops on your road. This demo keeps them in this page only.', roadHere: 'You are here', roadStart: 'Start: say what you need', youAsked: 'You asked', poaSource: 'MCIT: remote general power of attorney for cases', helpNext: 'Next: what the official source says, then what people say.',
   },
   ar: {
     tagline: 'مش لازم تفهم كل حاجة لوحدك.', title: 'محتاج تخلّص إيه النهارده؟',
-    intro: 'خبرة حقيقية من ناس عدّت بنفس المواقف. اعرف خطوتك الجاية، شارك اللي حصل، وخلي تفاصيل الحياة اليومية أسهل.',
+    intro: 'عقد الإيجار، الكهربا، الإنترنت، المدرسة، الإقامة. اعرف خطوتك الجاية من مصدر تقدر تراجعه، وشوف اللي حصل مع ناس عدّت قبلك.',
     ask: 'ابدأ من اللي في بالك', placeholder: 'احكيلنا بتحاول تعمل إيه…', privacy: 'من غير أرقام هوية أو تفاصيل خاصة.', go: 'اعرف خطوتك الجاية',
     get: 'محتاج مساعدة', share: 'احكيلنا حصل معاك إيه', explore: 'شوف تجارب الناس', journeys: 'مشاويري', categories: 'نبدأ منين؟', procedures: 'إجراءات يومية', legal: 'ورق وحاجات قانونية',
     home: 'الرئيسية', people: 'من الناس للناس', today: 'خطوة أوضح', action: 'اختار طريقك', caseType: 'توكيل عام رسمي في القضايا', otherType: 'نوع تاني', citizen: 'أنا مواطن/ة مصري/ة', continue: 'ورّيني المتاح',
@@ -60,5 +64,8 @@ export const copy: Record<Language, Copy> = {
       'اتبع تعليمات الخدمة الرسمية لاستلام التوكيل.',
     ],
     mainAction: 'ماشية — الرئيسية', consent: 'راجعت الحكاية وعايز/ة أبعتها للمراجعة.',
+    startsTitle: 'لسه منتقل؟ ابدأ من هنا',
+    starts: ['أمضي أو أراجع عقد الإيجار', 'أنقل الكهربا والمية على اسمي', 'أركّب إنترنت في البيت', 'أسجّل ابني في مدرسة أو حضانة', 'أظبّط ورق الإقامة', 'ألاقي سباك أو صنايعي'],
+    roadTitle: 'طريقك', roadEmpty: 'اطلب مساعدة وخطواتك هتظهر هنا محطات على طريقك. النسخة التجريبية بتحتفظ بيها في الصفحة دي بس.', roadHere: 'إنت هنا', roadStart: 'البداية: قول محتاج إيه', youAsked: 'سألت', poaSource: 'وزارة الاتصالات وتكنولوجيا المعلومات: التوكيل العام الرسمي في القضايا عن بُعد', helpNext: 'بعد كده: اللي بيقوله المصدر الرسمي، وبعدين اللي بيقوله الناس.',
   },
 };
