@@ -16,6 +16,10 @@
 | D8 | User profile type is optional and can be set after browsing: Egyptian citizen, foreign resident, or visitor/future mover. | Avoid a gate before users can explore; collect context only when it changes applicability. | Mandatory onboarding. | Approved in founder-provided brief, 22 November 2026 |
 | D9 | First revenue test is business-paid local offers/profiles, clearly separated and labeled; core help/stories remain free. | Monetize local discovery while keeping payment out of experience ranking and editorial trust. | Journey Packs first; paid consumer subscription first; booking commissions first. | Selected by founder, 22 November 2026 |
 | D10 | Use an extensible multi-category model for procedures, services, errands, disputes, and general guidance. | Users should describe the task naturally without classifying it first; a procedure can span categories. | Fixed one-category taxonomy. | Approved in founder-provided brief, 22 November 2026 |
+| D11 | Wedge is "settling in": moving into a new home or neighbourhood in Greater Cairo (lease, utilities, internet, school, residency registration, local services). Procedure coverage in Cairo and Giza; recruit in Maadi and Sheikh Zayed first. | One cohort tests both the free guide and the first revenue test, and gives natural contributors. | Expat residency only; trusted-person marketplace first; tourists and restaurants. | Delegated to assistant by founder, 24 November 2026. Review with the first 10 interviews. |
+| D12 | Validate before building: interviews, lawyer, seed content and a hand-run concierge come before the schema, login and AI provider. | The moat is real first-hand data, not an answer bot, and the legal answers decide hosting and provider choices. | Build the schema and login first, as in the earlier roadmap. | Proposed 24 November 2026 |
+| D13 | Closed-beta moderation is founder-only with a cap of 100 published stories and no public comments. A second reviewer is required before public launch. | Comments are the largest moderation load for one person. | Open comments with automated filtering. | Proposed 24 November 2026 |
+| D14 | Freeze `apps/mobile_flutter` until the web version shows traction. | D2 already chose web first. | Maintain two front ends. | Proposed 24 November 2026 |
 
 ## Architecture decision records (initial)
 
@@ -26,7 +30,7 @@
 
 ## Remaining decisions requiring founder input
 
-1. After the first official-source workflow, which task/category should be piloted next and in which city?
+1. ~~After the first official-source workflow, which task/category should be piloted next and in which city?~~ Proposed: D11 (settling in, Cairo and Giza). Confirm after the first interviews.
 2. What auth and cross-session persistence model should be used for journeys, notes, edits, and posting?
 3. What exact paid-offer terms, pricing, and merchant validation threshold should govern a local pilot?
 4. What edit, delete, appeal, and notification policies should apply to published experiences and comments?

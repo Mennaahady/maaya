@@ -2,6 +2,25 @@
 
 Priorities: **P0** for the first safe vertical slice; **P1** for a closed community beta; **P2** for monetization expansion and broader coverage. Pasted brief and visual mockup are requirements/reference, not evidence of current implementation or government facts.
 
+## Validation-first order (24 November 2026, supersedes the P0 order below)
+
+See [PLAN.md](PLAN.md). The P0 items below stay valid as detail. Work in this order. Each row lists its gate.
+
+| Rank | Item | Gate |
+|---|---|---|
+| 1 | **Research ops.** Recruit and run 30 newcomer and 10 merchant interviews with [research/interview-scripts.md](research/interview-scripts.md). Fill [research/tracker.csv](research/tracker.csv). | 12 of 20 recurring pain, 8 would contribute, 3 of 10 merchants interested |
+| 2 | **Lawyer.** Find counsel and send [research/lawyer-brief.md](research/lawyer-brief.md). Draft the interview consent form and the moderation policy. | Answers on licensing, hosting, user content and consent |
+| 3 | **Procedure sources.** List 15 wedge procedures (settling in, Cairo and Giza). For each: official source, publisher, scope, check date, owner. | Every claim cited or marked uncertain |
+| 4 | **Seed stories.** Capture about 100 first-hand stories by interview with written consent, using the capture sheet. | Recent, specific, differ usefully by branch |
+| 5 | **Concierge.** Answer 50 users by hand over WhatsApp, then ask how it went. | 60% say it helped them act |
+| 6 | **Web shell.** Merge `design/ahwa-app-shell`. Make 3–4 wedge procedures the headline flow. Keep the power-of-attorney flow as the source-bounded demo. | Arabic and English layout reviewed |
+| 7 | **Share flow and story feed on real seeded data.** Full structured form with user-approved preview. Reactions and Report / Outdated. No public comments in the closed beta. | Moderator can review within 48 hours |
+| 8 | **Minimal moderation.** Spreadsheet plus a simple admin page, redaction checklist, written policy. | Cap of 100 stories until a second reviewer exists |
+| 9 | **Login and persistent journeys** (magic link) and schema migration, after the lawyer answers on hosting and retention. | Security review |
+| 10 | **Paid local-offer pilot**, manual contracts, no checkout. | Merchants renew, users understand the label |
+
+Deferred until after the closed beta: public comments, AI provider adapter (needs separate approval for spend and data terms), native Flutter app, Journey Packs.
+
 ## P0 — Branded task-first shell
 
 - **Home:** show the exact bilingual “What do you need to get done today?” direction, four main actions, restrained category shortcuts, and an optional profile path; anonymous browsing remains open.
