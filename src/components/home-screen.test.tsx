@@ -3,6 +3,21 @@ import { describe, expect, it } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import HomeScreen from './home-screen';
 
+type User = ReturnType<typeof userEvent.setup>;
+
+async function openShare(user: User) {
+  await user.click(screen.getAllByRole('button', { name: /share my experience/i })[0]);
+}
+
+async function fillStory(user: User, steps = 'I went with the documents on the list and was asked for one more copy.') {
+  await user.type(screen.getByLabelText(/what were you trying to get done/i), 'Put the electricity in my name');
+  await user.type(screen.getByLabelText(/which office or provider/i), 'Electricity company branch');
+  await user.type(screen.getByLabelText(/which area/i), 'Maadi');
+  fireEvent.change(screen.getByLabelText(/which month/i), { target: { value: '2020-01' } });
+  await user.type(screen.getByRole('textbox', { name: /what happened when you tried it/i }), steps);
+  await user.selectOptions(screen.getByLabelText(/how did it end/i), 'done');
+}
+
 describe('Mashya core experience', () => {
   it('introduces the product and offers the four core actions', () => {
     render(<HomeScreen />);
@@ -14,17 +29,57 @@ describe('Mashya core experience', () => {
     expect(screen.getAllByRole('button', { name: /my journeys/i }).length).toBeGreaterThan(0);
   });
 
-  it('keeps experiences empty and marks story submission as a non-published prototype', async () => {
+  it('keeps experiences empty on the explore view', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.click(screen.getAllByRole('button', { name: /explore experiences/i })[0]);
     expect(screen.getByText(/no community stories here yet/i)).toBeInTheDocument();
     expect(document.querySelector('.community-block')).not.toBeNull();
-    await user.click(screen.getAllByRole('button', { name: /share my experience/i })[0]);
-    await user.type(screen.getByRole('textbox', { name: /what happened when you tried it/i }), 'A demo story');
-    await user.click(screen.getByRole('checkbox'));
+  });
+
+  it('asks for the six core answers before a story can be reviewed', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openShare(user);
     await user.click(screen.getByRole('button', { name: /review my story/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/missing or need fixing/i);
+    expect(screen.getByLabelText(/what were you trying to get done/i)).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(/what were you trying to get done/i)).toHaveFocus();
+  });
+
+  it('previews the story, then marks submission as a non-published prototype', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openShare(user);
+    await fillStory(user);
+    await user.click(screen.getByRole('button', { name: /review my story/i }));
+    expect(screen.getByRole('heading', { name: /check your story before it goes anywhere/i })).toBeInTheDocument();
+    expect(screen.getByText(/one more copy/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: /submit for moderation/i }));
     expect(screen.getByRole('status')).toHaveTextContent(/not sent or published/i);
+  });
+
+  it('blocks submission while the story contains a phone number', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openShare(user);
+    await fillStory(user, 'Call me on 01012345678 if you need more.');
+    await user.click(screen.getByRole('button', { name: /review my story/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/fix these before you continue/i);
+    expect(screen.getByRole('button', { name: /submit for moderation/i })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /back to my answers/i }));
+    expect(screen.getByRole('textbox', { name: /what happened when you tried it/i })).toHaveValue('Call me on 01012345678 if you need more.');
+  });
+
+  it('lets an allegation through but tells the user a moderator will read it first', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openShare(user);
+    await fillStory(user, 'They hinted that a bribe would speed things up.');
+    await user.click(screen.getByRole('button', { name: /review my story/i }));
+    expect(screen.getByText(/a moderator will read these first/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /submit for moderation/i })).toBeEnabled();
   });
 
   it('lets a user add the sourced steps to the prototype journey checklist', async () => {
@@ -45,5 +100,14 @@ describe('Mashya core experience', () => {
     expect(screen.getByRole('heading', { name: /محتاج تخلّص إيه/i })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /محتاج مساعدة/i }).length).toBeGreaterThan(0);
   });
-});
 
+  it('shows the share form in Arabic and keeps what was typed when the language changes', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openShare(user);
+    await user.type(screen.getByLabelText(/what were you trying to get done/i), 'Electricity');
+    fireEvent.change(screen.getByRole('combobox', { name: /language/i }), { target: { value: 'ar' } });
+    expect(screen.getByLabelText(/كنت بتحاول تخلّص إيه/)).toHaveValue('Electricity');
+    expect(screen.getByRole('button', { name: /راجع حكايتي/ })).toBeInTheDocument();
+  });
+});

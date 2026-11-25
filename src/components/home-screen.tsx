@@ -9,6 +9,8 @@ import { AiDot } from './ahwa/ai-dot';
 import { Icon, type IconName } from './ahwa/icons';
 import { Road, type Stop } from './ahwa/road';
 import { Sunrise } from './ahwa/sunrise';
+import { ShareFlow, type ShareStage } from './share-flow';
+import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
 
 type View = 'home' | 'help' | 'share' | 'explore' | 'journeys';
 
@@ -19,8 +21,8 @@ export default function HomeScreen() {
   const [poaType, setPoaType] = useState<'cases' | 'other'>('cases');
   const [citizen, setCitizen] = useState(true);
   const [guidance, setGuidance] = useState<GuidanceResult | null>(null);
-  const [story, setStory] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [draft, setDraft] = useState<ShareDraft>(emptyDraft);
+  const [shareStage, setShareStage] = useState<ShareStage>('write');
   const [checked, setChecked] = useState<boolean[]>([false, false, false, false]);
   const [journeySaved, setJourneySaved] = useState(false);
   const firstRender = useRef(true);
@@ -49,7 +51,6 @@ export default function HomeScreen() {
   function openView(next: View) {
     setView(next);
     setGuidance(null);
-    setSubmitted(false);
   }
 
   function startWith(text: string) {
@@ -226,23 +227,9 @@ export default function HomeScreen() {
 
         {view === 'share' && (
           <div className="view share">
-            <h2 id="view-title" tabIndex={-1} className="view-title">{t.shareTitle}</h2>
+            <h2 id="view-title" tabIndex={-1} className="view-title">{t.share}</h2>
             <p className="lede dark">{t.sharePrompt}</p>
-            {!submitted ? (
-              <form className="write" onSubmit={e => { e.preventDefault(); setSubmitted(true); }}>
-                <label className="sr-only" htmlFor="story">{t.shareTitle}</label>
-                <textarea id="story" rows={6} value={story} onChange={e => setStory(e.target.value)} placeholder={t.placeholder} />
-                <label className="check-line"><input type="checkbox" required />{t.consent}</label>
-                <button className="btn" type="submit">{t.review}<Icon name="arrow" mirror /></button>
-              </form>
-            ) : (
-              <section className="people draft" aria-labelledby="draft-title">
-                <h3 id="draft-title">{t.draftTitle}</h3>
-                {story && <p className="quote">{story}</p>}
-                <p className="notice" role="status">{t.pending}</p>
-                <button type="button" className="btn ghost" onClick={() => setSubmitted(false)}>{t.edit}</button>
-              </section>
-            )}
+            <ShareFlow language={language} t={t} draft={draft} onDraft={setDraft} stage={shareStage} onStage={setShareStage} />
           </div>
         )}
 
