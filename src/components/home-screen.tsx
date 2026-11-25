@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { getDirection, type Language } from '@/lib/i18n/direction';
-import { getRemotePoaGuidance, type GuidanceResult } from '@/lib/guidance/remote-poa';
+import { catalog, findProcedure } from '@/lib/procedures/catalog';
+import { evaluate, matchProcedures } from '@/lib/procedures/evaluate';
+import type { Answers, Evaluation, Source } from '@/lib/procedures/types';
 import { copy } from './home-copy';
 import { AiDot } from './ahwa/ai-dot';
 import { Icon, type IconName } from './ahwa/icons';
@@ -13,31 +15,33 @@ import { ShareFlow, type ShareStage } from './share-flow';
 import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
 
 type View = 'home' | 'help' | 'share' | 'explore' | 'journeys';
+const OTHER = 'other';
 
 export default function HomeScreen() {
   const [language, setLanguage] = useState<Language>('en');
   const [view, setView] = useState<View>('home');
   const [question, setQuestion] = useState('');
-  const [poaType, setPoaType] = useState<'cases' | 'other'>('cases');
-  const [citizen, setCitizen] = useState(true);
-  const [guidance, setGuidance] = useState<GuidanceResult | null>(null);
+  const [selected, setSelected] = useState<string>(catalog[0].id);
+  const [answers, setAnswers] = useState<Answers>({});
+  const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [draft, setDraft] = useState<ShareDraft>(emptyDraft);
   const [shareStage, setShareStage] = useState<ShareStage>('write');
-  const [checked, setChecked] = useState<boolean[]>([false, false, false, false]);
-  const [journeySaved, setJourneySaved] = useState(false);
+  const [journey, setJourney] = useState<{ procedureId: string; checked: boolean[] } | null>(null);
   const firstRender = useRef(true);
   const t = copy[language];
   const dir = getDirection(language);
-  const journeyGuidance = getRemotePoaGuidance({ citizen: true, poaType: 'cases' });
   const numbers = new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en');
+  const saved = journey ? findProcedure(journey.procedureId) : null;
+  const checked = journey?.checked ?? [];
   const done = checked.filter(Boolean).length;
   const hereIndex = checked.findIndex(value => !value);
+  const selectedProcedure = findProcedure(selected);
+  const unmatched = question.trim() !== '' && matchProcedures(catalog, question, language).length === 0;
 
-  // Source dates are stored in English. In Arabic they are shown in Arabic month names and numerals.
+  // Source dates are stored as ISO days. They are shown in the reader's language and numerals.
   const formatDate = (value: string) => {
-    if (language !== 'ar') return value;
-    const parsed = new Date(`${value} 12:00 UTC`);
-    return Number.isNaN(parsed.getTime()) ? value : new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(parsed);
+    const parsed = new Date(`${value}T12:00:00Z`);
+    return Number.isNaN(parsed.getTime()) ? value : new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(parsed);
   };
 
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = dir; }, [language, dir]);
@@ -49,13 +53,26 @@ export default function HomeScreen() {
   }, [view]);
 
   function openView(next: View) {
+    if (next === 'help') {
+      const matches = matchProcedures(catalog, question, language);
+      setSelected(matches[0]?.id ?? (question.trim() ? OTHER : catalog[0].id));
+    }
     setView(next);
-    setGuidance(null);
+    setEvaluation(null);
+  }
+
+  function choose(id: string) {
+    setSelected(id);
+    setEvaluation(null);
   }
 
   function startWith(text: string) {
     setQuestion(text);
     document.getElementById('question')?.focus();
+  }
+
+  function saveJourney(procedureId: string, stepCount: number) {
+    setJourney(current => (current?.procedureId === procedureId ? current : { procedureId, checked: Array(stepCount).fill(false) }));
   }
 
   const nav: { id: View; icon: IconName; label: string; name: string }[] = [
@@ -66,17 +83,22 @@ export default function HomeScreen() {
     { id: 'journeys', icon: 'journeys', label: t.journeys, name: t.journeys },
   ];
 
-  const steps = guidance?.status === 'supported' ? (language === 'en' ? guidance.steps : t.poaSteps) : [];
-  const enSteps = journeyGuidance.status === 'supported' ? journeyGuidance.steps : [];
-  const stepText = (index: number) => (language === 'en' ? enSteps[index] : t.poaSteps[index]);
   const stateOf = (index: number): Stop['state'] => (checked[index] ? 'done' : index === hereIndex ? 'here' : 'todo');
   const dot = <span className="stop-dot" aria-hidden="true" />;
+  const sourceLine = (source: Source) => (
+    <p className="source-line" key={source.id}>
+      <span dir={language === 'ar' ? 'rtl' : 'ltr'}>{source.title[language]}</span>
+      <span>{t.checked} {formatDate(source.checkedAt)}</span>
+      <span>{t.published} {formatDate(source.publishedDate)}</span>
+      <a href={source.url} target="_blank" rel="noreferrer">{t.source}</a>
+    </p>
+  );
 
-  const roadStops: Stop[] = journeySaved
-    ? t.poaSteps.map((_, index) => ({
-        key: `home-${index}`,
+  const roadStops: Stop[] = saved
+    ? saved.steps.map((step, index) => ({
+        key: `home-${step.id}`,
         state: stateOf(index),
-        content: (<>{dot}<p className="stop-text">{checked[index] && <span className="sr-only">{t.completed}: </span>}{stepText(index)}</p></>),
+        content: (<>{dot}<p className="stop-text">{checked[index] && <span className="sr-only">{t.completed}: </span>}{step.text[language]}</p></>),
       }))
     : [
         { key: 'start', state: 'here', content: (<>{dot}<p className="stop-text"><strong>{t.roadHere}</strong> {t.roadStart}</p></>) },
@@ -87,43 +109,66 @@ export default function HomeScreen() {
     <section className="assistant" aria-label={t.assistant}>
       <div className="voice"><AiDot state="idle" /><b>{t.assistant}</b><span className="note-tag">{t.aiTag}</span></div>
       <p className="say">{t.selectType}</p>
-      <div className="options">
-        <label className={poaType === 'cases' ? 'option selected' : 'option'}><input type="radio" name="poa" checked={poaType === 'cases'} onChange={() => setPoaType('cases')} />{t.caseType}</label>
-        <label className={poaType === 'other' ? 'option selected' : 'option'}><input type="radio" name="poa" checked={poaType === 'other'} onChange={() => setPoaType('other')} />{t.otherType}</label>
+      {unmatched && <p className="on-dark-note">{t.noMatch}</p>}
+      <div className="options" role="radiogroup" aria-label={t.selectType}>
+        {catalog.map(procedure => (
+          <label key={procedure.id} className={selected === procedure.id ? 'option selected' : 'option'}>
+            <input type="radio" name="procedure" checked={selected === procedure.id} onChange={() => choose(procedure.id)} />{procedure.title[language]}
+          </label>
+        ))}
+        <label className={selected === OTHER ? 'option selected' : 'option'}>
+          <input type="radio" name="procedure" checked={selected === OTHER} onChange={() => choose(OTHER)} />{t.otherType}
+        </label>
       </div>
-      <label className="check-line"><input type="checkbox" checked={citizen} onChange={e => setCitizen(e.target.checked)} />{t.citizen}</label>
-      <button type="button" className="btn on-dark" onClick={() => setGuidance(getRemotePoaGuidance({ citizen, poaType }))}>{t.continue}<Icon name="arrow" mirror /></button>
+      {selectedProcedure?.questions.map(q => (
+        <label className="check-line" key={q.id}>
+          <input type="checkbox" checked={answers[q.id] === true} onChange={e => setAnswers(current => ({ ...current, [q.id]: e.target.checked }))} />{q.label[language]}
+        </label>
+      ))}
+      <button type="button" className="btn on-dark" onClick={() => setEvaluation(evaluate(selectedProcedure, answers))}>{t.continue}<Icon name="arrow" mirror /></button>
     </section>
   );
 
+  const sourcePanel = (result: Evaluation) => {
+    if (result.status === 'not-covered') {
+      return (
+        <section className="source" aria-labelledby="source-title">
+          <h3 id="source-title">{t.verifiable}</h3>
+          <p>{t.notCovered}</p>
+          <button type="button" className="btn ghost" onClick={() => openView('share')}>{t.share}<Icon name="arrow" mirror /></button>
+        </section>
+      );
+    }
+    const procedure = result.procedure;
+    return (
+      <section className="source" aria-labelledby="source-title">
+        <h3 id="source-title">{result.status === 'supported' ? t.official : t.verifiable}</h3>
+        {result.status === 'supported' && (
+          <>
+            <p className="proc">{procedure.title[language]}</p>
+            <ol>{result.steps.map(step => <li key={step.id}>{step.text[language]}</li>)}</ol>
+          </>
+        )}
+        {result.status === 'out-of-scope' && (
+          <>
+            <p>{procedure.sources[0].scope[language]}</p>
+            <p className="muted">{t.notConfirmed} {result.unmet.map(q => q.label[language]).join(', ')}</p>
+          </>
+        )}
+        {result.status === 'stale' && <p>{t.stale.replace('{date}', formatDate(result.staleSources[0].checkedAt))}</p>}
+        {result.sources.map(sourceLine)}
+        {result.status === 'supported' && <button type="button" className="btn" onClick={() => saveJourney(procedure.id, result.steps.length)}>{t.journeys} +</button>}
+        {result.status === 'supported' && journey?.procedureId === procedure.id && <p className="notice" role="status">{t.saved}</p>}
+        <p className="notice">{t.concept}</p>
+      </section>
+    );
+  };
+
   const helpStops: Stop[] = [
-    { key: 'ask', state: guidance ? 'done' : 'here', content: (<>{dot}{assistant}</>) },
-    ...(guidance
+    { key: 'ask', state: evaluation ? 'done' : 'here', content: (<>{dot}{assistant}</>) },
+    ...(evaluation
       ? [
-          {
-            key: 'source',
-            state: 'here' as const,
-            content: (
-              <>
-                {dot}
-                <section className="source" aria-labelledby="source-title">
-                  <h3 id="source-title">{guidance.status === 'supported' ? t.official : t.verifiable}</h3>
-                  {guidance.status === 'supported'
-                    ? <><p className="proc">{language === 'en' ? guidance.title : t.poaTitle}</p><ol>{steps.map(step => <li key={step}>{step}</li>)}</ol></>
-                    : <p>{language === 'en' ? guidance.message : t.limitation}</p>}
-                  <p className="source-line">
-                    <span dir={language === 'ar' ? 'rtl' : 'ltr'}>{language === 'en' ? guidance.source.title : t.poaSource}</span>
-                    <span>{t.checked} {formatDate(guidance.source.checkedAt)}</span>
-                    <span>{t.published} {formatDate(guidance.source.publishedDate)}</span>
-                    <a href={guidance.source.url} target="_blank" rel="noreferrer">{t.source}</a>
-                  </p>
-                  {guidance.status === 'supported' && <button type="button" className="btn" onClick={() => setJourneySaved(true)}>{t.journeys} +</button>}
-                  {journeySaved && <p className="notice" role="status">{t.saved}</p>}
-                  <p className="notice">{t.concept}</p>
-                </section>
-              </>
-            ),
-          },
+          { key: 'source', state: 'here' as const, content: (<>{dot}{sourcePanel(evaluation)}</>) },
           {
             key: 'people',
             state: 'todo' as const,
@@ -202,7 +247,7 @@ export default function HomeScreen() {
             <section className="road-section" aria-labelledby="road-title">
               <h2 id="road-title">{t.roadTitle}</h2>
               <Road stops={roadStops} label={t.roadTitle} />
-              {journeySaved && <button type="button" className="btn ghost" onClick={() => openView('journeys')}>{t.pickUp}<Icon name="arrow" mirror /></button>}
+              {saved && <button type="button" className="btn ghost" onClick={() => openView('journeys')}>{t.pickUp}<Icon name="arrow" mirror /></button>}
             </section>
 
             <aside className="people" aria-labelledby="home-people-title">
@@ -221,7 +266,7 @@ export default function HomeScreen() {
           <div className="view help" aria-live="polite">
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.resultTitle}</h2>
             {question && <p className="you"><span>{t.youAsked}</span>{question}</p>}
-            <Road stops={helpStops} label={t.resultTitle} animate={Boolean(guidance)} />
+            <Road stops={helpStops} label={t.resultTitle} animate={Boolean(evaluation)} />
           </div>
         )}
 
@@ -252,18 +297,18 @@ export default function HomeScreen() {
           <div className="view journeys">
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.checklist}</h2>
             <p className="notice">{t.savedHere}</p>
-            {journeySaved && journeyGuidance.status === 'supported' ? (
+            {saved ? (
               <>
                 <p className="progress">{numbers.format(done)} / {numbers.format(checked.length)}</p>
                 <Road
                   label={t.checklist}
-                  stops={enSteps.map((_, index) => ({
-                    key: `step-${index}`,
+                  stops={saved.steps.map((step, index) => ({
+                    key: `step-${step.id}`,
                     state: stateOf(index),
                     content: (
                       <label className="step">
-                        <input className="stop-dot" type="checkbox" checked={checked[index]} onChange={e => setChecked(current => current.map((value, i) => i === index ? e.target.checked : value))} />
-                        <span className="stop-text"><b>{numbers.format(index + 1)}</b> {stepText(index)}</span>
+                        <input className="stop-dot" type="checkbox" checked={checked[index] === true} onChange={e => setJourney(current => (current ? { ...current, checked: current.checked.map((value, i) => (i === index ? e.target.checked : value)) } : current))} />
+                        <span className="stop-text"><b>{numbers.format(index + 1)}</b> {step.text[language]}</span>
                       </label>
                     ),
                   }))}

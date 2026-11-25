@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import { catalog, findProcedure, remoteGeneralPoaCases as poa } from './catalog';
+import { evaluate, matchProcedures, validateCatalog } from './evaluate';
+import type { Procedure } from './types';
+
+const FRESH = new Date('2026-11-25T10:00:00Z');
+const citizen = { citizen: true };
+
+describe('evaluate', () => {
+  it('returns the documented steps for a citizen while the source is fresh', () => {
+    const result = evaluate(poa, citizen, FRESH);
+    expect(result.status).toBe('supported');
+    if (result.status === 'supported') {
+      expect(result.steps).toHaveLength(4);
+      expect(result.sources[0].url).toContain('mcit.gov.eg');
+      expect(result.sources[0].checkedAt).toBe('2026-11-22');
+    }
+  });
+
+  it('abstains when the user does not confirm a required question', () => {
+    const result = evaluate(poa, { citizen: false }, FRESH);
+    expect(result.status).toBe('out-of-scope');
+    if (result.status === 'out-of-scope') expect(result.unmet.map(q => q.id)).toEqual(['citizen']);
+    expect(evaluate(poa, {}, FRESH).status).toBe('out-of-scope');
+  });
+
+  it('withholds the steps once the source is past its review-by day, and not before', () => {
+    expect(evaluate(poa, citizen, new Date('2026-12-22T23:59:00Z')).status).toBe('supported');
+    const stale = evaluate(poa, citizen, new Date('2026-12-23T00:00:00Z'));
+    expect(stale.status).toBe('stale');
+    expect(stale).not.toHaveProperty('steps');
+    if (stale.status === 'stale') expect(stale.staleSources.map(s => s.id)).toEqual(['mcit-remote-poa-2026-11-07']);
+  });
+
+  it('says not-covered for anything outside the catalog', () => {
+    expect(evaluate(null, citizen, FRESH)).toEqual({ status: 'not-covered' });
+  });
+
+  it('does not let an unused stale source block steps that do not depend on it', () => {
+    const withExtra: Procedure = {
+      ...poa,
+      sources: [...poa.sources, { ...poa.sources[0], id: 'old-unused', reviewBy: '2026-01-01' }],
+    };
+    expect(evaluate(withExtra, citizen, FRESH).status).toBe('supported');
+  });
+});
+
+describe('matchProcedures', () => {
+  it('matches English and Arabic keywords', () => {
+    expect(matchProcedures(catalog, 'I need a Power of Attorney', 'en')).toEqual([poa]);
+    expect(matchProcedures(catalog, 'عايز أعمل توكيل', 'ar')).toEqual([poa]);
+  });
+
+  it('matches nothing for topics we have no source for', () => {
+    expect(matchProcedures(catalog, 'Get electricity and water in my name', 'en')).toEqual([]);
+    expect(matchProcedures(catalog, '   ', 'en')).toEqual([]);
+  });
+});
+
+describe('findProcedure', () => {
+  it('finds by id and returns null for unknown ids', () => {
+    expect(findProcedure(poa.id)).toBe(poa);
+    expect(findProcedure('nope')).toBeNull();
+  });
+});
+
+describe('validateCatalog', () => {
+  it('passes for the shipped catalog: every claim has a source, dates and an owner', () => {
+    expect(validateCatalog(catalog)).toEqual([]);
+  });
+
+  it('reports a step with an unknown source', () => {
+    const broken: Procedure = { ...poa, steps: [{ ...poa.steps[0], sourceId: 'missing' }] };
+    expect(validateCatalog([broken]).join('\n')).toMatch(/unknown source missing/);
+  });
+
+  it('reports bad dates, a missing owner and a review-by before the check date', () => {
+    const source = { ...poa.sources[0], checkedAt: '22 November 2026', owner: ' ', reviewBy: '2026-01-01' };
+    const broken: Procedure = { ...poa, sources: [source] };
+    const text = validateCatalog([broken]).join('\n');
+    expect(text).toMatch(/checkedAt is not an ISO date/);
+    expect(text).toMatch(/needs an owner/);
+  });
+
+  it('reports reviewBy before checkedAt when both are valid dates', () => {
+    const broken: Procedure = { ...poa, sources: [{ ...poa.sources[0], checkedAt: '2026-11-22', reviewBy: '2026-11-01' }] };
+    expect(validateCatalog([broken]).join('\n')).toMatch(/reviewBy is before checkedAt/);
+  });
+
+  it('reports duplicate ids, empty procedures and missing Arabic', () => {
+    const empty: Procedure = { ...poa, id: 'x', steps: [], sources: [], title: { en: 'X', ar: '' } };
+    const text = validateCatalog([poa, { ...poa }, empty]).join('\n');
+    expect(text).toMatch(/duplicate id/);
+    expect(text).toMatch(/has no steps/);
+    expect(text).toMatch(/has no sources/);
+    expect(text).toMatch(/title needs English and Arabic/);
+  });
+});

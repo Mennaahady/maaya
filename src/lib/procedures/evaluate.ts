@@ -1,0 +1,68 @@
+import type { Answers, Evaluation, Procedure } from './types';
+
+const isoDay = (date: Date) => date.toISOString().slice(0, 10);
+
+/**
+ * Decide what the user may be shown for a procedure. It fails closed: out of scope, stale sources
+ * and unknown procedures never produce steps. `now` is injectable so freshness is testable.
+ */
+export function evaluate(procedure: Procedure | null, answers: Answers, now: Date = new Date()): Evaluation {
+  if (!procedure) return { status: 'not-covered' };
+
+  const unmet = procedure.questions.filter(question => answers[question.id] !== true);
+  if (unmet.length > 0) return { status: 'out-of-scope', procedure, unmet, sources: procedure.sources };
+
+  const today = isoDay(now);
+  const used = new Set(procedure.steps.map(step => step.sourceId));
+  const staleSources = procedure.sources.filter(source => used.has(source.id) && source.reviewBy < today);
+  if (staleSources.length > 0) return { status: 'stale', procedure, staleSources, sources: procedure.sources };
+
+  return { status: 'supported', procedure, steps: procedure.steps, sources: procedure.sources };
+}
+
+/** Procedures whose keywords appear in the text the user typed. Matching is intentionally simple. */
+export function matchProcedures(catalog: Procedure[], text: string, language: 'en' | 'ar'): Procedure[] {
+  const haystack = language === 'en' ? text.toLowerCase() : text;
+  if (!haystack.trim()) return [];
+  return catalog.filter(procedure => procedure.keywords[language].some(keyword => haystack.includes(language === 'en' ? keyword.toLowerCase() : keyword)));
+}
+
+const ISO_DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+
+/** Problems that make a catalog unsafe to ship. An empty list means every claim has a source, dates and an owner. */
+export function validateCatalog(catalog: Procedure[]): string[] {
+  const problems: string[] = [];
+  const procedureIds = new Set<string>();
+
+  for (const procedure of catalog) {
+    const where = `procedure ${procedure.id}`;
+    if (procedureIds.has(procedure.id)) problems.push(`${where}: duplicate id`);
+    procedureIds.add(procedure.id);
+    if (!procedure.title.en || !procedure.title.ar) problems.push(`${where}: title needs English and Arabic`);
+    if (procedure.steps.length === 0) problems.push(`${where}: has no steps`);
+    if (procedure.sources.length === 0) problems.push(`${where}: has no sources`);
+
+    const sourceIds = new Set<string>();
+    for (const source of procedure.sources) {
+      const label = `${where}, source ${source.id}`;
+      if (sourceIds.has(source.id)) problems.push(`${label}: duplicate id`);
+      sourceIds.add(source.id);
+      for (const field of ['publishedDate', 'checkedAt', 'reviewBy'] as const) {
+        if (!ISO_DAY.test(source[field])) problems.push(`${label}: ${field} is not an ISO date`);
+      }
+      if (ISO_DAY.test(source.checkedAt) && ISO_DAY.test(source.reviewBy) && source.reviewBy < source.checkedAt) problems.push(`${label}: reviewBy is before checkedAt`);
+      if (!source.owner.trim()) problems.push(`${label}: needs an owner`);
+      if (!source.url.startsWith('https://')) problems.push(`${label}: url must be https`);
+      if (!source.scope.en || !source.scope.ar) problems.push(`${label}: scope needs English and Arabic`);
+    }
+
+    const stepIds = new Set<string>();
+    for (const step of procedure.steps) {
+      if (stepIds.has(step.id)) problems.push(`${where}, step ${step.id}: duplicate id`);
+      stepIds.add(step.id);
+      if (!sourceIds.has(step.sourceId)) problems.push(`${where}, step ${step.id}: unknown source ${step.sourceId}`);
+      if (!step.text.en || !step.text.ar) problems.push(`${where}, step ${step.id}: needs English and Arabic text`);
+    }
+  }
+  return problems;
+}
