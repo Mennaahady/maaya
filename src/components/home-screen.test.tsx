@@ -7,7 +7,7 @@ describe('Mashya core experience', () => {
   it('introduces the product and offers the four core actions', () => {
     render(<HomeScreen />);
     expect(screen.getByRole('heading', { name: /what do you need to get done today/i })).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: /mobile/i })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: /main navigation/i })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /get help/i }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: /share my experience/i }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: /explore experiences/i }).length).toBeGreaterThan(0);

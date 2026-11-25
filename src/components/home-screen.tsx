@@ -1,130 +1,299 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { getDirection, type Language } from '@/lib/i18n/direction';
 import { getRemotePoaGuidance, type GuidanceResult } from '@/lib/guidance/remote-poa';
+import { copy } from './home-copy';
+import { AiDot } from './ahwa/ai-dot';
+import { Icon, type IconName } from './ahwa/icons';
+import { Road, type Stop } from './ahwa/road';
+import { Sunrise } from './ahwa/sunrise';
 
-type Copy = {
-  tagline: string; title: string; intro: string; ask: string; placeholder: string; privacy: string; go: string;
-  get: string; share: string; explore: string; journeys: string; categories: string; procedures: string; legal: string;
-  home: string; people: string; today: string; action: string; caseType: string; otherType: string; citizen: string; continue: string;
-  limitation: string; official: string; source: string; completed: string; checklist: string; savedHere: string;
-  shareTitle: string; sharePrompt: string; review: string; pending: string; learnTitle: string; empty: string;
-  partner: string; partnerEmpty: string; sponsored: string; footer: string; fromSources: string; whatPeopleSay: string; demo: string; selectType: string; privacyLabel: string;
-  resultTitle: string; concept: string; saved: string; journeyEmpty: string;
-};
-
-const copy: Record<Language, Copy> = {
-  en: {
-    tagline: 'A little less figuring it out alone.', title: 'What do you need to get done today?',
-    intro: 'Real-life know-how from people who’ve been there. Find a next step, share what happened, and make the everyday stuff easier.',
-    ask: 'Start with what’s on your mind', placeholder: 'Tell us what you’re trying to do…', privacy: 'Leave out ID numbers and private details.', go: 'Find my next step',
-    get: 'Get help', share: 'Share my experience', explore: 'Explore experiences', journeys: 'My journeys', categories: 'A few places to start', procedures: 'Everyday procedures', legal: 'Legal & paperwork',
-    home: 'Home', people: 'From people, for people', today: 'A clearer next step', action: 'Choose your path', caseType: 'General power of attorney for cases', otherType: 'Something else', citizen: 'I’m an Egyptian citizen', continue: 'Show me what’s known',
-    limitation: 'We don’t have enough verified information for this situation yet. We’ll say what is known and link you to a safe place to check.', official: 'FROM THE SOURCES', source: 'Open source', fromSources: 'FROM THE SOURCES', whatPeopleSay: 'WHAT PEOPLE SAY', completed: 'Done', checklist: 'Your small checklist', savedHere: 'Prototype only: progress stays in this page and is not saved to an account.',
-    shareTitle: 'What happened when you tried it?', sharePrompt: 'Your experience can help someone take their next step.', review: 'Review my story', pending: 'Prototype only: this draft is not sent or published. A real community would review it before anyone could see it.',
-    learnTitle: 'Real people. Real context.', empty: 'No community stories here yet. We won’t fill this with made-up experiences.', partner: 'Good local finds', partnerEmpty: 'We’re still meeting local businesses. No partner offers are live yet.', sponsored: 'Paid partner', footer: 'Made for getting through the everyday, together.', demo: 'A first look at Mashya', selectType: 'What kind of paperwork?', privacyLabel: 'Your details stay in this browser demo.', resultTitle: 'Your next steps', concept: 'Concept preview • Nothing submitted or stored', saved: 'Added to My Journeys in this browser demo.', journeyEmpty: 'No journeys yet. Start with a source-backed Get Help flow and add its steps to your list.',
-  },
-  ar: {
-    tagline: 'مش لازم تفهم كل حاجة لوحدك.', title: 'محتاج تخلّص إيه النهارده؟',
-    intro: 'خبرة حقيقية من ناس عدّت بنفس المواقف. اعرف خطوتك الجاية، شارك اللي حصل، وخلي تفاصيل الحياة اليومية أسهل.',
-    ask: 'ابدأ من اللي في بالك', placeholder: 'احكيلنا بتحاول تعمل إيه…', privacy: 'من غير أرقام هوية أو تفاصيل خاصة.', go: 'اعرف خطوتك الجاية',
-    get: 'محتاج مساعدة', share: 'احكيلنا حصل معاك إيه', explore: 'شوف تجارب الناس', journeys: 'مشاويري', categories: 'نبدأ منين؟', procedures: 'إجراءات يومية', legal: 'ورق وحاجات قانونية',
-    home: 'الرئيسية', people: 'من الناس للناس', today: 'خطوة أوضح', action: 'اختار طريقك', caseType: 'توكيل عام رسمي في القضايا', otherType: 'نوع تاني', citizen: 'أنا مواطن/ة مصري/ة', continue: 'ورّيني المتاح',
-    limitation: 'لسه ماعندناش معلومات موثوقة كفاية للحالة دي. هنوضح المتاح ونوصلك لمكان آمن للتأكد.', official: 'من المصادر', source: 'افتح المصدر', fromSources: 'من المصادر', whatPeopleSay: 'اللي الناس بتقوله', completed: 'تم', checklist: 'قائمة خطواتك', savedHere: 'نسخة تجريبية: التقدم موجود في الصفحة دي ومش محفوظ في حساب.',
-    shareTitle: 'حصل إيه لما جرّبت؟', sharePrompt: 'تجربتك ممكن تساعد حد يعرف خطوته الجاية.', review: 'راجع حكايتي', pending: 'نسخة تجريبية: الحكاية مش بتتبعت أو بتتنشر. المجتمع الحقيقي بيراجعها قبل ما حد يشوفها.',
-    learnTitle: 'ناس حقيقية. تفاصيل تفرق.', empty: 'لسه مافيش حكايات من المجتمع هنا. مش هنخترع تجارب.', partner: 'أماكن حلوة قريبة', partnerEmpty: 'لسه بنتعرف على المحلات والأماكن المحلية. مافيش عروض شغالة دلوقتي.', sponsored: 'شريك مدفوع', footer: 'الحياة أسهل لما نعدّيها سوا.', demo: 'تجربة أولية لماشية', selectType: 'نوع الورق إيه؟', privacyLabel: 'تفاصيلك بتفضل في النسخة التجريبية دي.', resultTitle: 'خطواتك الجاية', concept: 'عرض تجريبي • ما اتبعتش أو اتحفظت بيانات', saved: 'اتضافت لمشاويري في النسخة التجريبية دي.', journeyEmpty: 'لسه مافيش مشاوير. ابدأ بمعلومة موثوقة واضيف خطواتها لقائمتك.',
-  },
-};
+type View = 'home' | 'help' | 'share' | 'explore' | 'journeys';
 
 export default function HomeScreen() {
   const [language, setLanguage] = useState<Language>('en');
+  const [view, setView] = useState<View>('home');
   const [question, setQuestion] = useState('');
-  const [panel, setPanel] = useState<'help' | 'share' | 'learn' | 'journeys' | null>(null);
   const [poaType, setPoaType] = useState<'cases' | 'other'>('cases');
   const [citizen, setCitizen] = useState(true);
   const [guidance, setGuidance] = useState<GuidanceResult | null>(null);
+  const [story, setStory] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [checked, setChecked] = useState<boolean[]>([false, false, false, false]);
   const [journeySaved, setJourneySaved] = useState(false);
+  const firstRender = useRef(true);
   const t = copy[language];
   const dir = getDirection(language);
   const journeyGuidance = getRemotePoaGuidance({ citizen: true, poaType: 'cases' });
+  const numbers = new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en');
+  const done = checked.filter(Boolean).length;
+  const hereIndex = checked.findIndex(value => !value);
+
+  // Source dates are stored in English. In Arabic they are shown in Arabic month names and numerals.
+  const formatDate = (value: string) => {
+    if (language !== 'ar') return value;
+    const parsed = new Date(`${value} 12:00 UTC`);
+    return Number.isNaN(parsed.getTime()) ? value : new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(parsed);
+  };
 
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = dir; }, [language, dir]);
 
-  function openPanel(next: 'help' | 'share' | 'learn' | 'journeys') {
-    setPanel(next);
+  // Move focus to the new view's heading so keyboard and screen-reader users land on it.
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    document.getElementById('view-title')?.focus();
+  }, [view]);
+
+  function openView(next: View) {
+    setView(next);
     setGuidance(null);
     setSubmitted(false);
-    window.setTimeout(() => document.getElementById('workspace')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 0);
   }
 
+  function startWith(text: string) {
+    setQuestion(text);
+    document.getElementById('question')?.focus();
+  }
+
+  const nav: { id: View; icon: IconName; label: string; name: string }[] = [
+    { id: 'home', icon: 'home', label: t.home, name: t.home },
+    { id: 'explore', icon: 'explore', label: t.navExplore, name: t.explore },
+    { id: 'help', icon: 'help', label: t.assistant, name: `${t.assistant} — ${t.get}` },
+    { id: 'share', icon: 'plus', label: t.navShare, name: t.share },
+    { id: 'journeys', icon: 'journeys', label: t.journeys, name: t.journeys },
+  ];
+
+  const steps = guidance?.status === 'supported' ? (language === 'en' ? guidance.steps : t.poaSteps) : [];
+  const enSteps = journeyGuidance.status === 'supported' ? journeyGuidance.steps : [];
+  const stepText = (index: number) => (language === 'en' ? enSteps[index] : t.poaSteps[index]);
+  const stateOf = (index: number): Stop['state'] => (checked[index] ? 'done' : index === hereIndex ? 'here' : 'todo');
+  const dot = <span className="stop-dot" aria-hidden="true" />;
+
+  const roadStops: Stop[] = journeySaved
+    ? t.poaSteps.map((_, index) => ({
+        key: `home-${index}`,
+        state: stateOf(index),
+        content: (<>{dot}<p className="stop-text">{checked[index] && <span className="sr-only">{t.completed}: </span>}{stepText(index)}</p></>),
+      }))
+    : [
+        { key: 'start', state: 'here', content: (<>{dot}<p className="stop-text"><strong>{t.roadHere}</strong> {t.roadStart}</p></>) },
+        { key: 'next', state: 'todo', content: (<>{dot}<p className="stop-text muted">{t.roadEmpty}</p></>) },
+      ];
+
+  const assistant = (
+    <section className="assistant" aria-label={t.assistant}>
+      <div className="voice"><AiDot state="idle" /><b>{t.assistant}</b><span className="note-tag">{t.aiTag}</span></div>
+      <p className="say">{t.selectType}</p>
+      <div className="options">
+        <label className={poaType === 'cases' ? 'option selected' : 'option'}><input type="radio" name="poa" checked={poaType === 'cases'} onChange={() => setPoaType('cases')} />{t.caseType}</label>
+        <label className={poaType === 'other' ? 'option selected' : 'option'}><input type="radio" name="poa" checked={poaType === 'other'} onChange={() => setPoaType('other')} />{t.otherType}</label>
+      </div>
+      <label className="check-line"><input type="checkbox" checked={citizen} onChange={e => setCitizen(e.target.checked)} />{t.citizen}</label>
+      <button type="button" className="btn on-dark" onClick={() => setGuidance(getRemotePoaGuidance({ citizen, poaType }))}>{t.continue}<Icon name="arrow" mirror /></button>
+    </section>
+  );
+
+  const helpStops: Stop[] = [
+    { key: 'ask', state: guidance ? 'done' : 'here', content: (<>{dot}{assistant}</>) },
+    ...(guidance
+      ? [
+          {
+            key: 'source',
+            state: 'here' as const,
+            content: (
+              <>
+                {dot}
+                <section className="source" aria-labelledby="source-title">
+                  <h3 id="source-title">{guidance.status === 'supported' ? t.official : t.verifiable}</h3>
+                  {guidance.status === 'supported'
+                    ? <><p className="proc">{language === 'en' ? guidance.title : t.poaTitle}</p><ol>{steps.map(step => <li key={step}>{step}</li>)}</ol></>
+                    : <p>{language === 'en' ? guidance.message : t.limitation}</p>}
+                  <p className="source-line">
+                    <span dir={language === 'ar' ? 'rtl' : 'ltr'}>{language === 'en' ? guidance.source.title : t.poaSource}</span>
+                    <span>{t.checked} {formatDate(guidance.source.checkedAt)}</span>
+                    <span>{t.published} {formatDate(guidance.source.publishedDate)}</span>
+                    <a href={guidance.source.url} target="_blank" rel="noreferrer">{t.source}</a>
+                  </p>
+                  {guidance.status === 'supported' && <button type="button" className="btn" onClick={() => setJourneySaved(true)}>{t.journeys} +</button>}
+                  {journeySaved && <p className="notice" role="status">{t.saved}</p>}
+                  <p className="notice">{t.concept}</p>
+                </section>
+              </>
+            ),
+          },
+          {
+            key: 'people',
+            state: 'todo' as const,
+            content: (
+              <>
+                {dot}
+                <section className="people" aria-labelledby="people-title">
+                  <h3 id="people-title">{t.whatPeopleSay}</h3>
+                  <p className="gap">{t.empty}</p>
+                </section>
+              </>
+            ),
+          },
+        ]
+      : [{ key: 'next', state: 'todo' as const, content: (<>{dot}<p className="stop-text muted">{t.helpNext}</p></>) }]),
+  ];
+
   return (
-    <main className="page-shell" lang={language} dir={dir}>
-      <header className="topbar">
-        <a className="brand" href="#top" aria-label="Mashya — home"><Image className="brand-logo" src="/mashya-lockup.webp" alt="Mashya ماشية" width={190} height={64} priority /></a>
-        <nav className="desktop-nav" aria-label={t.action}>
-          <button onClick={() => openPanel('help')}>{t.get}</button><button onClick={() => openPanel('learn')}>{t.explore}</button><button onClick={() => openPanel('journeys')}>{t.journeys}</button>
+    <main className="app" lang={language} dir={dir}>
+      <div className="chrome">
+        <header className="topbar">
+          <a className="brand" href="#content" onClick={e => { e.preventDefault(); openView('home'); }} aria-label={t.mainAction}>
+            <Image className="brand-logo" src="/mashya-lockup.webp" alt="Mashya ماشية" width={190} height={64} priority />
+          </a>
+          <label className="language-picker">
+            <span className="sr-only">{t.language}</span>
+            <select aria-label={t.language} value={language} onChange={e => setLanguage(e.target.value as Language)}>
+              <option value="en">EN</option><option value="ar">عربي</option>
+            </select>
+          </label>
+        </header>
+        <nav className="tabbar" aria-label={t.navLabel}>
+          {nav.map(item => (
+            <button key={item.id} type="button" className={item.id === 'help' ? 'tab is-agent' : 'tab'} aria-label={item.name} aria-current={view === item.id ? 'page' : undefined} onClick={() => openView(item.id)}>
+              <span className="tab-icon">
+                {item.id === 'help'
+                  ? <Image className="agent-mark" src="/mashya-mark.webp" alt="" width={225} height={175} />
+                  : <Icon name={item.icon} />}
+              </span>
+              <span className="tab-label" aria-hidden="true">{item.label}</span>
+            </button>
+          ))}
         </nav>
-        <label className="language-picker"><span className="sr-only">{language === 'en' ? 'Language' : 'اللغة'}</span><select aria-label={language === 'en' ? 'Language' : 'اللغة'} value={language} onChange={e => setLanguage(e.target.value as Language)}><option value="en">EN</option><option value="ar">عربي</option></select></label>
-      </header>
+      </div>
 
-      <section id="top" className="hero">
-        <div className="hero-copy">
-          <p className="eyebrow"><span className="eyebrow-dot" />{t.demo}</p>
-          <h1>{t.title}</h1>
-          <p className="hero-description">{t.intro}</p>
-          <form className="question-card" onSubmit={e => { e.preventDefault(); openPanel('help'); }}>
-            <label htmlFor="question">{t.ask}</label>
-            <textarea id="question" rows={2} maxLength={500} value={question} onChange={e => setQuestion(e.target.value)} placeholder={t.placeholder} />
-            <div className="question-footer"><span className="privacy-note">{t.privacy}</span><button type="submit">{t.go}</button></div>
-          </form>
-          <div className="hero-sticker" aria-hidden="true"><span>حبة حبة</span></div>
-        </div>
-        <aside className="hero-art" aria-label={t.people}>
-          <div className="sun-disc" /><div className="art-copy"><span>ماشية</span><strong>{t.people}</strong><small>CAIRO • EVERYDAY • TOGETHER</small></div>
-          <div className="road-line" />
-        </aside>
-      </section>
+      <div className="stage" id="content">
+        {view === 'home' && (
+          <div className="view home" aria-live="polite">
+            <section className="hero">
+              <div className="hero-copy">
+                <Sunrise />
+                <h1 id="view-title" tabIndex={-1}>{t.title}</h1>
+                <p className="lede">{t.intro}</p>
+              </div>
+              <form className="ask" onSubmit={e => { e.preventDefault(); openView('help'); }}>
+                <div className="voice"><AiDot /><b>{t.assistant}</b><span className="note-tag">{t.aiTag}</span></div>
+                <label htmlFor="question">{t.ask}</label>
+                <textarea id="question" rows={2} maxLength={500} value={question} onChange={e => setQuestion(e.target.value)} placeholder={t.placeholder} />
+                <div className="ask-foot">
+                  <span className="privacy">{t.privacy}</span>
+                  <button className="btn" type="submit">{t.go}<Icon name="arrow" mirror /></button>
+                </div>
+              </form>
+              <div className="tiles" aria-hidden="true" />
+            </section>
 
-      <section className="action-section" aria-labelledby="actions-heading">
-        <div className="section-heading"><p className="eyebrow">{t.action}</p><h2 id="actions-heading">{t.categories}</h2></div>
-        <div className="action-grid">
-          <button className="action-card action-purple" onClick={() => openPanel('help')}><span className="card-index">01</span><span className="action-icon">↗</span><strong>{t.get}</strong><small>{t.today}</small></button>
-          <button className="action-card action-orange" onClick={() => openPanel('share')}><span className="card-index">02</span><span className="action-icon">✳</span><strong>{t.share}</strong><small>{t.sharePrompt}</small></button>
-          <button className="action-card action-cream" onClick={() => openPanel('learn')}><span className="card-index">03</span><span className="action-icon">☺</span><strong>{t.explore}</strong><small>{t.learnTitle}</small></button>
-          <button className="action-card action-rose" onClick={() => openPanel('journeys')}><span className="card-index">04</span><span className="action-icon">✓</span><strong>{t.journeys}</strong><small>{t.checklist}</small></button>
-        </div>
-      </section>
+            <section className="starts" aria-labelledby="starts-title">
+              <h2 id="starts-title">{t.startsTitle}</h2>
+              <ul>
+                {t.starts.map(text => (
+                  <li key={text}><button type="button" className="start-row" onClick={() => startWith(text)}><span>{text}</span><Icon name="arrow" mirror /></button></li>
+                ))}
+              </ul>
+            </section>
 
-      <section className="category-strip"><span>{t.categories}</span><b>{t.procedures}</b><b>{t.legal}</b><b>🏠 {language === 'en' ? 'Home & housing' : 'البيت والسكن'}</b><b>✦ {language === 'en' ? 'Everyday life' : 'الحياة اليومية'}</b></section>
+            <section className="road-section" aria-labelledby="road-title">
+              <h2 id="road-title">{t.roadTitle}</h2>
+              <Road stops={roadStops} label={t.roadTitle} />
+              {journeySaved && <button type="button" className="btn ghost" onClick={() => openView('journeys')}>{t.pickUp}<Icon name="arrow" mirror /></button>}
+            </section>
 
-      <section id="workspace" className="workspace" aria-live="polite">
-        {panel === 'help' && <div className="workspace-card help-panel"><p className="eyebrow">{t.get} · 01</p><h2>{t.resultTitle}</h2><p className="panel-intro">{t.selectType}</p>
-          <div className="choice-row"><label className={poaType === 'cases' ? 'choice selected' : 'choice'}><input type="radio" name="poa" checked={poaType === 'cases'} onChange={() => setPoaType('cases')} />{t.caseType}</label><label className={poaType === 'other' ? 'choice selected' : 'choice'}><input type="radio" name="poa" checked={poaType === 'other'} onChange={() => setPoaType('other')} />{t.otherType}</label></div>
-          <label className="check-line"><input type="checkbox" checked={citizen} onChange={e => setCitizen(e.target.checked)} />{t.citizen}</label>
-          <button className="primary-button" onClick={() => setGuidance(getRemotePoaGuidance({ citizen, poaType }))}>{t.continue}</button>
-          {guidance && <section className="guidance-result source-block" aria-label={t.fromSources}><p className="result-label">{guidance.status === 'supported' ? t.official : (language === 'en' ? 'What we can verify' : 'المتاح للتأكد')}</p>{guidance.status === 'supported' ? <><h3>{language === 'en' ? guidance.title : 'توكيل عام رسمي عن القضايا عن بُعد'}</h3><ol>{(language === 'en' ? guidance.steps : ['سجّل الدخول على منصة مصر الرقمية واختار خدمة التوكيل العام الرسمي في القضايا عن بُعد.', 'اكتب بيانات المعاملة وادفع الرسوم الظاهرة على الخدمة الرسمية.', 'استخدم تطبيق الهوية الرقمية للتحقق من الأهلية والنية، ثم التوقيع الإلكتروني.', 'اتبع تعليمات الخدمة الرسمية لاستلام التوكيل.']).map(step => <li key={step}>{step}</li>)}</ol></> : <p>{language === 'en' ? guidance.message : t.limitation}</p>}<p className="source-line">{guidance.source.title} · {language === 'en' ? 'Checked' : 'تاريخ المراجعة'} {guidance.source.checkedAt} · {language === 'en' ? 'Published' : 'تاريخ النشر'} {guidance.source.publishedDate} <a href={guidance.source.url} target="_blank" rel="noreferrer">{t.source} ↗</a></p>{guidance.status === 'supported' && <button className="primary-button" onClick={() => setJourneySaved(true)}>{t.journeys} +</button>}{journeySaved && <p className="prototype-note" role="status">{t.saved}</p>}<p className="prototype-note">{t.concept}</p></section>}
-        </div>}
-        {panel === 'share' && <div className="workspace-card share-panel"><p className="eyebrow">{t.share} · 02</p><h2>{t.shareTitle}</h2><p className="panel-intro">{t.sharePrompt}</p>{!submitted ? <form onSubmit={e => { e.preventDefault(); setSubmitted(true); }}><label htmlFor="story">{t.shareTitle}</label><textarea id="story" rows={5} placeholder={t.placeholder} /><label className="check-line"><input type="checkbox" required />{language === 'en' ? 'I reviewed this draft and want to submit it for moderation.' : 'راجعت الحكاية وعايز/ة أبعتها للمراجعة.'}</label><button className="primary-button" type="submit">{t.review}</button></form> : <p className="inline-notice" role="status">{t.pending}</p>}</div>}
-        {panel === 'learn' && <div className="workspace-card"><p className="eyebrow">{t.explore} · 03</p><h2>{t.learnTitle}</h2><section className="empty-state community-block" aria-label={t.whatPeopleSay}><p className="community-label">{t.whatPeopleSay}</p><span aria-hidden="true">☺</span><p>{t.empty}</p></section></div>}
-        {panel === 'journeys' && <div className="workspace-card"><p className="eyebrow">{t.journeys} · 04</p><h2>{t.checklist}</h2><p className="prototype-note">{t.savedHere}</p>{journeySaved ? <div className="journey-list">{journeyGuidance.status === 'supported' && journeyGuidance.steps.map((item, index) => <label className="journey-step" key={item}><input type="checkbox" checked={checked[index]} onChange={e => setChecked(current => current.map((value, i) => i === index ? e.target.checked : value))} /><span className="step-count">0{index + 1}</span><span>{language === 'en' ? item : ['سجّل الدخول على منصة مصر الرقمية واختار خدمة التوكيل العام الرسمي في القضايا عن بُعد.','اكتب بيانات المعاملة وادفع الرسوم الظاهرة على الخدمة الرسمية.','استخدم تطبيق الهوية الرقمية للتحقق من الأهلية والنية، ثم التوقيع الإلكتروني.','اتبع تعليمات الخدمة الرسمية لاستلام التوكيل.'][index]}</span><small>{t.completed}</small></label>)}</div> : <div className="empty-state"><p>{t.journeyEmpty}</p><button className="primary-button" onClick={() => openPanel('help')}>{t.get}</button></div>}</div>}
-        {!panel && <div className="workspace-hint"><span>✳</span><p>{t.action}</p></div>}
-      </section>
+            <aside className="people" aria-labelledby="home-people-title">
+              <h2 id="home-people-title">{t.whatPeopleSay}</h2>
+              <p className="gap">{t.empty}</p>
+            </aside>
 
-      <section className="partner-section"><div><p className="eyebrow">{t.sponsored}</p><h2>{t.partner}</h2><p>{t.partnerEmpty}</p></div><span className="partner-mark" aria-hidden="true">✦</span></section>
-      <nav className="mobile-nav" aria-label={language === 'en' ? 'Mobile navigation' : 'قائمة الموبايل'}>
-        <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><span aria-hidden="true">⌂</span>{t.home}</button>
-        <button onClick={() => openPanel('help')}><span aria-hidden="true">?</span>{t.get}</button>
-        <button className="nav-share" onClick={() => openPanel('share')}><span aria-hidden="true">+</span>{t.share}</button>
-        <button onClick={() => openPanel('learn')}><span aria-hidden="true">☺</span>{t.explore}</button>
-        <button onClick={() => openPanel('journeys')}><span aria-hidden="true">✓</span>{t.journeys}</button>
-      </nav>
-      <footer className="site-footer"><span>{t.footer}</span><span>{t.privacyLabel}</span></footer>
+            <aside className="partner" aria-labelledby="partner-title">
+              <div className="partner-head"><h2 id="partner-title">{t.partner}</h2><span className="paid-flag">{t.sponsored}</span></div>
+              <p>{t.partnerEmpty}</p>
+            </aside>
+          </div>
+        )}
+
+        {view === 'help' && (
+          <div className="view help" aria-live="polite">
+            <h2 id="view-title" tabIndex={-1} className="view-title">{t.resultTitle}</h2>
+            {question && <p className="you"><span>{t.youAsked}</span>{question}</p>}
+            <Road stops={helpStops} label={t.resultTitle} animate={Boolean(guidance)} />
+          </div>
+        )}
+
+        {view === 'share' && (
+          <div className="view share">
+            <h2 id="view-title" tabIndex={-1} className="view-title">{t.shareTitle}</h2>
+            <p className="lede dark">{t.sharePrompt}</p>
+            {!submitted ? (
+              <form className="write" onSubmit={e => { e.preventDefault(); setSubmitted(true); }}>
+                <label className="sr-only" htmlFor="story">{t.shareTitle}</label>
+                <textarea id="story" rows={6} value={story} onChange={e => setStory(e.target.value)} placeholder={t.placeholder} />
+                <label className="check-line"><input type="checkbox" required />{t.consent}</label>
+                <button className="btn" type="submit">{t.review}<Icon name="arrow" mirror /></button>
+              </form>
+            ) : (
+              <section className="people draft" aria-labelledby="draft-title">
+                <h3 id="draft-title">{t.draftTitle}</h3>
+                {story && <p className="quote">{story}</p>}
+                <p className="notice" role="status">{t.pending}</p>
+                <button type="button" className="btn ghost" onClick={() => setSubmitted(false)}>{t.edit}</button>
+              </section>
+            )}
+          </div>
+        )}
+
+        {view === 'explore' && (
+          <div className="view explore">
+            <h2 id="view-title" tabIndex={-1} className="view-title">{t.learnTitle}</h2>
+            <section className="people community-block" aria-labelledby="explore-people-title">
+              <h3 id="explore-people-title">{t.whatPeopleSay}</h3>
+              <p className="gap">{t.empty}</p>
+            </section>
+            <div className="how">
+              <h3>{t.howTitle}</h3>
+              <p>{t.howBody}</p>
+              <div className="how-demo" aria-hidden="true"><span>{t.reactSame}</span><span>{t.reactDiff}</span></div>
+            </div>
+          </div>
+        )}
+
+        {view === 'journeys' && (
+          <div className="view journeys">
+            <h2 id="view-title" tabIndex={-1} className="view-title">{t.checklist}</h2>
+            <p className="notice">{t.savedHere}</p>
+            {journeySaved && journeyGuidance.status === 'supported' ? (
+              <>
+                <p className="progress">{numbers.format(done)} / {numbers.format(checked.length)}</p>
+                <Road
+                  label={t.checklist}
+                  stops={enSteps.map((_, index) => ({
+                    key: `step-${index}`,
+                    state: stateOf(index),
+                    content: (
+                      <label className="step">
+                        <input className="stop-dot" type="checkbox" checked={checked[index]} onChange={e => setChecked(current => current.map((value, i) => i === index ? e.target.checked : value))} />
+                        <span className="stop-text"><b>{numbers.format(index + 1)}</b> {stepText(index)}</span>
+                      </label>
+                    ),
+                  }))}
+                />
+              </>
+            ) : (
+              <div className="empty">
+                <Road label={t.roadTitle} stops={roadStops} />
+                <p className="muted">{t.journeyEmpty}</p>
+                <button type="button" className="btn" onClick={() => openView('help')}>{t.get}<Icon name="arrow" mirror /></button>
+              </div>
+            )}
+          </div>
+        )}
+
+        <footer className="site-footer"><span>{t.footer}</span><span>{t.privacyLabel}</span></footer>
+      </div>
     </main>
   );
 }
-
-

@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-24T07:48:30.574Z",
+  "title": "Design System: Mashya",
+  "extensions": {
+    "colorMeta": {
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "#FEF9EF",
+        "tonalRamp": [
+          "#403E3C",
+          "#76746F",
+          "#ACA9A2",
+          "#E3DED5",
+          "#FEFAF1",
+          "#FEFBF5",
+          "#FFFDF9",
+          "#FFFEFD"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink Aubergine",
+        "canonical": "#371144",
+        "tonalRamp": [
+          "#0E0411",
+          "#1A0820",
+          "#250C2E",
+          "#310F3D",
+          "#51305C",
+          "#846D8C",
+          "#B8AABC",
+          "#EBE7EC"
+        ]
+      },
+      "plum": {
+        "role": "primary",
+        "displayName": "Plum",
+        "canonical": "#782679",
+        "tonalRamp": [
+          "#1E0A1E",
+          "#381238",
+          "#511A52",
+          "#6B226C",
+          "#89428A",
+          "#AC7AAD",
+          "#CFB2CF",
+          "#F2E9F2"
+        ]
+      },
+      "coral": {
+        "role": "tertiary",
+        "displayName": "Coral",
+        "canonical": "#F36C51",
+        "tonalRamp": [
+          "#3D1B14",
+          "#713226",
+          "#A54937",
+          "#D96048",
+          "#F57F67",
+          "#F8A594",
+          "#FBCBC1",
+          "#FEF0EE"
+        ]
+      },
+      "orange": {
+        "role": "tertiary",
+        "displayName": "Orange",
+        "canonical": "#FD9C5F",
+        "tonalRamp": [
+          "#3F2718",
+          "#75482C",
+          "#AC6A40",
+          "#E28B55",
+          "#FDA974",
+          "#FEC29D",
+          "#FEDCC6",
+          "#FFF5EF"
+        ]
+      },
+      "sun": {
+        "role": "secondary",
+        "displayName": "Sun Yellow",
+        "canonical": "#FDC763",
+        "tonalRamp": [
+          "#3F3219",
+          "#755C2E",
+          "#AC8743",
+          "#E2B258",
+          "#FDCE77",
+          "#FEDD9F",
+          "#FEEBC7",
+          "#FFF9EF"
+        ]
+      },
+      "coral-deep": {
+        "role": "secondary",
+        "displayName": "Deep Coral",
+        "canonical": "#B94029",
+        "tonalRamp": [
+          "#2E100A",
+          "#561E13",
+          "#7E2B1C",
+          "#A53925",
+          "#C25945",
+          "#D48A7C",
+          "#E6BBB3",
+          "#F8ECEA"
+        ]
+      },
+      "lilac": {
+        "role": "neutral",
+        "displayName": "Lilac Notice",
+        "canonical": "#F1E2F1",
+        "tonalRamp": [
+          "#3C393C",
+          "#706970",
+          "#A499A4",
+          "#D7CAD7",
+          "#F3E6F3",
+          "#F6EDF6",
+          "#FAF5FA",
+          "#FEFCFE"
+        ]
+      },
+      "warm": {
+        "role": "neutral",
+        "displayName": "Warm Wash",
+        "canonical": "#FDEBDD",
+        "tonalRamp": [
+          "#3F3B37",
+          "#756D67",
+          "#AC9F96",
+          "#E2D2C5",
+          "#FDEEE1",
+          "#FEF3EA",
+          "#FEF8F3",
+          "#FFFDFC"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#404040",
+          "#767676",
+          "#ADADAD",
+          "#E4E4E4",
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FFFFFF"
+        ]
+      },
+      "hair": {
+        "role": "neutral",
+        "displayName": "Hairline Sand",
+        "canonical": "#EADCC9",
+        "tonalRamp": [
+          "#3B3732",
+          "#6D665D",
+          "#9F9588",
+          "#D1C4B3",
+          "#EDE1D0",
+          "#F2EADE",
+          "#F8F3EC",
+          "#FDFCFA"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Mulberry",
+        "canonical": "#6B4A72",
+        "tonalRamp": [
+          "#1B131D",
+          "#322235",
+          "#49324D",
+          "#604266",
+          "#7E6184",
+          "#A490A8",
+          "#CABECD",
+          "#F0EDF1"
+        ]
+      },
+      "peach": {
+        "role": "neutral",
+        "displayName": "Peach",
+        "canonical": "#FBD7C3",
+        "tonalRamp": [
+          "#3F3631",
+          "#75645B",
+          "#AA9284",
+          "#E0C0AE",
+          "#FCDCCB",
+          "#FDE6DA",
+          "#FEF1EA",
+          "#FFFBF9"
+        ]
+      },
+      "sun-tint": {
+        "role": "neutral",
+        "displayName": "Sun Tint",
+        "canonical": "#FFEFC4",
+        "tonalRamp": [
+          "#403C31",
+          "#766F5B",
+          "#ADA285",
+          "#E4D5AF",
+          "#FFF1CC",
+          "#FFF5DB",
+          "#FFF9EA",
+          "#FFFDF9"
+        ]
+      },
+      "on-ink": {
+        "role": "neutral",
+        "displayName": "On-Ink Lilac",
+        "canonical": "#EBDDF0",
+        "tonalRamp": [
+          "#3B373C",
+          "#6D676F",
+          "#9F96A3",
+          "#D2C5D6",
+          "#EEE1F2",
+          "#F3EAF6",
+          "#F8F3FA",
+          "#FDFCFE"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero question, cream on plum."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section h2."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "h3, source and people headings, assistant spoken line."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text; Arabic line-height 1.85."
+      },
+      "body-large": {
+        "displayName": "Body large",
+        "purpose": "Starting-point rows and road stop text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Note tags, paid flag, source line."
+      },
+      "quote": {
+        "displayName": "Quote",
+        "purpose": "People quotes only (Aref Ruqaa)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "here-halo",
+        "value": "0 0 0 5px rgba(253, 199, 99, .45)",
+        "purpose": "State ring on the current road stop. Not elevation."
+      },
+      {
+        "name": "agent-active-ring",
+        "value": "0 0 0 3px #FDC763",
+        "purpose": "Active state ring on the raised agent button."
+      }
+    ],
+    "motion": [
+      {
+        "name": "lay-road",
+        "value": ".7s cubic-bezier(.16, 1, .3, 1), 160ms stagger per stop",
+        "purpose": "Road path draws down once on first appearance. Disabled under reduced motion."
+      },
+      {
+        "name": "spark-ping",
+        "value": "1.6s ease-in-out infinite, .2s stagger",
+        "purpose": "AI dot sparks while thinking. Only when motion is allowed."
+      },
+      {
+        "name": "hover",
+        "value": "background .15s",
+        "purpose": "Button and row hover."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "rail",
+        "value": "960px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Deep coral rectangular action; hover flips to ink.",
+      "html": "<button class=\"ds-btn\">Get my next step</button>",
+      "css": ":host,.ds-root{--cream:#FEF9EF;--ink:#371144;--plum:#782679;--sun:#FDC763;--coral-deep:#B94029;--peach:#FBD7C3;--sun-tint:#FFEFC4;--muted:#6B4A72;}.ds-btn{min-height:52px;padding:0 22px;border:0;border-radius:10px;background:var(--coral-deep);color:#fff;font-weight:800;font-size:16px;cursor:pointer;transition:background .15s}.ds-btn:hover{background:var(--ink)}.ds-btn:focus-visible{outline:3px solid var(--plum);outline-offset:3px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Outlined secondary action.",
+      "html": "<button class=\"ds-ghost\">Save as journey</button>",
+      "css": ":host,.ds-root{--cream:#FEF9EF;--ink:#371144;--plum:#782679;--sun:#FDC763;--coral-deep:#B94029;--peach:#FBD7C3;--sun-tint:#FFEFC4;--muted:#6B4A72;}.ds-ghost{min-height:52px;padding:0 22px;border:2px solid var(--ink);border-radius:10px;background:transparent;color:var(--ink);font-weight:800;font-size:16px;cursor:pointer;transition:background .15s}.ds-ghost:hover{background:var(--sun-tint)}.ds-ghost:focus-visible{outline:3px solid var(--plum);outline-offset:3px}"
+    },
+    {
+      "name": "On-dark Button",
+      "kind": "button",
+      "refersTo": "button-on-dark",
+      "description": "Sun action inside plum or ink fields.",
+      "html": "<div class=\"ds-field\"><button class=\"ds-sun\">Ask Mashya</button></div>",
+      "css": ":host,.ds-root{--cream:#FEF9EF;--ink:#371144;--plum:#782679;--sun:#FDC763;--coral-deep:#B94029;--peach:#FBD7C3;--sun-tint:#FFEFC4;--muted:#6B4A72;}.ds-field{background:var(--plum);padding:20px;border-radius:44px 44px 0 0}.ds-sun{min-height:52px;padding:0 22px;border:0;border-radius:10px;background:var(--sun);color:var(--ink);font-weight:800;font-size:16px;cursor:pointer}.ds-sun:hover{background:var(--cream)}.ds-sun:focus-visible{outline:3px solid var(--sun);outline-offset:3px}"
+    },
+    {
+      "name": "Starting-point Row",
+      "kind": "custom",
+      "refersTo": "start-row",
+      "description": "Ruled tap row that prefills the question.",
+      "html": "<ul class=\"ds-list\"><li><button class=\"ds-row\">Rent a flat<span aria-hidden=\"true\">&rarr;</span></button></li><li><button class=\"ds-row\">Power of attorney<span aria-hidden=\"true\">&rarr;</span></button></li></ul>",
+      "css": ":host,.ds-root{--cream:#FEF9EF;--ink:#371144;--plum:#782679;--sun:#FDC763;--coral-deep:#B94029;--peach:#FBD7C3;--sun-tint:#FFEFC4;--muted:#6B4A72;}.ds-list{margin:0;padding:0;list-style:none;border-top:2px solid var(--ink)}.ds-row{width:100%;display:flex;align-items:center;justify-content:space-between;min-height:60px;padding:12px 6px;border:0;border-bottom:1.5px solid rgba(55,17,68,.28);background:none;font-size:18px;font-weight:700;color:var(--ink);cursor:pointer;transition:background .15s}.ds-row span{color:var(--plum)}.ds-row:hover{background:var(--sun-tint)}.ds-row:focus-visible{outline:3px solid var(--plum);outline-offset:3px}"
+    },
+    {
+      "name": "Assistant Block",
+      "kind": "card",
+      "refersTo": "assistant-block",
+      "description": "The AI voice: ink arch.",
+      "html": "<div class=\"ds-ai\"><p class=\"ds-say\">Which papers do you already have?</p><label class=\"ds-opt\"><input type=\"radio\" name=\"o\"> National ID</label></div>",
+      "css": ":host,.ds-root{--cream:#FEF9EF;--ink:#371144;--plum:#782679;--sun:#FDC763;--coral-deep:#B94029;--peach:#FBD7C3;--sun-tint:#FFEFC4;--muted:#6B4A72;}.ds-ai{display:grid;gap:14px;padding:22px 20px;background:var(--ink);color:var(--cream);border-radius:36px 36px 10px 10px}.ds-say{margin:0;font-size:22px;font-weight:800;line-height:1.25}.ds-opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid rgba(254,249,239,.45);border-radius:8px;font-weight:700;cursor:pointer}.ds-opt input{accent-color:#FDC763;width:20px;height:20px}"
+    },
+    {
+      "name": "Source Panel",
+      "kind": "card",
+      "refersTo": "source-panel",
+      "description": "The official-source voice: ruled white document.",
+      "html": "<div class=\"ds-src\"><h3>Steps</h3><p class=\"ds-line\">Source: MCIT, checked 7 Nov 2026</p></div>",
+      "css": ":host,.ds-root{--cream:#FEF9EF;--ink:#371144;--plum:#782679;--sun:#FDC763;--coral-deep:#B94029;--peach:#FBD7C3;--sun-tint:#FFEFC4;--muted:#6B4A72;}.ds-src{display:grid;gap:14px;padding:22px 20px 20px;background:#fff;border:2px solid var(--ink);border-radius:4px;color:var(--ink)}.ds-src h3{margin:0;font-size:22px;font-weight:800}.ds-line{margin:0;color:var(--muted);font-size:13px}"
+    },
+    {
+      "name": "People Panel",
+      "kind": "card",
+      "refersTo": "people-panel",
+      "description": "The people voice: peach speech bubble with a quote.",
+      "html": "<div class=\"ds-ppl\"><h3>What people said</h3><p class=\"ds-quote\">Bring two copies.</p></div>",
+      "css": ":host,.ds-root{--cream:#FEF9EF;--ink:#371144;--plum:#782679;--sun:#FDC763;--coral-deep:#B94029;--peach:#FBD7C3;--sun-tint:#FFEFC4;--muted:#6B4A72;}.ds-ppl{display:grid;gap:10px;padding:22px;background:var(--peach);border-radius:30px 30px 30px 4px;color:var(--ink)}.ds-ppl h3{margin:0;font-size:22px;font-weight:800}.ds-quote{margin:0;font-size:21px;line-height:1.8;font-weight:700;font-family:\"Aref Ruqaa\",serif}"
+    },
+    {
+      "name": "Tab Bar with Agent Button",
+      "kind": "nav",
+      "refersTo": "tab-agent",
+      "description": "Ink arched bar; the Mashya agent is a raised cream arch in the middle.",
+      "html": "<nav class=\"ds-tabs\"><span class=\"ds-tab\">Home</span><span class=\"ds-tab ds-here\">Help</span><span class=\"ds-agent\"></span><span class=\"ds-tab\">Share</span><span class=\"ds-tab\">Explore</span></nav>",
+      "css": ":host,.ds-root{--cream:#FEF9EF;--ink:#371144;--plum:#782679;--sun:#FDC763;--coral-deep:#B94029;--peach:#FBD7C3;--sun-tint:#FFEFC4;--muted:#6B4A72;}.ds-tabs{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:6px 4px 8px;background:var(--ink);border-radius:24px 24px 0 0;margin-top:40px}.ds-tab{text-align:center;padding:14px 2px;font-size:12px;font-weight:700;color:#EBDDF0}.ds-here{color:var(--sun)}.ds-agent{justify-self:center;width:68px;height:70px;margin-top:-34px;background:var(--cream);border:4px solid var(--ink);border-radius:36px 36px 10px 10px}"
+    },
+    {
+      "name": "Road",
+      "kind": "custom",
+      "refersTo": "road-stop",
+      "description": "Signature: dashed winding path with stops (done, here, todo).",
+      "html": "<ol class=\"ds-road\"><li class=\"ds-stop done\"><i></i><svg viewBox=\"0 0 56 100\" preserveAspectRatio=\"none\"><path d=\"M14 0C14 55 42 45 42 100\" vector-effect=\"non-scaling-stroke\"/></svg>Ask</li><li class=\"ds-stop here\"><i></i><svg viewBox=\"0 0 56 100\" preserveAspectRatio=\"none\"><path d=\"M42 0C42 55 14 45 14 100\" vector-effect=\"non-scaling-stroke\"/></svg>Source</li><li class=\"ds-stop\"><i></i>People</li></ol>",
+      "css": ":host,.ds-root{--cream:#FEF9EF;--ink:#371144;--plum:#782679;--sun:#FDC763;--coral-deep:#B94029;--peach:#FBD7C3;--sun-tint:#FFEFC4;--muted:#6B4A72;}.ds-road{margin:0;padding:0;list-style:none;color:var(--ink);font-weight:600;font-size:17px}.ds-stop{position:relative;min-height:62px;padding-bottom:26px;padding-inline-start:64px}.ds-stop:last-child{min-height:0;padding-bottom:0}.ds-stop i{position:absolute;top:2px;inset-inline-start:3px;width:22px;height:22px;border:3px solid var(--ink);border-radius:50%;background:var(--cream)}.ds-stop svg{position:absolute;top:13px;inset-inline-start:0;width:56px;height:100%;overflow:visible}.ds-stop path{fill:none;stroke:#EADCC9;stroke-width:6;stroke-linecap:round;stroke-dasharray:1 13}.ds-stop.done i{background:var(--plum);border-color:var(--plum)}.ds-stop.done path{stroke:var(--plum);stroke-dasharray:none}.ds-stop.here i{background:var(--sun);box-shadow:0 0 0 5px rgba(253,199,99,.45)}.ds-stop.here path{stroke:var(--ink)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Ahwa Road",
+    "overview": "Mashya is a road, not a feed. Each screen is a field of colour with a winding road and stops on it. The only container shape is the arch from the logo's M humps: large top corners, small bottom corners. A committed plum and ink shell frames a cream working ground. Sun yellow means \"you are here\".",
+    "keyCharacteristics": [
+      "Arch-topped panels are the single container silhouette.",
+      "Three voices are separated by shape and position, never by colour alone: assistant = ink arch, source = ruled white panel, people = peach speech bubble.",
+      "One signature move, the Road, carries steps, journeys and the help result.",
+      "Flat, no soft shadows. Depth comes from colour fields and ink rules.",
+      "The logo's dot-and-three-sparks is the only AI presence. No robot or mascot."
+    ],
+    "rules": [
+      {
+        "name": "The Sun Means Here Rule",
+        "body": "Sun yellow marks the current stop, current tab and the primary action on dark. It is never decoration elsewhere.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Voices Rule",
+        "body": "Assistant, source and people each keep their own silhouette and fill. A new surface may not borrow one voice's shape for another's content.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hand Is Theirs Rule",
+        "body": "Aref Ruqaa appears only inside a person's quoted words. Never for headings, buttons or the assistant.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Field Rule",
+        "body": "No blur shadows. A new surface gets depth from a colour change or an ink rule.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do give every new container the arch (large top corners, 4 to 12px bottom corners) unless it is a source (near-square, ruled) or people (speech bubble).",
+      "Do keep deep coral (#B94029) as the only button fill; use ink, plum and sun for state.",
+      "Do build steps, journeys and sequences as Road stops.",
+      "Do use logical CSS properties and mirror directional art under [dir=\"rtl\"].",
+      "Do keep 2px ink as the rule and outline weight.",
+      "Do honour reduced motion: transitions collapse to near-zero and the road does not animate."
+    ],
+    "donts": [
+      "Don't put content in white rounded cards on cream, pill buttons, pastel chips or icon-in-circle grids.",
+      "Don't use blurred drop shadows or gradients on surfaces; the only gradient is the AI dot (coral to orange).",
+      "Don't use coral or orange behind text, or yellow outside \"here\" and on-dark action.",
+      "Don't recolour, redraw or crop the approved logo files.",
+      "Don't use seals, stamps, ministry colours or tourist symbols (pyramids, flags).",
+      "Don't use Aref Ruqaa outside people's quotes.",
+      "Don't let the assistant, source and people shapes cross over."
+    ]
+  }
+}
