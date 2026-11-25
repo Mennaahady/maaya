@@ -198,7 +198,33 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 
 /* share, explore */
 .write { display: grid; gap: 16px; }
-.write textarea { width: 100%; min-height: 170px; padding: 14px 16px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); font-size: 17px; line-height: 1.7; resize: vertical; }
+.write { gap: 22px; }
+.field { display: grid; gap: 6px; }
+.field > label, .display-choice legend { font-weight: 800; font-size: 17px; }
+.opt { font-weight: 600; color: var(--muted); font-size: 14px; }
+.hint { color: var(--muted); font-size: 14px; }
+.field input, .field select, .field textarea {
+  width: 100%; min-height: 48px; padding: 11px 14px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); font-size: 17px; line-height: 1.6;
+}
+.field input { text-overflow: ellipsis; }
+.field textarea { resize: vertical; min-height: 96px; }
+.field [aria-invalid="true"] { border-color: var(--coral-deep); background: #FFF1EC; }
+.error { color: var(--coral-deep); font-weight: 800; font-size: 14px; }
+.error.summary { padding: 10px 14px; border: 2px solid var(--coral-deep); border-radius: 4px; }
+.issue-line { padding: 8px 12px; background: var(--lilac); border-radius: 4px; font-size: 14px; font-weight: 600; }
+.share-review { display: grid; gap: 20px; }
+.review-title { font-size: clamp(24px, 6vw, 32px); }
+.review-title:focus { outline: none; }
+.notice ul { margin: 6px 0 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+.notice.fix { background: #FFE3DB; border: 2px solid var(--coral-deep); }
+.story { margin: 0; display: grid; gap: 14px; }
+.story dt { font-size: 13px; font-weight: 800; color: var(--muted); }
+.story dd { margin: 2px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.story dd.quote { font-size: 20px; }
+.display-choice { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.display-choice legend { padding: 0; margin-bottom: 6px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn:disabled { background: #CFC2D3; color: #5B4A62; cursor: not-allowed; }
 .draft .btn { justify-self: start; }
 .how { display: grid; gap: 10px; padding-top: 16px; border-top: 2px solid var(--ink); }
 .how-demo { display: flex; flex-wrap: wrap; gap: 10px; }
