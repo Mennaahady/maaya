@@ -14,6 +14,7 @@ export type Copy = {
   mainAction: string; consent: string;
   startsTitle: string; starts: string[]; roadTitle: string; roadEmpty: string; roadHere: string; roadStart: string; youAsked: string; helpNext: string;
   notCovered: string; stale: string; notConfirmed: string; noMatch: string;
+  checkinTitle: string; checkinSame: string; checkinDiff: string; checkinNote: string; checkinHint: string; checkinSaved: string;
 };
 
 export const copy: Record<Language, Copy> = {
@@ -39,6 +40,9 @@ export const copy: Record<Language, Copy> = {
     stale: 'The source for this was last checked on {date} and is overdue for review, so we are not showing its steps. Open the source to read it yourself.',
     notConfirmed: 'Not confirmed:',
     noMatch: 'Nothing we have checked matches what you typed yet.',
+    checkinTitle: 'How did this step go?', checkinSame: 'Went as listed', checkinDiff: 'Different from the list',
+    checkinNote: 'What was different?', checkinHint: 'Say what you were asked for or what happened. No names or numbers.',
+    checkinSaved: 'Saved in this page only. Once stories launch, check-ins like this will help show what most people experienced.',
   },
   ar: {
     tagline: 'مش لازم تفهم كل حاجة لوحدك.', title: 'محتاج تخلّص إيه النهارده؟',
@@ -62,5 +66,8 @@ export const copy: Record<Language, Copy> = {
     stale: 'آخر مراجعة للمصدر كانت في {date} ومتأخرة عن موعدها، فمش هنعرض خطواته. افتح المصدر واقراه بنفسك.',
     notConfirmed: 'لسه ما أكدتش:',
     noMatch: 'مفيش حاجة متراجعة عندنا بتطابق اللي كتبته لسه.',
+    checkinTitle: 'الخطوة دي مشيت إزاي؟', checkinSame: 'زي المكتوب', checkinDiff: 'اختلفت عن المكتوب',
+    checkinNote: 'إيه اللي اختلف؟', checkinHint: 'قول طلبوا منك إيه أو حصل إيه. من غير أسماء أو أرقام.',
+    checkinSaved: 'اتحفظت في الصفحة دي بس. لما الحكايات تبدأ، تقييمات زي دي هتساعد تبيّن اللي حصل مع أغلب الناس.',
   },
 };

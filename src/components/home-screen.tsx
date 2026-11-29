@@ -12,6 +12,8 @@ import { Icon, type IconName } from './ahwa/icons';
 import { Road, type Stop } from './ahwa/road';
 import { Sunrise } from './ahwa/sunrise';
 import { ShareFlow, type ShareStage } from './share-flow';
+import { StepCheckIn } from './step-checkin';
+import type { CheckIn } from '@/lib/checkins/checkin';
 import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
 
 type View = 'home' | 'help' | 'share' | 'explore' | 'journeys';
@@ -26,7 +28,7 @@ export default function HomeScreen() {
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [draft, setDraft] = useState<ShareDraft>(emptyDraft);
   const [shareStage, setShareStage] = useState<ShareStage>('write');
-  const [journey, setJourney] = useState<{ procedureId: string; checked: boolean[] } | null>(null);
+  const [journey, setJourney] = useState<{ procedureId: string; checked: boolean[]; checkIns: Record<string, CheckIn> } | null>(null);
   const firstRender = useRef(true);
   const t = copy[language];
   const dir = getDirection(language);
@@ -72,7 +74,7 @@ export default function HomeScreen() {
   }
 
   function saveJourney(procedureId: string, stepCount: number) {
-    setJourney(current => (current?.procedureId === procedureId ? current : { procedureId, checked: Array(stepCount).fill(false) }));
+    setJourney(current => (current?.procedureId === procedureId ? current : { procedureId, checked: Array(stepCount).fill(false), checkIns: {} }));
   }
 
   const nav: { id: View; icon: IconName; label: string; name: string }[] = [
@@ -306,10 +308,21 @@ export default function HomeScreen() {
                     key: `step-${step.id}`,
                     state: stateOf(index),
                     content: (
-                      <label className="step">
-                        <input className="stop-dot" type="checkbox" checked={checked[index] === true} onChange={e => setJourney(current => (current ? { ...current, checked: current.checked.map((value, i) => (i === index ? e.target.checked : value)) } : current))} />
-                        <span className="stop-text"><b>{numbers.format(index + 1)}</b> {step.text[language]}</span>
-                      </label>
+                      <>
+                        <label className="step">
+                          <input className="stop-dot" type="checkbox" checked={checked[index] === true} onChange={e => setJourney(current => (current ? { ...current, checked: current.checked.map((value, i) => (i === index ? e.target.checked : value)) } : current))} />
+                          <span className="stop-text"><b>{numbers.format(index + 1)}</b> {step.text[language]}</span>
+                        </label>
+                        {checked[index] === true && (
+                          <StepCheckIn
+                            language={language}
+                            t={t}
+                            stepId={step.id}
+                            checkIn={journey?.checkIns[step.id]}
+                            onChange={next => setJourney(current => (current ? { ...current, checkIns: { ...current.checkIns, [step.id]: next } } : current))}
+                          />
+                        )}
+                      </>
                     ),
                   }))}
                 />
