@@ -12,7 +12,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "next build"
+    "build": "next build",
+    "deploy": "node scripts/deploy.mjs"
   },
   "keywords": [],
   "author": "",
