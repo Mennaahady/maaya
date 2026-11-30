@@ -172,6 +172,7 @@ input.stop-dot:checked {
 .assistant { display: grid; gap: 14px; padding: 22px 20px; background: var(--ink); color: var(--cream); border-radius: 36px 36px 10px 10px; }
 .assistant .note-tag { background: var(--plum); color: var(--cream); }
 .say { font-family: var(--font-display), system-ui, sans-serif; font-size: 22px; font-weight: 800; line-height: 1.25; }
+.on-dark-note { padding: 8px 12px; border-radius: 4px; background: rgba(254, 249, 239, .14); font-size: 14px; font-weight: 600; }
 .options { display: grid; gap: 8px; }
 .option { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid rgba(254, 249, 239, .45); border-radius: 8px; cursor: pointer; font-weight: 700; }
 .option.selected { background: var(--cream); color: var(--ink); border-color: var(--cream); }

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import HomeScreen from './home-screen';
 
@@ -17,6 +17,8 @@ async function fillStory(user: User, steps = 'I went with the documents on the l
   await user.type(screen.getByRole('textbox', { name: /what happened when you tried it/i }), steps);
   await user.selectOptions(screen.getByLabelText(/how did it end/i), 'done');
 }
+
+afterEach(() => { vi.useRealTimers(); });
 
 describe('Mashya core experience', () => {
   it('introduces the product and offers the four core actions', () => {
@@ -86,11 +88,64 @@ describe('Mashya core experience', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    await user.click(screen.getByRole('checkbox', { name: /egyptian citizen/i }));
     await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
     await user.click(screen.getByRole('button', { name: /my journeys \+/i }));
     await user.click(screen.getAllByRole('button', { name: /my journeys/i })[0]);
     expect(screen.getByText(/sign in to egypt digital/i)).toBeInTheDocument();
     expect(screen.getByText(/progress stays in this page/i)).toBeInTheDocument();
+  });
+
+  it('does not assume the user is a citizen: unconfirmed means no steps', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    expect(screen.getByRole('checkbox', { name: /egyptian citizen/i })).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
+    expect(screen.queryByText(/sign in to egypt digital/i)).toBeNull();
+    expect(screen.getByText(/not confirmed:/i)).toHaveTextContent(/egyptian citizen/i);
+    expect(screen.getByText(/does not establish fees/i)).toBeInTheDocument();
+  });
+
+  it('abstains for something we have no checked source for, and invites a story instead', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    await user.click(screen.getByRole('radio', { name: /something else/i }));
+    await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
+    expect(screen.getByText(/don.t have a checked source for this yet/i)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /open source/i })).toBeNull();
+    expect(screen.getAllByRole('button', { name: /share my experience/i }).length).toBeGreaterThan(1);
+  });
+
+  it('routes a typed question: a match preselects the procedure, no match says so and picks something else', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<HomeScreen />);
+    await user.type(screen.getByRole('textbox', { name: /start with what.s on your mind/i }), 'I need a power of attorney');
+    await user.click(screen.getByRole('button', { name: /find my next step/i }));
+    expect(screen.getByRole('radio', { name: /remote general power of attorney/i })).toBeChecked();
+    expect(screen.queryByText(/nothing we have checked matches/i)).toBeNull();
+    unmount();
+
+    render(<HomeScreen />);
+    await user.click(screen.getByRole('button', { name: /get electricity and water in my name/i }));
+    await user.click(screen.getByRole('button', { name: /find my next step/i }));
+    expect(screen.getByRole('radio', { name: /something else/i })).toBeChecked();
+    expect(screen.getByText(/nothing we have checked matches/i)).toBeInTheDocument();
+  });
+
+  it('withholds the steps and says why once the source is overdue for review', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2027-01-05T10:00:00Z'));
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    await user.click(screen.getByRole('checkbox', { name: /egyptian citizen/i }));
+    await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
+    expect(screen.getByText(/overdue for review/i)).toHaveTextContent(/22 November 2026/);
+    expect(screen.queryByText(/sign in to egypt digital/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: /my journeys \+/i })).toBeNull();
+    expect(screen.getByRole('link', { name: /open source/i })).toBeInTheDocument();
   });
 
   it('switches the visible experience to Arabic and RTL', () => {
