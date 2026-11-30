@@ -13,10 +13,11 @@ import { Road, type Stop } from './ahwa/road';
 import { Sunrise } from './ahwa/sunrise';
 import { ShareFlow, type ShareStage } from './share-flow';
 import { StepCheckIn } from './step-checkin';
-import type { CheckIn } from '@/lib/checkins/checkin';
+import { PlacesView } from './places-view';
+import { deviceStore, loadJourney, saveJourney as storeJourney, type Journey } from '@/lib/journey/storage';
 import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
 
-type View = 'home' | 'help' | 'share' | 'explore' | 'journeys';
+type View = 'home' | 'help' | 'share' | 'explore' | 'journeys' | 'places';
 const OTHER = 'other';
 
 export default function HomeScreen() {
@@ -28,7 +29,8 @@ export default function HomeScreen() {
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [draft, setDraft] = useState<ShareDraft>(emptyDraft);
   const [shareStage, setShareStage] = useState<ShareStage>('write');
-  const [journey, setJourney] = useState<{ procedureId: string; checked: boolean[]; checkIns: Record<string, CheckIn> } | null>(null);
+  const [journey, setJourney] = useState<Journey | null>(null);
+  const journeyLoaded = useRef(false);
   const firstRender = useRef(true);
   const t = copy[language];
   const dir = getDirection(language);
@@ -47,6 +49,16 @@ export default function HomeScreen() {
   };
 
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = dir; }, [language, dir]);
+
+  // The journey lives on this device. It is read after the first render so the server and browser render the same page.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setJourney(loadJourney(deviceStore()));
+    journeyLoaded.current = true;
+  }, []);
+  useEffect(() => {
+    if (journeyLoaded.current) storeJourney(deviceStore(), journey);
+  }, [journey]);
 
   // Move focus to the new view's heading so keyboard and screen-reader users land on it.
   useEffect(() => {
@@ -86,6 +98,7 @@ export default function HomeScreen() {
   ];
 
   const stateOf = (index: number): Stop['state'] => (checked[index] ? 'done' : index === hereIndex ? 'here' : 'todo');
+  const money = new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en', { style: 'currency', currency: 'EGP', maximumFractionDigits: 2 });
   const dot = <span className="stop-dot" aria-hidden="true" />;
   const sourceLine = (source: Source) => (
     <p className="source-line" key={source.id}>
@@ -149,6 +162,12 @@ export default function HomeScreen() {
           <>
             <p className="proc">{procedure.title[language]}</p>
             <ol>{result.steps.map(step => <li key={step.id}>{step.text[language]}</li>)}</ol>
+            <div className="fees">
+              <h4>{t.feesTitle}</h4>
+              {procedure.fees.length > 0
+                ? <ul>{procedure.fees.map(fee => <li key={fee.id}><b>{money.format(fee.amountEgp)}</b> {fee.label[language]}{fee.unit ? ` · ${fee.unit[language]}` : ''}</li>)}</ul>
+                : <p className="muted">{t.feeNone}</p>}
+            </div>
           </>
         )}
         {result.status === 'out-of-scope' && (
@@ -180,6 +199,7 @@ export default function HomeScreen() {
                 <section className="people" aria-labelledby="people-title">
                   <h3 id="people-title">{t.whatPeopleSay}</h3>
                   <p className="gap">{t.empty}</p>
+                  <p className="gap small-gap">{t.noCosts}</p>
                 </section>
               </>
             ),
@@ -250,6 +270,12 @@ export default function HomeScreen() {
               </ul>
             </section>
 
+            <section className="places-entry" aria-labelledby="places-entry-title">
+              <h2 id="places-entry-title">{t.placesEntry}</h2>
+              <p className="muted">{t.placesEntryHint}</p>
+              <button type="button" className="btn ghost" onClick={() => openView('places')}>{t.placesEntry}<Icon name="arrow" mirror /></button>
+            </section>
+
             <section className="road-section" aria-labelledby="road-title">
               <h2 id="road-title">{t.roadTitle}</h2>
               <Road stops={roadStops} label={t.roadTitle} />
@@ -299,10 +325,13 @@ export default function HomeScreen() {
           </div>
         )}
 
+        {view === 'places' && <PlacesView language={language} onBack={() => openView('home')} />}
+
         {view === 'journeys' && (
           <div className="view journeys">
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.checklist}</h2>
             <p className="notice">{t.savedHere}</p>
+            {saved && <button type="button" className="btn ghost" onClick={() => setJourney(null)}>{t.clearJourney}</button>}
             {saved ? (
               <>
                 <p className="progress">{numbers.format(done)} / {numbers.format(checked.length)}</p>

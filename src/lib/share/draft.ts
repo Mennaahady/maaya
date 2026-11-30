@@ -1,3 +1,4 @@
+import { parseAmount } from '@/lib/costs/costs';
 import { findIssues, type Issue } from './redaction';
 
 export type Outcome = 'done' | 'partly' | 'open' | 'gave-up' | '';
@@ -13,22 +14,25 @@ export type ShareDraft = {
   unexpected: string;
   outcome: Outcome;
   advice: string;
+  /** Total cost in EGP as typed. Optional; checked by validateDraft. */
+  cost: string;
   display: DisplayChoice;
   firstName: string;
 };
 
 export const emptyDraft: ShareDraft = {
-  goal: '', institution: '', area: '', month: '', steps: '', requirements: '', unexpected: '', outcome: '', advice: '', display: 'anonymous', firstName: '',
+  goal: '', institution: '', area: '', month: '', steps: '', requirements: '', unexpected: '', outcome: '', advice: '', cost: '', display: 'anonymous', firstName: '',
 };
 
 export type RequiredField = 'goal' | 'institution' | 'area' | 'month' | 'steps' | 'outcome';
-export type FieldProblem = 'required' | 'invalid-month';
+export type DraftField = RequiredField | 'cost';
+export type FieldProblem = 'required' | 'invalid-month' | 'invalid-cost';
 
 const MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/;
 
 /** `now` is injectable so tests do not depend on the clock. */
-export function validateDraft(draft: ShareDraft, now: Date = new Date()): Partial<Record<RequiredField, FieldProblem>> {
-  const problems: Partial<Record<RequiredField, FieldProblem>> = {};
+export function validateDraft(draft: ShareDraft, now: Date = new Date()): Partial<Record<DraftField, FieldProblem>> {
+  const problems: Partial<Record<DraftField, FieldProblem>> = {};
   const required: RequiredField[] = ['goal', 'institution', 'area', 'steps', 'outcome'];
   for (const field of required) if (!draft[field].trim()) problems[field] = 'required';
 
@@ -38,6 +42,7 @@ export function validateDraft(draft: ShareDraft, now: Date = new Date()): Partia
     const current = now.getUTCFullYear() * 12 + now.getUTCMonth();
     if (!match || Number(match[1]) * 12 + (Number(match[2]) - 1) > current) problems.month = 'invalid-month';
   }
+  if (draft.cost.trim() !== '' && parseAmount(draft.cost) === null) problems.cost = 'invalid-cost';
   return problems;
 }
 

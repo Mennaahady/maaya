@@ -63,6 +63,8 @@ export const remoteGeneralPoaCases: Procedure = {
       },
     },
   ],
+  // The MCIT announcement does not state the fee (see notEstablished), so none is listed.
+  fees: [],
   notEstablished: [
     { en: 'The fee amount', ar: 'قيمة الرسوم' },
     { en: 'Eligibility edge cases', ar: 'حالات الأهلية الخاصة' },

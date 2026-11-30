@@ -63,6 +63,15 @@ export function validateCatalog(catalog: Procedure[]): string[] {
       if (!sourceIds.has(step.sourceId)) problems.push(`${where}, step ${step.id}: unknown source ${step.sourceId}`);
       if (!step.text.en || !step.text.ar) problems.push(`${where}, step ${step.id}: needs English and Arabic text`);
     }
+
+    const feeIds = new Set<string>();
+    for (const fee of procedure.fees) {
+      if (feeIds.has(fee.id)) problems.push(`${where}, fee ${fee.id}: duplicate id`);
+      feeIds.add(fee.id);
+      if (!sourceIds.has(fee.sourceId)) problems.push(`${where}, fee ${fee.id}: unknown source ${fee.sourceId}`);
+      if (!Number.isFinite(fee.amountEgp) || fee.amountEgp <= 0) problems.push(`${where}, fee ${fee.id}: amount must be above 0`);
+      if (!fee.label.en || !fee.label.ar) problems.push(`${where}, fee ${fee.id}: needs English and Arabic label`);
+    }
   }
   return problems;
 }

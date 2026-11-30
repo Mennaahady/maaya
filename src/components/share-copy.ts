@@ -28,6 +28,9 @@ export type ShareCopy = {
   submit: string;
   back: string;
   areas: string[];
+  cost: { label: string; hint: string };
+  invalidCost: string;
+  totalCost: string;
 };
 
 export const shareCopy: Record<Language, ShareCopy> = {
@@ -42,6 +45,9 @@ export const shareCopy: Record<Language, ShareCopy> = {
     unexpected: { label: 'Was anything different from what you had been told?' },
     outcome: { label: 'How did it end?', choose: 'Choose one', done: 'Done', partly: 'Partly done', open: 'Still open', gaveUp: 'I gave up' },
     advice: { label: 'What would you tell someone about to do the same?' },
+    cost: { label: 'What did it cost in total? (EGP)', hint: 'Official fees and normal costs such as copies and photos. Leave out any payment you were not officially asked for.' },
+    invalidCost: 'Enter a number above 0, for example 150.',
+    totalCost: 'Total cost',
     required: 'Please fill this in.',
     invalidMonth: 'Choose a month that is not in the future.',
     errorSummary: 'Some answers are missing or need fixing.',
@@ -77,6 +83,9 @@ export const shareCopy: Record<Language, ShareCopy> = {
     unexpected: { label: 'فيه حاجة اختلفت عن اللي اتقالك؟' },
     outcome: { label: 'خلصت إزاي؟', choose: 'اختار واحدة', done: 'خلصت', partly: 'خلصت جزئيًا', open: 'لسه مفتوحة', gaveUp: 'سبتها' },
     advice: { label: 'هتقول إيه لحد على وشك يعمل زيك؟' },
+    cost: { label: 'كلّفك كام في الآخر؟ (جنيه)', hint: 'الرسوم الرسمية والمصاريف العادية زي التصوير والنسخ. سيب أي مبلغ ماطلبوش منك رسميًا.' },
+    invalidCost: 'اكتب رقم أكبر من صفر، مثلًا ١٥٠.',
+    totalCost: 'إجمالي التكلفة',
     required: 'من فضلك املا الخانة دي.',
     invalidMonth: 'اختار شهر مش في المستقبل.',
     errorSummary: 'فيه إجابات ناقصة أو محتاجة تصليح.',

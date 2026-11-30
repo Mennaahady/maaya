@@ -95,4 +95,20 @@ describe('validateCatalog', () => {
     expect(text).toMatch(/has no sources/);
     expect(text).toMatch(/title needs English and Arabic/);
   });
+  it('reports a fee with an unknown source, a bad amount or a missing label', () => {
+    const fee = { id: 'f1', label: { en: 'Fee', ar: 'رسوم' }, amountEgp: 100, sourceId: poa.sources[0].id };
+    expect(validateCatalog([{ ...poa, fees: [fee] }])).toEqual([]);
+    const text = validateCatalog([
+      { ...poa, fees: [{ ...fee, sourceId: 'missing' }, { ...fee, id: 'f2', amountEgp: 0 }, { ...fee, id: 'f3', label: { en: 'Fee', ar: '' } }, { ...fee }, { ...fee }] },
+    ]).join('\n');
+    expect(text).toMatch(/fee f1: unknown source missing/);
+    expect(text).toMatch(/fee f2: amount must be above 0/);
+    expect(text).toMatch(/fee f3: needs English and Arabic label/);
+    expect(text).toMatch(/fee f1: duplicate id/);
+  });
+
+  it('lists no fee for the power-of-attorney procedure because its source does not state one', () => {
+    expect(poa.fees).toEqual([]);
+    expect(poa.notEstablished.map(item => item.en)).toContain('The fee amount');
+  });
 });

@@ -200,6 +200,10 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .proc { font-weight: 800; font-size: 18px; }
 .source ol { margin: 0; padding-inline-start: 24px; display: grid; gap: 10px; }
 .source:lang(ar) ol, :lang(ar) .source ol { list-style-type: arabic-indic; }
+.fees { display: grid; gap: 6px; padding-top: 6px; border-top: 1.5px solid rgba(55, 17, 68, .28); }
+.fees h4 { margin: 0; font-family: var(--font-display), "Baloo Bhaijaan 2", system-ui, sans-serif; font-weight: 800; font-size: 18px; }
+.fees ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.small-gap { font-size: 15px; font-weight: 500; }
 .source-line { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 13px; }
 .source-line a { color: var(--coral-deep); font-weight: 800; }
 .source .btn { justify-self: start; }
@@ -290,3 +294,33 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* places: map, filters, list */
+.places-entry { display: grid; gap: 8px; justify-items: start; padding-top: 16px; border-top: 2px solid var(--ink); }
+.places .back { justify-self: start; min-height: 44px; }
+.kinds { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
+.kinds legend { padding: 0; margin-bottom: 8px; font-weight: 800; font-size: 17px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); font-weight: 700; font-size: 15px; cursor: pointer; }
+.chip.on { background: var(--sun-tint); }
+.chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.chip:focus-within { outline: 3px solid var(--plum); outline-offset: 2px; }
+.chip-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
+.kind-fawry .chip-dot { background: #F36C51; }
+.kind-copy .chip-dot { background: #782679; }
+.kind-bank .chip-dot { background: #371144; }
+.kind-office .chip-dot { background: #B94029; }
+.kind-supermarket .chip-dot { background: #FD9C5F; }
+.places-map-wrap { border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.places-map { width: 100%; height: min(60vh, 420px); min-height: 280px; background: var(--lilac); }
+.place-pin span { display: block; width: 22px; height: 22px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px var(--ink); }
+.places-list { display: grid; gap: 10px; }
+.places-list ul { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.place { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1.5px solid rgba(55, 17, 68, .28); }
+.place-body { flex: 1; min-width: 0; }
+.place-body p { margin: 0; overflow-wrap: anywhere; }
+.place-kind { color: var(--muted); font-size: 13px; font-weight: 700; }
+.place-go { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 10px; font-weight: 800; color: var(--ink); text-decoration: none; }
+.place-go:hover { background: var(--sun-tint); }
+.add-place { display: grid; gap: 14px; padding-top: 16px; border-top: 2px solid var(--ink); }
+.add-place .btn { justify-self: start; }

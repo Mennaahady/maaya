@@ -18,6 +18,9 @@ export type Source = {
 /** One claim shown to the user. Every step names the source it comes from. */
 export type Step = { id: string; text: Localized; sourceId: string };
 
+/** An official fee. It must name the source that states it; the source's check date and review-by day apply. */
+export type Fee = { id: string; label: Localized; amountEgp: number; unit?: Localized; sourceId: string };
+
 /** The user must confirm each question for the sourced steps to apply to them. */
 export type Question = { id: string; label: Localized };
 
@@ -28,6 +31,8 @@ export type Procedure = {
   questions: Question[];
   sources: Source[];
   steps: Step[];
+  /** Official fees. Empty when the sources do not state one: never fill this in from memory or from people's reports. */
+  fees: Fee[];
   /** Things the sources do not establish, shown so nobody assumes them. */
   notEstablished: Localized[];
 };

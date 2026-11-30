@@ -18,7 +18,7 @@ async function fillStory(user: User, steps = 'I went with the documents on the l
   await user.selectOptions(screen.getByLabelText(/how did it end/i), 'done');
 }
 
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => { vi.useRealTimers(); window.localStorage.clear(); });
 
 async function openJourney(user: User) {
   await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
@@ -101,7 +101,7 @@ describe('Meshwarmate core experience', () => {
     await user.click(screen.getByRole('button', { name: /my journeys \+/i }));
     await user.click(screen.getAllByRole('button', { name: /my journeys/i })[0]);
     expect(screen.getByText(/sign in to egypt digital/i)).toBeInTheDocument();
-    expect(screen.getByText(/progress stays in this page/i)).toBeInTheDocument();
+    expect(screen.getByText(/progress is saved on this device/i)).toBeInTheDocument();
   });
 
   it('does not assume the user is a citizen: unconfirmed means no steps', async () => {
@@ -184,7 +184,7 @@ describe('Meshwarmate core experience', () => {
     expect(same).toHaveAttribute('aria-pressed', 'false');
     await user.click(same);
     expect(same).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/saved in this page only/i)).toBeInTheDocument();
+    expect(screen.getByText(/saved on this device only/i)).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: /what was different/i })).toBeNull();
   });
 
@@ -219,5 +219,87 @@ describe('Meshwarmate core experience', () => {
     fireEvent.change(screen.getByRole('combobox', { name: /language/i }), { target: { value: 'ar' } });
     expect(screen.getByRole('group', { name: /الخطوة دي مشيت إزاي/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /زي المكتوب/ })).toBeInTheDocument();
+  });
+  it('shows a Fees line for a supported procedure and says honestly when the source states none', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    await user.click(screen.getByRole('checkbox', { name: /egyptian citizen/i }));
+    await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
+    expect(screen.getByRole('heading', { name: /^fees$/i })).toBeInTheDocument();
+    expect(screen.getByText(/does not state the fee/i)).toBeInTheDocument();
+    expect(screen.getByText(/no cost reports yet/i)).toBeInTheDocument();
+    expect(screen.queryByText(/EGP\s?\d/)).toBeNull();
+  });
+
+  it('rejects an invalid cost in the share form and shows a valid one in the preview', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openShare(user);
+    await fillStory(user);
+    await user.type(screen.getByLabelText(/what did it cost in total/i), 'a lot');
+    await user.click(screen.getByRole('button', { name: /review my story/i }));
+    expect(screen.getByText(/enter a number above 0/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/what did it cost in total/i)).toHaveAttribute('aria-invalid', 'true');
+    const cost = screen.getByLabelText(/what did it cost in total/i);
+    await user.clear(cost);
+    await user.type(cost, '1,250');
+    await user.click(screen.getByRole('button', { name: /review my story/i }));
+    expect(screen.getByRole('heading', { name: /check your story before it goes anywhere/i })).toBeInTheDocument();
+    expect(screen.getByText(/EGP\s?1,250/)).toBeInTheDocument();
+  });
+
+  it('lets a check-in carry an optional cost and flags an invalid one', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openJourney(user);
+    await user.click(screen.getByRole('checkbox', { name: /sign in to egypt digital/i }));
+    expect(screen.queryByLabelText(/what did this step cost/i)).toBeNull();
+    await user.click(screen.getByRole('button', { name: /went as listed/i }));
+    const cost = screen.getByLabelText(/what did this step cost/i);
+    await user.type(cost, 'free');
+    expect(screen.getByText(/enter a number above 0/i)).toBeInTheDocument();
+    await user.clear(cost);
+    await user.type(cost, '200');
+    expect(screen.queryByText(/enter a number above 0/i)).toBeNull();
+    await user.click(screen.getByRole('button', { name: /different from the list/i }));
+    expect(screen.getByLabelText(/what did this step cost/i)).toHaveValue('200');
+  });
+});
+
+describe('Places entry', () => {
+  it('opens the places view from Home and goes back', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getByRole('button', { name: /find a place near me/i }));
+    expect(screen.getByRole('heading', { name: /find a place nearby/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /back to home/i }));
+    expect(screen.getByRole('heading', { name: /what do you need to get done today/i })).toBeInTheDocument();
+  });
+});
+
+describe('Journey on this device', () => {
+  it('survives a reload and can be cleared', async () => {
+    const user = userEvent.setup();
+    const first = render(<HomeScreen />);
+    await openJourney(user);
+    await user.click(screen.getAllByRole('checkbox')[0]);
+    first.unmount();
+
+    render(<HomeScreen />);
+    await user.click(screen.getAllByRole('button', { name: /my journeys/i })[0]);
+    expect(await screen.findByText('1 / 4')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /clear my journey/i }));
+    expect(screen.queryByText('1 / 4')).not.toBeInTheDocument();
+    expect(window.localStorage.getItem('meshwarmate.journey.v1')).toBeNull();
+  });
+
+  it('ignores a damaged saved journey', async () => {
+    window.localStorage.setItem('meshwarmate.journey.v1', '{broken');
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getAllByRole('button', { name: /my journeys/i })[0]);
+    expect(screen.queryByRole('button', { name: /clear my journey/i })).not.toBeInTheDocument();
   });
 });

@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { Language } from '@/lib/i18n/direction';
-import { draftIssues, hasBlockingIssue, validateDraft, type RequiredField, type ShareDraft } from '@/lib/share/draft';
+import { parseAmount } from '@/lib/costs/costs';
+import { draftIssues, hasBlockingIssue, validateDraft, type DraftField, type ShareDraft } from '@/lib/share/draft';
 import type { Copy } from './home-copy';
 import { shareCopy } from './share-copy';
 import { Icon } from './ahwa/icons';
@@ -18,7 +19,7 @@ type Props = {
   onStage: (next: ShareStage) => void;
 };
 
-const REQUIRED_ORDER: RequiredField[] = ['goal', 'institution', 'area', 'month', 'steps', 'outcome'];
+const REQUIRED_ORDER: DraftField[] = ['goal', 'institution', 'area', 'month', 'steps', 'outcome', 'cost'];
 
 type FieldProps = {
   id: string; label: string; hint?: string; optional?: boolean; message?: string; issueText: string; optionalText: string;
@@ -63,13 +64,15 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage }: Props
     const parsed = new Date(`${value}-01T12:00:00Z`);
     return Number.isNaN(parsed.getTime()) ? value : new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(parsed);
   };
+  const costValue = parseAmount(draft.cost);
+  const money = new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en', { style: 'currency', currency: 'EGP', maximumFractionDigits: 2 });
   const outcomeLabel = (value: ShareDraft['outcome']) => ({ done: s.outcome.done, partly: s.outcome.partly, open: s.outcome.open, 'gave-up': s.outcome.gaveUp, '': '' })[value];
 
   // Props for the stable <Field> wrapper below. It must live outside this component so inputs keep focus while typing.
   const meta = (name: string, hint?: string, optional?: boolean) => {
     const id = `${uid}-${name}`;
-    const problem = attempted ? problems[name as RequiredField] : undefined;
-    const message = problem === 'invalid-month' ? s.invalidMonth : problem ? s.required : undefined;
+    const problem = attempted ? problems[name as DraftField] : undefined;
+    const message = problem === 'invalid-month' ? s.invalidMonth : problem === 'invalid-cost' ? s.invalidCost : problem ? s.required : undefined;
     const issueText = issues.filter(issue => issue.field === name).map(issue => s.issue[issue.kind]).join(' ');
     return { id, hint, optional, message, issueText, optionalText: s.optional };
   };
@@ -112,6 +115,7 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage }: Props
             </select>
           )}
         </Field>
+        <Field label={s.cost.label} {...meta('cost', s.cost.hint, true)}>{p => <input type="text" inputMode="decimal" {...p} value={draft.cost} onChange={e => set('cost', e.target.value)} />}</Field>
         <Field label={s.advice.label} {...meta('advice', undefined, true)}>{p => <textarea rows={3} {...p} value={draft.advice} onChange={e => set('advice', e.target.value)} />}</Field>
         <button className="btn" type="submit">{t.review}<Icon name="arrow" mirror /></button>
       </form>
@@ -128,6 +132,7 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage }: Props
         {draft.requirements && <div><dt>{s.requirements.label}</dt><dd>{draft.requirements}</dd></div>}
         {draft.unexpected && <div><dt>{s.unexpected.label}</dt><dd>{draft.unexpected}</dd></div>}
         <div><dt>{s.outcome.label}</dt><dd>{outcomeLabel(draft.outcome)}</dd></div>
+        {costValue !== null && <div><dt>{s.totalCost}</dt><dd>{money.format(costValue)}</dd></div>}
         {draft.advice && <div><dt>{s.advice.label}</dt><dd>{draft.advice}</dd></div>}
         <div><dt>{s.displayTitle}</dt><dd>{draft.display === 'first-name' && draft.firstName.trim() ? draft.firstName.trim() : s.anonymous}</dd></div>
       </dl>
