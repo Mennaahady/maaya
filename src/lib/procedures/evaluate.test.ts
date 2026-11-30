@@ -45,6 +45,26 @@ describe('evaluate', () => {
   });
 });
 
+describe('evaluate by audience', () => {
+  it('shows steps to an audience the sources cover, and when none is chosen', () => {
+    expect(evaluate(poa, citizen, FRESH, 'egyptian').status).toBe('supported');
+    expect(evaluate(poa, citizen, FRESH, null).status).toBe('supported');
+  });
+
+  it('tells tourists and expats the sources do not cover them, with no steps, even if they tick the citizen box', () => {
+    for (const audience of ['tourist', 'expat'] as const) {
+      const result = evaluate(poa, citizen, FRESH, audience);
+      expect(result.status).toBe('other-audience');
+      expect(result).not.toHaveProperty('steps');
+      if (result.status === 'other-audience') expect(result.audience).toBe(audience);
+    }
+  });
+
+  it('still returns not-covered for an unknown procedure', () => {
+    expect(evaluate(null, {}, FRESH, 'tourist').status).toBe('not-covered');
+  });
+});
+
 describe('matchProcedures', () => {
   it('matches English and Arabic keywords', () => {
     expect(matchProcedures(catalog, 'I need a Power of Attorney', 'en')).toEqual([poa]);
@@ -112,3 +132,11 @@ describe('validateCatalog', () => {
     expect(poa.notEstablished.map(item => item.en)).toContain('The fee amount');
   });
 });
+
+describe('validateCatalog audiences', () => {
+  it('flags a procedure that names no audience', () => {
+    const broken: Procedure = { ...poa, audiences: [] };
+    expect(validateCatalog([broken]).some(problem => /audience/.test(problem))).toBe(true);
+  });
+});
+

@@ -14,6 +14,7 @@ import { Sunrise } from './ahwa/sunrise';
 import { ShareFlow, type ShareStage } from './share-flow';
 import { StepCheckIn } from './step-checkin';
 import { PlacesView } from './places-view';
+import { AUDIENCES, loadAudience, saveAudience, type Audience } from '@/lib/audience/audience';
 import { deviceStore, loadJourney, saveJourney as storeJourney, type Journey } from '@/lib/journey/storage';
 import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
 
@@ -30,7 +31,8 @@ export default function HomeScreen() {
   const [draft, setDraft] = useState<ShareDraft>(emptyDraft);
   const [shareStage, setShareStage] = useState<ShareStage>('write');
   const [journey, setJourney] = useState<Journey | null>(null);
-  const journeyLoaded = useRef(false);
+  const [audience, setAudience] = useState<Audience | null>(null);
+  const deviceLoaded = useRef(false);
   const firstRender = useRef(true);
   const t = copy[language];
   const dir = getDirection(language);
@@ -50,15 +52,20 @@ export default function HomeScreen() {
 
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = dir; }, [language, dir]);
 
-  // The journey lives on this device. It is read after the first render so the server and browser render the same page.
+  // The journey and the audience choice live on this device. They are read after the first render so the server and browser render the same page.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    /* eslint-disable react-hooks/set-state-in-effect */
     setJourney(loadJourney(deviceStore()));
-    journeyLoaded.current = true;
+    setAudience(loadAudience(deviceStore()));
+    /* eslint-enable react-hooks/set-state-in-effect */
+    deviceLoaded.current = true;
   }, []);
   useEffect(() => {
-    if (journeyLoaded.current) storeJourney(deviceStore(), journey);
+    if (deviceLoaded.current) storeJourney(deviceStore(), journey);
   }, [journey]);
+  useEffect(() => {
+    if (deviceLoaded.current) saveAudience(deviceStore(), audience);
+  }, [audience]);
 
   // Move focus to the new view's heading so keyboard and screen-reader users land on it.
   useEffect(() => {
@@ -140,7 +147,7 @@ export default function HomeScreen() {
           <input type="checkbox" checked={answers[q.id] === true} onChange={e => setAnswers(current => ({ ...current, [q.id]: e.target.checked }))} />{q.label[language]}
         </label>
       ))}
-      <button type="button" className="btn on-dark" onClick={() => setEvaluation(evaluate(selectedProcedure, answers))}>{t.continue}<Icon name="arrow" mirror /></button>
+      <button type="button" className="btn on-dark" onClick={() => setEvaluation(evaluate(selectedProcedure, answers, new Date(), audience))}>{t.continue}<Icon name="arrow" mirror /></button>
     </section>
   );
 
@@ -168,6 +175,12 @@ export default function HomeScreen() {
                 ? <ul>{procedure.fees.map(fee => <li key={fee.id}><b>{money.format(fee.amountEgp)}</b> {fee.label[language]}{fee.unit ? ` · ${fee.unit[language]}` : ''}</li>)}</ul>
                 : <p className="muted">{t.feeNone}</p>}
             </div>
+          </>
+        )}
+        {result.status === 'other-audience' && (
+          <>
+            <p>{t.otherAudience.replace('{audience}', t.audienceNames[result.audience])}</p>
+            <p className="muted">{procedure.sources[0].scope[language]}</p>
           </>
         )}
         {result.status === 'out-of-scope' && (
@@ -261,10 +274,22 @@ export default function HomeScreen() {
               <div className="tiles" aria-hidden="true" />
             </section>
 
+            <fieldset className="kinds audience">
+              <legend>{t.audienceTitle}</legend>
+              <div className="chips">
+                {AUDIENCES.map(id => (
+                  <label key={id} className={audience === id ? 'chip on' : 'chip'}>
+                    <input type="radio" name="audience" checked={audience === id} onChange={() => setAudience(id)} />{t.audienceLabels[id]}
+                  </label>
+                ))}
+              </div>
+              <p className="hint">{t.audienceHint}</p>
+            </fieldset>
+
             <section className="starts" aria-labelledby="starts-title">
-              <h2 id="starts-title">{t.startsTitle}</h2>
+              <h2 id="starts-title">{audience === 'tourist' ? t.startsTitleVisit : t.startsTitle}</h2>
               <ul>
-                {t.starts.map(text => (
+                {t.starts[audience ?? 'expat'].map(text => (
                   <li key={text}><button type="button" className="start-row" onClick={() => startWith(text)}><span>{text}</span><Icon name="arrow" mirror /></button></li>
                 ))}
               </ul>
@@ -325,7 +350,7 @@ export default function HomeScreen() {
           </div>
         )}
 
-        {view === 'places' && <PlacesView language={language} onBack={() => openView('home')} />}
+        {view === 'places' && <PlacesView language={language} audience={audience} onBack={() => openView('home')} />}
 
         {view === 'journeys' && (
           <div className="view journeys">

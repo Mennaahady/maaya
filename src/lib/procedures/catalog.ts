@@ -9,6 +9,8 @@ export const remoteGeneralPoaCases: Procedure = {
   id: 'remote-general-poa-cases',
   title: { en: 'Remote general power of attorney for cases', ar: 'توكيل عام رسمي عن القضايا عن بُعد' },
   keywords: { en: ['power of attorney', 'poa', 'attorney'], ar: ['توكيل'] },
+  // The MCIT announcement is about Egyptian citizens. It does not cover tourists or foreign residents.
+  audiences: ['egyptian'],
   questions: [{ id: 'citizen', label: { en: 'I’m an Egyptian citizen', ar: 'أنا مواطن/ة مصري/ة' } }],
   sources: [
     {

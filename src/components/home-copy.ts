@@ -1,3 +1,4 @@
+import type { Audience } from '@/lib/audience/audience';
 import type { Language } from '@/lib/i18n/direction';
 
 export type Copy = {
@@ -12,7 +13,7 @@ export type Copy = {
   howTitle: string; howBody: string; reactSame: string; reactDiff: string; draftTitle: string; edit: string;
   nothingYet: string; verifiable: string; published: string; checked: string; navLabel: string; language: string;
   mainAction: string; consent: string;
-  startsTitle: string; placesEntry: string; placesEntryHint: string; starts: string[]; roadTitle: string; roadEmpty: string; roadHere: string; roadStart: string; youAsked: string; helpNext: string;
+  startsTitle: string; startsTitleVisit: string; placesEntry: string; placesEntryHint: string; starts: Record<Audience, string[]>; audienceTitle: string; audienceHint: string; audienceLabels: Record<Audience, string>; audienceNames: Record<Audience, string>; otherAudience: string; roadTitle: string; roadEmpty: string; roadHere: string; roadStart: string; youAsked: string; helpNext: string;
   notCovered: string; stale: string; notConfirmed: string; noMatch: string;
   checkinTitle: string; checkinSame: string; checkinDiff: string; checkinNote: string; checkinHint: string; checkinSaved: string;
   feesTitle: string; feeNone: string; noCosts: string; costCheckin: string; costCheckinHint: string; costInvalid: string;
@@ -34,9 +35,17 @@ export const copy: Record<Language, Copy> = {
     reactSame: 'I experienced this too', reactDiff: 'My experience was different', draftTitle: 'Your draft', edit: 'Edit',
     nothingYet: 'Nothing here yet', verifiable: 'What we can verify', published: 'Published', checked: 'Checked', navLabel: 'Main navigation', language: 'Language',
     mainAction: 'Meshwarmate home', consent: 'I reviewed this draft and want to submit it for moderation.',
-    startsTitle: 'Settling in? Start here',
+    startsTitle: 'Settling in? Start here', startsTitleVisit: 'Visiting? Start here',
     placesEntry: 'Find a place near me', placesEntryHint: 'Fawry points, copy shops, banks, offices and supermarkets on a map.',
-    starts: ['Sign or check my lease', 'Get electricity and water in my name', 'Set up internet at home', 'Register a child at school or nursery', 'Sort out my residency papers', 'Find a plumber or repair person'],
+    starts: {
+      egyptian: ['Sign or check my lease', 'Get electricity and water in my name', 'Set up internet at home', 'Register a child at school or nursery', 'Find a plumber or repair person'],
+      expat: ['Sign or check my lease', 'Get electricity and water in my name', 'Set up internet at home', 'Register a child at school or nursery', 'Sort out my residency papers', 'Find a plumber or repair person'],
+      tourist: ['Where can I get cash?', 'Where is the nearest supermarket?', 'Get a local SIM card'],
+    },
+    audienceTitle: 'Who is this for?', audienceHint: 'Pick one and what you see changes to fit. It is saved on this device only.',
+    audienceLabels: { egyptian: 'I live here, Egyptian', expat: 'I live here, not Egyptian', tourist: 'I am visiting' },
+    audienceNames: { egyptian: 'Egyptians', expat: 'foreign residents', tourist: 'tourists' },
+    otherAudience: 'The one official source we have covers Egyptian citizens only. We have nothing sourced for {audience} on this yet.',
     roadTitle: 'Your road', roadEmpty: 'Ask for help and the steps land here as stops on your road. This demo keeps them on this device only.', roadHere: 'You are here', roadStart: 'Start: say what you need', youAsked: 'You asked', helpNext: 'Next: what the official source says, then what people say.',
     notCovered: 'We don’t have a checked source for this yet, so we won’t guess. If you have been through it, your experience would help the next person.',
     stale: 'The source for this was last checked on {date} and is overdue for review, so we are not showing its steps. Open the source to read it yourself.',
@@ -64,9 +73,17 @@ export const copy: Record<Language, Copy> = {
     reactSame: 'حصل معايا برضه', reactDiff: 'حصل معايا غير كده', draftTitle: 'مسودتك', edit: 'عدّل',
     nothingYet: 'لسه مافيش حاجة هنا', verifiable: 'المتاح للتأكد', published: 'تاريخ النشر', checked: 'تاريخ المراجعة', navLabel: 'القائمة الرئيسية', language: 'اللغة',
     mainAction: 'مشوار — الرئيسية', consent: 'راجعت الحكاية وعايز/ة أبعتها للمراجعة.',
-    startsTitle: 'لسه منتقل؟ ابدأ من هنا',
+    startsTitle: 'لسه منتقل؟ ابدأ من هنا', startsTitleVisit: 'زائر؟ ابدأ من هنا',
     placesEntry: 'دوّر على مكان قريب', placesEntryHint: 'نقط فوري، تصوير، بنوك، مكاتب وسوبر ماركت على الخريطة.',
-    starts: ['أمضي أو أراجع عقد الإيجار', 'أنقل الكهربا والمية على اسمي', 'أركّب إنترنت في البيت', 'أسجّل ابني في مدرسة أو حضانة', 'أظبّط ورق الإقامة', 'ألاقي سباك أو صنايعي'],
+    starts: {
+      egyptian: ['أمضي أو أراجع عقد الإيجار', 'أنقل الكهربا والمية على اسمي', 'أركّب إنترنت في البيت', 'أسجّل ابني في مدرسة أو حضانة', 'ألاقي سباك أو صنايعي'],
+      expat: ['أمضي أو أراجع عقد الإيجار', 'أنقل الكهربا والمية على اسمي', 'أركّب إنترنت في البيت', 'أسجّل ابني في مدرسة أو حضانة', 'أظبّط ورق الإقامة', 'ألاقي سباك أو صنايعي'],
+      tourist: ['أسحب فلوس كاش منين؟', 'فين أقرب سوبر ماركت؟', 'أجيب شريحة موبايل محلية'],
+    },
+    audienceTitle: 'الأداة دي لمين؟', audienceHint: 'اختار واحد والمعروض هيتغيّر عشان يناسبك. بيتحفظ على جهازك ده بس.',
+    audienceLabels: { egyptian: 'ساكن هنا، مصري/ة', expat: 'ساكن هنا، مش مصري/ة', tourist: 'زائر/ة' },
+    audienceNames: { egyptian: 'المصريين', expat: 'المقيمين الأجانب', tourist: 'السياح' },
+    otherAudience: 'المصدر الرسمي الوحيد اللي معانا بيغطي المواطنين المصريين بس. معندناش حاجة موثّقة لـ{audience} في الموضوع ده لسه.',
     roadTitle: 'طريقك', roadEmpty: 'اطلب مساعدة وخطواتك هتظهر هنا محطات على طريقك. النسخة التجريبية بتحتفظ بيها على جهازك ده بس.', roadHere: 'إنت هنا', roadStart: 'البداية: قول محتاج إيه', youAsked: 'سألت', helpNext: 'بعد كده: اللي بيقوله المصدر الرسمي، وبعدين اللي بيقوله الناس.',
     notCovered: 'لسه ماعندناش مصدر متراجع للموضوع ده، فمش هنخمّن. لو عدّيت بيه، تجربتك هتساعد اللي بعدك.',
     stale: 'آخر مراجعة للمصدر كانت في {date} ومتأخرة عن موعدها، فمش هنعرض خطواته. افتح المصدر واقراه بنفسك.',

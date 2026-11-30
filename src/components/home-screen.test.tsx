@@ -303,3 +303,70 @@ describe('Journey on this device', () => {
     expect(screen.queryByRole('button', { name: /clear my journey/i })).not.toBeInTheDocument();
   });
 });
+
+describe('Audience choice', () => {
+  it('offers the three audiences, none chosen at first, and changes the starting points', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    expect(screen.getByRole('group', { name: /who is this for/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('radio', { name: /i live here|i am visiting/i })).toHaveLength(3);
+    expect(screen.getByRole('radio', { name: /i am visiting/i })).not.toBeChecked();
+    expect(screen.getByRole('button', { name: /sort out my residency papers/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
+    expect(screen.getByRole('heading', { name: /visiting\? start here/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /where can i get cash/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /residency papers/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: /i live here, egyptian/i }));
+    expect(screen.queryByRole('button', { name: /residency papers/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /find a plumber/i })).toBeInTheDocument();
+  });
+
+  it('tells a tourist the one official source does not cover them, and shows no steps', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
+    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    await user.click(screen.getByRole('checkbox', { name: /egyptian citizen/i }));
+    await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
+    expect(screen.getByText(/nothing sourced for tourists/i)).toBeInTheDocument();
+    expect(screen.queryByText(/sign in to egypt digital/i)).not.toBeInTheDocument();
+  });
+
+  it('still shows the sourced steps to an Egyptian resident', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getByRole('radio', { name: /i live here, egyptian/i }));
+    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    await user.click(screen.getByRole('checkbox', { name: /egyptian citizen/i }));
+    await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
+    expect(screen.getByText(/sign in to egypt digital/i)).toBeInTheDocument();
+  });
+
+  it('remembers the choice on this device and ignores a damaged one', async () => {
+    const user = userEvent.setup();
+    const first = render(<HomeScreen />);
+    await user.click(screen.getByRole('radio', { name: /i live here, not egyptian/i }));
+    expect(window.localStorage.getItem('meshwarmate.audience.v1')).toBe('expat');
+    first.unmount();
+    render(<HomeScreen />);
+    expect(await screen.findByRole('radio', { name: /i live here, not egyptian/i })).toBeChecked();
+  });
+
+  it('ignores a damaged saved choice', async () => {
+    window.localStorage.setItem('meshwarmate.audience.v1', 'nonsense');
+    render(<HomeScreen />);
+    for (const radio of screen.getAllByRole('radio', { name: /i live here|i am visiting/i })) expect(radio).not.toBeChecked();
+  });
+
+  it('opens places with the kinds that suit a tourist', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
+    await user.click(screen.getByRole('button', { name: /find a place near me/i }));
+    expect(screen.getByRole('checkbox', { name: /banks and atms/i })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /supermarkets/i })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /fawry/i })).not.toBeChecked();
+  });
+});

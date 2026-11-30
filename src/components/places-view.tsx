@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { Language } from '@/lib/i18n/direction';
+import { PLACE_DEFAULTS, type Audience } from '@/lib/audience/audience';
 import { bboxAround, directionsUrl, distanceMeters, formatDistance, isValidPoint } from '@/lib/places/geo';
 import { fetchPlaces } from '@/lib/places/overpass';
 import { PLACE_KINDS, type LatLng, type Place, type PlaceKind } from '@/lib/places/types';
@@ -16,14 +17,14 @@ const SEARCH_RADIUS_M = 1500;
 type Status = 'idle' | 'loading' | 'error' | 'done';
 type Geo = 'idle' | 'asking' | 'denied' | 'unavailable';
 
-export function PlacesView({ language, onBack }: { language: Language; onBack: () => void }) {
+export function PlacesView({ language, audience = null, onBack }: { language: Language; audience?: Audience | null; onBack: () => void }) {
   const t = placesCopy[language];
   const locale = language === 'ar' ? 'ar-EG' : 'en';
   const numbers = new Intl.NumberFormat(locale);
 
   const [center, setCenter] = useState<LatLng>(CAIRO);
   const [zoom, setZoom] = useState(13);
-  const [kinds, setKinds] = useState<PlaceKind[]>([...PLACE_KINDS]);
+  const [kinds, setKinds] = useState<PlaceKind[]>(audience ? [...PLACE_DEFAULTS[audience]] : [...PLACE_KINDS]);
   const [found, setFound] = useState<Place[]>([]);
   const [mine, setMine] = useState<Place[]>([]);
   const [status, setStatus] = useState<Status>('idle');

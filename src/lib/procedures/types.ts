@@ -1,3 +1,5 @@
+import type { Audience } from '@/lib/audience/audience';
+
 export type Localized = { en: string; ar: string };
 
 /** A document or page a claim comes from. Dates are ISO (YYYY-MM-DD). */
@@ -29,6 +31,8 @@ export type Procedure = {
   title: Localized;
   keywords: { en: string[]; ar: string[] };
   questions: Question[];
+  /** Who the sources cover. Someone outside this list is told so, not shown steps that may not apply to them. */
+  audiences: Audience[];
   sources: Source[];
   steps: Step[];
   /** Official fees. Empty when the sources do not state one: never fill this in from memory or from people's reports. */
@@ -41,6 +45,7 @@ export type Answers = Record<string, boolean>;
 
 export type Evaluation =
   | { status: 'supported'; procedure: Procedure; steps: Step[]; sources: Source[] }
+  | { status: 'other-audience'; procedure: Procedure; audience: Audience; sources: Source[] }
   | { status: 'out-of-scope'; procedure: Procedure; unmet: Question[]; sources: Source[] }
   | { status: 'stale'; procedure: Procedure; staleSources: Source[]; sources: Source[] }
   | { status: 'not-covered' };
