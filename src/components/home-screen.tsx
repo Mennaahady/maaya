@@ -78,8 +78,8 @@ export default function HomeScreen() {
   const nav: { id: View; icon: IconName; label: string; name: string }[] = [
     { id: 'home', icon: 'home', label: t.home, name: t.home },
     { id: 'explore', icon: 'explore', label: t.navExplore, name: t.explore },
-    { id: 'help', icon: 'help', label: t.assistant, name: `${t.assistant} — ${t.get}` },
-    { id: 'share', icon: 'plus', label: t.navShare, name: t.share },
+    { id: 'help', icon: 'home', label: t.assistant, name: `${t.assistant} — ${t.get}` },
+    { id: 'share', icon: 'share', label: t.navShare, name: t.share },
     { id: 'journeys', icon: 'journeys', label: t.journeys, name: t.journeys },
   ];
 
@@ -206,7 +206,7 @@ export default function HomeScreen() {
               <span className="tab-icon">
                 {item.id === 'help'
                   ? <Image className="agent-mark" src="/mashya-mark.webp" alt="" width={225} height={175} />
-                  : <Icon name={item.icon} />}
+                  : <Icon name={item.icon} mirror={item.id === 'explore' || item.id === 'share' || item.id === 'journeys'} />}
               </span>
               <span className="tab-label" aria-hidden="true">{item.label}</span>
             </button>

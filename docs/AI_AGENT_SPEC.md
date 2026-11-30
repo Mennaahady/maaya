@@ -22,10 +22,26 @@ Read-only tools: `search_procedures`, `get_procedure_version`, `search_official_
 1. Current primary official source, reviewed and in-scope.
 2. Official secondary source with explicit provenance and review.
 3. Curated operational guidance derived from the above, linked claim-by-claim.
-4. Published first-hand community reports with date/location context, labeled anecdotal.
-5. No evidence: say unknown and give safe verification route.
+4. Community-agreed practice: a point that enough separate people independently report the same way, shown as a split with its date (see "Community agreement" below). A signal, never proof, and never above tiers 1 to 3.
+5. Published first-hand community reports with date/location context, labeled anecdotal.
+6. No evidence: say unknown and give safe verification route.
 
 Contradictions are surfaced with dates and source links, not silently resolved. Recency does not automatically outrank a more authoritative source; an unresolved conflict triggers editorial review.
+
+## Community agreement
+
+The product intent is an agent fed by trusted internet sources and by experiences people agree on. "Agree" is defined in code (`src/lib/consensus/consensus.ts`), not left to the model:
+
+- The unit is one claim, for example "they asked for an extra copy of the lease", which a moderator links to the stories that describe it.
+- Each person counts once, with their most recent stance. A person's own story counts as "same"; "I experienced this too" is "same"; "My experience was different" is "different". Reports outside the window, in the future, or with unreadable dates are ignored.
+- Status is `insufficient` below the minimum number of people, otherwise `agreed` (enough say the same), `contradicted` (enough say different) or `split`.
+- Proposed starting values, to validate in the closed beta and not yet decisions: 6-month window, at least 5 separate people, at least 70% on one side.
+- Always shown as a split ("4 of 5 said the same, 1 differed") with the date of the last confirmation and the area or office it covers. The words "verified" or "confirmed correct" are never used for community agreement.
+- The official source wins. When people and the source disagree, show both with dates and flag the claim for editorial review.
+- Anti-gaming, in force from the first beta: one vote per account, no voting on your own story, no paid influence on any count, moderator review of linked claims. Later: account age, burst detection, and reviewing accounts that only agree with each other.
+- Only published, moderated stories and their reactions feed the count. Private notes and pending submissions never do.
+
+Open decisions: the final thresholds, how moderators link stories to claims, and whether a claim needs agreement from more than one area before the agent states it as general.
 
 ## Retrieval and answer rules
 
@@ -33,7 +49,8 @@ Contradictions are surfaced with dates and source links, not silently resolved. 
 - Query using both the user's wording and normalized bilingual terms. Apply source status and applicability filters before semantic relevance.
 - Cite only source IDs actually returned by retrieval. UI resolves citations server-side from IDs; model cannot fabricate URLs.
 - For each procedural claim, require a corresponding source claim or soften to “the source says…” and link it.
-- Present community content in a separate “people reported” block with approximate date and area; include count only if meaningful and label the sample size.
+- Present community content in a separate “people reported” block with approximate date and area. Show the agreement split and sample size from the consensus rule above; do not show a count when the status is `insufficient`, except as "N people so far".
+- Allowed internet sources are a curated allowlist (official portals and similar), stored as dated, versioned copies with an owner and a review-by date. The agent reads those copies, never live pages, and never open-web search results.
 - Add an “as checked” date and source freshness warning when recheck interval has passed.
 - Clarify, abstain, or provide safe handoff when user's situation changes applicability or evidence is missing.
 - Never force an errand/service classification question on the user; ask about the task itself.

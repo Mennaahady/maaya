@@ -1,9 +1,16 @@
+/**
+ * Icons drawn for Mashya from everyday Cairo, each chosen for what it means here:
+ *  - home: a portal, a pointed (keel) arch with a smaller arched door set inside it, the way into the app
+ *  - explore: a tea glass (istikana) with sound arcs, people talking over tea in the ahwa
+ *  - share: a reed pen (qalam) over a calligraphy swash, writing down what happened to you
+ *  - journeys: a microbus, the everyday ride for مشاويري (errands and trips)
+ * Directional ones (explore, share, journeys) should be mirrored in right-to-left.
+ */
 const paths = {
-  home: <><path d="M5 9h12v4a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z" /><path d="M17 10h1.5a2 2 0 0 1 0 4H17M9 3c0 1 1 1 1 2.5M13 3c0 1 1 1 1 2.5" /></>,
-  help: <path d="M4 5h16v11H9l-5 4z" />,
-  plus: <path d="M12 5v14M5 12h14" />,
-  explore: <><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" /><path d="M5 17a3 3 0 0 1 3-3h10" /></>,
-  journeys: <><circle cx="6" cy="5" r="2" /><circle cx="18" cy="19" r="2" /><path d="M6 7v4a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4" /></>,
+  home: <><path d="M4.5 21V11.6C4.5 8.2 9.6 6.3 12 3c2.4 3.3 7.5 5.2 7.5 8.6V21z" /><path d="M10 21v-4c0-1.1 1-1.9 2-3 1 1.1 2 1.9 2 3v4" /><path d="M2.5 21h19" /></>,
+  explore: <><path d="M3.8 6h7.4l-.9 8.2a2.8 2.8 0 0 1-2.8 2.5 2.8 2.8 0 0 1-2.8-2.5z" /><path d="M2.5 20h10.4" /><path d="M15.2 8.2c1.6 1.4 1.6 4 0 5.4" /><path d="M18.6 5.8c3.2 2.8 3.2 8.2 0 11" /></>,
+  share: <><path d="M20.5 3.5L9.2 14.8l-.9 3.4 3.4-.9L23 6z" transform="translate(-2.5 0)" /><path d="M5.6 20.2c1.9 0 1.9-1.4 3.8-1.4s1.9 1.4 3.8 1.4 1.9-1.4 3.8-1.4" /></>,
+  journeys: <><path d="M2.8 17V8.2A2.2 2.2 0 0 1 5 6h8.6a3 3 0 0 1 2.4 1.2L20 12.2a2.5 2.5 0 0 1 .8 1.8V17" /><path d="M2.8 17h2.3M9.9 17h4.2M18.9 17h1.9" /><path d="M6 9h3v3H6zM11 9h3.2l1.9 3H11z" /><circle cx="7.5" cy="17.4" r="1.9" /><circle cx="16.5" cy="17.4" r="1.9" /></>,
   check: <path d="M5 12l5 5 9-10" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
 } as const;
