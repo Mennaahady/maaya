@@ -25,7 +25,7 @@ type MessageSet = {
 
 export const messages: Record<Language, MessageSet> = {
   en: {
-    home: 'Mashya home',
+    home: 'Mashawir home',
     language: 'Language',
     eyebrow: 'Everyday life, figured out together',
     title: 'Real life in Egypt. Figured out together.',
@@ -44,10 +44,10 @@ export const messages: Record<Language, MessageSet> = {
     clearNext: 'Your next move',
     clearNote: ' brings the useful bits together in one place.',
     footer: 'Good questions are better together.',
-    workingName: 'Mashya',
+    workingName: 'Mashawir',
   },
   ar: {
-    home: 'الصفحة الرئيسية — ماشية',
+    home: 'الصفحة الرئيسية — مشاوير',
     language: 'اللغة',
     eyebrow: 'الحياة اليومية نفهمها سوا',
     title: 'الحياة اليومية في مصر؟ نفهمها سوا.',
@@ -66,6 +66,6 @@ export const messages: Record<Language, MessageSet> = {
     clearNext: 'خطوتك الجاية',
     clearNote: ' بنجمع فيها المفيد كله في مكان واحد.',
     footer: 'السؤال بيبقى أسهل لما نسأله سوا.',
-    workingName: 'ماشية',
+    workingName: 'مشاوير',
   },
 };
