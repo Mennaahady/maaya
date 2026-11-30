@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-11-24T07:48:30.574Z",
-  "title": "Design System: Mashawir",
+  "title": "Design System: Meshwarmate",
   "extensions": {
     "colorMeta": {
       "cream": {
@@ -318,7 +318,7 @@
       "kind": "button",
       "refersTo": "button-on-dark",
       "description": "Sun action inside plum or ink fields.",
-      "html": "<div class=\"ds-field\"><button class=\"ds-sun\">Ask Mashawir</button></div>",
+      "html": "<div class=\"ds-field\"><button class=\"ds-sun\">Ask Meshwarmate</button></div>",
       "css": ":host,.ds-root{--cream:#FEF9EF;--ink:#371144;--plum:#782679;--sun:#FDC763;--coral-deep:#B94029;--peach:#FBD7C3;--sun-tint:#FFEFC4;--muted:#6B4A72;}.ds-field{background:var(--plum);padding:20px;border-radius:44px 44px 0 0}.ds-sun{min-height:52px;padding:0 22px;border:0;border-radius:10px;background:var(--sun);color:var(--ink);font-weight:800;font-size:16px;cursor:pointer}.ds-sun:hover{background:var(--cream)}.ds-sun:focus-visible{outline:3px solid var(--sun);outline-offset:3px}"
     },
     {
@@ -357,7 +357,7 @@
       "name": "Tab Bar with Agent Button",
       "kind": "nav",
       "refersTo": "tab-agent",
-      "description": "Ink arched bar; the Mashawir agent is a raised cream arch in the middle.",
+      "description": "Ink arched bar; the Meshwarmate agent is a raised cream arch in the middle.",
       "html": "<nav class=\"ds-tabs\"><span class=\"ds-tab\">Home</span><span class=\"ds-tab ds-here\">Help</span><span class=\"ds-agent\"></span><span class=\"ds-tab\">Share</span><span class=\"ds-tab\">Explore</span></nav>",
       "css": ":host,.ds-root{--cream:#FEF9EF;--ink:#371144;--plum:#782679;--sun:#FDC763;--coral-deep:#B94029;--peach:#FBD7C3;--sun-tint:#FFEFC4;--muted:#6B4A72;}.ds-tabs{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:6px 4px 8px;background:var(--ink);border-radius:24px 24px 0 0;margin-top:40px}.ds-tab{text-align:center;padding:14px 2px;font-size:12px;font-weight:700;color:#EBDDF0}.ds-here{color:var(--sun)}.ds-agent{justify-self:center;width:68px;height:70px;margin-top:-34px;background:var(--cream);border:4px solid var(--ink);border-radius:36px 36px 10px 10px}"
     },
@@ -372,7 +372,7 @@
   ],
   "narrative": {
     "northStar": "The Ahwa Road",
-    "overview": "Mashawir is a road, not a feed. Each screen is a field of colour with a winding road and stops on it. The only container shape is the arch from the logo's M humps: large top corners, small bottom corners. A committed plum and ink shell frames a cream working ground. Sun yellow means \"you are here\".",
+    "overview": "Meshwarmate is a road, not a feed. Each screen is a field of colour with a winding road and stops on it. The only container shape is the arch from the logo's M humps: large top corners, small bottom corners. A committed plum and ink shell frames a cream working ground. Sun yellow means \"you are here\".",
     "keyCharacteristics": [
       "Arch-topped panels are the single container silhouette.",
       "Three voices are separated by shape and position, never by colour alone: assistant = ink arch, source = ruled white panel, people = peach speech bubble.",

@@ -28,7 +28,7 @@ async function openJourney(user: User) {
   await user.click(screen.getAllByRole('button', { name: /my journeys/i })[0]);
 }
 
-describe('Mashawir core experience', () => {
+describe('Meshwarmate core experience', () => {
   it('introduces the product and offers the four core actions', () => {
     render(<HomeScreen />);
     expect(screen.getByRole('heading', { name: /what do you need to get done today/i })).toBeInTheDocument();

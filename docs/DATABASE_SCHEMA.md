@@ -1,6 +1,6 @@
 # Initial database schema
 
-**Status:** Product-model proposal aligned with the Mashawir core-platform brief; not yet applied to a live database.
+**Status:** Product-model proposal aligned with the Meshwarmate core-platform brief; not yet applied to a live database.
 
 ## Core entities
 

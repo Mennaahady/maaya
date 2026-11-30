@@ -1,5 +1,5 @@
 ---
-name: Mashawir
+name: Meshwarmate
 description: A road, not a feed. Plum arches, a dashed winding road with stops, and a sunrise, in the logo's own colours.
 colors:
   cream: "#FEF9EF"
@@ -128,13 +128,13 @@ components:
     height: "60px"
 ---
 
-# Design System: Mashawir
+# Design System: Meshwarmate
 
 ## Overview
 
 **Creative North Star: "The Ahwa Road"**
 
-Mashawir is a road, not a feed. Each screen is a field of colour with a winding road and stops on it. The only container shape is the arch from the logo's M humps: large top corners, small bottom corners. A committed plum and ink shell (hero field, tab bar, side rail, the assistant's voice) frames a cream working ground. Sun yellow means "you are here". The material is a neighbourhood café: a tile floor, a sunrise, dashed paths between tables.
+Meshwarmate is a road, not a feed. Each screen is a field of colour with a winding road and stops on it. The only container shape is the arch from the logo's M humps: large top corners, small bottom corners. A committed plum and ink shell (hero field, tab bar, side rail, the assistant's voice) frames a cream working ground. Sun yellow means "you are here". The material is a neighbourhood café: a tile floor, a sunrise, dashed paths between tables.
 
 Density is calm and phone-first. Controls are standard (rectangular buttons, native inputs, ruled rows) and reshaped by the system, not replaced by custom widgets. Arabic RTL and English LTR are equal: all geometry uses logical properties and the road and sparks mirror.
 
@@ -234,7 +234,7 @@ Ruled list: 2px ink top rule, 1.5px ink 28% separators, 60px rows, 18px 700 text
 Cream arch (28px top) inside the hero. Textarea has no box: transparent with a 2px ink bottom rule, 18px text. Note tag (warm wash, 4px radius, 12px 800) sits at the end of the voice line.
 
 ### Navigation
-Mobile: ink tab bar, 24px arched top, five equal columns, 12px 700 labels, current tab in sun. The middle item is the Mashawir agent: a cream arch (68 by 70px, 4px ink border) raised 34px above the bar carrying the logo mark. Desktop: same five items in a 296px ink rail, current item filled sun with ink text; agent item is a cream arch row. Language select: 2px ink outline, 8px radius, 44px tall.
+Mobile: ink tab bar, 24px arched top, five equal columns, 12px 700 labels, current tab in sun. The middle item is the Meshwarmate agent: a cream arch (68 by 70px, 4px ink border) raised 34px above the bar carrying the logo mark. Desktop: same five items in a 296px ink rail, current item filled sun with ink text; agent item is a cream arch row. Language select: 2px ink outline, 8px radius, 44px tall.
 
 ### Assistant block
 Ink arch (36px top, 10px bottom), cream text, spoken line in Baloo 22px, options as 2px cream-45% outlined rows that fill cream when selected. Carries the AI dot with sun sparks. Motion: sparks ping on `data-state="thinking"` only, and only when motion is allowed.

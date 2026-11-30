@@ -1,4 +1,4 @@
-# Mashawir roadmap
+# Meshwarmate roadmap
 
 Timing is indicative for one founder and should be re-estimated after discovery. No dates imply a launch commitment.
 
@@ -35,7 +35,7 @@ Timing is indicative for one founder and should be re-estimated after discovery.
 
 - Invite a small, diverse cohort; pre-moderate contributions and monitor support/abuse workload.
 - Public launch only after source freshness, incident response, legal review, accessibility, and operational ownership are ready.
-- Add categories only with source owners, review cadence, clear demand, and bounded risk. Journey Packs, Mashawir for Business, Plus subscriptions, and notifications remain later tests.
+- Add categories only with source owners, review cadence, clear demand, and bounded risk. Journey Packs, Meshwarmate for Business, Plus subscriptions, and notifications remain later tests.
 - Consider native Flutter app or external integrations only when PWA evidence justifies them.
 
 ## Dependencies / critical path
