@@ -10,3 +10,7 @@ coverage/
 
 .firebase/
 firebase-debug.log*
+
+.vercel
+
+.vercel
