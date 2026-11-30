@@ -20,6 +20,14 @@ async function fillStory(user: User, steps = 'I went with the documents on the l
 
 afterEach(() => { vi.useRealTimers(); });
 
+async function openJourney(user: User) {
+  await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+  await user.click(screen.getByRole('checkbox', { name: /egyptian citizen/i }));
+  await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
+  await user.click(screen.getByRole('button', { name: /my journeys \+/i }));
+  await user.click(screen.getAllByRole('button', { name: /my journeys/i })[0]);
+}
+
 describe('Mashya core experience', () => {
   it('introduces the product and offers the four core actions', () => {
     render(<HomeScreen />);
@@ -164,5 +172,52 @@ describe('Mashya core experience', () => {
     fireEvent.change(screen.getByRole('combobox', { name: /language/i }), { target: { value: 'ar' } });
     expect(screen.getByLabelText(/كنت بتحاول تخلّص إيه/)).toHaveValue('Electricity');
     expect(screen.getByRole('button', { name: /راجع حكايتي/ })).toBeInTheDocument();
+  });
+  it('offers a two-tap check-in only on a step the user has marked done', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openJourney(user);
+    expect(screen.queryByText(/how did this step go/i)).toBeNull();
+    await user.click(screen.getByRole('checkbox', { name: /sign in to egypt digital/i }));
+    expect(screen.getByRole('group', { name: /how did this step go/i })).toBeInTheDocument();
+    const same = screen.getByRole('button', { name: /went as listed/i });
+    expect(same).toHaveAttribute('aria-pressed', 'false');
+    await user.click(same);
+    expect(same).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/saved in this page only/i)).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /what was different/i })).toBeNull();
+  });
+
+  it('asks what was different and warns about a phone number in the note', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openJourney(user);
+    await user.click(screen.getByRole('checkbox', { name: /sign in to egypt digital/i }));
+    await user.click(screen.getByRole('button', { name: /different from the list/i }));
+    await user.type(screen.getByRole('textbox', { name: /what was different/i }), 'Call me on 01012345678');
+    expect(screen.getByText(/looks like a phone number/i)).toBeInTheDocument();
+  });
+
+  it('keeps a check-in when the step is unticked and ticked again', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openJourney(user);
+    const step = screen.getByRole('checkbox', { name: /sign in to egypt digital/i });
+    await user.click(step);
+    await user.click(screen.getByRole('button', { name: /went as listed/i }));
+    await user.click(step);
+    expect(screen.queryByText(/how did this step go/i)).toBeNull();
+    await user.click(step);
+    expect(screen.getByRole('button', { name: /went as listed/i })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('shows the check-in in Arabic', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openJourney(user);
+    await user.click(screen.getByRole('checkbox', { name: /sign in to egypt digital/i }));
+    fireEvent.change(screen.getByRole('combobox', { name: /language/i }), { target: { value: 'ar' } });
+    expect(screen.getByRole('group', { name: /الخطوة دي مشيت إزاي/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /زي المكتوب/ })).toBeInTheDocument();
   });
 });

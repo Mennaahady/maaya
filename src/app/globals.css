@@ -165,6 +165,15 @@ input.stop-dot:checked {
 .step { display: block; cursor: pointer; }
 .step b { color: var(--coral-deep); }
 .is-done .stop-text { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+/* step check-ins: two taps, then an optional note */
+.checkin { display: grid; gap: 12px; margin: 14px 0 0; padding: 14px 0 0; border: 0; border-top: 1.5px solid rgba(55, 17, 68, .28); min-width: 0; }
+.checkin legend { padding: 0; font-weight: 800; font-size: 16px; }
+.toggle-pair { display: flex; flex-wrap: wrap; gap: 10px; }
+.toggle { min-height: 46px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 6px; background: var(--card); color: var(--ink); font-weight: 800; font-size: 15px; cursor: pointer; }
+.toggle[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+.toggle:hover { background: var(--sun-tint); }
+.toggle[aria-pressed="true"]:hover { background: var(--ink); }
+.small { font-size: 13px; }
 .progress { font-family: var(--font-display), system-ui, sans-serif; font-size: 28px; font-weight: 800; }
 .empty { display: grid; gap: 22px; justify-items: start; }
 

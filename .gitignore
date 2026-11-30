@@ -7,3 +7,10 @@ coverage/
 !.env.example
 .DS_Store
 *.tsbuildinfo
+
+.firebase/
+firebase-debug.log*
+
+.vercel
+
+.vercel
