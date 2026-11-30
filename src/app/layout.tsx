@@ -8,7 +8,7 @@ const ui = Cairo({ subsets: ['arabic', 'latin'], weight: ['400', '600', '700', '
 const hand = Aref_Ruqaa({ subsets: ['arabic', 'latin'], weight: ['400', '700'], variable: '--font-hand', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'Mashya — Real life in Egypt, figured out together',
+  title: 'Mashawir — Real life in Egypt, figured out together',
   description: 'A friendly guide to finding a clear next step for everyday life in Egypt.',
 };
 

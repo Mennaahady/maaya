@@ -193,7 +193,11 @@ export default function HomeScreen() {
       <div className="chrome">
         <header className="topbar">
           <a className="brand" href="#content" onClick={e => { e.preventDefault(); openView('home'); }} aria-label={t.mainAction}>
-            <Image className="brand-logo" src="/mashya-lockup.webp" alt="Mashya ماشية" width={190} height={64} priority />
+            {/* Temporary text lockup: the approved M mark plus a typeset wordmark, until the final wordmark is drawn. */}
+            <span className="lockup" aria-hidden="true">
+              <Image className="lockup-mark" src="/mashawir-mark.webp" alt="" width={225} height={175} priority />
+              <span className="lockup-text"><b>mashawir<i>.</i></b><span lang="ar">مشاوير</span></span>
+            </span>
           </a>
           <label className="language-picker">
             <span className="sr-only">{t.language}</span>
@@ -207,7 +211,7 @@ export default function HomeScreen() {
             <button key={item.id} type="button" className={item.id === 'help' ? 'tab is-agent' : 'tab'} aria-label={item.name} aria-current={view === item.id ? 'page' : undefined} onClick={() => openView(item.id)}>
               <span className="tab-icon">
                 {item.id === 'help'
-                  ? <Image className="agent-mark" src="/mashya-mark.webp" alt="" width={225} height={175} />
+                  ? <Image className="agent-mark" src="/mashawir-mark.webp" alt="" width={225} height={175} />
                   : <Icon name={item.icon} mirror={item.id === 'explore' || item.id === 'share' || item.id === 'journeys'} />}
               </span>
               <span className="tab-label" aria-hidden="true">{item.label}</span>

@@ -1,4 +1,4 @@
-# Mashya implementation status
+# Mashawir implementation status
 
 **Audit date:** 22 November 2026 · **Scope:** Local concept preview after core-product iteration.
 

@@ -1,4 +1,4 @@
-# Mashya
+# Mashawir
 
 A playful, people-powered bilingual guide to everyday life in Egypt. This local concept preview includes an explicitly source-bounded Get Help flow and prototype-only community and journey surfaces.
 
