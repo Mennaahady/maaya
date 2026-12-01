@@ -324,3 +324,19 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .place-go:hover { background: var(--sun-tint); }
 .add-place { display: grid; gap: 14px; padding-top: 16px; border-top: 2px solid var(--ink); }
 .add-place .btn { justify-self: start; }
+
+/* agent: the AI summary, kept visibly apart from the official source and from people */
+.agent { display: grid; gap: 12px; padding: 18px; border: 2px dashed var(--plum); border-radius: 6px; background: var(--lilac); }
+.agent-form { display: grid; gap: 10px; }
+.agent-form .btn { justify-self: start; }
+.agent-result { display: grid; gap: 10px; }
+.agent-text { margin: 0; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.cite { margin-inline: 2px; padding: 0 5px; border-radius: 4px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 800; }
+.agent-passages { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
+.agent-sources h4 { margin: 0 0 4px; font-size: 15px; }
+.agent-sources ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; font-size: 14px; }
+
+/* places: ratings and ordering */
+.sort { display: flex; flex-wrap: wrap; gap: 8px; }
+.place-rating { margin: 4px 0 0; font-weight: 700; font-size: 15px; }
+.link-btn { padding: 0; min-height: 36px; border: 0; background: none; color: var(--plum); font-weight: 800; font-size: 14px; text-decoration: underline; cursor: pointer; text-align: start; }

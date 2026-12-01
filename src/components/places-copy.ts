@@ -34,6 +34,17 @@ export type PlacesCopy = {
   noKinds: string;
   attribution: string;
   caution: string;
+  sortLabel: string;
+  sortClosest: string;
+  sortRated: string;
+  noPeopleRatings: string;
+  peopleRating: string;
+  googleShow: string;
+  googleLoading: string;
+  googleResult: string;
+  googleNone: string;
+  googleUnavailable: string;
+  googleNote: string;
 };
 
 export const placesCopy: Record<Language, PlacesCopy> = {
@@ -70,6 +81,17 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     noKinds: 'Choose at least one kind of place.',
     attribution: 'Map data © OpenStreetMap contributors.',
     caution: 'Places and hours change. Check before you travel.',
+    sortLabel: 'Order by',
+    sortClosest: 'Closest',
+    sortRated: 'Best rated by people',
+    noPeopleRatings: 'No ratings from people yet. They appear here once at least 5 different people have rated a place.',
+    peopleRating: 'People rate it {mean} out of 5, from {count} people',
+    googleShow: 'Show Google rating',
+    googleLoading: 'Looking up…',
+    googleResult: 'Google rating: {rating} out of 5, from {count} ratings',
+    googleNone: 'No matching Google rating found.',
+    googleUnavailable: 'Google ratings are not switched on here.',
+    googleNote: 'From Google, not checked by us. Matched by name and position, so it could be a different place.',
   },
   ar: {
     title: 'دوّر على مكان قريب',
@@ -104,5 +126,16 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     noKinds: 'اختار نوع مكان واحد على الأقل.',
     attribution: 'بيانات الخريطة © مساهمو OpenStreetMap.',
     caution: 'الأماكن والمواعيد بتتغيّر. اتأكد قبل ما تتحرك.',
+    sortLabel: 'رتّب حسب',
+    sortClosest: 'الأقرب',
+    sortRated: 'الأعلى تقييم من الناس',
+    noPeopleRatings: 'مفيش تقييمات من الناس لسه. بتظهر هنا لما ٥ ناس مختلفين على الأقل يقيّموا المكان.',
+    peopleRating: 'الناس بيقيّموه {mean} من ٥، من {count} شخص',
+    googleShow: 'اعرض تقييم جوجل',
+    googleLoading: 'بدوّر…',
+    googleResult: 'تقييم جوجل: {rating} من ٥، من {count} تقييم',
+    googleNone: 'مالقيناش تقييم جوجل مطابق.',
+    googleUnavailable: 'تقييمات جوجل مش شغالة هنا.',
+    googleNote: 'من جوجل، إحنا مراجعناهوش. اتطابق بالاسم والمكان، فممكن يكون مكان تاني.',
   },
 };

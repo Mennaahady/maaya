@@ -5,6 +5,8 @@ import type { Language } from '@/lib/i18n/direction';
 import { PLACE_DEFAULTS, type Audience } from '@/lib/audience/audience';
 import { bboxAround, directionsUrl, distanceMeters, formatDistance, isValidPoint } from '@/lib/places/geo';
 import { fetchPlaces } from '@/lib/places/overpass';
+import type { RatingResponse } from '@/lib/reviews/handler';
+import { rankPlaces, summarizeRatings, type PlaceRatingReport, type RankMode, type RatingSummary } from '@/lib/reviews/ratings';
 import { PLACE_KINDS, type LatLng, type Place, type PlaceKind } from '@/lib/places/types';
 import { placesCopy } from './places-copy';
 
@@ -17,7 +19,7 @@ const SEARCH_RADIUS_M = 1500;
 type Status = 'idle' | 'loading' | 'error' | 'done';
 type Geo = 'idle' | 'asking' | 'denied' | 'unavailable';
 
-export function PlacesView({ language, audience = null, onBack }: { language: Language; audience?: Audience | null; onBack: () => void }) {
+export function PlacesView({ language, audience = null, ratings = [], onBack }: { language: Language; audience?: Audience | null; /** Ratings from people. Empty until accounts exist. */ ratings?: PlaceRatingReport[]; onBack: () => void }) {
   const t = placesCopy[language];
   const locale = language === 'ar' ? 'ar-EG' : 'en';
   const numbers = new Intl.NumberFormat(locale);
@@ -36,6 +38,8 @@ export function PlacesView({ language, audience = null, onBack }: { language: La
   const [addName, setAddName] = useState('');
   const [addedNotice, setAddedNotice] = useState(false);
   const controller = useRef<AbortController | null>(null);
+  const [rankMode, setRankMode] = useState<RankMode>('closest');
+  const [licensed, setLicensed] = useState<Record<string, 'loading' | 'error' | RatingResponse>>({});
 
   useEffect(() => () => controller.current?.abort(), []);
 
@@ -100,10 +104,27 @@ export function PlacesView({ language, audience = null, onBack }: { language: La
 
   const all = useMemo(() => [...found, ...mine].filter(place => kinds.includes(place.kind)), [found, mine, kinds]);
   const origin = me ?? searchedAt ?? center;
+  const summaries = useMemo(() => {
+    const now = new Date();
+    return Object.fromEntries(all.map(place => [place.id, summarizeRatings(ratings, place.id, now)])) as Record<string, RatingSummary>;
+  }, [all, ratings]);
+  const anyRated = Object.values(summaries).some(summary => summary.status === 'ok');
   const sorted = useMemo(
-    () => all.map(place => ({ place, meters: distanceMeters(origin, place) })).sort((a, b) => a.meters - b.meters),
-    [all, origin],
+    () => rankPlaces(all.map(place => ({ place, meters: distanceMeters(origin, place) })), summaries, anyRated ? rankMode : 'closest'),
+    [all, origin, summaries, rankMode, anyRated],
   );
+
+  async function showLicensed(place: Place, name: string) {
+    setLicensed(current => ({ ...current, [place.id]: 'loading' }));
+    try {
+      const response = await fetch('/api/place-rating', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, lat: place.lat, lng: place.lng }) });
+      if (!response.ok) throw new Error(String(response.status));
+      const data = (await response.json()) as RatingResponse;
+      setLicensed(current => ({ ...current, [place.id]: data }));
+    } catch {
+      setLicensed(current => ({ ...current, [place.id]: 'error' }));
+    }
+  }
 
   const nameOf = (place: Place) => (language === 'ar' ? place.nameAr ?? place.nameEn : place.nameEn ?? place.nameAr) ?? t.unnamed;
   const geoMessage = geo === 'asking' ? t.locating : geo === 'denied' ? t.locateDenied : geo === 'unavailable' ? t.locateUnavailable : '';
@@ -146,6 +167,14 @@ export function PlacesView({ language, audience = null, onBack }: { language: La
 
       <section aria-labelledby="places-list-title" className="places-list">
         <h3 id="places-list-title">{t.listTitle}{status === 'done' || mine.length > 0 ? ` · ${numbers.format(sorted.length)} ${t.found}` : ''}</h3>
+        {anyRated && (
+          <div className="sort" role="group" aria-label={t.sortLabel}>
+            {(['closest', 'rated'] as const).map(mode => (
+              <button key={mode} type="button" className={rankMode === mode ? 'chip on' : 'chip'} aria-pressed={rankMode === mode} onClick={() => setRankMode(mode)}>{mode === 'closest' ? t.sortClosest : t.sortRated}</button>
+            ))}
+          </div>
+        )}
+        {sorted.length > 0 && !anyRated && <p className="hint">{t.noPeopleRatings}</p>}
         <div aria-live="polite">
           {sorted.length === 0 ? (
             <p className="gap">{status === 'done' ? t.noneFound : t.beforeSearch}</p>
@@ -157,6 +186,15 @@ export function PlacesView({ language, audience = null, onBack }: { language: La
                   <div className="place-body">
                     <p className="place-name" dir="auto"><b>{nameOf(place)}</b> <span className="place-kind">{t.kinds[place.kind]}</span></p>
                     <p className="hint">{formatDistance(meters, locale)} · {place.source === 'osm' ? t.fromOsm : t.fromYou}</p>
+                    {summaries[place.id]?.status === 'ok' && (() => { const s = summaries[place.id] as Extract<RatingSummary, { status: 'ok' }>; return <p className="place-rating">{t.peopleRating.replace('{mean}', numbers.format(s.mean)).replace('{count}', numbers.format(s.count))}</p>; })()}
+                    {place.source === 'osm' && (place.nameEn || place.nameAr) && (() => {
+                      const entry = licensed[place.id];
+                      if (!entry) return <button type="button" className="link-btn" onClick={() => showLicensed(place, (place.nameEn ?? place.nameAr) as string)}>{t.googleShow}</button>;
+                      if (entry === 'loading') return <p className="hint">{t.googleLoading}</p>;
+                      if (entry === 'error' || entry.kind === 'unavailable') return <p className="hint">{t.googleUnavailable}</p>;
+                      if (entry.kind === 'none') return <p className="hint">{t.googleNone}</p>;
+                      return <p className="place-rating">{t.googleResult.replace('{rating}', numbers.format(entry.rating.rating)).replace('{count}', numbers.format(entry.rating.count))} · <a href={entry.rating.url} target="_blank" rel="noreferrer">Google</a><br /><span className="hint">{t.googleNote}</span></p>;
+                    })()}
                   </div>
                   <a className="place-go" href={directionsUrl(place)} target="_blank" rel="noreferrer">{t.directions}</a>
                 </li>

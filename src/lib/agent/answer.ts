@@ -1,0 +1,98 @@
+import type { Audience } from '@/lib/audience/audience';
+import type { Procedure } from '@/lib/procedures/types';
+import { findIssues } from '@/lib/share/redaction';
+import type { Knowledge, KnowledgeSource, Passage } from '@/lib/sources/knowledge';
+import { retrieve } from '@/lib/sources/retrieve';
+
+export type Language = 'en' | 'ar';
+
+export const QUESTION_MAX = 500;
+/** What the model must write when the passages do not answer the question. */
+export const NOT_COVERED_MARK = 'NOT_COVERED';
+
+export type Citation = Pick<KnowledgeSource, 'id' | 'title' | 'publisher' | 'url' | 'checkedAt'>;
+
+export type AgentAnswer =
+  /** The model summarised the passages. `passages` are what it was given, shown so the reader can check. */
+  | { kind: 'answer'; text: string; citations: Citation[]; passages: Passage[] }
+  /** No model ran. The passages are shown as they are. */
+  | { kind: 'sources-only'; reason: 'no-model' | 'model-error'; citations: Citation[]; passages: Passage[] }
+  | { kind: 'not-covered' }
+  | { kind: 'other-audience' }
+  | { kind: 'rejected'; reason: 'empty' | 'too-long' | 'personal-details' | 'bad-answer' | 'refused' };
+
+/** What a model call returns. `refused` is a safety stop, not an error. */
+export type Complete = (request: { system: string; user: string }) => Promise<{ text: string; refused: boolean }>;
+
+export function buildPrompt(question: string, language: Language, passages: Passage[], sources: Record<string, KnowledgeSource>): { system: string; user: string } {
+  const system = [
+    'You summarise official sources for people in Egypt. You are not an official source and you never speak for a government body.',
+    'Use ONLY the numbered passages in the user message. Do not use anything else you know, and do not guess.',
+    `Every sentence of your answer must end with the id of the source it comes from, in square brackets, for example [${passages[0]?.sourceId ?? 'source-id'}]. Use only the source ids given.`,
+    `If the passages do not answer the question, reply with exactly ${NOT_COVERED_MARK} and nothing else.`,
+    'If a passage says the source does not establish something, say that plainly instead of filling it in.',
+    `Write in ${language === 'ar' ? 'Egyptian Arabic' : 'plain English'}. Be short. Do not give legal advice and do not invent fees, dates, offices or documents.`,
+  ].join('\n');
+
+  const lines = passages.map((passage, index) => {
+    const source = sources[passage.sourceId];
+    return `${index + 1}. [${passage.sourceId}] (${source?.publisher[language] ?? ''}, checked ${source?.checkedAt ?? ''}) ${passage.text[language]}`;
+  });
+  return { system, user: `Passages:\n${lines.join('\n')}\n\nQuestion: ${question}` };
+}
+
+/**
+ * Check a model's reply before anyone sees it. It must cite at least one source, cite only sources it
+ * was given, and cite one in every sentence. Anything else is thrown away, never shown.
+ */
+export function checkAnswer(text: string, allowedSourceIds: string[]): { ok: true; text: string; cited: string[] } | { ok: false } {
+  const trimmed = text.trim();
+  if (!trimmed) return { ok: false };
+  const marks = [...trimmed.matchAll(/\[([^\[\]\s]+)\]/g)].map(match => match[1]);
+  if (marks.length === 0 || marks.some(id => !allowedSourceIds.includes(id))) return { ok: false };
+  const sentences = trimmed.split(/(?<=[.!?؟۔])\s+|\n+/).map(sentence => sentence.trim()).filter(Boolean);
+  if (sentences.some(sentence => !/\[[^\[\]\s]+\][.!?؟۔]*$/.test(sentence))) return { ok: false };
+  return { ok: true, text: trimmed, cited: [...new Set(marks)] };
+}
+
+export type AnswerInput = {
+  question: string;
+  language: Language;
+  audience: Audience | null;
+  knowledge: Knowledge;
+  catalog: Procedure[];
+  /** Omit when no model is configured: the answer is then the passages alone. */
+  complete?: Complete;
+};
+
+const cite = (source: KnowledgeSource): Citation => ({ id: source.id, title: source.title, publisher: source.publisher, url: source.url, checkedAt: source.checkedAt });
+
+/** Answer a question from the reviewed sources only. Every path that cannot be sure says so. */
+export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
+  const question = input.question.trim();
+  if (!question) return { kind: 'rejected', reason: 'empty' };
+  if (question.length > QUESTION_MAX) return { kind: 'rejected', reason: 'too-long' };
+  // Nothing with an ID, phone or email in it goes to a model.
+  if (findIssues({ question }).some(issue => issue.severity === 'fix')) return { kind: 'rejected', reason: 'personal-details' };
+
+  const found = retrieve(input.knowledge, input.catalog, question, input.language, input.audience);
+  if (found.status === 'none') return { kind: 'not-covered' };
+  if (found.status === 'other-audience') return { kind: 'other-audience' };
+
+  const { passages } = found;
+  const citations = [...new Set(passages.map(passage => passage.sourceId))].map(id => cite(input.knowledge.sources[id]));
+  if (!input.complete) return { kind: 'sources-only', reason: 'no-model', citations, passages };
+
+  let reply: { text: string; refused: boolean };
+  try {
+    reply = await input.complete(buildPrompt(question, input.language, passages, input.knowledge.sources));
+  } catch {
+    return { kind: 'sources-only', reason: 'model-error', citations, passages };
+  }
+  if (reply.refused) return { kind: 'rejected', reason: 'refused' };
+  if (reply.text.trim() === NOT_COVERED_MARK) return { kind: 'not-covered' };
+
+  const checked = checkAnswer(reply.text, [...new Set(passages.map(passage => passage.sourceId))]);
+  if (!checked.ok) return { kind: 'rejected', reason: 'bad-answer' };
+  return { kind: 'answer', text: checked.text, citations: checked.cited.map(id => cite(input.knowledge.sources[id])), passages };
+}

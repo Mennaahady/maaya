@@ -14,6 +14,7 @@ import { Sunrise } from './ahwa/sunrise';
 import { ShareFlow, type ShareStage } from './share-flow';
 import { StepCheckIn } from './step-checkin';
 import { PlacesView } from './places-view';
+import { AgentPanel } from './agent-panel';
 import { AUDIENCES, loadAudience, saveAudience, type Audience } from '@/lib/audience/audience';
 import { deviceStore, loadJourney, saveJourney as storeJourney, type Journey } from '@/lib/journey/storage';
 import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
@@ -198,11 +199,14 @@ export default function HomeScreen() {
     );
   };
 
+  const agentStop = { key: 'agent', state: 'todo' as const, content: (<>{dot}<AgentPanel language={language} audience={audience} initialQuestion={question} /></>) };
+
   const helpStops: Stop[] = [
     { key: 'ask', state: evaluation ? 'done' : 'here', content: (<>{dot}{assistant}</>) },
     ...(evaluation
       ? [
           { key: 'source', state: 'here' as const, content: (<>{dot}{sourcePanel(evaluation)}</>) },
+          agentStop,
           {
             key: 'people',
             state: 'todo' as const,
@@ -218,7 +222,7 @@ export default function HomeScreen() {
             ),
           },
         ]
-      : [{ key: 'next', state: 'todo' as const, content: (<>{dot}<p className="stop-text muted">{t.helpNext}</p></>) }]),
+      : [agentStop, { key: 'next', state: 'todo' as const, content: (<>{dot}<p className="stop-text muted">{t.helpNext}</p></>) }]),
   ];
 
   return (

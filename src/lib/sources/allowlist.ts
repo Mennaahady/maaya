@@ -1,0 +1,49 @@
+/**
+ * Websites the agent may learn from. Growing this list is a human decision: add a host only after
+ * someone has read the site, decided it is an official or otherwise trusted publisher, and put their
+ * name on it. A page from any other host is never ingested and never cited.
+ */
+export type TrustedHost = {
+  host: string;
+  publisher: { en: string; ar: string };
+  /** Who decided to trust it, and when (ISO day). */
+  addedBy: string;
+  reviewedAt: string;
+};
+
+export const TRUSTED_HOSTS: TrustedHost[] = [
+  {
+    host: 'mcit.gov.eg',
+    publisher: { en: 'Ministry of Communications and Information Technology', ar: 'وزارة الاتصالات وتكنولوجيا المعلومات' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-11-22',
+  },
+  {
+    host: 'digital.gov.eg',
+    publisher: { en: 'Digital Egypt (MCIT)', ar: 'مصر الرقمية (وزارة الاتصالات)' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-01',
+  },
+];
+
+/** True when the URL is https and its host is a trusted host or a subdomain of one. */
+export function isTrustedUrl(url: string): boolean {
+  let parsed: URL;
+  try { parsed = new URL(url); } catch { return false; }
+  if (parsed.protocol !== 'https:') return false;
+  const host = parsed.hostname.toLowerCase();
+  return TRUSTED_HOSTS.some(entry => host === entry.host || host.endsWith(`.${entry.host}`));
+}
+
+/** Turn a fetched web page into plain text for a person to read and turn into sourced steps. */
+export function htmlToText(html: string): string {
+  return html
+    .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<\/(p|div|li|h[1-6]|tr|br)>|<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/[ \t\f\v]+/g, ' ')
+    .replace(/ *\n[ \n]*/g, '\n')
+    .trim();
+}
