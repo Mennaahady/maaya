@@ -10,7 +10,6 @@ import { copy } from './home-copy';
 import { AiDot } from './ahwa/ai-dot';
 import { Icon, type IconName } from './ahwa/icons';
 import { Road, type Stop } from './ahwa/road';
-import { Sunrise } from './ahwa/sunrise';
 import { ShareFlow, type ShareStage } from './share-flow';
 import { StepCheckIn } from './step-checkin';
 import { PlacesView } from './places-view';
@@ -263,7 +262,6 @@ export default function HomeScreen() {
           <div className="view home" aria-live="polite">
             <section className="hero">
               <div className="hero-copy">
-                <Sunrise />
                 <h1 id="view-title" tabIndex={-1}>{t.title}</h1>
                 <p className="lede">{t.intro}</p>
               </div>
@@ -276,7 +274,6 @@ export default function HomeScreen() {
                   <button className="btn" type="submit">{t.go}<Icon name="arrow" mirror /></button>
                 </div>
               </form>
-              <div className="tiles" aria-hidden="true" />
             </section>
 
             <fieldset className="kinds audience">

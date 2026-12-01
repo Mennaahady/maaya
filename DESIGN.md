@@ -1,6 +1,6 @@
 ---
 name: Ma’aya
-description: A road, not a feed. Plum arches, a dashed winding road with stops, and a sunrise, in the logo's own colours.
+description: A road, not a feed. Plum arches and a dashed winding road with stops, in the logo's own colours.
 colors:
   cream: "#FEF9EF"
   ink: "#371144"
@@ -134,7 +134,7 @@ components:
 
 **Creative North Star: "The Ahwa Road"**
 
-Ma’aya is a road, not a feed. Each screen is a field of colour with a winding road and stops on it. The only container shape is the arch from the logo's M humps: large top corners, small bottom corners. A committed plum and ink shell (hero field, tab bar, side rail, the assistant's voice) frames a cream working ground. Sun yellow means "you are here". The material is a neighbourhood café: a tile floor, a sunrise, dashed paths between tables.
+Ma’aya is a road, not a feed. Each screen is a field of colour with a winding road and stops on it. The only container shape is the arch from the logo's M humps: large top corners, small bottom corners. A committed plum and ink shell (hero field, tab bar, side rail, the assistant's voice) frames a cream working ground. Sun yellow means "you are here". The material is a neighbourhood café: dashed paths between tables.
 
 Density is calm and phone-first. Controls are standard (rectangular buttons, native inputs, ruled rows) and reshaped by the system, not replaced by custom widgets. Arabic RTL and English LTR are equal: all geometry uses logical properties and the road and sparks mirror.
 
@@ -153,14 +153,14 @@ A logo-sampled palette: deep plum-ink structure, warm sunset accents, cream grou
 
 ### Primary
 - **Plum** (#782679): hero field, completed road stops and path, focus ring on cream, caret, checkbox accent.
-- **Ink Aubergine** (#371144): body text, tab bar, side rail, assistant block, all 2px rules and outlines, tile-band base.
+- **Ink Aubergine** (#371144): body text, tab bar, side rail, assistant block, all 2px rules and outlines.
 
 ### Secondary
 - **Sun Yellow** (#FDC763): the "you are here" stop (with a 45% halo), current tab, on-dark button, text selection, focus ring on dark surfaces.
 - **Deep Coral** (#B94029): the only fill for primary buttons and the colour of text-bearing links and step numbers. Chosen for text contrast.
 
 ### Tertiary
-- **Coral** (#F36C51) and **Orange** (#FD9C5F): decoration only (AI dot gradient, sunrise bands, tile diamonds). Never behind text.
+- **Coral** (#F36C51) and **Orange** (#FD9C5F): decoration only (AI dot gradient). Never behind text.
 
 ### Neutral
 - **Cream** (#FEF9EF): page ground, ask panel, agent button face.
@@ -216,7 +216,7 @@ Flat. Surfaces separate by colour field (plum, ink, cream, peach, white) and by 
 
 The arch is the one silhouette: large top corners, small bottom corners, taken from the logo's M humps. Scale: hero 44px (56px desktop) top, assistant 36px, ask panel 28px, tab bar 24px, brand plate 36px (desktop), agent button 36px with 4px ink border. Bottom corners stay 4 to 12px. People's panel inverts it into a speech bubble (30px with a 4px tail corner at bottom-start). Source panel is nearly square (4px) with a 2px ink border, like a document. Buttons are rectangles (10px); fields and selects 4 to 8px. Pills and circles appear only as road stops (22px circle, 3px ink border) and the AI dot.
 
-The tile band is an authored diamond-and-spark rhythm in ink, coral, sun, orange and plum (`public/ahwa-tiles.svg`, original artwork). It closes the hero and the desktop rail once each. The sunrise is four flat half-circles (plum tint, coral, orange, sun) used once, on the home hero.
+The tile band and the sunrise were removed on 1 December 2026: together with the road, the dashes and the arches they made each screen too crowded with pattern. The road and the arches carry the identity; do not add a repeating border or a hero illustration back without removing something else.
 
 ## Components
 

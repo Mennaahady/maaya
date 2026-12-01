@@ -95,15 +95,13 @@ h1:focus, h2:focus { outline: none; }
 .lede { max-width: 56ch; margin-top: 14px; font-size: 17px; }
 .lede.dark { color: var(--muted); margin-top: 0; }
 
-/* hero: plum arch-topped field with a four-band sunrise */
+/* hero: plum arch-topped field */
 .hero {
   padding: 28px 20px 30px; background: var(--plum); color: var(--cream); overflow: hidden;
-  border-start-start-radius: 44px; border-start-end-radius: 44px;
+  border-start-start-radius: 44px; border-start-end-radius: 44px; border-end-start-radius: 24px; border-end-end-radius: 24px;
 }
-.tiles { height: 24px; margin: 28px -20px -30px; background: url("/ahwa-tiles.svg") 0 0 / 48px 24px repeat-x; }
 .hero h1 { color: var(--cream); font-size: clamp(34px, 10vw, 56px); line-height: 1.08; }
 .hero .lede { color: #F4E6F5; }
-.sunrise { float: inline-end; width: 96px; height: auto; margin-inline-start: 14px; margin-block-end: 6px; }
 .ask {
   clear: both; margin-top: 24px; padding: 18px 18px 16px; background: var(--cream); color: var(--ink);
   border-radius: 28px 28px 8px 8px; display: grid; gap: 8px;
@@ -283,8 +281,6 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 440px); gap: 40px; align-items: end; padding: 40px 40px 36px; border-radius: 56px 56px 12px 12px; }
   .hero-copy { min-width: 0; }
   .hero .ask { margin-top: 0; clear: none; }
-  .hero .tiles { grid-column: 1 / -1; margin: 4px -40px -36px; }
-  .chrome::after { content: ""; display: block; flex: none; height: 28px; margin: auto -18px -24px; background: url("/ahwa-tiles.svg") 0 0 / 56px 28px repeat-x; }
   .site-footer { margin-inline: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
