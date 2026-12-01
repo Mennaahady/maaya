@@ -1,0 +1,246 @@
+import type { Localized } from '@/lib/procedures/types';
+
+/**
+ * The legal texts. DRAFTS: written from what the code actually does so that nothing is promised that the
+ * app does not do, and to be reviewed and rewritten by a lawyer before launch. Every claim here has a
+ * matching check in legal.test.ts so the text cannot drift from the code unnoticed.
+ *
+ * `{operator}` and `{email}` are filled from the legal config. `{email}` becomes a visible "not set yet"
+ * note until a real address is configured.
+ */
+/** Fill {operator} and {email}. A missing email shows as a plain note, never an invented address. */
+export function fillText(text: Localized, language: 'en' | 'ar', config: { operator: string; supportEmail: string | null }): string {
+  const email = config.supportEmail ?? (language === 'ar' ? 'عنوان الدعم (لسه مش متحدد)' : 'the support address (not set yet)');
+  return text[language].replaceAll('{operator}', config.operator).replaceAll('{email}', email);
+}
+
+export type LegalSection = { id: string; heading: Localized; paragraphs?: Localized[]; items?: Localized[] };
+export type LegalDocument = { id: 'privacy' | 'terms' | 'support' | 'delete-account'; title: Localized; intro: Localized; sections: LegalSection[] };
+
+const p = (en: string, ar: string): Localized => ({ en, ar });
+
+export const privacy: LegalDocument = {
+  id: 'privacy',
+  title: p('Privacy policy', 'سياسة الخصوصية'),
+  intro: p(
+    'This explains what Ma’aya keeps about you, what leaves your phone, who receives it, and how to delete it. {operator} runs Ma’aya.',
+    'دي بتشرح إيه اللي بيتحفظ عنك في معايا، وإيه اللي بيخرج من موبايلك، ومين بيستلمه، وإزاي تمسحه. {operator} هو اللي بيشغّل معايا.',
+  ),
+  sections: [
+    {
+      id: 'no-account',
+      heading: p('Without an account', 'من غير حساب'),
+      paragraphs: [
+        p('You can read the guidance, use the map and ask the AI summary without an account. Nothing you type in the guidance is saved on our servers.', 'تقدر تقرا الإرشادات وتستخدم الخريطة وتسأل الملخص بالذكاء الاصطناعي من غير حساب. مفيش حاجة بتكتبها في الإرشادات بتتحفظ على سيرفراتنا.'),
+        p('Your journey (the steps you ticked and your check-ins), the audience you picked, and your answer about the AI summary are saved on your own device only. Clearing your browser data or deleting the app removes them.', 'مشوارك (الخطوات اللي علّمتها وتأكيداتك) والفئة اللي اخترتها وإجابتك عن الملخص بالذكاء الاصطناعي بتتحفظ على جهازك إنت بس. لو مسحت بيانات المتصفح أو مسحت التطبيق بتتمسح.'),
+      ],
+    },
+    {
+      id: 'account-data',
+      heading: p('What we keep when you have an account', 'اللي بنحتفظ بيه لما يبقى عندك حساب'),
+      items: [
+        p('Your email address, and the sign-in provider (email link, Apple or Google). We never see a password: there are none.', 'إيميلك، ووسيلة الدخول (لينك على الإيميل أو Apple أو Google). مابنشوفش أي كلمة سر لأن مفيش كلمات سر.'),
+        p('The audience you chose (live here and Egyptian, live here and not Egyptian, or visiting).', 'الفئة اللي اخترتها (ساكن هنا ومصري، ساكن هنا ومش مصري، أو زائر).'),
+        p('Step check-ins: whether a step went as listed, what you paid if you said, and a note if you wrote one. The note is private: it is never shown to anyone.', 'تأكيدات الخطوات: هل الخطوة مشيت زي المكتوب، وكام دفعت لو قلت، وملاحظة لو كتبت واحدة. الملاحظة خاصة: مابتظهرش لحد أبدًا.'),
+        p('Stories you send: what you wrote, the place and month, what it cost, and a first name only if you choose to show one.', 'الحكايات اللي بتبعتها: اللي كتبته، والمكان والشهر، وكلّفت كام، والاسم الأول لو اخترت تظهره بس.'),
+        p('Place ratings, places you add, confirmations of other people’s places, and reports you make.', 'تقييمات الأماكن، والأماكن اللي بتضيفها، وتأكيداتك لأماكن غيرك، والبلاغات اللي بتعملها.'),
+      ],
+    },
+    {
+      id: 'what-others-see',
+      heading: p('What other people see', 'اللي الناس التانية بتشوفه'),
+      items: [
+        p('A story is read by a person before anyone else can see it. If it is published, it is shown without your account or email. Your first name is shown only if you chose that.', 'الحكاية بيقراها شخص قبل ما حد تاني يشوفها. لو اتنشرت بتظهر من غير حسابك أو إيميلك. اسمك الأول بيظهر لو اخترت كده بس.'),
+        p('Check-ins and ratings are shown only as totals, and only once at least 5 different people have given one for the same step or place. Individual answers are not shown with names. Totals count only accounts with a confirmed email address that are at least 2 days old, and content reported by several of those accounts is hidden until a person has reviewed it.', 'التأكيدات والتقييمات بتظهر كإجمالي بس، ولما ٥ ناس مختلفين على الأقل يكونوا قدّموا واحد لنفس الخطوة أو المكان. الإجابات الفردية مابتظهرش بأسماء. الإجمالي بيحسب الحسابات اللي إيميلها متأكد ومر عليها يومين على الأقل بس، والمحتوى اللي أكتر من حساب منهم يبلّغ عنه بيتخفي لحد ما شخص يراجعه.'),
+        p('A place you add is shown to signed-in people as unconfirmed, and to everyone once 3 other people confirm it or a moderator approves it. It does not show who added it.', 'المكان اللي بتضيفه بيظهر للناس المسجلة كغير مأكّد، ولكل الناس لما ٣ ناس تانيين يأكدوه أو مشرف يوافق عليه. مابيظهرش مين ضافه.'),
+        p('A moderator can read anything held for review, and any report, to decide what to do. Moderators are people we choose.', 'المشرف ممكن يقرا أي حاجة مستنية المراجعة وأي بلاغ عشان يقرر. المشرفين ناس بنختارهم إحنا.'),
+      ],
+    },
+    {
+      id: 'location',
+      heading: p('Your location and the map', 'موقعك والخريطة'),
+      paragraphs: [
+        p('The app asks for your location only when you press “Use my location”. It is used on your device to centre the map and is not sent to us or saved.', 'التطبيق بيطلب موقعك لما تدوس «استخدم موقعي» بس. بيتستخدم على جهازك عشان يوسّط الخريطة ومابيتبعتش لينا ومابيتحفظش.'),
+        p('When you press “Find places here”, the area of the map (a box about 3 km wide at most, not your exact position) is sent to a public OpenStreetMap data server (overpass-api.de, and overpass.private.coffee if the first is busy). Those servers see your internet address. The map pictures themselves load from tile.openstreetmap.org, which also sees your internet address and the area you view. Their own rules apply to what they keep.', 'لما تدوس «دوّر هنا»، منطقة الخريطة (مربع عرضه حوالي ٣ كم على الأكتر، مش مكانك بالظبط) بتتبعت لسيرفر بيانات OpenStreetMap عام (overpass-api.de، وoverpass.private.coffee لو الأول مشغول). السيرفرات دي بتشوف عنوان الإنترنت بتاعك. وصور الخريطة نفسها بتتحمّل من tile.openstreetmap.org، اللي بيشوف عنوانك والمنطقة اللي بتشوفها. وقواعدهم هم اللي بتحكم اللي بيحتفظوا بيه.'),
+        p('“Directions” opens Google Maps with the place’s position. From that point Google’s rules apply.', '«الاتجاهات» بتفتح Google Maps بمكان المكان. من اللحظة دي قواعد Google هي اللي بتنطبق.'),
+        p('“Show Google rating” sends the place’s name and position to our server, which asks Google Places for a rating and passes it back. We do not store it.', '«اعرض تقييم جوجل» بتبعت اسم المكان وموقعه لسيرفرنا، اللي بيسأل Google Places عن تقييم ويرجّعه. مابنخزّنوش.'),
+      ],
+    },
+    {
+      id: 'ai',
+      heading: p('The AI summary', 'الملخص بالذكاء الاصطناعي'),
+      paragraphs: [
+        p('The AI summary is off until you agree. When you press “Summarise from the sources”, your question is sent to our server and from there to Anthropic, which provides the AI model. We add only the reviewed source passages that match your question. Do not put ID numbers, phone numbers or emails in your question: the app blocks questions that look like they contain them.', 'الملخص بالذكاء الاصطناعي مقفول لحد ما توافق. لما تدوس «لخّصلي من المصادر»، سؤالك بيتبعت لسيرفرنا ومنه لـAnthropic، اللي بتقدّم نموذج الذكاء الاصطناعي. بنضيف بس فقرات المصادر المراجعة اللي تناسب سؤالك. ماتكتبش أرقام بطاقة أو موبايل أو إيميل في سؤالك: التطبيق بيمنع الأسئلة اللي شكلها فيها حاجة منهم.'),
+        p('We do not log or store your question or the answer. Anthropic handles what it receives under its own terms and privacy policy, which we do not control. You can take your agreement back at any time in the AI summary box.', 'مابنسجّلش ولا بنخزّن سؤالك ولا الإجابة. Anthropic بتتعامل مع اللي بيوصلها حسب شروطها وسياسة الخصوصية بتاعتها، واللي مش في إيدينا. تقدر ترجّع موافقتك في أي وقت من صندوق الملخص.'),
+        p('The summary is not an official source and can be wrong. If you see a bad answer, use “Report” under it. A report of an AI answer sends your question and that answer with it, so a person can see what went wrong, and you are told this before you send.', 'الملخص مش مصدر رسمي وممكن يكون غلط. لو شفت إجابة وحشة استخدم «بلّغ» تحتها. البلاغ عن إجابة ذكاء اصطناعي بيبعت سؤالك والإجابة معاه عشان شخص يشوف إيه اللي غلط، وبنقولك كده قبل ما تبعت.'),
+        p('To stop abuse, our servers keep a scrambled form of your internet address (it cannot be turned back into the address) for up to a day, to count how often the AI summary and Google ratings are used. It is not linked to your account.', 'عشان نمنع الإساءة، سيرفراتنا بتحتفظ بصيغة مشفّرة من عنوان الإنترنت بتاعك (مينفعش تتحوّل تاني للعنوان) لمدة يوم على الأكتر، عشان نعدّ استخدام الملخص بالذكاء الاصطناعي وتقييمات جوجل. مش مربوطة بحسابك.'),
+      ],
+    },
+    {
+      id: 'processors',
+      heading: p('Who handles data for us', 'مين بيتعامل مع البيانات بالنيابة عننا'),
+      items: [
+        p('Supabase: our database and sign-in. It holds your account and what you share.', 'Supabase: قاعدة البيانات والدخول بتاعتنا. بتحتفظ بحسابك واللي بتشاركه.'),
+        p('Vercel: hosts the website and the two small servers behind the AI summary and Google ratings.', 'Vercel: بتستضيف الموقع والسيرفرين الصغيرين اللي ورا الملخص بالذكاء الاصطناعي وتقييمات جوجل.'),
+        p('Anthropic: the AI model, only when you use the AI summary and have agreed.', 'Anthropic: نموذج الذكاء الاصطناعي، لما تستخدم الملخص وتكون وافقت بس.'),
+        p('Google: only if you press “Show Google rating” or “Directions”, or sign in with Google.', 'Google: لو دست «اعرض تقييم جوجل» أو «الاتجاهات» أو دخلت بحساب Google بس.'),
+        p('Apple: only if you sign in with Apple.', 'Apple: لو دخلت بحساب Apple بس.'),
+        p('OpenStreetMap servers: for the map and nearby places, as described above.', 'سيرفرات OpenStreetMap: للخريطة والأماكن القريبة زي ما اتشرح فوق.'),
+        p('We do not sell your data, and there are no adverts or tracking tools in the app.', 'مابنبيعش بياناتك، ومفيش إعلانات أو أدوات تتبّع في التطبيق.'),
+      ],
+    },
+    {
+      id: 'keeping-deleting',
+      heading: p('How long we keep it, and deleting it', 'بنحتفظ بيها لحد إمتى، وإزاي تمسحها'),
+      paragraphs: [
+        p('We keep your account and what you shared until you delete your account. In the app, open the person icon at the top, then “Delete my account”. This deletes your account and everything you wrote with it, including stories already published. It cannot be undone. Copies in our database provider’s backups are removed when those backups expire.', 'بنحتفظ بحسابك واللي شاركته لحد ما تمسح حسابك. من التطبيق، افتح أيقونة الشخص فوق وبعدين «امسح حسابي». ده بيمسح حسابك وكل اللي كتبته بيه، حتى الحكايات اللي اتنشرت. مفيش رجوع. النسخ اللي في النسخ الاحتياطية عند مزوّد قاعدة البيانات بتتشال لما النسخ دي تنتهي.'),
+        p('If you cannot sign in, write to {email} from the address on the account and ask us to delete it. See the delete-account page.', 'لو مش قادر تدخل، اكتب لـ{email} من العنوان اللي على الحساب واطلب نمسحه. شوف صفحة مسح الحساب.'),
+        p('A story that a moderator rejected, or content removed after a report, is deleted with the rest when you delete your account.', 'الحكاية اللي المشرف رفضها، أو المحتوى اللي اتشال بعد بلاغ، بيتمسح مع الباقي لما تمسح حسابك.'),
+      ],
+    },
+    {
+      id: 'your-rights',
+      heading: p('Your choices', 'اختياراتك'),
+      items: [
+        p('See, correct or delete what we hold about you: write to {email}, or delete your account in the app.', 'تشوف أو تصحّح أو تمسح اللي عندنا عنك: اكتب لـ{email}، أو امسح حسابك من التطبيق.'),
+        p('Stop sharing your location: do not press “Use my location”, or turn location off for the app in your phone settings.', 'توقف عن مشاركة موقعك: ماتدوسش «استخدم موقعي»، أو اقفل الموقع للتطبيق من إعدادات موبايلك.'),
+        p('Stop the AI summary: do not agree, or take your agreement back in the AI summary box.', 'توقف الملخص بالذكاء الاصطناعي: ماتوافقش، أو رجّع موافقتك من صندوق الملخص.'),
+      ],
+    },
+    {
+      id: 'children',
+      heading: p('Children', 'الأطفال'),
+      paragraphs: [p('Ma’aya is for people aged 16 and over. Do not create an account if you are younger.', 'معايا لمن هم ١٦ سنة فأكتر. ماتعملش حساب لو أصغر من كده.')],
+    },
+    {
+      id: 'changes',
+      heading: p('Changes and contact', 'التغييرات والتواصل'),
+      paragraphs: [
+        p('If we change this policy in a way that matters, we will say so in the app before it applies. Questions: {email}.', 'لو غيّرنا السياسة دي بشكل مهم هنقول في التطبيق قبل ما تنطبق. أي سؤال: {email}.'),
+      ],
+    },
+  ],
+};
+
+export const terms: LegalDocument = {
+  id: 'terms',
+  title: p('Terms of use', 'شروط الاستخدام'),
+  intro: p('By using Ma’aya you agree to these terms. {operator} runs Ma’aya.', 'باستخدامك معايا بتوافق على الشروط دي. {operator} هو اللي بيشغّل معايا.'),
+  sections: [
+    {
+      id: 'what-it-is',
+      heading: p('What Ma’aya is, and is not', 'معايا إيه، ومش إيه'),
+      items: [
+        p('Ma’aya is an independent guide. It is not run by, or connected to, any government body.', 'معايا دليل مستقل. مش بتديره أي جهة حكومية ومش مرتبطة بأي جهة.'),
+        p('The “from the sources” steps come from official pages that we read and date. Each shows the publisher, the date we checked, and a link. Rules change. Check the official source before you act.', 'خطوات «من المصادر» جاية من صفحات رسمية قريناها وأرّخناها. كل واحدة بتبيّن الجهة وتاريخ مراجعتنا ورابط. القواعد بتتغيّر. اتأكد من المصدر الرسمي قبل ما تتصرف.'),
+        p('What people say, the stories, and the AI summary are not official and can be wrong or out of date. They are not legal, medical or financial advice.', 'اللي الناس بتقوله والحكايات والملخص بالذكاء الاصطناعي مش رسميين وممكن يكونوا غلط أو قديمين. مش نصيحة قانونية ولا طبية ولا مالية.'),
+        p('Ma’aya never submits anything to a government body for you.', 'معايا مابتقدّمش أي حاجة لأي جهة حكومية بالنيابة عنك.'),
+      ],
+    },
+    {
+      id: 'your-content',
+      heading: p('What you share', 'اللي بتشاركه'),
+      items: [
+        p('You are responsible for what you write. Write only what happened to you. Do not include ID numbers, phone numbers, emails, or the names of private people.', 'إنت مسؤول عن اللي بتكتبه. اكتب اللي حصل معاك بس. ماتحطش أرقام بطاقة أو موبايل أو إيميلات أو أسماء أشخاص عاديين.'),
+        p('Do not accuse anyone of a crime or misconduct, post adverts or spam, or share anything that is abusive, hateful or false.', 'ماتتهمش حد بجريمة أو سوء سلوك، وماتنشرش إعلانات أو سبام، وماتشاركش أي حاجة فيها إساءة أو كراهية أو كذب.'),
+        p('When a story is published you give us permission to show it in Ma’aya, in the way described in the privacy policy, until you delete it by deleting your account. You keep ownership of it.', 'لما الحكاية تتنشر بتديلنا إذن إننا نعرضها في معايا بالشكل المكتوب في سياسة الخصوصية، لحد ما تمسحها بمسح حسابك. ملكيتها تفضل ليك.'),
+      ],
+    },
+    {
+      id: 'moderation',
+      heading: p('How we moderate', 'إزاي بنراجع'),
+      items: [
+        p('A person reads every story before it is shown. We may refuse a story, ask you to change it, or remove it later.', 'شخص بيقرا كل حكاية قبل ما تتعرض. ممكن نرفض حكاية أو نطلب منك تعدّلها أو نشيلها بعدين.'),
+        p('Anyone signed in can report a story, a place or an AI answer with “Report”. A person reads every report. Content that breaks these terms is removed.', 'أي حد مسجّل دخول يقدر يبلّغ عن حكاية أو مكان أو إجابة ذكاء اصطناعي بـ«بلّغ». شخص بيقرا كل بلاغ. المحتوى اللي بيخالف الشروط بيتشال.'),
+        p('We may stop an account from adding anything, or close it, if it keeps breaking these terms. A person decides this, and you can still delete your own account.', 'ممكن نمنع حساب من إضافة أي حاجة، أو نقفله، لو بيخالف الشروط باستمرار. شخص هو اللي بيقرر ده، وتقدر تمسح حسابك إنت.'),
+      ],
+    },
+    {
+      id: 'using-it',
+      heading: p('Using the app', 'استخدام التطبيق'),
+      items: [
+        p('Places on the map come from OpenStreetMap, which anyone can edit, and from people. We do not check them. Hours and details change.', 'الأماكن على الخريطة جاية من OpenStreetMap، اللي أي حد يقدر يعدّل فيها، ومن الناس. مابنراجعهاش. المواعيد والتفاصيل بتتغيّر.'),
+        p('Do not try to break, overload or copy the service, or use it to collect other people’s data.', 'ماتحاولش تكسر الخدمة أو تحمّل عليها أو تنسخها أو تستخدمها عشان تجمع بيانات حد تاني.'),
+        p('You can delete your account at any time. We may change or stop Ma’aya, and we will tell you in the app before a change that matters.', 'تقدر تمسح حسابك في أي وقت. ممكن نغيّر معايا أو نوقفها، وهنقولك في التطبيق قبل أي تغيير مهم.'),
+      ],
+    },
+    {
+      id: 'liability',
+      heading: p('Responsibility and law', 'المسؤولية والقانون'),
+      paragraphs: [
+        p('Ma’aya is provided as it is. We do our best to keep the sources right, but we cannot promise they are complete or current, and we are not responsible for decisions you make from them. The limits of our responsibility and the law that applies will be set out here after legal review.', 'معايا بتتقدّم زي ما هي. بنحاول نخلي المصادر صح، لكن مانقدرش نضمن إنها كاملة أو حديثة، ومش مسؤولين عن قرارات بتاخدها منها. حدود مسؤوليتنا والقانون المنطبق هيتكتبوا هنا بعد المراجعة القانونية.'),
+        p('Questions about these terms: {email}.', 'أي سؤال عن الشروط دي: {email}.'),
+      ],
+    },
+  ],
+};
+
+export const support: LegalDocument = {
+  id: 'support',
+  title: p('Support', 'الدعم'),
+  intro: p('Something wrong, or a question? Here is how to reach a person.', 'في حاجة غلط أو عندك سؤال؟ ده طريقك لشخص.'),
+  sections: [
+    {
+      id: 'contact',
+      heading: p('Contact', 'تواصل معانا'),
+      paragraphs: [p('Write to {email}. Say what you were doing and which language and phone you use. Do not send ID numbers.', 'اكتب لـ{email}. قول كنت بتعمل إيه وبتستخدم أنهي لغة وأنهي موبايل. ماتبعتش أرقام بطاقة.')],
+    },
+    {
+      id: 'report',
+      heading: p('Report something in the app', 'بلّغ عن حاجة من التطبيق'),
+      items: [
+        p('Under a story, a place or an AI answer, press “Report”, pick a reason and send. You need to be signed in. A person reads every report.', 'تحت الحكاية أو المكان أو إجابة الذكاء الاصطناعي دوس «بلّغ»، اختار السبب وابعت. لازم تكون مسجّل دخول. شخص بيقرا كل بلاغ.'),
+        p('If a story shows your private details, report it with the reason “It shows private information”, or write to us.', 'لو حكاية فيها بياناتك الخاصة بلّغ عنها بسبب «فيه معلومات خاصة»، أو اكتبلنا.'),
+      ],
+    },
+    {
+      id: 'sources',
+      heading: p('A source is wrong or out of date', 'مصدر غلط أو قديم'),
+      paragraphs: [p('Each source shows the date we checked it. If the official page has changed, tell us which procedure and what changed, with the official link. We recheck sources regularly and hide steps whose check date has expired.', 'كل مصدر بيبيّن تاريخ مراجعتنا ليه. لو الصفحة الرسمية اتغيّرت قولنا أنهي إجراء وإيه اللي اتغيّر مع الرابط الرسمي. بنراجع المصادر بانتظام وبنخبّي الخطوات اللي تاريخ مراجعتها خلص.')],
+    },
+    {
+      id: 'delete',
+      heading: p('Delete your account', 'امسح حسابك'),
+      paragraphs: [p('In the app: person icon at the top, then “Delete my account”. Or see the delete-account page.', 'من التطبيق: أيقونة الشخص فوق وبعدين «امسح حسابي». أو شوف صفحة مسح الحساب.')],
+    },
+  ],
+};
+
+export const deleteAccount: LegalDocument = {
+  id: 'delete-account',
+  title: p('Delete your Ma’aya account', 'امسح حسابك في معايا'),
+  intro: p('You can delete your account and everything you wrote at any time.', 'تقدر تمسح حسابك وكل اللي كتبته في أي وقت.'),
+  sections: [
+    {
+      id: 'in-app',
+      heading: p('In the app', 'من التطبيق'),
+      items: [
+        p('Open Ma’aya and sign in.', 'افتح معايا وسجّل الدخول.'),
+        p('Press the person icon at the top, then “Delete my account…”.', 'دوس أيقونة الشخص فوق وبعدين «امسح حسابي…».'),
+        p('Press “Yes, delete everything”. Your account is deleted straight away and you are signed out.', 'دوس «أيوه، امسح كل حاجة». حسابك بيتمسح فورًا وبتخرج.'),
+      ],
+    },
+    {
+      id: 'what-goes',
+      heading: p('What is deleted', 'إيه اللي بيتمسح'),
+      items: [
+        p('Your account, your email and your profile.', 'حسابك وإيميلك وملفك.'),
+        p('Your check-ins, ratings, confirmations, places you added, and reports.', 'تأكيداتك وتقييماتك وتأكيداتك لأماكن غيرك والأماكن اللي ضفتها وبلاغاتك.'),
+        p('Your stories, including stories already published and stories still waiting for review.', 'حكاياتك، حتى اللي اتنشرت واللي لسه مستنية المراجعة.'),
+        p('Copies in our database provider’s backups are removed when those backups expire. Deleting cannot be undone.', 'النسخ في النسخ الاحتياطية عند مزوّد قاعدة البيانات بتتشال لما النسخ دي تنتهي. المسح مالوش رجوع.'),
+      ],
+    },
+    {
+      id: 'by-email',
+      heading: p('If you cannot sign in', 'لو مش قادر تدخل'),
+      paragraphs: [p('Write to {email} from the email address on the account, with the subject “Delete my account”. We will delete it and tell you when it is done.', 'اكتب لـ{email} من الإيميل اللي على الحساب، والموضوع «امسح حسابي». هنمسحه ونقولك لما يخلص.')],
+    },
+    {
+      id: 'on-device',
+      heading: p('Data on your phone', 'البيانات على موبايلك'),
+      paragraphs: [p('Your journey, audience choice and AI answer are kept on your device. Deleting your account clears them in the app. Deleting the app removes the rest.', 'مشوارك واختيار الفئة وإجابة الذكاء الاصطناعي متحفوظين على جهازك. مسح الحساب بيمسحهم من التطبيق. ومسح التطبيق بيشيل الباقي.')],
+    },
+  ],
+};
+
+export const LEGAL_DOCUMENTS: LegalDocument[] = [privacy, terms, support, deleteAccount];
