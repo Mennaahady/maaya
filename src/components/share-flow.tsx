@@ -24,7 +24,7 @@ type Props = {
   onSignIn?: () => void;
   procedureId?: string | null;
   /** The reviewed procedures a story can be filed under. Shown only with a backend. */
-  procedures?: { id: string; title: string }[];
+  procedures?: { id: string; title: string; group?: string }[];
   onProcedure?: (id: string | null) => void;
 };
 
@@ -116,7 +116,10 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend
             <p className="hint" id={`${uid}-about-hint`}>{s.aboutHint}</p>
             <select id={`${uid}-about`} aria-describedby={`${uid}-about-hint`} value={procedureId ?? ''} onChange={e => onProcedure(e.target.value || null)}>
               <option value="">{s.aboutNone}</option>
-              {procedures.map(procedure => <option key={procedure.id} value={procedure.id}>{procedure.title}</option>)}
+              {[...new Set(procedures.map(procedure => procedure.group ?? ''))].map(group => {
+                const options = procedures.filter(procedure => (procedure.group ?? '') === group).map(procedure => <option key={procedure.id} value={procedure.id}>{procedure.title}</option>);
+                return group ? <optgroup key={group} label={group}>{options}</optgroup> : options;
+              })}
             </select>
           </div>
         )}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { getDirection, type Language } from '@/lib/i18n/direction';
 import { catalog, findProcedure } from '@/lib/procedures/catalog';
+import { CATEGORIES, type CategoryId } from '@/lib/procedures/categories';
 import { evaluate, matchProcedures } from '@/lib/procedures/evaluate';
 import type { Answers, Evaluation, Procedure, Source } from '@/lib/procedures/types';
 import { copy } from './home-copy';
@@ -46,6 +47,7 @@ export default function HomeScreen() {
   const [shareProcedure, setShareProcedure] = useState<string | null>(null);
   const [journey, setJourney] = useState<Journey | null>(null);
   const [audience, setAudience] = useState<Audience | null>(null);
+  const [category, setCategory] = useState<CategoryId>(catalog[0].category);
   const deviceLoaded = useRef(false);
   const [backend] = useState(() => getBackend());
   const [session, setSession] = useState<Session | null>(null);
@@ -58,6 +60,10 @@ export default function HomeScreen() {
   const done = checked.filter(Boolean).length;
   const hereIndex = checked.findIndex(value => !value);
   const selectedProcedure = findProcedure(selected);
+  // Procedures are grouped by topic. Topics with something for this person come first, and inside a topic so do their procedures.
+  const fits = (procedure: Procedure) => !audience || procedure.audiences.includes(audience);
+  const topics = CATEGORIES.map(topic => ({ ...topic, items: catalog.filter(procedure => procedure.category === topic.id) })).filter(topic => topic.items.length > 0).sort((a, b) => Number(!a.items.some(fits)) - Number(!b.items.some(fits)));
+  const listed = (topics.find(topic => topic.id === category)?.items ?? []).slice().sort((a, b) => Number(!fits(a)) - Number(!fits(b)));
   const unmatched = question.trim() !== '' && matchProcedures(catalog, question, language).length === 0;
 
   // Source dates are stored as ISO days. They are shown in the reader's language and numerals.
@@ -153,14 +159,23 @@ export default function HomeScreen() {
     if (next === 'help') {
       const matches = matchProcedures(catalog, question, language);
       setSelected(matches[0]?.id ?? (question.trim() ? OTHER : catalog[0].id));
+      if (matches[0]) setCategory(matches[0].category);
     }
     setView(next);
     setEvaluation(null);
   }
 
+  // What someone ticked for one procedure must not count for another, so a new choice starts with no answers.
   function choose(id: string) {
     setSelected(id);
+    setAnswers({});
     setEvaluation(null);
+  }
+
+  function chooseTopic(id: CategoryId) {
+    setCategory(id);
+    const items = topics.find(topic => topic.id === id)?.items ?? [];
+    choose((items.find(fits) ?? items[0])?.id ?? OTHER);
   }
 
   function startWith(text: string) {
@@ -209,8 +224,13 @@ export default function HomeScreen() {
       <div className="voice"><AiDot state="idle" /><b>{t.assistant}</b><span className="note-tag">{t.aiTag}</span></div>
       <p className="say">{t.selectType}</p>
       {unmatched && <p className="on-dark-note">{t.noMatch}</p>}
+      <div className="topics" role="group" aria-label={t.chooseTopic}>
+        {topics.map(topic => (
+          <button type="button" key={topic.id} className={category === topic.id ? 'topic on' : 'topic'} aria-pressed={category === topic.id} onClick={() => chooseTopic(topic.id)}>{topic.label[language]}</button>
+        ))}
+      </div>
       <div className="options" role="radiogroup" aria-label={t.selectType}>
-        {catalog.map(procedure => (
+        {listed.map(procedure => (
           <label key={procedure.id} className={selected === procedure.id ? 'option selected' : 'option'}>
             <input type="radio" name="procedure" checked={selected === procedure.id} onChange={() => choose(procedure.id)} />{procedure.title[language]}
           </label>
@@ -425,7 +445,7 @@ export default function HomeScreen() {
           <div className="view share">
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.share}</h2>
             <p className="lede dark">{t.sharePrompt}</p>
-            <ShareFlow language={language} t={t} draft={draft} onDraft={setDraft} stage={shareStage} onStage={setShareStage} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} procedureId={shareProcedure} onProcedure={setShareProcedure} procedures={catalog.map(procedure => ({ id: procedure.id, title: procedure.title[language] }))} />
+            <ShareFlow language={language} t={t} draft={draft} onDraft={setDraft} stage={shareStage} onStage={setShareStage} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} procedureId={shareProcedure} onProcedure={setShareProcedure} procedures={CATEGORIES.flatMap(topic => catalog.filter(procedure => procedure.category === topic.id).map(procedure => ({ id: procedure.id, title: procedure.title[language], group: topic.label[language] })))} />
           </div>
         )}
 

@@ -1,9 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import HomeScreen from './home-screen';
 import { getBackend } from '@/lib/backend';
 import { fakeBackend } from '@/test/fake-backend';
+import { catalog } from '@/lib/procedures/catalog';
+import { CATEGORIES } from '@/lib/procedures/categories';
 
 vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
 
@@ -395,10 +397,70 @@ describe('Egypt e-Visa for a visitor', () => {
     render(<HomeScreen />);
     await user.click(screen.getByRole('radio', { name: /i live here, egyptian/i }));
     await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    await user.click(screen.getByRole('button', { name: /visas and residence/i }));
     await user.click(screen.getByRole('radio', { name: /egypt e-visa application/i }));
     await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
     expect(screen.getByText(/covers egyptian citizens only/i)).toBeInTheDocument();
     expect(screen.queryByText(/sign up on the egypt e-visa portal/i)).not.toBeInTheDocument();
+  });
+});
+
+describe('Topics', () => {
+  const procedureRadios = () => screen.getAllByRole('radio').filter(radio => (radio as HTMLInputElement).name === 'procedure');
+  const openHelp = async (user: User) => { await user.click(screen.getAllByRole('button', { name: /get help/i })[0]); };
+
+  it('groups the services under topics, and shows only the chosen topic’s services plus something else', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openHelp(user);
+    const topics = within(screen.getByRole('group', { name: /pick a topic/i })).getAllByRole('button');
+    expect(topics.length).toBeGreaterThan(4);
+    expect(topics.map(topic => topic.textContent)).toEqual(expect.arrayContaining(['ID and civil records', 'Ration card and insurance', 'Cars and driving', 'Customs and baggage']));
+    const first = catalog[0].category;
+    expect(procedureRadios()).toHaveLength(catalog.filter(procedure => procedure.category === first).length + 1);
+
+    await user.click(screen.getByRole('button', { name: /^cars and driving$/i }));
+    expect(screen.getByRole('button', { name: /^cars and driving$/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('radio', { name: /renew a vehicle licence/i })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /replace a lost national id card/i })).not.toBeInTheDocument();
+    expect(procedureRadios()).toHaveLength(catalog.filter(procedure => procedure.category === 'driving').length + 1);
+  });
+
+  it('lists every service under exactly one topic', () => {
+    for (const procedure of catalog) expect(CATEGORIES.map(topic => topic.id)).toContain(procedure.category);
+    for (const topic of CATEGORIES) expect(catalog.some(procedure => procedure.category === topic.id)).toBe(true);
+  });
+
+  it('selects the first service of a topic when the topic is chosen, with no answers carried over', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openHelp(user);
+    await user.click(screen.getByRole('button', { name: /^ration card and insurance$/i }));
+    await user.click(screen.getByRole('radio', { name: /replace a lost or damaged ration card/i }));
+    await user.click(screen.getByRole('checkbox', { name: /ration card holder/i }));
+    await user.click(screen.getByRole('radio', { name: /move a ration card to another governorate/i }));
+    expect(screen.getByRole('checkbox', { name: /ration card holder/i })).not.toBeChecked();
+  });
+
+  it('follows what the person typed to the matching service and its topic', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.type(screen.getByLabelText(/start with what.s on your mind/i), 'I lost my national ID');
+    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    expect(screen.getByRole('radio', { name: /replace a lost national id card/i })).toBeChecked();
+    expect(screen.getByRole('button', { name: /^id and civil records$/i })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('puts the topics that have something for this person first, and names topics in Arabic', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
+    await openHelp(user);
+    const names = within(screen.getByRole('group', { name: /pick a topic/i })).getAllByRole('button').map(topic => topic.textContent);
+    expect(names.indexOf('Visas and residence')).toBeLessThan(names.indexOf('Cars and driving'));
+    expect(names.indexOf('Customs and baggage')).toBeLessThan(names.indexOf('ID and civil records'));
+    fireEvent.change(screen.getByRole('combobox', { name: /language/i }), { target: { value: 'ar' } });
+    expect(screen.getByRole('button', { name: 'السيارات والقيادة' })).toBeInTheDocument();
   });
 });
 
