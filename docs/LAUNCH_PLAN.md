@@ -5,7 +5,7 @@ Written 1 December 2026. Decisions made: **Supabase** for the backend, a **Capac
 ## Where we are
 
 Built and tested (all in the repo, 242 tests):
-- Guidance from reviewed sources, with ten procedures: power of attorney, e-Visa, ration card replacement and activation, help numbers, four from the Customs Authority (visitor allowances, returning residents, restricted items, clearing baggage) and the residence permit appointment.
+- Guidance from reviewed sources, with 36 procedures: power of attorney, e-Visa, help numbers, four from the Customs Authority, the residence permit appointment, and 26 read from the Digital Egypt portal on 1 December 2026 (seven ration card services, national ID replacement, birth, death, marriage and divorce certificates, criminal record, driving and vehicle licences, traffic fines, insurance number, travel declarations, notary appointment).
 - Audience choice (Egyptian, foreign resident, visitor) that changes what is shown.
 - Places map with OpenStreetMap places, directions and Google ratings on request.
 - The AI summary, grounded in the reviewed sources only, with citations checked.
@@ -79,9 +79,9 @@ Launch minimum: at least one reviewed source for each audience, the help numbers
 |---|---|---|
 | Foreign residents | Residence permit appointment (Ministry of Interior booking site), what a resident can bring back, restricted items, clearing baggage, help numbers | Residence permit renewal and the documents (the booking pages state neither), registering a rental contract |
 | Visitors | e-Visa, customs allowances for visitors, restricted items, clearing baggage, help numbers | The e-Visa fee and nationalities (the portal states neither), the tourist police number (no official page found) |
-| Egyptians | Power of attorney, ration card replacement and activation, what a resident can bring back, restricted items, clearing baggage, help numbers | Lost national ID replacement, electricity and water services on Digital Egypt |
+| Egyptians | Power of attorney, seven ration card services, national ID, civil certificates, criminal record, driving and vehicle licences, traffic fines, travel declarations, what a resident can bring back, restricted items, clearing baggage, help numbers | Electricity, property tax and postal services on Digital Egypt (not read yet). Fees and times: none of the pages state them |
 
-Rules: nothing a page doesn't state goes in; every entry has an owner, a check date and a review-by date. **All ten current sources expire on 31 December 2026**, so the monthly review has to start before launch, not after. The weekly check in `.github/workflows/source-expiry.yml` raises the alert, and `docs/OPERATIONS.md` says how to review.
+Rules: nothing a page doesn't state goes in; every entry has an owner, a check date and a review-by date. **All 36 current sources expire on 31 December 2026** (re-reading steps for the 26 Digital Egypt pages are in `docs/SOURCE_READING.md`), so the monthly review has to start before launch, not after. The weekly check in `.github/workflows/source-expiry.yml` raises the alert, and `docs/OPERATIONS.md` says how to review.
 
 The customs pages say "residents" without saying who that includes. The resident procedure is shown to Egyptians and foreign residents and says plainly that the page does not define the word. Confirm that reading with the Customs Authority before launch.
 

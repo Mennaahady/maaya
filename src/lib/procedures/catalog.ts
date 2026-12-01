@@ -1,3 +1,4 @@
+import { digitalEgyptProcedures } from './digital-egypt';
 import type { Procedure } from './types';
 
 /**
@@ -7,6 +8,7 @@ import type { Procedure } from './types';
  */
 export const remoteGeneralPoaCases: Procedure = {
   id: 'remote-general-poa-cases',
+  category: 'legal',
   title: { en: 'Remote general power of attorney for cases', ar: 'توكيل عام رسمي عن القضايا عن بُعد' },
   keywords: { en: ['power of attorney', 'poa', 'attorney'], ar: ['توكيل'] },
   // The MCIT announcement is about Egyptian citizens. It does not cover tourists or foreign residents.
@@ -82,6 +84,7 @@ export const remoteGeneralPoaCases: Procedure = {
  */
 export const egyptEVisa: Procedure = {
   id: 'egypt-e-visa',
+  category: 'visiting',
   title: { en: 'Egypt e-Visa application', ar: 'التقديم على التأشيرة الإلكترونية لمصر' },
   keywords: { en: ['e-visa', 'evisa', 'visa', 'entry permit'], ar: ['تأشيرة', 'فيزا'] },
   audiences: ['tourist'],
@@ -154,6 +157,7 @@ export const egyptEVisa: Procedure = {
  */
 export const rationCardReplacement: Procedure = {
   id: 'ration-card-replacement',
+  category: 'benefits',
   title: { en: 'Replace a lost or damaged ration card', ar: 'إصدار بدل تالف أو فاقد لبطاقة تموين' },
   keywords: { en: ['ration card', 'ration', 'tamween', 'lost ration', 'damaged ration'], ar: ['تموين', 'بطاقة تموين', 'بدل فاقد', 'بدل تالف'] },
   audiences: ['egyptian'],
@@ -221,6 +225,7 @@ export const rationCardReplacement: Procedure = {
 /** Read on 2026-12-01 from the service's own page on the Digital Egypt portal. Same limits as the replacement page. */
 export const rationCardActivation: Procedure = {
   id: 'ration-card-activation',
+  category: 'benefits',
   title: { en: 'Activate a ration card', ar: 'تفعيل بطاقة تموين' },
   keywords: { en: ['ration card', 'ration', 'tamween', 'activate ration', 'ration activation'], ar: ['تموين', 'بطاقة تموين', 'تفعيل بطاقة'] },
   audiences: ['egyptian'],
@@ -289,6 +294,7 @@ export const rationCardActivation: Procedure = {
  */
 export const helpNumbers: Procedure = {
   id: 'help-numbers',
+  category: 'help',
   title: { en: 'Emergency and help numbers listed by Digital Egypt', ar: 'أرقام الطوارئ والمساعدة المكتوبة على مصر الرقمية' },
   keywords: { en: ['emergency', 'police', 'ambulance', 'hotline', 'helpline', 'phone number'], ar: ['طوارئ', 'شرطة', 'نجدة', 'اسعاف', 'إسعاف', 'رقم'] },
   audiences: ['egyptian', 'tourist', 'expat'],
@@ -378,6 +384,7 @@ const ECA_BAGGAGE = {
 
 export const customsVisitorAllowance: Procedure = {
   id: 'customs-visitor-allowance',
+  category: 'customs',
   title: { en: 'What a visitor can bring into Egypt', ar: 'اللي الزائر يقدر يدخّله مصر' },
   keywords: { en: ['customs', 'duty free', 'duty-free', 'allowance', 'bring into egypt', 'cigarettes', 'alcohol'], ar: ['جمارك', 'جمرك', 'دوتي فري', 'سجائر', 'إعفاء', 'اعفاء'] },
   audiences: ['tourist'],
@@ -435,6 +442,7 @@ export const customsVisitorAllowance: Procedure = {
 
 export const customsReturningResident: Procedure = {
   id: 'customs-returning-resident',
+  category: 'customs',
   title: { en: 'What a resident can bring back into Egypt', ar: 'اللي المقيم يقدر يرجّعه مصر' },
   keywords: { en: ['customs', 'resident', 'returning', 'bring back', 'duty free', 'duty-free', 'allowance'], ar: ['جمارك', 'جمرك', 'مقيم', 'عودة', 'دوتي فري', 'إعفاء', 'اعفاء'] },
   audiences: ['egyptian', 'expat'],
@@ -500,6 +508,7 @@ export const customsReturningResident: Procedure = {
 
 export const customsRestrictedItems: Procedure = {
   id: 'customs-restricted-items',
+  category: 'customs',
   title: { en: 'Restricted and prohibited items at customs', ar: 'الممنوعات والسلع المقيدة في الجمارك' },
   keywords: { en: ['customs', 'restricted', 'prohibited', 'banned', 'drone', 'medicine', 'medicines', 'phones'], ar: ['جمارك', 'جمرك', 'ممنوع', 'ممنوعات', 'مقيدة', 'دراون', 'أدوية', 'ادوية'] },
   audiences: ['egyptian', 'tourist', 'expat'],
@@ -557,6 +566,7 @@ export const customsRestrictedItems: Procedure = {
 
 export const customsBaggageCheck: Procedure = {
   id: 'customs-baggage-check',
+  category: 'customs',
   title: { en: 'Declaring and clearing your baggage at customs', ar: 'الإقرار عن أمتعتك وتخليصها في الجمارك' },
   keywords: { en: ['customs', 'baggage', 'luggage', 'declare', 'declaration', 'arrival'], ar: ['جمارك', 'جمرك', 'أمتعة', 'امتعة', 'حقائب', 'إقرار', 'اقرار'] },
   audiences: ['egyptian', 'tourist', 'expat'],
@@ -619,6 +629,7 @@ export const customsBaggageCheck: Procedure = {
  */
 export const residencePermitAppointment: Procedure = {
   id: 'residence-permit-appointment',
+  category: 'visiting',
   title: { en: 'Book an appointment for a residence permit', ar: 'حجز ميعاد لتصريح الإقامة' },
   keywords: { en: ['residence permit', 'residency', 'residence', 'iqama', 'appointment'], ar: ['إقامة', 'اقامة', 'تصريح إقامة', 'تصريح اقامة', 'ميعاد'] },
   audiences: ['expat'],
@@ -708,6 +719,6 @@ export const residencePermitAppointment: Procedure = {
   ],
 };
 
-export const catalog: Procedure[] = [remoteGeneralPoaCases, egyptEVisa, rationCardReplacement, rationCardActivation, helpNumbers, customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck, residencePermitAppointment];
+export const catalog: Procedure[] = [remoteGeneralPoaCases, egyptEVisa, rationCardReplacement, rationCardActivation, helpNumbers, customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck, residencePermitAppointment, ...digitalEgyptProcedures];
 
 export const findProcedure = (id: string): Procedure | null => catalog.find(procedure => procedure.id === id) ?? null;

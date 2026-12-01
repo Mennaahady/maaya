@@ -1,4 +1,5 @@
 import type { Audience } from '@/lib/audience/audience';
+import type { CategoryId } from './categories';
 
 export type Localized = { en: string; ar: string };
 
@@ -30,6 +31,8 @@ export type Question = { id: string; label: Localized };
 export type Procedure = {
   id: string;
   title: Localized;
+  /** The topic it is listed under. */
+  category: CategoryId;
   keywords: { en: string[]; ar: string[] };
   questions: Question[];
   /** Who the sources cover. Someone outside this list is told so, not shown steps that may not apply to them. */

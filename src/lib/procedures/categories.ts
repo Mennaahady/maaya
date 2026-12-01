@@ -1,0 +1,16 @@
+import type { Localized } from './types';
+
+/** The topics the list of procedures is grouped under. Order here is the order people see. */
+export const CATEGORIES = [
+  { id: 'papers', label: { en: 'ID and civil records', ar: 'الهوية والأوراق المدنية' } },
+  { id: 'benefits', label: { en: 'Ration card and insurance', ar: 'التموين والتأمينات' } },
+  { id: 'driving', label: { en: 'Cars and driving', ar: 'السيارات والقيادة' } },
+  { id: 'legal', label: { en: 'Power of attorney and notary', ar: 'التوكيلات والتوثيق' } },
+  { id: 'visiting', label: { en: 'Visas and residence', ar: 'التأشيرات والإقامة' } },
+  { id: 'customs', label: { en: 'Customs and baggage', ar: 'الجمارك والأمتعة' } },
+  { id: 'help', label: { en: 'Help numbers', ar: 'أرقام المساعدة' } },
+] as const satisfies readonly { id: string; label: Localized }[];
+
+export type CategoryId = (typeof CATEGORIES)[number]['id'];
+
+export const categoryLabel = (id: CategoryId): Localized => CATEGORIES.find(category => category.id === id)?.label ?? { en: id, ar: id };

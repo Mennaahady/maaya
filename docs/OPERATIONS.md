@@ -16,7 +16,7 @@ Set the repository variable `HEALTH_URL` once (Settings, Secrets and variables, 
 
 A source past its review-by day disappears from the app and from the AI summary on its own, so a late review is safe but leaves a gap.
 
-1. Open the official page the procedure cites (its URL is in `src/lib/procedures/catalog.ts`).
+1. Open the official page the procedure cites (its URL is in `src/lib/procedures/catalog.ts`, or `digital-egypt.ts` for the 26 Digital Egypt services: see `docs/SOURCE_READING.md` for reading them in one go).
 2. Compare it with the steps. Anything the page states that the catalog does not, or the other way round, changes the catalog. Never add a step, fee, date or eligibility rule the page does not state.
 3. Update `checkedAt` to today and `reviewBy` to 30 days later. Edit `notEstablished` if the page now states a fee or similar.
 4. If the page no longer exists or says something different, change the steps or remove the procedure. Tell people through the support page if it affects someone mid-journey.
