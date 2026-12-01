@@ -9,8 +9,16 @@ export type Place = {
   nameAr?: string;
   lat: number;
   lng: number;
-  /** `osm` places come from OpenStreetMap and are not checked by us. `user` places were added in this page. */
-  source: 'osm' | 'user';
+  /**
+   * `osm` places come from OpenStreetMap and are not checked by us. `user` places were added in this page only.
+   * `shared` places were added by a signed-in person and live on the server.
+   */
+  source: 'osm' | 'user' | 'shared';
+  /** Shared places only: the server id, and how many other people have confirmed it. */
+  sharedId?: string;
+  confirmations?: number;
+  /** Shared places only: still waiting for confirmations or a moderator, so shown as unconfirmed. */
+  pending?: boolean;
 };
 
 export type LatLng = { lat: number; lng: number };

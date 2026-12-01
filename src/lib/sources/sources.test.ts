@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalog, egyptEVisa, remoteGeneralPoaCases as poa } from '@/lib/procedures/catalog';
+import { catalog, remoteGeneralPoaCases as poa } from '@/lib/procedures/catalog';
 import type { Procedure } from '@/lib/procedures/types';
 import { htmlToText, isTrustedUrl } from './allowlist';
 import { buildKnowledge } from './knowledge';
@@ -31,7 +31,7 @@ describe('htmlToText', () => {
 describe('buildKnowledge', () => {
   it('turns steps and the not-established list into passages that each name a source', () => {
     const knowledge = buildKnowledge(catalog, FRESH);
-    expect(knowledge.passages.filter(p => p.kind === 'step')).toHaveLength(poa.steps.length + egyptEVisa.steps.length);
+    expect(knowledge.passages.filter(p => p.kind === 'step')).toHaveLength(catalog.reduce((sum, procedure) => sum + procedure.steps.length, 0));
     expect(knowledge.passages.some(p => p.kind === 'not-established')).toBe(true);
     for (const passage of knowledge.passages) expect(knowledge.sources[passage.sourceId]).toBeDefined();
     expect(knowledge.skipped).toEqual([]);
@@ -51,7 +51,7 @@ describe('buildKnowledge', () => {
   it('leaves out a stale source, and one on a host that is not trusted', () => {
     const stale = buildKnowledge(catalog, new Date('2027-02-01T10:00:00Z'));
     expect(stale.passages).toEqual([]);
-    expect(stale.skipped).toEqual([{ sourceId: poa.sources[0].id, reason: 'stale' }, { sourceId: egyptEVisa.sources[0].id, reason: 'stale' }]);
+    expect(stale.skipped).toEqual(catalog.flatMap(procedure => procedure.sources).map(source => ({ sourceId: source.id, reason: 'stale' })));
 
     const untrusted: Procedure = { ...poa, sources: [{ ...poa.sources[0], url: 'https://blog.example.com/poa' }] };
     const result = buildKnowledge([untrusted], FRESH);
@@ -104,6 +104,30 @@ describe('retrieve', () => {
   it('keeps each audience to its own procedure', () => {
     const result = retrieve(knowledge, catalog, 'Get an e-Visa for Egypt', 'en', 'tourist');
     if (result.status === 'ok') expect(result.passages.every(p => p.procedureId === 'egypt-e-visa')).toBe(true);
+  });
+
+  it('finds the emergency numbers for every audience, in English and Arabic', () => {
+    for (const audience of ['egyptian', 'tourist', 'expat'] as const) {
+      expect(retrieve(knowledge, catalog, 'What is the emergency number for the police?', 'en', audience).status).toBe('ok');
+    }
+    expect(retrieve(knowledge, catalog, 'رقم الاسعاف والنجدة', 'ar', 'tourist').status).toBe('ok');
+  });
+
+  it('finds the ration card procedures for an Egyptian and keeps them from a tourist', () => {
+    const egyptian = retrieve(knowledge, catalog, 'How do I replace a lost ration card?', 'en', 'egyptian');
+    expect(egyptian.status).toBe('ok');
+    if (egyptian.status === 'ok') expect(egyptian.passages.some(p => p.procedureId === 'ration-card-replacement')).toBe(true);
+    expect(retrieve(knowledge, catalog, 'How do I replace a lost ration card?', 'en', 'tourist').status).toBe('other-audience');
+  });
+
+  it('finds the customs passages for each audience, and keeps the visitor allowance from a resident', () => {
+    const tourist = retrieve(knowledge, catalog, 'What can I bring into Egypt through customs, duty free?', 'en', 'tourist');
+    expect(tourist.status).toBe('ok');
+    if (tourist.status === 'ok') expect(tourist.passages.every(p => p.procedureId.startsWith('customs-'))).toBe(true);
+    const resident = retrieve(knowledge, catalog, 'What can I bring back through customs duty free?', 'en', 'expat');
+    expect(resident.status).toBe('ok');
+    if (resident.status === 'ok') expect(resident.passages.some(p => p.procedureId === 'customs-visitor-allowance')).toBe(false);
+    expect(retrieve(knowledge, catalog, 'ايه الجمارك على الأمتعة', 'ar', 'egyptian').status).toBe('ok');
   });
 
   it('never returns more than the passage limit', () => {

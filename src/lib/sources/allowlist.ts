@@ -30,6 +30,18 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     addedBy: 'Ma’aya founder',
     reviewedAt: '2026-12-01',
   },
+  {
+    host: 'moi.gov.eg',
+    publisher: { en: 'Ministry of Interior', ar: 'وزارة الداخلية' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-01',
+  },
+  {
+    host: 'customs.gov.eg',
+    publisher: { en: 'Egyptian Customs Authority (Ministry of Finance)', ar: 'مصلحة الجمارك المصرية (وزارة المالية)' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-01',
+  },
 ];
 
 /** True when the URL is https and its host is a trusted host or a subdomain of one. */

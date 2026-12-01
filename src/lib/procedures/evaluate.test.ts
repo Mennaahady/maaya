@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalog, egyptEVisa as visa, findProcedure, remoteGeneralPoaCases as poa } from './catalog';
+import { catalog, customsBaggageCheck, customsRestrictedItems, customsReturningResident, customsVisitorAllowance, egyptEVisa as visa, findProcedure, helpNumbers, rationCardActivation, rationCardReplacement, remoteGeneralPoaCases as poa, residencePermitAppointment } from './catalog';
 import { evaluate, matchProcedures, validateCatalog } from './evaluate';
 import type { Procedure } from './types';
 
@@ -176,3 +176,127 @@ describe('Egypt e-Visa procedure', () => {
   });
 });
 
+describe('Digital Egypt procedures', () => {
+  it('lets an Egyptian ration card holder see the replacement and activation steps, and nobody else', () => {
+    for (const procedure of [rationCardReplacement, rationCardActivation]) {
+      const result = evaluate(procedure, { holder: true }, FRESH, 'egyptian');
+      expect(result.status).toBe('supported');
+      if (result.status === 'supported') expect(result.steps).toHaveLength(4);
+      expect(evaluate(procedure, { holder: true }, FRESH, 'tourist').status).toBe('other-audience');
+      expect(evaluate(procedure, { holder: true }, FRESH, 'expat').status).toBe('other-audience');
+      expect(evaluate(procedure, {}, FRESH, 'egyptian').status).toBe('out-of-scope');
+      expect(procedure.fees).toEqual([]);
+    }
+  });
+
+  it('shows the listed help numbers to every audience with no question to answer', () => {
+    for (const audience of ['egyptian', 'tourist', 'expat'] as const) {
+      const result = evaluate(helpNumbers, {}, FRESH, audience);
+      expect(result.status).toBe('supported');
+      if (result.status === 'supported') expect(result.steps.map(step => step.text.en).join(' ')).toMatch(/122.*123.*121.*15999/);
+    }
+  });
+
+  it('does not claim numbers the page does not list', () => {
+    const text = helpNumbers.steps.map(step => step.text.en).join(' ');
+    expect(text).not.toMatch(/(180|126|191|112|911)/);
+    expect(helpNumbers.notEstablished.map(item => item.en).join(' ')).toMatch(/fire brigade[\s\S]*tourist police/);
+  });
+
+  it('keeps every source dated, owned and valid', () => {
+    expect(validateCatalog(catalog)).toEqual([]);
+    expect(catalog.map(procedure => procedure.id)).toEqual(['remote-general-poa-cases', 'egypt-e-visa', 'ration-card-replacement', 'ration-card-activation', 'help-numbers', 'customs-visitor-allowance', 'customs-returning-resident', 'customs-restricted-items', 'customs-baggage-check', 'residence-permit-appointment']);
+  });
+});
+
+describe('Customs Authority procedures', () => {
+  const text = (procedure: typeof customsVisitorAllowance, language: 'en' | 'ar' = 'en') => procedure.steps.map(step => step.text[language]).join(' ');
+
+  it('gives each audience something sourced, so foreign residents are no longer left with nothing', () => {
+    for (const audience of ['egyptian', 'tourist', 'expat'] as const) {
+      const covered = catalog.filter(procedure => procedure.audiences.includes(audience));
+      expect(covered.length).toBeGreaterThan(1);
+    }
+    expect(catalog.filter(procedure => procedure.audiences.includes('expat')).map(p => p.id)).toEqual(expect.arrayContaining(['customs-returning-resident', 'customs-restricted-items', 'customs-baggage-check']));
+  });
+
+  it('shows the visitor allowance to visitors only, and the resident one to residents only', () => {
+    expect(evaluate(customsVisitorAllowance, { visitor: true }, FRESH, 'tourist').status).toBe('supported');
+    expect(evaluate(customsVisitorAllowance, { visitor: true }, FRESH, 'expat').status).toBe('other-audience');
+    expect(evaluate(customsVisitorAllowance, { visitor: true }, FRESH, 'egyptian').status).toBe('other-audience');
+    for (const audience of ['egyptian', 'expat'] as const) expect(evaluate(customsReturningResident, { resident: true }, FRESH, audience).status).toBe('supported');
+    expect(evaluate(customsReturningResident, { resident: true }, FRESH, 'tourist').status).toBe('other-audience');
+    expect(evaluate(customsVisitorAllowance, {}, FRESH, 'tourist').status).toBe('out-of-scope');
+  });
+
+  it('shows the restricted-items and baggage steps to everyone with no question to answer', () => {
+    for (const procedure of [customsRestrictedItems, customsBaggageCheck]) {
+      for (const audience of ['egyptian', 'tourist', 'expat'] as const) {
+        const result = evaluate(procedure, {}, FRESH, audience);
+        expect(result.status).toBe('supported');
+        if (result.status === 'supported') expect(result.steps.length).toBeGreaterThanOrEqual(5);
+      }
+    }
+  });
+
+  it('states exactly the amounts and limits the page states, and no others', () => {
+    const visitor = text(customsVisitorAllowance);
+    expect(visitor).toContain('EGP 15,000');
+    expect(visitor).toContain('USD 200');
+    expect(visitor).toMatch(/200\)|200 grams/);
+    expect(visitor).toMatch(/4 times in a year/);
+    const resident = text(customsReturningResident);
+    expect(resident).toContain('EGP 15,000');
+    expect(resident).toContain('USD 300');
+    expect(resident).toMatch(/twice in a year/);
+    expect(visitor).not.toContain('USD 300');
+    expect(resident).not.toContain('USD 200');
+    expect(text(customsRestrictedItems)).toContain('up to five');
+    expect(text(customsRestrictedItems)).toContain('EGP 15,000');
+    expect(text(customsVisitorAllowance, 'ar')).toContain('١٥ ألف جنيه');
+    expect(text(customsReturningResident, 'ar')).toContain('٣٠٠ دولار');
+  });
+
+  it('is honest about what the page does not say, including who counts as a resident', () => {
+    expect(customsReturningResident.notEstablished.map(item => item.en).join(' ')).toMatch(/Who counts as a resident/);
+    expect(customsRestrictedItems.notEstablished.map(item => item.en).join(' ')).toMatch(/full list of restricted goods/);
+    for (const procedure of [customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck]) {
+      expect(procedure.fees).toEqual([]);
+      expect(procedure.sources[0].url).toMatch(/^https:\/\/www\.customs\.gov\.eg\//);
+      expect(procedure.sources[0].publishedDate).toBeNull();
+      expect(procedure.sources[0].checkedAt).toBe('2026-12-01');
+    }
+  });
+
+  it('is found by customs words in English and Arabic', () => {
+    expect(matchProcedures(catalog, 'what are the customs rules for duty free', 'en').map(p => p.id)).toEqual(expect.arrayContaining(['customs-visitor-allowance', 'customs-returning-resident']));
+    expect(matchProcedures(catalog, 'عايز أعرف الجمارك', 'ar').length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('Residence permit appointment', () => {
+  const foreign = { 'foreign-resident': true };
+
+  it('shows the booking steps to a foreign resident, and to no one else', () => {
+    const result = evaluate(residencePermitAppointment, foreign, FRESH, 'expat');
+    expect(result.status).toBe('supported');
+    if (result.status === 'supported') {
+      expect(result.steps).toHaveLength(7);
+      expect(result.steps.map(step => step.text.en).join(' ')).toMatch(/QR code/);
+    }
+    for (const audience of ['egyptian', 'tourist'] as const) expect(evaluate(residencePermitAppointment, foreign, FRESH, audience).status).toBe('other-audience');
+    expect(evaluate(residencePermitAppointment, {}, FRESH, 'expat').status).toBe('out-of-scope');
+  });
+
+  it('claims no fee, documents or eligibility, because the booking pages state none', () => {
+    expect(residencePermitAppointment.fees).toEqual([]);
+    expect(residencePermitAppointment.notEstablished.map(item => item.en).join(' ')).toMatch(/fee[\s\S]*documents to bring[\s\S]*Who needs a permit/);
+    expect(residencePermitAppointment.sources[0].url).toBe('https://eres.moi.gov.eg/explore');
+    expect(residencePermitAppointment.sources[0].publishedDate).toBeNull();
+  });
+
+  it('is found by residency words in English and Arabic', () => {
+    expect(matchProcedures(catalog, 'sort out my residency papers', 'en').map(p => p.id)).toContain('residence-permit-appointment');
+    expect(matchProcedures(catalog, 'عايز أجدد الإقامة', 'ar').map(p => p.id)).toContain('residence-permit-appointment');
+  });
+});
