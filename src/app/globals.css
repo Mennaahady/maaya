@@ -414,3 +414,9 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .check-line-wrap { display: grid; gap: 4px; }
 
 .notice.offline { margin: 12px 20px 0; border: 2px solid var(--ink); }
+
+.agent-services { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.agent-services .btn { text-align: start; height: auto; padding-block: 10px; }
+
+.agent-group { display: grid; gap: 6px; }
+.agent-group h5 { margin: 0; font-size: 15px; }

@@ -5,6 +5,7 @@ import HomeScreen from './home-screen';
 import { getBackend } from '@/lib/backend';
 import { fakeBackend } from '@/test/fake-backend';
 import { catalog } from '@/lib/procedures/catalog';
+import { giveAiConsent } from '@/lib/consent/ai-consent';
 import { CATEGORIES } from '@/lib/procedures/categories';
 
 vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
@@ -461,6 +462,26 @@ describe('Topics', () => {
     expect(names.indexOf('Customs and baggage')).toBeLessThan(names.indexOf('ID and civil records'));
     fireEvent.change(screen.getByRole('combobox', { name: /language/i }), { target: { value: 'ar' } });
     expect(screen.getByRole('button', { name: 'السيارات والقيادة' })).toBeInTheDocument();
+  });
+});
+
+describe('Asking a question at the top', () => {
+  it('answers it straight away, above the topic list, and opens the service it found', async () => {
+    giveAiConsent(window.localStorage);
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ kind: 'not-covered' }) });
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.type(screen.getByLabelText(/start with what.s on your mind/i), 'my ID card was stolen');
+    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ question: 'my ID card was stolen', language: 'en' });
+    const asking = screen.getByText('Ask Ma’aya');
+    const topics = screen.getByRole('group', { name: /pick a topic/i });
+    expect(asking.compareDocumentPosition(topics) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /replace a lost national id card/i })).toBeChecked();
+    vi.unstubAllGlobals();
+    window.localStorage.clear();
   });
 });
 

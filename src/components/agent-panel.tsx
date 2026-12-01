@@ -8,6 +8,7 @@ import { giveAiConsent, loadAiConsent, withdrawAiConsent, type AiConsent } from 
 import { apiUrl } from '@/lib/http/api-base';
 import { deviceStore } from '@/lib/journey/storage';
 import type { Audience } from '@/lib/audience/audience';
+import { findProcedure } from '@/lib/procedures/catalog';
 import type { Language } from '@/lib/i18n/direction';
 import { agentCopy } from './agent-copy';
 import { ReportButton } from './report-button';
@@ -31,9 +32,13 @@ type Props = {
   backend?: Backend | null;
   signedIn?: boolean;
   onSignIn?: () => void;
+  /** Goes up each time the person submits a question elsewhere on the page. The panel then answers it at once, once they have agreed to use the AI. */
+  askNow?: number;
+  /** Lets a person jump from an answer to the steps of the service it came from. */
+  onOpenService?: (id: string) => void;
 };
 
-export function AgentPanel({ language, audience, initialQuestion, backend = null, signedIn = false, onSignIn }: Props) {
+export function AgentPanel({ language, audience, initialQuestion, backend = null, signedIn = false, onSignIn, askNow = 0, onOpenService }: Props) {
   const t = agentCopy[language];
   const day = (value: string) => {
     const parsed = new Date(`${value}T12:00:00Z`);
@@ -44,6 +49,8 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
   const [empty, setEmpty] = useState(false);
   // The AI summary stays off until the person agrees. The agreement is kept on their device and read after the first render.
   const [consent, setConsent] = useState<AiConsent | null>(null);
+  const [consentRead, setConsentRead] = useState(false);
+  const handled = useRef(0);
   const [ticked, setTicked] = useState(false);
   const [needConsent, setNeedConsent] = useState(false);
   const [withdrawn, setWithdrawn] = useState(false);
@@ -54,6 +61,7 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setConsent(loadAiConsent(deviceStore()));
+    setConsentRead(true);
   }, []);
 
   async function ask(event: React.FormEvent) {
@@ -62,16 +70,22 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
     setEmpty(false);
     if (!consent) {
       if (!ticked) { setNeedConsent(true); return; }
+      // The effect below answers a question from the top of the page once consent exists. This press answers this one, so mark that one as done.
+      handled.current = askNow;
       setConsent(giveAiConsent(deviceStore()));
       setNeedConsent(false);
       setWithdrawn(false);
     }
+    await run(question);
+  }
+
+  async function run(text: string) {
     controller.current?.abort();
     const next = new AbortController();
     controller.current = next;
     setState({ status: 'loading' });
     try {
-      const response = await fetch(apiUrl('/api/agent'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, language, audience }), signal: next.signal });
+      const response = await fetch(apiUrl('/api/agent'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: text, language, audience }), signal: next.signal });
       if (next.signal.aborted) return;
       if (!response.ok) { setState({ status: 'error', rateLimited: response.status === 429 }); return; }
       setState({ status: 'done', answer: (await response.json()) as AgentAnswer });
@@ -89,7 +103,24 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
     setState({ status: 'idle' });
   }
 
+  // A question typed at the top of the page is answered here as soon as the person has agreed to use the AI.
+  useEffect(() => {
+    if (!askNow || askNow === handled.current || !consentRead || !consent || !initialQuestion.trim()) return;
+    handled.current = askNow;
+    void run(initialQuestion);
+    // run reads language and audience when called; the question and consent are what trigger it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [askNow, consentRead, consent, initialQuestion]);
+
+  // A new question from the top of the page replaces what is in the box. Adjusted while rendering, not in an effect.
+  const [seenAsk, setSeenAsk] = useState(askNow);
+  if (askNow !== seenAsk) {
+    setSeenAsk(askNow);
+    setQuestion(initialQuestion);
+  }
+
   const answer = state.status === 'done' ? state.answer : null;
+  const services = [...new Set((answer?.kind === 'answer' || answer?.kind === 'sources-only' ? answer.passages : []).map(passage => passage.procedureId))].map(id => findProcedure(id)).filter((procedure): procedure is NonNullable<typeof procedure> => procedure !== null);
   const message =
     state.status === 'error' ? (state.rateLimited ? t.rateLimited : t.error)
     : answer?.kind === 'not-covered' ? t.notCovered
@@ -108,6 +139,7 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
           <textarea id="agent-question" rows={2} maxLength={500} value={question} onChange={e => setQuestion(e.target.value)} aria-invalid={empty} />
           {empty && <span className="error" role="alert">{t.empty}</span>}
         </div>
+        {!consent && consentRead && askNow > 0 && initialQuestion.trim() !== '' && state.status === 'idle' && <p className="notice" role="status">{t.consentFirst}</p>}
         {!consent && (
           <div className="check-line-wrap">
             <label className="check-line">
@@ -132,8 +164,20 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
         {answer?.kind === 'sources-only' && (
           <>
             <p className="notice">{t.sourcesOnly}</p>
-            <ul className="agent-passages">{answer.passages.map(passage => <li key={passage.id} dir="auto">{passage.text[language]}</li>)}</ul>
+            {[...new Set(answer.passages.map(passage => passage.procedureId))].map(id => (
+              <div key={id} className="agent-group">
+                {findProcedure(id) && <h5 dir="auto">{findProcedure(id)?.title[language]}</h5>}
+                <ul className="agent-passages">{answer.passages.filter(passage => passage.procedureId === id).map(passage => <li key={passage.id} dir="auto">{passage.text[language]}</li>)}</ul>
+              </div>
+            ))}
           </>
+        )}
+        {services.length > 0 && onOpenService && (
+          <ul className="agent-services">
+            {services.slice(0, 3).map(procedure => (
+              <li key={procedure.id}><button type="button" className="btn ghost" onClick={() => onOpenService(procedure.id)}>{t.openService}: {procedure.title[language]}</button></li>
+            ))}
+          </ul>
         )}
         {answer?.kind === 'answer' && (
           <ReportButton language={language} backend={backend} signedIn={signedIn} targetType="ai-answer" targetId={reportId} onSignIn={onSignIn} attach={{ text: `Q: ${question.slice(0, 150)} A: ${answer.text.slice(0, 250)}`, note: t.reportNote }} />

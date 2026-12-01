@@ -5,6 +5,7 @@ import type { AgentAnswer } from '@/lib/agent/answer';
 import { catalog } from '@/lib/procedures/catalog';
 import { AgentPanel } from './agent-panel';
 import { fakeBackend } from '@/test/fake-backend';
+import { giveAiConsent } from '@/lib/consent/ai-consent';
 
 const source = catalog[0].sources[0];
 const citation = { id: source.id, title: source.title, publisher: source.publisher, url: source.url, checkedAt: source.checkedAt };
@@ -18,7 +19,7 @@ async function submit(user: ReturnType<typeof userEvent.setup>, text = 'remote p
   await user.type(box, text);
   const agree = screen.queryByRole('checkbox', { name: /i agree that my question is sent/i });
   if (agree && !(agree as HTMLInputElement).checked) await user.click(agree);
-  await user.click(screen.getByRole('button', { name: /summarise from the sources/i }));
+  await user.click(screen.getByRole('button', { name: /^ask$/i }));
 }
 
 describe('AgentPanel', () => {
@@ -34,7 +35,7 @@ describe('AgentPanel', () => {
     const user = userEvent.setup();
     render(<AgentPanel language="en" audience={null} initialQuestion="" />);
     expect(fetchMock).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: /summarise from the sources/i }));
+    await user.click(screen.getByRole('button', { name: /^ask$/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/type a question first/i);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -57,7 +58,7 @@ describe('AgentPanel', () => {
     const user = userEvent.setup();
     render(<AgentPanel language="en" audience={null} initialQuestion="" />);
     await submit(user);
-    expect(await screen.findByText(/summary is not switched on/i)).toBeInTheDocument();
+    expect(await screen.findByText(/no ai is connected here/i)).toBeInTheDocument();
     expect(screen.getByText('Pay the fee shown on the service.')).toBeInTheDocument();
   });
 
@@ -82,7 +83,7 @@ describe('AgentPanel', () => {
     render(<AgentPanel language="en" audience={null} initialQuestion="" />);
     await submit(user);
     expect(await screen.findByText(/too many questions/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /summarise from the sources/i }));
+    await user.click(screen.getByRole('button', { name: /^ask$/i }));
     expect(await screen.findByText(/something went wrong/i)).toBeInTheDocument();
   });
 
@@ -103,7 +104,7 @@ describe('AgentPanel permission', () => {
     render(<AgentPanel language="en" audience={null} initialQuestion="remote power of attorney" />);
     expect(screen.getByRole('checkbox', { name: /i agree that my question is sent to ma’aya’s server and to anthropic/i })).not.toBeChecked();
     expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute('href', '/privacy');
-    await user.click(screen.getByRole('button', { name: /summarise from the sources/i }));
+    await user.click(screen.getByRole('button', { name: /^ask$/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/tick the box/i);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -114,7 +115,7 @@ describe('AgentPanel permission', () => {
     const user = userEvent.setup();
     const first = render(<AgentPanel language="en" audience={null} initialQuestion="remote power of attorney" />);
     await user.click(screen.getByRole('checkbox'));
-    await user.click(screen.getByRole('button', { name: /summarise from the sources/i }));
+    await user.click(screen.getByRole('button', { name: /^ask$/i }));
     expect(await screen.findByText(/sign in first/i)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(window.localStorage.getItem('maaya.ai-consent.v1')).not.toBeNull();
@@ -131,7 +132,7 @@ describe('AgentPanel permission', () => {
     const user = userEvent.setup();
     render(<AgentPanel language="en" audience={null} initialQuestion="remote power of attorney" />);
     await user.click(screen.getByRole('checkbox'));
-    await user.click(screen.getByRole('button', { name: /summarise from the sources/i }));
+    await user.click(screen.getByRole('button', { name: /^ask$/i }));
     await screen.findByText(/sign in first/i);
     await user.click(screen.getByRole('button', { name: /take back my agreement/i }));
     expect(window.localStorage.getItem('maaya.ai-consent.v1')).toBeNull();
@@ -174,12 +175,80 @@ describe('Reporting a bad AI answer', () => {
     const user = userEvent.setup();
     render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} signedIn />);
     await submit(user, 'remote power of attorney');
-    await screen.findByText(/summary is not switched on/i);
+    await screen.findByText(/no ai is connected here/i);
     expect(screen.queryByRole('button', { name: /^report$/i })).not.toBeInTheDocument();
   });
 
   it('shows the Arabic permission text', () => {
     render(<AgentPanel language="ar" audience={null} initialQuestion="" />);
     expect(screen.getByRole('checkbox', { name: /أوافق إن سؤالي يتبعت/ })).toBeInTheDocument();
+  });
+});
+
+describe('AgentPanel answers a question asked elsewhere on the page', () => {
+  const passage = { id: 'p1', procedureId: catalog[0].id, sourceId: source.id, kind: 'step' as const, text: { en: 'Sign in to Digital Egypt.', ar: 'سجّل دخول.' }, audiences: ['egyptian' as const] };
+  const answer: AgentAnswer = { kind: 'sources-only', reason: 'no-model', citations: [citation], passages: [passage] };
+
+  it('answers at once, with no extra click, once the person has agreed to use the AI', async () => {
+    giveAiConsent(window.localStorage);
+    const fetchMock = vi.fn().mockResolvedValue(reply(answer));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<AgentPanel language="en" audience="egyptian" initialQuestion="my ID card was stolen" askNow={1} />);
+    await screen.findByText(/no ai is connected here/i);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ question: 'my ID card was stolen', language: 'en', audience: 'egyptian' });
+  });
+
+  it('waits for the person to agree first, and says so, instead of sending anything', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    render(<AgentPanel language="en" audience={null} initialQuestion="my ID card was stolen" askNow={1} />);
+    expect(await screen.findByText(/sends your question to an ai provider/i)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/your question/i)).toHaveValue('my ID card was stolen');
+  });
+
+  it('answers each new question from the top of the page, and does not repeat an old one', async () => {
+    giveAiConsent(window.localStorage);
+    const fetchMock = vi.fn().mockResolvedValue(reply(answer));
+    vi.stubGlobal('fetch', fetchMock);
+    const { rerender } = render(<AgentPanel language="en" audience={null} initialQuestion="first question" askNow={1} />);
+    await screen.findByText(/no ai is connected here/i);
+    rerender(<AgentPanel language="en" audience={null} initialQuestion="first question" askNow={1} />);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    rerender(<AgentPanel language="en" audience={null} initialQuestion="second question" askNow={2} />);
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).question).toBe('second question');
+    expect(screen.getByLabelText(/your question/i)).toHaveValue('second question');
+  });
+
+  it('sends the question once, not twice, when the person agrees and presses Ask', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(reply(answer));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="my ID card was stolen" askNow={1} />);
+    await user.click(await screen.findByRole('checkbox', { name: /i agree that my question is sent/i }));
+    await user.click(screen.getByRole('button', { name: /^ask$/i }));
+    await screen.findByText(/no ai is connected here/i);
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('groups the passages under the service they belong to', async () => {
+    giveAiConsent(window.localStorage);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(answer)));
+    render(<AgentPanel language="en" audience={null} initialQuestion="power of attorney" askNow={1} />);
+    expect(await screen.findByRole('heading', { name: catalog[0].title.en, level: 5 })).toBeInTheDocument();
+    expect(screen.getByText('Sign in to Digital Egypt.')).toBeInTheDocument();
+  });
+
+  it('offers the steps of the service an answer came from', async () => {
+    giveAiConsent(window.localStorage);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(answer)));
+    const onOpenService = vi.fn();
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="power of attorney" askNow={1} onOpenService={onOpenService} />);
+    await user.click(await screen.findByRole('button', { name: new RegExp(`review the steps for this service: ${catalog[0].title.en}`, 'i') }));
+    expect(onOpenService).toHaveBeenCalledWith(catalog[0].id);
   });
 });

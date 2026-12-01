@@ -48,6 +48,8 @@ export default function HomeScreen() {
   const [journey, setJourney] = useState<Journey | null>(null);
   const [audience, setAudience] = useState<Audience | null>(null);
   const [category, setCategory] = useState<CategoryId>(catalog[0].category);
+  // Goes up each time a question is submitted at the top, so the assistant answers it at once.
+  const [askNonce, setAskNonce] = useState(0);
   const deviceLoaded = useRef(false);
   const [backend] = useState(() => getBackend());
   const [session, setSession] = useState<Session | null>(null);
@@ -160,6 +162,8 @@ export default function HomeScreen() {
       const matches = matchProcedures(catalog, question, language);
       setSelected(matches[0]?.id ?? (question.trim() ? OTHER : catalog[0].id));
       if (matches[0]) setCategory(matches[0].category);
+      // Arriving with a question typed: the assistant answers it now.
+      if (question.trim()) setAskNonce(count => count + 1);
     }
     setView(next);
     setEvaluation(null);
@@ -220,7 +224,7 @@ export default function HomeScreen() {
       ];
 
   const assistant = (
-    <section className="assistant" aria-label={t.assistant}>
+    <section className="assistant" id="browse" aria-label={t.assistant}>
       <div className="voice"><AiDot state="idle" /><b>{t.assistant}</b><span className="note-tag">{t.aiTag}</span></div>
       <p className="say">{t.selectType}</p>
       {unmatched && <p className="on-dark-note">{t.noMatch}</p>}
@@ -297,14 +301,23 @@ export default function HomeScreen() {
     );
   };
 
-  const agentStop = { key: 'agent', state: 'todo' as const, content: (<>{dot}<AgentPanel language={language} audience={audience} initialQuestion={question} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) };
+  // Jump from an answer to the steps of the service it came from, in the browse list below.
+  function openService(id: string) {
+    const procedure = findProcedure(id);
+    if (!procedure) return;
+    setCategory(procedure.category);
+    choose(id);
+    document.getElementById('browse')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}<AgentPanel language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) };
 
   const helpStops: Stop[] = [
-    { key: 'ask', state: evaluation ? 'done' : 'here', content: (<>{dot}{assistant}</>) },
+    agentStop,
+    { key: 'ask', state: evaluation ? 'done' : 'todo', content: (<>{dot}{assistant}</>) },
     ...(evaluation
       ? [
           { key: 'source', state: 'here' as const, content: (<>{dot}{sourcePanel(evaluation)}</>) },
-          agentStop,
           {
             key: 'people',
             state: 'todo' as const,
@@ -323,7 +336,7 @@ export default function HomeScreen() {
             ),
           },
         ]
-      : [agentStop, { key: 'next', state: 'todo' as const, content: (<>{dot}<p className="stop-text muted">{t.helpNext}</p></>) }]),
+      : [{ key: 'next', state: 'todo' as const, content: (<>{dot}<p className="stop-text muted">{t.helpNext}</p></>) }]),
   ];
 
   return (
@@ -335,7 +348,7 @@ export default function HomeScreen() {
             <span className="lockup" aria-hidden="true">
               {/* A plain image: next/image writes a style attribute, which the Content-Security-Policy forbids. This file is small and local. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="lockup-mark" src="/maaya-mark.webp" alt="" width={225} height={175} fetchPriority="high" />
+              <img className="lockup-mark" src="/maaya-mark.svg" alt="" width={225} height={175} fetchPriority="high" />
               <span className="lockup-text"><b>ma’aya<i>.</i></b><span lang="ar">معايا</span></span>
             </span>
           </a>
@@ -359,7 +372,7 @@ export default function HomeScreen() {
               <span className="tab-icon">
                 {item.id === 'help'
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img className="agent-mark" src="/maaya-mark.webp" alt="" width={225} height={175} />
+                  ? <img className="agent-mark" src="/maaya-mark.svg" alt="" width={225} height={175} />
                   : <Icon name={item.icon} mirror={item.id === 'explore' || item.id === 'share' || item.id === 'journeys'} />}
               </span>
               <span className="tab-label" aria-hidden="true">{item.label}</span>

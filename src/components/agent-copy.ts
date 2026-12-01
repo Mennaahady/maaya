@@ -28,22 +28,26 @@ export type AgentCopy = {
   withdraw: string;
   withdrawn: string;
   reportNote: string;
+  openService: string;
+  consentFirst: string;
 };
 
 export const agentCopy: Record<Language, AgentCopy> = {
   en: {
-    title: 'AI summary',
+    title: 'Ask Ma’aya',
     tag: 'Not an official source',
-    lead: 'The AI reads only the reviewed sources and cites each sentence. If they do not cover your question it says so.',
+    lead: 'Ask in your own words, in English or Arabic. Ma’aya answers only from the reviewed sources and shows where each sentence comes from. If they do not cover it, it says so.',
     label: 'Your question',
-    ask: 'Summarise from the sources',
+    ask: 'Ask',
     asking: 'Reading the sources…',
     privacy: 'Pressing the button sends your question to our server and to the AI provider. Leave out ID numbers, phone numbers and emails. Nothing is saved.',
     empty: 'Type a question first.',
     from: 'Sources',
     checked: 'Checked',
     openSource: 'Open source',
-    sourcesOnly: 'The AI summary is not switched on here, so these are the source passages as written.',
+    sourcesOnly: 'No AI is connected here, so this is what the reviewed sources say, as written.',
+    openService: 'Review the steps for this service',
+    consentFirst: 'To answer, Ma’aya sends your question to an AI provider. Tick the box below, then press Ask.',
     notCovered: 'The reviewed sources do not cover this yet. Nothing is made up. You can share what happened to you.',
     otherAudience: 'The reviewed sources for this cover other people, not your choice at the top of the page. Nothing sourced for you yet.',
     tooLong: 'That question is too long. Keep it under 500 characters.',
@@ -61,18 +65,20 @@ export const agentCopy: Record<Language, AgentCopy> = {
     reportNote: 'Your question and this answer are sent with the report so a person can see what went wrong.',
   },
   ar: {
-    title: 'ملخص بالذكاء الاصطناعي',
+    title: 'اسأل معايا',
     tag: 'مش مصدر رسمي',
-    lead: 'الذكاء الاصطناعي بيقرا المصادر المراجعة بس وبيذكر المصدر عند كل جملة. لو المصادر مش بتغطي سؤالك بيقولك كده.',
+    lead: 'اسأل بكلامك، بالعربي أو الإنجليزي. معايا بيجاوب من المصادر المراجعة بس وبيوريك كل جملة جاية منين. ولو مش مغطّياها بيقولك كده.',
     label: 'سؤالك',
-    ask: 'لخّصلي من المصادر',
+    ask: 'اسأل',
     asking: 'بقرا المصادر…',
     privacy: 'لما تدوس الزرار، سؤالك بيتبعت للسيرفر بتاعنا ولمزوّد الذكاء الاصطناعي. ماتكتبش أرقام بطاقة أو موبايل أو إيميل. مفيش حاجة بتتحفظ.',
     empty: 'اكتب سؤال الأول.',
     from: 'المصادر',
     checked: 'اتراجع',
     openSource: 'افتح المصدر',
-    sourcesOnly: 'الملخص بالذكاء الاصطناعي مش شغال هنا، فده نص المصادر زي ما هو.',
+    sourcesOnly: 'مفيش ذكاء اصطناعي متوصّل هنا، فده اللي المصادر المراجعة بتقوله زي ما هو.',
+    openService: 'راجع خطوات الخدمة دي',
+    consentFirst: 'عشان نجاوبك، معايا بيبعت سؤالك لمزوّد ذكاء اصطناعي. علّم على المربع تحت وبعدين دوس اسأل.',
     notCovered: 'المصادر المراجعة مش بتغطي ده لسه. مفيش حاجة بتتألف. ممكن تحكي اللي حصل معاك.',
     otherAudience: 'المصادر المراجعة للموضوع ده بتغطي ناس تانيين مش اختيارك اللي فوق. مفيش حاجة موثّقة ليك لسه.',
     tooLong: 'السؤال طويل. خليه أقل من ٥٠٠ حرف.',
