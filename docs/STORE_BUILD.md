@@ -1,0 +1,92 @@
+# Building the Google Play and App Store apps
+
+The store apps are the website's pages bundled inside a Capacitor shell. The pages and the reviewed sources live on the phone, so guidance, the saved journey and the legal pages work offline. The AI summary, Google ratings, the places search, sign-in and everything shared between people call the deployed website and Supabase.
+
+```
+npm run build:native   →  out/      (static pages; the two API routes are left out on purpose)
+npx cap sync           →  android/ and ios/ get a fresh copy of out/ and the plugins
+```
+
+## Before the first upload (these cannot be changed later)
+
+1. **App id.** `com.maaya.app` is a placeholder. Both stores treat the id as permanent. Pick a reversed domain you own, then change it in all of these and run `npx cap sync`:
+   - `capacitor.config.ts` (`appId`)
+   - `android/app/build.gradle` (`namespace` and `applicationId`) and the folder `android/app/src/main/java/com/maaya/app` with the `package` line in `MainActivity.java`
+   - `ios/App/App.xcodeproj/project.pbxproj` (`PRODUCT_BUNDLE_IDENTIFIER`)
+   - the iOS URL name `com.maaya.app.auth` in `ios/App/App/Info.plist`
+2. **The sign-in return address** `maaya://auth` is registered in `android/app/src/main/AndroidManifest.xml` and `ios/App/App/Info.plist`, and must also be listed under Redirect URLs in Supabase (Authentication, URL configuration). Another Android app can register the same scheme, so this is the weaker option. PKCE means a stolen code is still useless. The stronger option needs a domain you own, and is the last step before launch:
+   1. Set `APP_ID`, `ANDROID_SHA256_FINGERPRINTS` (from the Play signing key, Play Console, App integrity) and `APPLE_TEAM_ID` on the host. The website then serves `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association` (both answer 404 until set).
+   2. Add an `https` intent filter with `android:autoVerify="true"` for `/auth/*` to `AndroidManifest.xml`, and the `applinks:your-domain` entry to the iOS Associated Domains capability.
+   3. Add a page at `/auth/callback` on the website, and make the app listen for that address and use it as the sign-in return. List it under Redirect URLs in Supabase. Test on a real device, then remove `maaya://auth`.
+3. **Icon master.** `resources/` was made from the old logo image (1536 by 1024, mark cropped and enlarged about 1.5 times), so it is slightly soft. Replace `resources/icon-only.png`, `icon-foreground.png`, `icon-background.png` and `splash.png` with a 1024 pixel (icon) and 2732 pixel (splash) master of the final mark, then run:
+   ```powershell
+   npx @capacitor/assets generate --android --ios --iconBackgroundColor '#FEF9EF' --splashBackgroundColor '#FEF9EF'
+   ```
+4. **Server address.** The app calls the AI summary and Google ratings on the deployed site. Set `NEXT_PUBLIC_API_BASE` to it, and `CORS_EXTRA_ORIGINS` on the site only for a staging address. The site already allows `capacitor://localhost` (iPhone) and `https://localhost` (Android).
+
+## Build environment
+
+Put these in the shell, or in `.env.local`, before `npm run build:native` (see `.env.example`):
+
+`NEXT_PUBLIC_API_BASE`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_OPERATOR_NAME`, `NEXT_PUBLIC_SUPPORT_EMAIL`.
+
+They are baked into the pages at build time, so a change needs a new build and a new store release. The Supabase anon key is public by design. Never put the service role key, `ANTHROPIC_API_KEY` or `GOOGLE_PLACES_API_KEY` in any of them: those stay on the website's server.
+
+## Android
+
+Needs JDK 17 and the Android SDK (Android Studio installs both).
+
+```powershell
+npm run build:native
+npx cap sync
+cd android
+./gradlew assembleDebug        # android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+For the store, make a signing key once and keep it (and its passwords) somewhere safe: **if you lose it you cannot update the app.** Prefer Play App Signing, so Google holds the final key and you only keep the upload key.
+
+```powershell
+keytool -genkeypair -v -keystore maaya-upload.jks -alias maaya -keyalg RSA -keysize 2048 -validity 10000
+./gradlew bundleRelease        # android/app/build/outputs/bundle/release/app-release.aab
+```
+
+Sign the bundle with the upload key (Android Studio: Build, Generate Signed Bundle, or a `signingConfigs` block reading the key from environment variables, never from a file in the repo). Upload the `.aab` in Play Console to Internal testing first.
+
+Raise `versionCode` in `android/app/build.gradle` for every upload.
+
+## iPhone and iPad
+
+This needs a Mac with Xcode and an Apple Developer account. It cannot be done from Windows.
+
+1. `npm run build:native`, `npx cap sync`, then `npx cap open ios`.
+2. In Xcode: select the App target, Signing and Capabilities: choose your team and set the bundle id. Add the **Sign in with Apple** capability (required, because Google sign-in is offered too).
+3. Set the version and build number, choose "Any iOS Device", then Product, Archive, and upload to App Store Connect. Test in TestFlight before submitting.
+4. In App Store Connect add the privacy answers from `docs/STORE_PRIVACY_ANSWERS.md`, the privacy policy URL (`/privacy` on the site), and review notes with a test account.
+
+`ITSAppUsesNonExemptEncryption` is set to false because the app uses only the standard encryption of HTTPS. Confirm that with your lawyer or the Apple export-compliance questions.
+
+## What the app does as a native app
+
+| Feature | How | Notes |
+|---|---|---|
+| Works offline | Pages, reviewed sources, the legal pages and the saved journey are on the phone | A notice says what still works. The AI summary, places search, ratings and sign-in need a connection |
+| Share | The phone's share sheet, for a procedure's sourced steps | Shares only reviewed content, the official link and the date checked |
+| Location | The phone's own prompt, only when "Use my location" is pressed | Approximate only (Android asks for `ACCESS_COARSE_LOCATION`); never sent to us or saved |
+| Reminders | A local notification 2 days later, scheduled on the phone | No push service or server. The text does not say which procedure |
+| Sign-in | Email link, Apple and Google return through `maaya://auth` | PKCE, so no session travels in a web address |
+
+Push notifications from a server are not built. If wanted later, they need an Apple push key and a Firebase project, and a table of device tokens (which would also need to be in the privacy policy).
+
+## What was checked, and what was not
+
+Checked in this repository: the static export builds without the API routes; the screens behave correctly with the native pieces replaced by stand-ins (`src/lib/native/native.test.ts`, `src/components/home-native.test.tsx`); the website's two routes allow only the two app origins.
+
+Not checked: the Android build itself (Gradle would not start in the environment this was written in: "Unable to establish loopback connection", so run `./gradlew assembleDebug` on your own machine first and fix whatever it reports), running on a real phone or emulator, the iPhone project (no Mac here), sign-in return links on a device, and the store review itself. The Android SDK on that machine had platform 36, while the generated project asks for a newer `compileSdk`: if Gradle reports a missing platform, install it from Android Studio's SDK Manager.
+
+## Before submitting to a store
+
+- Replace the placeholder app id (see above) and the icon master.
+- Fill in `NEXT_PUBLIC_OPERATOR_NAME` and `NEXT_PUBLIC_SUPPORT_EMAIL`, and take the "draft" notice off the legal pages only after the lawyer signs off.
+- Create the review account with sample data, and say in the review notes how to reach each feature and that moderation is by a person.
+- Tell reviewers that blocking a person is not built, or build it first.
+- Run through `docs/STORE_PRIVACY_ANSWERS.md` against the forms' current wording.
