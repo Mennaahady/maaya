@@ -21,6 +21,13 @@ export type AgentCopy = {
   refused: string;
   error: string;
   rateLimited: string;
+  consentLabel: string;
+  consentLink: string;
+  consentNeeded: string;
+  agreed: string;
+  withdraw: string;
+  withdrawn: string;
+  reportNote: string;
 };
 
 export const agentCopy: Record<Language, AgentCopy> = {
@@ -45,6 +52,13 @@ export const agentCopy: Record<Language, AgentCopy> = {
     refused: 'The AI declined to answer this one.',
     error: 'Something went wrong. Try again in a minute.',
     rateLimited: 'Too many questions just now. Wait a minute and try again.',
+    consentLabel: 'I agree that my question is sent to Ma’aya’s server and to Anthropic, the AI provider, to write the summary. Nothing is saved by us.',
+    consentLink: 'Privacy policy',
+    consentNeeded: 'Tick the box to use the AI summary.',
+    agreed: 'You agreed to send questions to the AI provider.',
+    withdraw: 'Take back my agreement',
+    withdrawn: 'Agreement taken back. The AI summary is off until you agree again.',
+    reportNote: 'Your question and this answer are sent with the report so a person can see what went wrong.',
   },
   ar: {
     title: 'ملخص بالذكاء الاصطناعي',
@@ -67,5 +81,12 @@ export const agentCopy: Record<Language, AgentCopy> = {
     refused: 'الذكاء الاصطناعي رفض يجاوب على ده.',
     error: 'حصلت مشكلة. جرّب تاني بعد دقيقة.',
     rateLimited: 'أسئلة كتير دلوقتي. استنى دقيقة وجرّب تاني.',
+    consentLabel: 'أوافق إن سؤالي يتبعت لسيرفر معايا ولـAnthropic، مزوّدة الذكاء الاصطناعي، عشان تكتب الملخص. إحنا مابنحفظش حاجة.',
+    consentLink: 'سياسة الخصوصية',
+    consentNeeded: 'علّم على المربع عشان تستخدم الملخص بالذكاء الاصطناعي.',
+    agreed: 'إنت وافقت إن الأسئلة تتبعت لمزوّدة الذكاء الاصطناعي.',
+    withdraw: 'رجّع موافقتي',
+    withdrawn: 'الموافقة اترجعت. الملخص بالذكاء الاصطناعي مقفول لحد ما توافق تاني.',
+    reportNote: 'سؤالك وإجابة الملخص بيتبعتوا مع البلاغ عشان شخص يشوف إيه اللي غلط.',
   },
 };

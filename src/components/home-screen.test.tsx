@@ -2,6 +2,10 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import HomeScreen from './home-screen';
+import { getBackend } from '@/lib/backend';
+import { fakeBackend } from '@/test/fake-backend';
+
+vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -398,3 +402,138 @@ describe('Egypt e-Visa for a visitor', () => {
   });
 });
 
+describe('Accounts', () => {
+  it('shows no account button while the backend is off', () => {
+    vi.mocked(getBackend).mockReturnValue(null);
+    render(<HomeScreen />);
+    expect(screen.queryByRole('button', { name: /^account$/i })).not.toBeInTheDocument();
+  });
+
+  it('opens the account view from the header when the backend is on, and goes back', async () => {
+    vi.mocked(getBackend).mockReturnValue(fakeBackend());
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getByRole('button', { name: /^account$/i }));
+    expect(screen.getByRole('heading', { name: /your account/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /back to home/i }));
+    expect(screen.getByRole('heading', { name: /what do you need to get done today/i })).toBeInTheDocument();
+  });
+
+  it('saves the audience to the account when signed in, and adopts the saved one on a new device', async () => {
+    const saveAudience = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue({ userId: 'u1', email: 'a@example.com' }), saveAudience }));
+    const user = userEvent.setup();
+    const first = render(<HomeScreen />);
+    await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
+    await vi.waitFor(() => expect(saveAudience).toHaveBeenCalledWith('tourist'));
+    first.unmount();
+
+    window.localStorage.clear();
+    vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue({ userId: 'u1', email: 'a@example.com' }), loadAudience: vi.fn().mockResolvedValue({ ok: true, value: 'expat' }) }));
+    render(<HomeScreen />);
+    await vi.waitFor(() => expect(screen.getByRole('radio', { name: /i live here, not egyptian/i })).toBeChecked());
+  });
+
+  it('clears the journey and audience from this device when the account is deleted', async () => {
+    const deleteAccount = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue({ userId: 'u1', email: 'a@example.com' }), deleteAccount }));
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
+    await user.click(screen.getByRole('button', { name: /^account$/i }));
+    await user.click(await screen.findByRole('button', { name: /delete my account…/i }));
+    await user.click(screen.getByRole('button', { name: /yes, delete everything/i }));
+    await vi.waitFor(() => expect(deleteAccount).toHaveBeenCalled());
+    await vi.waitFor(() => expect(window.localStorage.getItem('maaya.audience.v1')).toBeNull());
+  });
+});
+
+describe('Sharing a story with a backend', () => {
+  async function toReview(user: ReturnType<typeof userEvent.setup>) {
+    await openShare(user);
+    await fillStory(user);
+    await user.click(screen.getByRole('button', { name: /review my story/i }));
+    await user.click(screen.getByRole('checkbox'));
+  }
+
+  it('sends the story and says a person checks it first', async () => {
+    const submitStory = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue({ userId: 'u1', email: 'a@example.com' }), submitStory }));
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await toReview(user);
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: /submit for moderation/i })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: /submit for moderation/i }));
+    expect(submitStory).toHaveBeenCalledOnce();
+    expect(submitStory.mock.calls[0][0]).toMatchObject({ goal: 'Put the electricity in my name', area: 'Maadi' });
+    expect(await screen.findByText(/a person checks every story before anyone else can see it/i)).toBeInTheDocument();
+  });
+
+  it('files the story under the procedure the person picked, and under none by default', async () => {
+    const submitStory = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue({ userId: 'u1', email: 'a@example.com' }), submitStory }));
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openShare(user);
+    await user.selectOptions(screen.getByLabelText(/is this about one of these/i), 'egypt-e-visa');
+    await fillStory(user);
+    await user.click(screen.getByRole('button', { name: /review my story/i }));
+    await user.click(screen.getByRole('checkbox'));
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: /submit for moderation/i })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: /submit for moderation/i }));
+    expect(submitStory).toHaveBeenCalledWith(expect.objectContaining({ goal: 'Put the electricity in my name' }), 'egypt-e-visa');
+  });
+
+  it('does not offer the procedure choice while the backend is off', async () => {
+    vi.mocked(getBackend).mockReturnValue(null);
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openShare(user);
+    expect(screen.queryByLabelText(/is this about one of these/i)).not.toBeInTheDocument();
+  });
+
+  it('asks a visitor to sign in and keeps the draft', async () => {
+    const submitStory = vi.fn();
+    vi.mocked(getBackend).mockReturnValue(fakeBackend({ submitStory }));
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await toReview(user);
+    await user.click(screen.getByRole('button', { name: /submit for moderation/i }));
+    expect(await screen.findByText(/sign in to send your story/i)).toBeInTheDocument();
+    expect(submitStory).not.toHaveBeenCalled();
+    expect(screen.getByText(/one more copy/i)).toBeInTheDocument();
+  });
+
+  it('says nothing was saved when the send fails, and stays on the review', async () => {
+    vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue({ userId: 'u1', email: 'a@example.com' }), submitStory: vi.fn().mockResolvedValue({ ok: false, reason: 'failed' }) }));
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await toReview(user);
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: /submit for moderation/i })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: /submit for moderation/i }));
+    expect(await screen.findByText(/nothing was saved/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /submit for moderation/i })).toBeInTheDocument();
+  });
+});
+
+describe('Legal links and the AI agreement', () => {
+  it('links the privacy policy, terms, support and delete-account page from the footer', () => {
+    render(<HomeScreen />);
+    const footer = document.querySelector('.site-footer') as HTMLElement;
+    expect(footer.querySelector('a[href="/privacy"]')).not.toBeNull();
+    expect(footer.querySelector('a[href="/terms"]')).not.toBeNull();
+    expect(footer.querySelector('a[href="/support"]')).not.toBeNull();
+    expect(footer.querySelector('a[href="/delete-account"]')).not.toBeNull();
+  });
+
+  it('forgets the AI agreement on this device when the account is deleted', async () => {
+    window.localStorage.setItem('maaya.ai-consent.v1', JSON.stringify({ version: 1, at: '2026-12-01T10:00:00Z' }));
+    vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue({ userId: 'u1', email: 'a@example.com' }), deleteAccount: vi.fn().mockResolvedValue({ ok: true, value: undefined }) }));
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getByRole('button', { name: /^account$/i }));
+    await user.click(await screen.findByRole('button', { name: /delete my account…/i }));
+    await user.click(screen.getByRole('button', { name: /yes, delete everything/i }));
+    await vi.waitFor(() => expect(window.localStorage.getItem('maaya.ai-consent.v1')).toBeNull());
+  });
+});

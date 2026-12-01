@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PlacesView } from './places-view';
 import type { PlaceRatingReport } from '@/lib/reviews/ratings';
+import type { Place } from '@/lib/places/types';
+import { fakeBackend } from '@/test/fake-backend';
 
 // Leaflet needs a real browser layout. The map is a stub here; the logic around it is what is tested.
 vi.mock('./places-map', () => ({ default: () => <div data-testid="map" /> }));
@@ -193,3 +195,133 @@ describe('Place ratings', () => {
   });
 });
 
+const sharedPlace = (over: Partial<Place> = {}): Place => ({ id: 'shared-p1', sharedId: 'p1', kind: 'fawry', nameEn: 'Hassan kiosk', lat: 30.0446, lng: 31.2359, source: 'shared', pending: true, confirmations: 1, ...over });
+const search = async (user: ReturnType<typeof userEvent.setup>) => { await user.click(screen.getByRole('button', { name: /find places here/i })); await screen.findAllByRole('listitem'); };
+
+describe('Places with a backend', () => {
+  it('lists places people added next to the OpenStreetMap ones, labelled unconfirmed with their count', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(twoMarkets)));
+    const backend = fakeBackend({ listPlaces: vi.fn().mockResolvedValue({ ok: true, value: [sharedPlace()] }) });
+    const user = userEvent.setup();
+    render(<PlacesView language="en" backend={backend} onBack={() => {}} />);
+    await search(user);
+    expect(screen.getByText('Hassan kiosk')).toBeInTheDocument();
+    expect(screen.getByText(/unconfirmed: 1 of 3 other people have confirmed it/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  it('shows added places even when the OpenStreetMap data does not load', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 502, json: async () => ({}) }));
+    const backend = fakeBackend({ listPlaces: vi.fn().mockResolvedValue({ ok: true, value: [sharedPlace()] }) });
+    const user = userEvent.setup();
+    render(<PlacesView language="en" backend={backend} onBack={() => {}} />);
+    await user.click(screen.getByRole('button', { name: /find places here/i }));
+    expect(await screen.findByText('Hassan kiosk')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(/did not load/i);
+  });
+
+  it('shows ratings from people fetched from the server, only for places with enough ratings', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(twoMarkets)));
+    const at = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString();
+    const server: PlaceRatingReport[] = ['a', 'b', 'c', 'd', 'e'].map(id => ({ accountId: id, placeId: 'osm-node-2', stars: 4, at }));
+    const backend = fakeBackend({ listPlaceRatings: vi.fn().mockResolvedValue({ ok: true, value: server }) });
+    const user = userEvent.setup();
+    render(<PlacesView language="en" backend={backend} onBack={() => {}} />);
+    await search(user);
+    expect(screen.getAllByText(/people rate it 4 out of 5, from 5 people/i)).toHaveLength(1);
+    expect(backend.listPlaceRatings).toHaveBeenCalledWith(['osm-node-1', 'osm-node-2']);
+  });
+
+  it('lets a signed-in person rate a place, and says when ratings show', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(twoMarkets)));
+    const backend = fakeBackend();
+    const user = userEvent.setup();
+    render(<PlacesView language="en" backend={backend} signedIn onBack={() => {}} />);
+    await search(user);
+    await user.click(screen.getAllByRole('button', { name: /rate this place/i })[0]);
+    await user.click(screen.getByRole('button', { name: '4 out of 5' }));
+    expect(backend.ratePlace).toHaveBeenCalledWith('osm-node-2', 4);
+    expect(await screen.findByText(/ratings show once at least 5 different people/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '4 out of 5' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('asks a visitor to sign in instead of rating, confirming or reporting', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(twoMarkets)));
+    const backend = fakeBackend();
+    const onSignIn = vi.fn();
+    const user = userEvent.setup();
+    render(<PlacesView language="en" backend={backend} onSignIn={onSignIn} onBack={() => {}} />);
+    await search(user);
+    await user.click(screen.getAllByRole('button', { name: /rate this place/i })[0]);
+    await user.click(screen.getByRole('button', { name: '5 out of 5' }));
+    expect(await screen.findByText(/sign in to rate, confirm or report places/i)).toBeInTheDocument();
+    expect(backend.ratePlace).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /go to sign in/i }));
+    expect(onSignIn).toHaveBeenCalledOnce();
+  });
+
+  it('confirms an added place, raising its count, and says plainly when it cannot', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response([])));
+    const confirmPlace = vi.fn().mockResolvedValueOnce({ ok: true, value: undefined }).mockResolvedValueOnce({ ok: false, reason: 'failed' });
+    const backend = fakeBackend({ confirmPlace, listPlaces: vi.fn().mockResolvedValue({ ok: true, value: [sharedPlace()] }) });
+    const user = userEvent.setup();
+    render(<PlacesView language="en" backend={backend} signedIn onBack={() => {}} />);
+    await search(user);
+    await user.click(screen.getByRole('button', { name: /this place is real/i }));
+    expect(confirmPlace).toHaveBeenCalledWith('p1');
+    expect(await screen.findByText(/your confirmation was counted/i)).toBeInTheDocument();
+    expect(screen.getByText(/unconfirmed: 2 of 3/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /this place is real/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/cannot confirm a place you added yourself/i);
+  });
+
+  it('offers to report an added place but not an OpenStreetMap one', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(twoMarkets)));
+    const backend = fakeBackend({ listPlaces: vi.fn().mockResolvedValue({ ok: true, value: [sharedPlace()] }) });
+    const user = userEvent.setup();
+    render(<PlacesView language="en" backend={backend} signedIn onBack={() => {}} />);
+    await search(user);
+    expect(screen.getAllByRole('button', { name: /^report$/i })).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: /^report$/i }));
+    await user.click(screen.getByRole('button', { name: /send report/i }));
+    expect(backend.report).toHaveBeenCalledWith({ targetType: 'place', targetId: 'p1', reason: 'inaccurate', detail: '' });
+  });
+
+  it('shares a new place through the server when signed in, and keeps it local with a hint when not', async () => {
+    const addPlace = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const backend = fakeBackend({ addPlace });
+    const user = userEvent.setup();
+    const signedIn = render(<PlacesView language="en" backend={backend} signedIn onBack={() => {}} />);
+    await user.type(screen.getByLabelText(/name \(optional\)/i), 'Corner ATM');
+    await user.selectOptions(screen.getByLabelText(/what is it/i), 'bank');
+    await user.click(screen.getByRole('button', { name: /add at the middle of the map/i }));
+    expect(addPlace).toHaveBeenCalledWith({ kind: 'bank', name: 'Corner ATM', lat: expect.any(Number), lng: expect.any(Number) });
+    expect(await screen.findByText(/unconfirmed until 3 other people confirm it/i)).toBeInTheDocument();
+    expect(screen.getByText('Corner ATM')).toBeInTheDocument();
+    signedIn.unmount();
+
+    const out = fakeBackend({ addPlace: vi.fn() });
+    render(<PlacesView language="en" backend={out} onBack={() => {}} />);
+    expect(screen.getByText(/you are not signed in, so a place you add stays on this page/i)).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/name \(optional\)/i), 'Local pin');
+    await user.click(screen.getByRole('button', { name: /add at the middle of the map/i }));
+    expect(out.addPlace).not.toHaveBeenCalled();
+    expect(screen.getByText('Local pin')).toBeInTheDocument();
+  });
+
+  it('says when a shared place did not save', async () => {
+    const backend = fakeBackend({ addPlace: vi.fn().mockResolvedValue({ ok: false, reason: 'failed' }) });
+    const user = userEvent.setup();
+    render(<PlacesView language="en" backend={backend} signedIn onBack={() => {}} />);
+    await user.click(screen.getByRole('button', { name: /add at the middle of the map/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/did not save/i);
+  });
+
+  it('shows no rating, confirm or report controls without a backend', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(twoMarkets)));
+    const user = userEvent.setup();
+    render(<PlacesView language="en" onBack={() => {}} />);
+    await search(user);
+    expect(screen.queryByRole('button', { name: /rate this place|this place is real|^report$/i })).not.toBeInTheDocument();
+  });
+});

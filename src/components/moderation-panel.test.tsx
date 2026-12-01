@@ -1,0 +1,170 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import type { HeldStory, OpenReport, PendingPlace } from '@/lib/backend/moderation';
+import { fakeBackend, signedInSession } from '@/test/fake-backend';
+import { ModerationPanel } from './moderation-panel';
+
+const story = (over: Partial<HeldStory> = {}): HeldStory => ({ id: 's1', procedureId: 'poa', goal: 'Renew my residence card', institution: 'Passports office', area: 'Abbasiya', month: '2026-11', steps: 'Went early and waited two hours.', requirements: '', unexpected: '', outcome: 'done', advice: '', cost: null, firstName: null, createdAt: '2026-11-30T10:00:00Z', status: 'held', displayChoice: 'anonymous', ...over });
+const place: PendingPlace = { id: 'p1', kind: 'fawry', name: 'Hassan kiosk', lat: 30.04, lng: 31.23, createdAt: '2026-11-30T10:00:00Z' };
+const report = (over: Partial<OpenReport> = {}): OpenReport => ({ id: 'r1', targetType: 'story', targetId: 's9', reason: 'private-info', detail: 'It names a clerk', createdAt: '2026-11-30T10:00:00Z', ...over });
+
+const moderator = (over: Parameters<typeof fakeBackend>[0] = {}) => fakeBackend({ getSession: vi.fn().mockResolvedValue(signedInSession), isModerator: vi.fn().mockResolvedValue({ ok: true, value: true }), ...over });
+
+describe('ModerationPanel gates', () => {
+  it('says nothing can be moderated while the backend is off', () => {
+    render(<ModerationPanel backend={null} />);
+    expect(screen.getByText(/accounts are not switched on/i)).toBeInTheDocument();
+  });
+
+  it('asks a visitor to sign in first', async () => {
+    render(<ModerationPanel backend={fakeBackend()} />);
+    expect(await screen.findByText(/sign in on the/i)).toBeInTheDocument();
+  });
+
+  it('turns away a signed-in account that is not a moderator, and never loads the queue', async () => {
+    const backend = fakeBackend({ getSession: vi.fn().mockResolvedValue(signedInSession) });
+    render(<ModerationPanel backend={backend} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/not a moderator/i);
+    expect(backend.listHeldStories).not.toHaveBeenCalled();
+  });
+
+  it('says so when the queue could not load', async () => {
+    render(<ModerationPanel backend={moderator({ listHeldStories: vi.fn().mockResolvedValue({ ok: false, reason: 'failed' }) })} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not load the queue/i);
+  });
+});
+
+describe('ModerationPanel queue', () => {
+  it('shows each waiting story with warnings for a possible named person or an accusation', async () => {
+    const flagged = story({ id: 's2', goal: 'The clerk Mr. Ahmed Hassan stole from me', steps: 'He is a thief and took a bribe.' });
+    render(<ModerationPanel backend={moderator({ listHeldStories: vi.fn().mockResolvedValue({ ok: true, value: [story(), flagged] }) })} />);
+    expect(await screen.findByText(/stories waiting \(2\)/i)).toBeInTheDocument();
+    expect(screen.getByText('Renew my residence card')).toBeInTheDocument();
+    expect(screen.getAllByText(/may name a real person|may accuse someone/i).length).toBeGreaterThan(0);
+  });
+
+  it('publishes with a note, then reloads the queue', async () => {
+    const reviewStory = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const listHeldStories = vi.fn().mockResolvedValueOnce({ ok: true, value: [story()] }).mockResolvedValue({ ok: true, value: [] });
+    const user = userEvent.setup();
+    render(<ModerationPanel backend={moderator({ reviewStory, listHeldStories })} />);
+    await user.type(await screen.findByLabelText(/note to keep/i), 'Checked, no names');
+    await user.click(screen.getByRole('button', { name: /^publish$/i }));
+    expect(reviewStory).toHaveBeenCalledWith('s1', 'published', 'Checked, no names');
+    expect(await screen.findByText(/story published/i)).toBeInTheDocument();
+    expect(await screen.findByText(/stories waiting \(0\)/i)).toBeInTheDocument();
+  });
+
+  it('rejects a story', async () => {
+    const reviewStory = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const user = userEvent.setup();
+    render(<ModerationPanel backend={moderator({ reviewStory, listHeldStories: vi.fn().mockResolvedValue({ ok: true, value: [story()] }) })} />);
+    await user.click(await screen.findByRole('button', { name: /^reject$/i }));
+    expect(reviewStory).toHaveBeenCalledWith('s1', 'rejected', undefined);
+  });
+
+  it('says nothing changed when an action fails', async () => {
+    const user = userEvent.setup();
+    render(<ModerationPanel backend={moderator({ reviewStory: vi.fn().mockResolvedValue({ ok: false, reason: 'failed' }), listHeldStories: vi.fn().mockResolvedValue({ ok: true, value: [story()] }) })} />);
+    await user.click(await screen.findByRole('button', { name: /^publish$/i }));
+    expect(await screen.findByText(/nothing changed/i)).toBeInTheDocument();
+  });
+
+  it('approves or rejects a waiting place, with a map link', async () => {
+    const reviewPlace = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const user = userEvent.setup();
+    render(<ModerationPanel backend={moderator({ reviewPlace, listPendingPlaces: vi.fn().mockResolvedValue({ ok: true, value: [place] }) })} />);
+    expect(await screen.findByRole('link', { name: /see on the map/i })).toHaveAttribute('href', expect.stringContaining('openstreetmap.org'));
+    await user.click(screen.getByRole('button', { name: /^approve$/i }));
+    expect(reviewPlace).toHaveBeenCalledWith('p1', 'visible');
+  });
+
+  it('takes a reported story down and resolves the report in one step', async () => {
+    const reviewStory = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const resolveReport = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const user = userEvent.setup();
+    render(<ModerationPanel backend={moderator({
+      reviewStory, resolveReport,
+      listOpenReports: vi.fn().mockResolvedValue({ ok: true, value: [report()] }),
+      getStory: vi.fn().mockResolvedValue({ ok: true, value: story({ id: 's9', status: 'published', goal: 'The reported story' }) }),
+    })} />);
+    expect(await screen.findByText(/the reported story/i)).toBeInTheDocument();
+    expect(screen.getByText(/it names a clerk/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /take the story down/i }));
+    expect(reviewStory).toHaveBeenCalledWith('s9', 'rejected', 'Taken down after a report: private-info');
+    expect(resolveReport).toHaveBeenCalledWith('r1');
+  });
+
+  it('rejects a reported place, or resolves a report with no action', async () => {
+    const reviewPlace = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const resolveReport = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const user = userEvent.setup();
+    render(<ModerationPanel backend={moderator({ reviewPlace, resolveReport, listOpenReports: vi.fn().mockResolvedValue({ ok: true, value: [report({ id: 'r2', targetType: 'place', targetId: 'p7', reason: 'spam', detail: '' })] }) })} />);
+    await user.click(await screen.findByRole('button', { name: /reject the place/i }));
+    expect(reviewPlace).toHaveBeenCalledWith('p7', 'rejected');
+    expect(resolveReport).toHaveBeenCalledWith('r2');
+    await user.click(screen.getByRole('button', { name: /resolve, no action/i }));
+    expect(resolveReport).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not offer to take down a story that no longer exists', async () => {
+    render(<ModerationPanel backend={moderator({ listOpenReports: vi.fn().mockResolvedValue({ ok: true, value: [report()] }) })} />);
+    expect(await screen.findByText(/story no longer exists/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /take the story down/i })).not.toBeInTheDocument();
+  });
+});
+
+describe('ModerationPanel banning', () => {
+  it('bans the author of a waiting story, either keeping or removing what they already wrote', async () => {
+    const banAuthor = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const user = userEvent.setup();
+    render(<ModerationPanel backend={moderator({ banAuthor, listHeldStories: vi.fn().mockResolvedValue({ ok: true, value: [story()] }) })} />);
+    await user.type(await screen.findByLabelText(/note to keep/i), 'Spam links');
+    await user.click(screen.getByRole('button', { name: /^ban the author$/i }));
+    expect(banAuthor).toHaveBeenCalledWith('story', 's1', 'Spam links', false);
+    await user.click(screen.getByRole('button', { name: /ban and remove everything they wrote/i }));
+    expect(banAuthor).toHaveBeenLastCalledWith('story', 's1', 'Spam links', true);
+  });
+
+  it('bans the author of a waiting place and removes what they wrote', async () => {
+    const banAuthor = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const user = userEvent.setup();
+    render(<ModerationPanel backend={moderator({ banAuthor, listPendingPlaces: vi.fn().mockResolvedValue({ ok: true, value: [place] }) })} />);
+    await user.click(await screen.findByRole('button', { name: /ban the author and remove everything they wrote/i }));
+    expect(banAuthor).toHaveBeenCalledWith('place', 'p1', '', true);
+  });
+
+  it('bans from a report in one step: ban, remove, resolve', async () => {
+    const banAuthor = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const resolveReport = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const user = userEvent.setup();
+    render(<ModerationPanel backend={moderator({ banAuthor, resolveReport, listOpenReports: vi.fn().mockResolvedValue({ ok: true, value: [report()] }), getStory: vi.fn().mockResolvedValue({ ok: true, value: story({ id: 's9', status: 'published' }) }) })} />);
+    await user.click(await screen.findByRole('button', { name: /^ban the author$/i }));
+    expect(banAuthor).toHaveBeenCalledWith('story', 's9', 'Banned after a report: private-info', true);
+    expect(resolveReport).toHaveBeenCalledWith('r1');
+  });
+
+  it('does not offer to ban from an AI-answer report', async () => {
+    render(<ModerationPanel backend={moderator({ listOpenReports: vi.fn().mockResolvedValue({ ok: true, value: [report({ targetType: 'ai-answer', targetId: 'ai-1' })] }) })} />);
+    await screen.findByText(/ai answer: ai-1/i);
+    expect(screen.queryByRole('button', { name: /^ban the author$/i })).not.toBeInTheDocument();
+  });
+
+  it('lists banned accounts with the reason and lets the moderator unban', async () => {
+    const unban = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const user = userEvent.setup();
+    render(<ModerationPanel backend={moderator({ unban, listBanned: vi.fn().mockResolvedValue({ ok: true, value: [{ accountId: 'abcdef12-0000-4000-8000-000000000001', reason: 'spam', bannedAt: '2026-12-02T10:00:00Z' }] }) })} />);
+    expect(await screen.findByText(/banned accounts \(1\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/banned 2026-12-02: spam/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^unban$/i }));
+    expect(unban).toHaveBeenCalledWith('abcdef12-0000-4000-8000-000000000001');
+  });
+
+  it('says nothing changed when a ban is refused', async () => {
+    const user = userEvent.setup();
+    render(<ModerationPanel backend={moderator({ banAuthor: vi.fn().mockResolvedValue({ ok: false, reason: 'failed' }), listHeldStories: vi.fn().mockResolvedValue({ ok: true, value: [story()] }) })} />);
+    await user.click(await screen.findByRole('button', { name: /^ban the author$/i }));
+    expect(await screen.findByText(/nothing changed/i)).toBeInTheDocument();
+  });
+});

@@ -4,17 +4,20 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AgentAnswer } from '@/lib/agent/answer';
 import { catalog } from '@/lib/procedures/catalog';
 import { AgentPanel } from './agent-panel';
+import { fakeBackend } from '@/test/fake-backend';
 
 const source = catalog[0].sources[0];
 const citation = { id: source.id, title: source.title, publisher: source.publisher, url: source.url, checkedAt: source.checkedAt };
 const reply = (body: AgentAnswer, status = 200) => ({ ok: status === 200, status, json: async () => body });
 
-afterEach(() => { vi.unstubAllGlobals(); });
+afterEach(() => { vi.unstubAllGlobals(); window.localStorage.clear(); });
 
 async function submit(user: ReturnType<typeof userEvent.setup>, text = 'remote power of attorney') {
   const box = screen.getByLabelText(/your question/i);
   await user.clear(box);
   await user.type(box, text);
+  const agree = screen.queryByRole('checkbox', { name: /i agree that my question is sent/i });
+  if (agree && !(agree as HTMLInputElement).checked) await user.click(agree);
   await user.click(screen.getByRole('button', { name: /summarise from the sources/i }));
 }
 
@@ -87,5 +90,96 @@ describe('AgentPanel', () => {
     render(<AgentPanel language="ar" audience={null} initialQuestion="توكيل" />);
     expect(screen.getByText('مش مصدر رسمي')).toBeInTheDocument();
     expect(screen.getByLabelText('سؤالك')).toHaveValue('توكيل');
+  });
+});
+
+describe('AgentPanel permission', () => {
+  const answer = { kind: 'answer' as const, text: `Sign in first [${source.id}].`, citations: [citation], passages: [] };
+
+  it('sends nothing until the person agrees, and says to tick the box', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(reply(answer));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="remote power of attorney" />);
+    expect(screen.getByRole('checkbox', { name: /i agree that my question is sent to ma’aya’s server and to anthropic/i })).not.toBeChecked();
+    expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute('href', '/privacy');
+    await user.click(screen.getByRole('button', { name: /summarise from the sources/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/tick the box/i);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('sends the question once they agree, remembers the agreement, and does not ask again', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(reply(answer));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    const first = render(<AgentPanel language="en" audience={null} initialQuestion="remote power of attorney" />);
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: /summarise from the sources/i }));
+    expect(await screen.findByText(/sign in first/i)).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(window.localStorage.getItem('maaya.ai-consent.v1')).not.toBeNull();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    first.unmount();
+
+    render(<AgentPanel language="en" audience={null} initialQuestion="remote power of attorney" />);
+    await vi.waitFor(() => expect(screen.queryByRole('checkbox')).not.toBeInTheDocument());
+    expect(screen.getByText(/you agreed to send questions to the ai provider/i)).toBeInTheDocument();
+  });
+
+  it('lets them take the agreement back, which switches the summary off and clears the answer', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(answer)));
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="remote power of attorney" />);
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: /summarise from the sources/i }));
+    await screen.findByText(/sign in first/i);
+    await user.click(screen.getByRole('button', { name: /take back my agreement/i }));
+    expect(window.localStorage.getItem('maaya.ai-consent.v1')).toBeNull();
+    expect(screen.getByText(/agreement taken back/i)).toBeInTheDocument();
+    expect(screen.queryByText(/sign in first/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox')).not.toBeChecked();
+  });
+
+  it('asks again if the stored agreement is for an older text', async () => {
+    window.localStorage.setItem('maaya.ai-consent.v1', JSON.stringify({ version: 0, at: '2026-11-01T10:00:00Z' }));
+    render(<AgentPanel language="en" audience={null} initialQuestion="x" />);
+    expect(await screen.findByRole('checkbox')).toBeInTheDocument();
+  });
+});
+
+describe('Reporting a bad AI answer', () => {
+  const answer = { kind: 'answer' as const, text: `Sign in first [${source.id}].`, citations: [citation], passages: [] };
+
+  it('offers a report only on an AI answer, with the question and answer sent along and the person told so', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(answer)));
+    const backend = fakeBackend();
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" backend={backend} signedIn />);
+    expect(screen.queryByRole('button', { name: /^report$/i })).not.toBeInTheDocument();
+    await submit(user, 'remote power of attorney');
+    await screen.findByText(/sign in first/i);
+    await user.click(screen.getByRole('button', { name: /^report$/i }));
+    expect(screen.getByText(/your question and this answer are sent with the report/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /send report/i }));
+    const sent = vi.mocked(backend.report).mock.calls[0][0];
+    expect(sent).toMatchObject({ targetType: 'ai-answer', reason: 'inaccurate' });
+    expect(sent.targetId).toMatch(/^ai-/);
+    expect(sent.detail).toContain('Q: remote power of attorney');
+    expect(sent.detail).toContain('A: Sign in first');
+    expect((sent.detail ?? '').length).toBeLessThanOrEqual(500);
+  });
+
+  it('offers no report on source passages shown without the AI', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply({ kind: 'sources-only', reason: 'no-model', citations: [citation], passages: [] })));
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} signedIn />);
+    await submit(user, 'remote power of attorney');
+    await screen.findByText(/summary is not switched on/i);
+    expect(screen.queryByRole('button', { name: /^report$/i })).not.toBeInTheDocument();
+  });
+
+  it('shows the Arabic permission text', () => {
+    render(<AgentPanel language="ar" audience={null} initialQuestion="" />);
+    expect(screen.getByRole('checkbox', { name: /أوافق إن سؤالي يتبعت/ })).toBeInTheDocument();
   });
 });

@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import Link from 'next/link';
 import { getDirection, type Language } from '@/lib/i18n/direction';
 import { catalog, findProcedure } from '@/lib/procedures/catalog';
 import { evaluate, matchProcedures } from '@/lib/procedures/evaluate';
-import type { Answers, Evaluation, Source } from '@/lib/procedures/types';
+import type { Answers, Evaluation, Procedure, Source } from '@/lib/procedures/types';
 import { copy } from './home-copy';
 import { AiDot } from './ahwa/ai-dot';
 import { Icon, type IconName } from './ahwa/icons';
@@ -14,11 +14,24 @@ import { ShareFlow, type ShareStage } from './share-flow';
 import { StepCheckIn } from './step-checkin';
 import { PlacesView } from './places-view';
 import { AgentPanel } from './agent-panel';
+import { AccountPanel } from './account-panel';
+import { PeoplePanel } from './people-panel';
+import { OfflineNotice } from './offline-notice';
+import { listenForLinks } from '@/lib/native/app-links';
+import { closeExternal } from '@/lib/native/browser';
+import { isNative } from '@/lib/native/platform';
+import { cancelJourneyReminder, remindersAvailable, scheduleJourneyReminder } from '@/lib/native/reminders';
+import { shareProcedure as shareWithPhone } from '@/lib/native/share';
+import { useCheckInSync } from './use-checkin-sync';
+import { accountCopy } from './account-copy';
+import { getBackend } from '@/lib/backend';
+import { withdrawAiConsent } from '@/lib/consent/ai-consent';
+import type { Session } from '@/lib/backend/backend';
 import { AUDIENCES, loadAudience, saveAudience, type Audience } from '@/lib/audience/audience';
 import { deviceStore, loadJourney, saveJourney as storeJourney, type Journey } from '@/lib/journey/storage';
 import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
 
-type View = 'home' | 'help' | 'share' | 'explore' | 'journeys' | 'places';
+type View = 'home' | 'help' | 'share' | 'explore' | 'journeys' | 'places' | 'account';
 const OTHER = 'other';
 
 export default function HomeScreen() {
@@ -30,9 +43,12 @@ export default function HomeScreen() {
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [draft, setDraft] = useState<ShareDraft>(emptyDraft);
   const [shareStage, setShareStage] = useState<ShareStage>('write');
+  const [shareProcedure, setShareProcedure] = useState<string | null>(null);
   const [journey, setJourney] = useState<Journey | null>(null);
   const [audience, setAudience] = useState<Audience | null>(null);
   const deviceLoaded = useRef(false);
+  const [backend] = useState(() => getBackend());
+  const [session, setSession] = useState<Session | null>(null);
   const firstRender = useRef(true);
   const t = copy[language];
   const dir = getDirection(language);
@@ -66,6 +82,66 @@ export default function HomeScreen() {
   useEffect(() => {
     if (deviceLoaded.current) saveAudience(deviceStore(), audience);
   }, [audience]);
+
+  // With a backend, follow the sign-in. Nothing here runs while the backend is off.
+  useEffect(() => {
+    if (!backend) return;
+    let alive = true;
+    backend.getSession().then(current => { if (alive) setSession(current); });
+    const stop = backend.onSessionChange(next => { if (alive) setSession(next); });
+    return () => { alive = false; stop(); };
+  }, [backend]);
+
+  useCheckInSync(backend, Boolean(session), journey);
+
+  // In the app, sign-in comes back as a maaya://auth link. Finish it, then close the phone's browser sheet.
+  useEffect(() => {
+    if (!backend) return;
+    let stop: (() => void) | undefined;
+    let alive = true;
+    listenForLinks(async url => {
+      const result = await backend.handleAuthLink(url);
+      if (result.ok) void closeExternal();
+    }).then(remove => { if (alive) stop = remove; else remove(); });
+    return () => { alive = false; stop?.(); };
+  }, [backend]);
+
+  // Sharing and reminders are checked after the first render, so the server and the phone render the same page.
+  const [canShare, setCanShare] = useState(false);
+  const [canRemind, setCanRemind] = useState(false);
+  const [reminderAt, setReminderAt] = useState<string | null>(null);
+  const [nativeNote, setNativeNote] = useState<string | null>(null);
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setCanShare(isNative() || (typeof navigator !== 'undefined' && typeof navigator.share === 'function'));
+    setCanRemind(remindersAvailable());
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+
+  async function share(procedure: Procedure) {
+    const result = await shareWithPhone(procedure, language);
+    setNativeNote(result === 'failed' ? t.shareFailed : null);
+  }
+
+  async function remind() {
+    const result = await scheduleJourneyReminder(language);
+    if (result.ok) { setReminderAt(result.at); setNativeNote(null); }
+    else setNativeNote(result.reason === 'denied' ? t.reminderDenied : t.reminderFailed);
+  }
+
+  async function cancelReminder() {
+    await cancelJourneyReminder();
+    setReminderAt(null);
+  }
+
+  // A signed-in person's audience is kept on their account: adopt it on a new device, save a new choice.
+  useEffect(() => {
+    if (!backend || !session) return;
+    if (audience) { void backend.saveAudience(audience); return; }
+    let alive = true;
+    backend.loadAudience().then(result => { if (alive && result.ok && result.value) setAudience(result.value); });
+    return () => { alive = false; };
+  }, [backend, session, audience]);
 
   // Move focus to the new view's heading so keyboard and screen-reader users land on it.
   useEffect(() => {
@@ -193,13 +269,15 @@ export default function HomeScreen() {
         {result.status === 'stale' && <p>{t.stale.replace('{date}', formatDate(result.staleSources[0].checkedAt))}</p>}
         {result.sources.map(sourceLine)}
         {result.status === 'supported' && <button type="button" className="btn" onClick={() => saveJourney(procedure.id, result.steps.length)}>{t.journeys} +</button>}
+        {result.status === 'supported' && canShare && <button type="button" className="btn ghost" onClick={() => share(procedure)}>{t.shareSteps}</button>}
+        {nativeNote && <p className="error" role="alert">{nativeNote}</p>}
         {result.status === 'supported' && journey?.procedureId === procedure.id && <p className="notice" role="status">{t.saved}</p>}
         <p className="notice">{t.concept}</p>
       </section>
     );
   };
 
-  const agentStop = { key: 'agent', state: 'todo' as const, content: (<>{dot}<AgentPanel language={language} audience={audience} initialQuestion={question} /></>) };
+  const agentStop = { key: 'agent', state: 'todo' as const, content: (<>{dot}<AgentPanel language={language} audience={audience} initialQuestion={question} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) };
 
   const helpStops: Stop[] = [
     { key: 'ask', state: evaluation ? 'done' : 'here', content: (<>{dot}{assistant}</>) },
@@ -213,11 +291,14 @@ export default function HomeScreen() {
             content: (
               <>
                 {dot}
-                <section className="people" aria-labelledby="people-title">
-                  <h3 id="people-title">{t.whatPeopleSay}</h3>
-                  <p className="gap">{t.empty}</p>
-                  <p className="gap small-gap">{t.noCosts}</p>
-                </section>
+                <PeoplePanel
+                  language={language}
+                  procedure={evaluation.status === 'not-covered' ? null : evaluation.procedure}
+                  backend={backend}
+                  signedIn={Boolean(session)}
+                  onSignIn={() => openView('account')}
+                  legacy={{ title: t.whatPeopleSay, empty: t.empty, noCosts: t.noCosts }}
+                />
               </>
             ),
           },
@@ -232,23 +313,33 @@ export default function HomeScreen() {
           <a className="brand" href="#content" onClick={e => { e.preventDefault(); openView('home'); }} aria-label={t.mainAction}>
             {/* Temporary text lockup: the approved M mark plus a typeset wordmark, until the final wordmark is drawn. */}
             <span className="lockup" aria-hidden="true">
-              <Image className="lockup-mark" src="/maaya-mark.webp" alt="" width={225} height={175} priority />
+              {/* A plain image: next/image writes a style attribute, which the Content-Security-Policy forbids. This file is small and local. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="lockup-mark" src="/maaya-mark.webp" alt="" width={225} height={175} fetchPriority="high" />
               <span className="lockup-text"><b>ma’aya<i>.</i></b><span lang="ar">معايا</span></span>
             </span>
           </a>
-          <label className="language-picker">
-            <span className="sr-only">{t.language}</span>
-            <select aria-label={t.language} value={language} onChange={e => setLanguage(e.target.value as Language)}>
-              <option value="en">EN</option><option value="ar">عربي</option>
-            </select>
-          </label>
+          <div className="topbar-actions">
+            {backend && (
+              <button type="button" className="account-button" aria-label={accountCopy[language].entry} aria-current={view === 'account' ? 'page' : undefined} onClick={() => openView('account')}>
+                <Icon name="account" />
+              </button>
+            )}
+            <label className="language-picker">
+              <span className="sr-only">{t.language}</span>
+              <select aria-label={t.language} value={language} onChange={e => setLanguage(e.target.value as Language)}>
+                <option value="en">EN</option><option value="ar">عربي</option>
+              </select>
+            </label>
+          </div>
         </header>
         <nav className="tabbar" aria-label={t.navLabel}>
           {nav.map(item => (
             <button key={item.id} type="button" className={item.id === 'help' ? 'tab is-agent' : 'tab'} aria-label={item.name} aria-current={view === item.id ? 'page' : undefined} onClick={() => openView(item.id)}>
               <span className="tab-icon">
                 {item.id === 'help'
-                  ? <Image className="agent-mark" src="/maaya-mark.webp" alt="" width={225} height={175} />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img className="agent-mark" src="/maaya-mark.webp" alt="" width={225} height={175} />
                   : <Icon name={item.icon} mirror={item.id === 'explore' || item.id === 'share' || item.id === 'journeys'} />}
               </span>
               <span className="tab-label" aria-hidden="true">{item.label}</span>
@@ -258,6 +349,7 @@ export default function HomeScreen() {
       </div>
 
       <div className="stage" id="content">
+        <OfflineNotice language={language} />
         {view === 'home' && (
           <div className="view home" aria-live="polite">
             <section className="hero">
@@ -333,17 +425,21 @@ export default function HomeScreen() {
           <div className="view share">
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.share}</h2>
             <p className="lede dark">{t.sharePrompt}</p>
-            <ShareFlow language={language} t={t} draft={draft} onDraft={setDraft} stage={shareStage} onStage={setShareStage} />
+            <ShareFlow language={language} t={t} draft={draft} onDraft={setDraft} stage={shareStage} onStage={setShareStage} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} procedureId={shareProcedure} onProcedure={setShareProcedure} procedures={catalog.map(procedure => ({ id: procedure.id, title: procedure.title[language] }))} />
           </div>
         )}
 
         {view === 'explore' && (
           <div className="view explore">
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.learnTitle}</h2>
-            <section className="people community-block" aria-labelledby="explore-people-title">
-              <h3 id="explore-people-title">{t.whatPeopleSay}</h3>
-              <p className="gap">{t.empty}</p>
-            </section>
+            <PeoplePanel
+              className="community-block"
+              language={language}
+              backend={backend}
+              signedIn={Boolean(session)}
+              onSignIn={() => openView('account')}
+              legacy={{ title: t.whatPeopleSay, empty: t.empty, noCosts: t.noCosts }}
+            />
             <div className="how">
               <h3>{t.howTitle}</h3>
               <p>{t.howBody}</p>
@@ -352,13 +448,32 @@ export default function HomeScreen() {
           </div>
         )}
 
-        {view === 'places' && <PlacesView language={language} audience={audience} onBack={() => openView('home')} />}
+        {view === 'account' && backend && (
+          <AccountPanel
+            language={language}
+            backend={backend}
+            session={session}
+            onBack={() => openView('home')}
+            onDeleted={() => { setJourney(null); setAudience(null); withdrawAiConsent(deviceStore()); }}
+          />
+        )}
+
+        {view === 'places' && <PlacesView language={language} audience={audience} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} onBack={() => openView('home')} />}
 
         {view === 'journeys' && (
           <div className="view journeys">
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.checklist}</h2>
             <p className="notice">{t.savedHere}</p>
-            {saved && <button type="button" className="btn ghost" onClick={() => setJourney(null)}>{t.clearJourney}</button>}
+            {saved && <button type="button" className="btn ghost" onClick={() => { setJourney(null); void cancelJourneyReminder(); setReminderAt(null); }}>{t.clearJourney}</button>}
+            {saved && canRemind && (reminderAt
+              ? (
+                <p className="notice" role="status">
+                  {t.reminderOn.replace('{date}', new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long' }).format(new Date(reminderAt)))}{' '}
+                  <button type="button" className="link-btn" onClick={cancelReminder}>{t.reminderCancel}</button>
+                </p>
+              )
+              : <button type="button" className="btn ghost" onClick={remind}>{t.reminderSet}</button>)}
+            {nativeNote && <p className="error" role="alert">{nativeNote}</p>}
             {saved ? (
               <>
                 <p className="progress">{numbers.format(done)} / {numbers.format(checked.length)}</p>
@@ -378,6 +493,7 @@ export default function HomeScreen() {
                             language={language}
                             t={t}
                             stepId={step.id}
+                            syncNote={backend ? (session ? t.checkinCounted : t.checkinSignIn) : undefined}
                             checkIn={journey?.checkIns[step.id]}
                             onChange={next => setJourney(current => (current ? { ...current, checkIns: { ...current.checkIns, [step.id]: next } } : current))}
                           />
@@ -397,7 +513,16 @@ export default function HomeScreen() {
           </div>
         )}
 
-        <footer className="site-footer"><span>{t.footer}</span><span>{t.privacyLabel}</span></footer>
+        <footer className="site-footer">
+          <span>{t.footer}</span>
+          <span>{t.privacyLabel}</span>
+          <nav className="legal-links" aria-label={accountCopy[language].privacy}>
+            <Link href="/privacy">{accountCopy[language].privacy}</Link>
+            <Link href="/terms">{accountCopy[language].terms}</Link>
+            <Link href="/support">{accountCopy[language].support}</Link>
+            <Link href="/delete-account">{accountCopy[language].deleteTitle}</Link>
+          </nav>
+        </footer>
       </div>
     </main>
   );

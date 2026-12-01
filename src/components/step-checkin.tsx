@@ -13,10 +13,12 @@ type Props = {
   stepId: string;
   checkIn: CheckIn | undefined;
   onChange: (next: CheckIn) => void;
+  /** With a backend, says whether this counts toward what people say. Replaces the on-this-device note. */
+  syncNote?: string;
 };
 
 /** Two taps to say how a step went. "Different" adds an optional note, checked for sensitive details. */
-export function StepCheckIn({ language, t, stepId, checkIn, onChange }: Props) {
+export function StepCheckIn({ language, t, stepId, checkIn, onChange, syncNote }: Props) {
   const uid = useId();
   const [costText, setCostText] = useState(checkIn?.cost !== undefined ? String(checkIn.cost) : '');
   const costInvalid = costText.trim() !== '' && parseAmount(costText) === null;
@@ -65,7 +67,7 @@ export function StepCheckIn({ language, t, stepId, checkIn, onChange }: Props) {
           {costInvalid && <p className="error" id={`${uid}-cost-error`}>{t.costInvalid}</p>}
         </div>
       )}
-      {checkIn && <p className="muted small">{t.checkinSaved}</p>}
+      {checkIn && <p className="muted small">{syncNote ?? t.checkinSaved}</p>}
     </fieldset>
   );
 }

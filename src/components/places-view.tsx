@@ -2,13 +2,17 @@
 
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { Language } from '@/lib/i18n/direction';
+import type { Backend } from '@/lib/backend/backend';
 import { PLACE_DEFAULTS, type Audience } from '@/lib/audience/audience';
+import { apiUrl } from '@/lib/http/api-base';
+import { getPosition } from '@/lib/native/location';
 import { bboxAround, directionsUrl, distanceMeters, formatDistance, isValidPoint } from '@/lib/places/geo';
 import { fetchPlaces } from '@/lib/places/overpass';
 import type { RatingResponse } from '@/lib/reviews/handler';
 import { rankPlaces, summarizeRatings, type PlaceRatingReport, type RankMode, type RatingSummary } from '@/lib/reviews/ratings';
 import { PLACE_KINDS, type LatLng, type Place, type PlaceKind } from '@/lib/places/types';
 import { placesCopy } from './places-copy';
+import { ReportButton } from './report-button';
 
 const PlacesMap = lazy(() => import('./places-map'));
 
@@ -19,7 +23,19 @@ const SEARCH_RADIUS_M = 1500;
 type Status = 'idle' | 'loading' | 'error' | 'done';
 type Geo = 'idle' | 'asking' | 'denied' | 'unavailable';
 
-export function PlacesView({ language, audience = null, ratings = [], onBack }: { language: Language; audience?: Audience | null; /** Ratings from people. Empty until accounts exist. */ ratings?: PlaceRatingReport[]; onBack: () => void }) {
+type Props = {
+  language: Language;
+  audience?: Audience | null;
+  /** Extra ratings from people, on top of the ones fetched from the server. */
+  ratings?: PlaceRatingReport[];
+  /** With a backend, places people added are shown, and a signed-in person can rate, confirm, add and report. */
+  backend?: Backend | null;
+  signedIn?: boolean;
+  onSignIn?: () => void;
+  onBack: () => void;
+};
+
+export function PlacesView({ language, audience = null, ratings = [], backend = null, signedIn = false, onSignIn, onBack }: Props) {
   const t = placesCopy[language];
   const locale = language === 'ar' ? 'ar-EG' : 'en';
   const numbers = new Intl.NumberFormat(locale);
@@ -39,6 +55,12 @@ export function PlacesView({ language, audience = null, ratings = [], onBack }: 
   const [addedNotice, setAddedNotice] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const [rankMode, setRankMode] = useState<RankMode>('closest');
+  const [shared, setShared] = useState<Place[]>([]);
+  const [serverRatings, setServerRatings] = useState<PlaceRatingReport[]>([]);
+  const [myStars, setMyStars] = useState<Record<string, number>>({});
+  const [rating, setRating] = useState<string | null>(null);
+  const [notes, setNotes] = useState<Record<string, { kind: 'ok' | 'error'; text: string }>>({});
+  const [addMessage, setAddMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [licensed, setLicensed] = useState<Record<string, 'loading' | 'error' | RatingResponse>>({});
 
   useEffect(() => () => controller.current?.abort(), []);
@@ -54,39 +76,68 @@ export function PlacesView({ language, audience = null, ratings = [], onBack }: 
     controller.current = next;
     setStatus('loading');
     const at = center;
-    try {
-      const places = await fetchPlaces(bboxAround(at, SEARCH_RADIUS_M), kinds, undefined, next.signal);
-      if (next.signal.aborted) return;
-      setFound(places);
-      setSearchedAt(at);
-      setStatus('done');
-    } catch {
-      if (next.signal.aborted) return;
-      setStatus('error');
+    const box = bboxAround(at, SEARCH_RADIUS_M);
+    const [osm, people] = await Promise.allSettled([fetchPlaces(box, kinds, undefined, next.signal), backend ? backend.listPlaces(box) : Promise.resolve(null)]);
+    if (next.signal.aborted) return;
+    const fromOsm = osm.status === 'fulfilled' ? osm.value : null;
+    const fromPeople = people.status === 'fulfilled' && people.value && people.value.ok ? people.value.value.filter(place => kinds.includes(place.kind)) : [];
+    setFound(fromOsm ?? []);
+    setShared(fromPeople);
+    setSearchedAt(at);
+    // Places people added still show if the OpenStreetMap data did not load, with the error beside them.
+    setStatus(fromOsm ? 'done' : 'error');
+    if (backend) {
+      const ids = [...(fromOsm ?? []), ...fromPeople].map(place => place.sharedId ?? place.id);
+      const loaded = await backend.listPlaceRatings(ids);
+      if (!next.signal.aborted && loaded.ok) setServerRatings(loaded.value);
     }
   }
 
-  // Location is asked for only when the person presses the button. It is kept in this page's memory and never sent to us.
-  function locate() {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) { setGeo('unavailable'); return; }
-    setGeo('asking');
-    navigator.geolocation.getCurrentPosition(
-      position => {
-        const point = { lat: position.coords.latitude, lng: position.coords.longitude };
-        if (!isValidPoint(point)) { setGeo('unavailable'); return; }
-        setMe(point);
-        setCenter(point);
-        setFocus({ point, nonce: Date.now() });
-        setGeo('idle');
-      },
-      error => setGeo(error.code === error.PERMISSION_DENIED ? 'denied' : 'unavailable'),
-      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 },
-    );
+  const note = (id: string, kind: 'ok' | 'error', text: string) => setNotes(current => ({ ...current, [id]: { kind, text } }));
+
+  async function rate(place: Place, stars: number) {
+    if (!backend) return;
+    if (!signedIn) { note(place.id, 'error', t.signInToDo); return; }
+    const result = await backend.ratePlace(place.sharedId ?? place.id, stars);
+    if (result.ok) { setMyStars(current => ({ ...current, [place.id]: stars })); note(place.id, 'ok', t.rateThanks); } else note(place.id, 'error', t.rateFailed);
   }
 
-  function addPlace(event: React.FormEvent) {
+  async function confirm(place: Place) {
+    if (!backend || !place.sharedId) return;
+    if (!signedIn) { note(place.id, 'error', t.signInToDo); return; }
+    const result = await backend.confirmPlace(place.sharedId);
+    if (result.ok) {
+      setShared(current => current.map(item => (item.id === place.id ? { ...item, confirmations: (item.confirmations ?? 0) + 1 } : item)));
+      note(place.id, 'ok', t.confirmThanks);
+    } else note(place.id, 'error', t.confirmFailed);
+  }
+
+  // Location is asked for only when the person presses the button. It is kept in this page's memory and never sent to us.
+  async function locate() {
+    setGeo('asking');
+    const result = await getPosition();
+    if (!result.ok) { setGeo(result.reason); return; }
+    if (!isValidPoint(result.point)) { setGeo('unavailable'); return; }
+    setMe(result.point);
+    setCenter(result.point);
+    setFocus({ point: result.point, nonce: Date.now() });
+    setGeo('idle');
+  }
+
+  async function addPlace(event: React.FormEvent) {
     event.preventDefault();
     const name = addName.trim().slice(0, 60);
+    // A signed-in person shares it through the server. It then waits as unconfirmed.
+    if (backend && signedIn) {
+      const result = await backend.addPlace({ kind: addKind, name, lat: center.lat, lng: center.lng });
+      if (result.ok) {
+        const isArabic = /[؀-ۿ]/.test(name);
+        setShared(current => [...current, { id: `shared-new-${Date.now()}`, kind: addKind, nameEn: name && !isArabic ? name : undefined, nameAr: name && isArabic ? name : undefined, lat: center.lat, lng: center.lng, source: 'shared', pending: true, confirmations: 0 }]);
+        setAddName('');
+        setAddMessage({ kind: 'ok', text: t.addedShared });
+      } else setAddMessage({ kind: 'error', text: t.addFailed });
+      return;
+    }
     const place: Place = {
       id: `user-${Date.now()}-${mine.length}`,
       kind: addKind,
@@ -102,12 +153,13 @@ export function PlacesView({ language, audience = null, ratings = [], onBack }: 
     setAddedNotice(true);
   }
 
-  const all = useMemo(() => [...found, ...mine].filter(place => kinds.includes(place.kind)), [found, mine, kinds]);
+  const all = useMemo(() => [...found, ...shared, ...mine].filter(place => kinds.includes(place.kind)), [found, shared, mine, kinds]);
+  const allRatings = useMemo(() => [...ratings, ...serverRatings], [ratings, serverRatings]);
   const origin = me ?? searchedAt ?? center;
   const summaries = useMemo(() => {
     const now = new Date();
-    return Object.fromEntries(all.map(place => [place.id, summarizeRatings(ratings, place.id, now)])) as Record<string, RatingSummary>;
-  }, [all, ratings]);
+    return Object.fromEntries(all.map(place => [place.id, summarizeRatings(allRatings, place.sharedId ?? place.id, now)])) as Record<string, RatingSummary>;
+  }, [all, allRatings]);
   const anyRated = Object.values(summaries).some(summary => summary.status === 'ok');
   const sorted = useMemo(
     () => rankPlaces(all.map(place => ({ place, meters: distanceMeters(origin, place) })), summaries, anyRated ? rankMode : 'closest'),
@@ -117,7 +169,7 @@ export function PlacesView({ language, audience = null, ratings = [], onBack }: 
   async function showLicensed(place: Place, name: string) {
     setLicensed(current => ({ ...current, [place.id]: 'loading' }));
     try {
-      const response = await fetch('/api/place-rating', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, lat: place.lat, lng: place.lng }) });
+      const response = await fetch(apiUrl('/api/place-rating'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, lat: place.lat, lng: place.lng }) });
       if (!response.ok) throw new Error(String(response.status));
       const data = (await response.json()) as RatingResponse;
       setLicensed(current => ({ ...current, [place.id]: data }));
@@ -166,7 +218,7 @@ export function PlacesView({ language, audience = null, ratings = [], onBack }: 
       {status === 'error' && <p className="error summary" role="alert">{t.searchFailed}</p>}
 
       <section aria-labelledby="places-list-title" className="places-list">
-        <h3 id="places-list-title">{t.listTitle}{status === 'done' || mine.length > 0 ? ` · ${numbers.format(sorted.length)} ${t.found}` : ''}</h3>
+        <h3 id="places-list-title">{t.listTitle}{status === 'done' || sorted.length > 0 ? ` · ${numbers.format(sorted.length)} ${t.found}` : ''}</h3>
         {anyRated && (
           <div className="sort" role="group" aria-label={t.sortLabel}>
             {(['closest', 'rated'] as const).map(mode => (
@@ -185,7 +237,7 @@ export function PlacesView({ language, audience = null, ratings = [], onBack }: 
                   <span className="chip-dot" aria-hidden="true" />
                   <div className="place-body">
                     <p className="place-name" dir="auto"><b>{nameOf(place)}</b> <span className="place-kind">{t.kinds[place.kind]}</span></p>
-                    <p className="hint">{formatDistance(meters, locale)} · {place.source === 'osm' ? t.fromOsm : t.fromYou}</p>
+                    <p className="hint">{formatDistance(meters, locale)} · {place.source === 'osm' ? t.fromOsm : place.source === 'shared' ? (place.pending ? t.fromSharedPending : t.fromSharedConfirmed).replace('{n}', numbers.format(place.confirmations ?? 0)) : t.fromYou}</p>
                     {summaries[place.id]?.status === 'ok' && (() => { const s = summaries[place.id] as Extract<RatingSummary, { status: 'ok' }>; return <p className="place-rating">{t.peopleRating.replace('{mean}', numbers.format(s.mean)).replace('{count}', numbers.format(s.count))}</p>; })()}
                     {place.source === 'osm' && (place.nameEn || place.nameAr) && (() => {
                       const entry = licensed[place.id];
@@ -195,6 +247,23 @@ export function PlacesView({ language, audience = null, ratings = [], onBack }: 
                       if (entry.kind === 'none') return <p className="hint">{t.googleNone}</p>;
                       return <p className="place-rating">{t.googleResult.replace('{rating}', numbers.format(entry.rating.rating)).replace('{count}', numbers.format(entry.rating.count))} · <a href={entry.rating.url} target="_blank" rel="noreferrer">Google</a><br /><span className="hint">{t.googleNote}</span></p>;
                     })()}
+                    {backend && place.source !== 'user' && (
+                      <div className="place-actions">
+                        {rating === place.id ? (
+                          <div className="stars" role="group" aria-label={t.rate}>
+                            {[1, 2, 3, 4, 5].map(n => (
+                              <button key={n} type="button" className="star" aria-pressed={myStars[place.id] === n} aria-label={t.starLabel.replace('{n}', numbers.format(n))} onClick={() => rate(place, n)}>{n}</button>
+                            ))}
+                          </div>
+                        ) : (
+                          <button type="button" className="link-btn" onClick={() => setRating(place.id)}>{t.rate}</button>
+                        )}
+                        {place.source === 'shared' && place.pending && place.sharedId && <button type="button" className="link-btn" onClick={() => confirm(place)}>{t.confirm}</button>}
+                        {place.source === 'shared' && place.sharedId && <ReportButton language={language} backend={backend} signedIn={signedIn} targetType="place" targetId={place.sharedId} onSignIn={onSignIn} />}
+                      </div>
+                    )}
+                    {notes[place.id] && <p className={notes[place.id].kind === 'error' ? 'error' : 'hint'} role={notes[place.id].kind === 'error' ? 'alert' : 'status'}>{notes[place.id].text}</p>}
+                    {notes[place.id]?.text === t.signInToDo && onSignIn && <button type="button" className="link-btn" onClick={onSignIn}>{t.signInButton}</button>}
                   </div>
                   <a className="place-go" href={directionsUrl(place)} target="_blank" rel="noreferrer">{t.directions}</a>
                 </li>
@@ -219,7 +288,9 @@ export function PlacesView({ language, audience = null, ratings = [], onBack }: 
           <input id="add-name" type="text" maxLength={60} value={addName} onChange={e => setAddName(e.target.value)} />
         </div>
         <button type="submit" className="btn ghost">{t.addButton}</button>
-        {addedNotice && <p className="notice" role="status">{t.added}</p>}
+        {addedNotice && !addMessage && <p className="notice" role="status">{t.added}</p>}
+        {addMessage && <p className={addMessage.kind === 'error' ? 'error summary' : 'notice'} role={addMessage.kind === 'error' ? 'alert' : 'status'}>{addMessage.text}</p>}
+        {backend && !signedIn && <p className="hint">{t.addSignInHint}</p>}
       </form>
     </div>
   );

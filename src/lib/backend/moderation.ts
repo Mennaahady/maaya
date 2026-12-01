@@ -1,0 +1,151 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { PlaceKind } from '@/lib/places/types';
+import { PLACE_KINDS } from '@/lib/places/types';
+import type { PublicStory, ReportReason, ReportTarget, Result } from './people';
+import { mapStories } from './people';
+
+export type HeldStory = PublicStory & { status: 'held' | 'published' | 'rejected'; displayChoice: 'anonymous' | 'first-name' };
+export type PendingPlace = { id: string; kind: PlaceKind; name: string | null; lat: number; lng: number; createdAt: string };
+export type OpenReport = { id: string; targetType: ReportTarget; targetId: string; reason: ReportReason; detail: string; createdAt: string };
+
+export type BannedAccount = { accountId: string; reason: string; bannedAt: string };
+
+/** The moderator's tools. The database lets only accounts in the moderators table use them. */
+export type Moderation = {
+  isModerator(): Promise<Result<boolean>>;
+  listHeldStories(): Promise<Result<HeldStory[]>>;
+  getStory(id: string): Promise<Result<HeldStory | null>>;
+  reviewStory(id: string, decision: 'published' | 'rejected', note?: string): Promise<Result>;
+  listPendingPlaces(): Promise<Result<PendingPlace[]>>;
+  reviewPlace(id: string, decision: 'visible' | 'rejected'): Promise<Result>;
+  listOpenReports(): Promise<Result<OpenReport[]>>;
+  resolveReport(id: string): Promise<Result>;
+  /** Ban whoever wrote a story or added a place. With removeContent, everything they wrote is rejected too. */
+  banAuthor(targetType: 'story' | 'place', targetId: string, reason: string, removeContent: boolean): Promise<Result>;
+  listBanned(): Promise<Result<BannedAccount[]>>;
+  unban(accountId: string): Promise<Result>;
+};
+
+type Row = Record<string, unknown>;
+const failed = (): Result<never> => ({ ok: false, reason: 'failed' });
+const okVoid = (): Result => ({ ok: true, value: undefined });
+const text = (v: unknown) => (typeof v === 'string' ? v : '');
+
+export function mapHeldStories(rows: Row[]): HeldStory[] {
+  const mapped = mapStories(rows);
+  return mapped.flatMap(story => {
+    const row = rows.find(item => item.id === story.id);
+    const status = row?.status === 'published' || row?.status === 'rejected' ? row.status : 'held';
+    return [{ ...story, status, displayChoice: row?.display === 'first-name' ? ('first-name' as const) : ('anonymous' as const) }];
+  });
+}
+
+const REASONS: ReportReason[] = ['inaccurate', 'private-info', 'abuse', 'spam', 'other'];
+const TARGETS: ReportTarget[] = ['story', 'place', 'ai-answer'];
+
+export function mapReports(rows: Row[]): OpenReport[] {
+  return rows.flatMap(row => {
+    const reason = REASONS.find(value => value === row.reason);
+    const targetType = TARGETS.find(value => value === row.target_type);
+    return reason && targetType && text(row.id) ? [{ id: text(row.id), targetType, targetId: text(row.target_id), reason, detail: text(row.detail), createdAt: text(row.created_at) }] : [];
+  });
+}
+
+export function mapPendingPlaces(rows: Row[]): PendingPlace[] {
+  return rows.flatMap(row => {
+    const kind = PLACE_KINDS.find(value => value === row.kind);
+    const lat = Number(row.lat);
+    const lng = Number(row.lng);
+    return kind && text(row.id) && Number.isFinite(lat) && Number.isFinite(lng) ? [{ id: text(row.id), kind, name: typeof row.name === 'string' ? row.name : null, lat, lng, createdAt: text(row.created_at) }] : [];
+  });
+}
+
+export function mapBanned(rows: Row[]): BannedAccount[] {
+  return rows.flatMap(row => (text(row.account_id) ? [{ accountId: text(row.account_id), reason: text(row.reason), bannedAt: text(row.banned_at) }] : []));
+}
+
+export function createSupabaseModeration(client: SupabaseClient, getUserId: () => Promise<string | null>): Moderation {
+  return {
+    async isModerator() {
+      try {
+        if (!(await getUserId())) return { ok: false, reason: 'signed-out' };
+        const { data, error } = await client.rpc('is_moderator');
+        return error ? failed() : { ok: true, value: data === true };
+      } catch { return failed(); }
+    },
+
+    async listHeldStories() {
+      try {
+        const { data, error } = await client.from('stories').select('*').eq('status', 'held').order('created_at', { ascending: true }).limit(50);
+        return error ? failed() : { ok: true, value: mapHeldStories((data ?? []) as Row[]) };
+      } catch { return failed(); }
+    },
+
+    async getStory(id) {
+      try {
+        const { data, error } = await client.from('stories').select('*').eq('id', id).maybeSingle();
+        if (error) return failed();
+        return { ok: true, value: data ? (mapHeldStories([data as Row])[0] ?? null) : null };
+      } catch { return failed(); }
+    },
+
+    async reviewStory(id, decision, note = '') {
+      try {
+        const userId = await getUserId();
+        if (!userId) return { ok: false, reason: 'signed-out' };
+        const { error } = await client.from('stories').update({ status: decision, moderator_note: note.trim().slice(0, 500) || null, reviewed_by: userId, reviewed_at: new Date().toISOString() }).eq('id', id);
+        return error ? failed() : okVoid();
+      } catch { return failed(); }
+    },
+
+    async listPendingPlaces() {
+      try {
+        const { data, error } = await client.from('user_places').select('*').eq('status', 'pending').order('created_at', { ascending: true }).limit(50);
+        return error ? failed() : { ok: true, value: mapPendingPlaces((data ?? []) as Row[]) };
+      } catch { return failed(); }
+    },
+
+    async reviewPlace(id, decision) {
+      try {
+        const { error } = await client.from('user_places').update({ status: decision }).eq('id', id);
+        return error ? failed() : okVoid();
+      } catch { return failed(); }
+    },
+
+    async listOpenReports() {
+      try {
+        const { data, error } = await client.from('reports').select('*').is('resolved_at', null).order('created_at', { ascending: true }).limit(100);
+        return error ? failed() : { ok: true, value: mapReports((data ?? []) as Row[]) };
+      } catch { return failed(); }
+    },
+
+    async banAuthor(targetType, targetId, reason, removeContent) {
+      try {
+        if (!(await getUserId())) return { ok: false, reason: 'signed-out' };
+        const { error } = await client.rpc('ban_author', { target_type: targetType, target_id: targetId, why: reason.slice(0, 300), remove_content: removeContent });
+        return error ? failed() : okVoid();
+      } catch { return failed(); }
+    },
+
+    async listBanned() {
+      try {
+        const { data, error } = await client.from('banned_accounts').select('*').order('banned_at', { ascending: false }).limit(100);
+        return error ? failed() : { ok: true, value: mapBanned((data ?? []) as Row[]) };
+      } catch { return failed(); }
+    },
+
+    async unban(accountId) {
+      try {
+        const { error } = await client.from('banned_accounts').delete().eq('account_id', accountId);
+        return error ? failed() : okVoid();
+      } catch { return failed(); }
+    },
+
+    async resolveReport(id) {
+      try {
+        const { error } = await client.from('reports').update({ resolved_at: new Date().toISOString() }).eq('id', id);
+        return error ? failed() : okVoid();
+      } catch { return failed(); }
+    },
+  };
+}

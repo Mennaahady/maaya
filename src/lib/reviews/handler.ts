@@ -3,14 +3,14 @@ import { fetchLicensedRating, type LicensedRating, type PlacesFetch } from './li
 
 export type RatingResponse = { kind: 'rating'; rating: LicensedRating } | { kind: 'none' } | { kind: 'unavailable' };
 
-export type RatingDeps = { apiKey?: string; allow: (key: string) => boolean; fetchImpl?: PlacesFetch; now?: () => Date };
+export type RatingDeps = { apiKey?: string; allow: (key: string) => boolean | Promise<boolean>; fetchImpl?: PlacesFetch; now?: () => Date };
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 /** Looks up one place's licensed rating when the person asks. Nothing is logged or stored. */
 export async function handleRatingRequest(request: Request, deps: RatingDeps): Promise<Response> {
   const caller = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  if (!deps.allow(caller)) return json({ error: 'rate-limited' }, 429);
+  if (!(await deps.allow(caller))) return json({ error: 'rate-limited' }, 429);
 
   let body: unknown;
   try { body = JSON.parse(await request.text()); } catch { return json({ error: 'bad-request' }, 400); }

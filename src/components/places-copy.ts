@@ -45,6 +45,20 @@ export type PlacesCopy = {
   googleNone: string;
   googleUnavailable: string;
   googleNote: string;
+  fromSharedPending: string;
+  fromSharedConfirmed: string;
+  confirm: string;
+  confirmThanks: string;
+  confirmFailed: string;
+  rate: string;
+  starLabel: string;
+  rateThanks: string;
+  rateFailed: string;
+  signInToDo: string;
+  signInButton: string;
+  addedShared: string;
+  addFailed: string;
+  addSignInHint: string;
 };
 
 export const placesCopy: Record<Language, PlacesCopy> = {
@@ -92,6 +106,20 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     googleNone: 'No matching Google rating found.',
     googleUnavailable: 'Google ratings are not switched on here.',
     googleNote: 'From Google, not checked by us. Matched by name and position, so it could be a different place.',
+    fromSharedPending: 'Added by a person. Unconfirmed: {n} of 3 other people have confirmed it.',
+    fromSharedConfirmed: 'Added by a person and confirmed by {n} people.',
+    confirm: 'This place is real',
+    confirmThanks: 'Thanks. Your confirmation was counted.',
+    confirmFailed: 'Could not confirm it. You cannot confirm a place you added yourself.',
+    rate: 'Rate this place',
+    starLabel: '{n} out of 5',
+    rateThanks: 'Thanks. Ratings show once at least 5 different people have rated a place.',
+    rateFailed: 'Your rating did not save. Try again.',
+    signInToDo: 'Sign in to rate, confirm or report places.',
+    signInButton: 'Go to sign in',
+    addedShared: 'Added. People will see it as unconfirmed until 3 other people confirm it or a moderator approves it.',
+    addFailed: 'The place did not save. You can add up to 20 a day. Try again later.',
+    addSignInHint: 'You are not signed in, so a place you add stays on this page. Sign in to share it with others.',
   },
   ar: {
     title: 'دوّر على مكان قريب',
@@ -137,5 +165,19 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     googleNone: 'مالقيناش تقييم جوجل مطابق.',
     googleUnavailable: 'تقييمات جوجل مش شغالة هنا.',
     googleNote: 'من جوجل، إحنا مراجعناهوش. اتطابق بالاسم والمكان، فممكن يكون مكان تاني.',
+    fromSharedPending: 'ضافه شخص. لسه مش مأكّد: {n} من ٣ ناس تانيين أكّدوه.',
+    fromSharedConfirmed: 'ضافه شخص وأكّده {n} ناس.',
+    confirm: 'المكان ده حقيقي',
+    confirmThanks: 'شكرًا. تأكيدك اتحسب.',
+    confirmFailed: 'ماقدرناش نأكّده. مينفعش تأكّد مكان إنت ضفته.',
+    rate: 'قيّم المكان',
+    starLabel: '{n} من ٥',
+    rateThanks: 'شكرًا. التقييمات بتظهر لما ٥ ناس مختلفين على الأقل يقيّموا المكان.',
+    rateFailed: 'تقييمك ماتحفظش. جرّب تاني.',
+    signInToDo: 'سجّل الدخول عشان تقيّم أو تأكّد أو تبلّغ عن أماكن.',
+    signInButton: 'روح لتسجيل الدخول',
+    addedShared: 'اتضاف. الناس هتشوفه غير مأكّد لحد ما ٣ ناس تانيين يأكّدوه أو مشرف يوافق عليه.',
+    addFailed: 'المكان ماتحفظش. تقدر تضيف لحد ٢٠ في اليوم. جرّب بعدين.',
+    addSignInHint: 'إنت مش مسجّل دخول، فالمكان اللي بتضيفه بيفضل في الصفحة دي. سجّل الدخول عشان تشاركه مع غيرك.',
   },
 };

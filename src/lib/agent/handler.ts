@@ -20,7 +20,9 @@ export function createLimiter(limit: number, windowMs: number, now: () => number
 
 export type HandlerDeps = {
   complete?: Complete;
-  allow: (key: string) => boolean;
+  /** False switches the AI summary off: the reviewed passages are shown as written and the model is never called. */
+  enabled?: boolean;
+  allow: (key: string) => boolean | Promise<boolean>;
   catalog?: Procedure[];
   now?: () => Date;
 };
@@ -33,7 +35,7 @@ const money = (amount: number, language: 'en' | 'ar') => new Intl.NumberFormat(l
 /** The agent's HTTP endpoint. The question is never logged or stored. */
 export async function handleAgentRequest(request: Request, deps: HandlerDeps): Promise<Response> {
   const caller = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  if (!deps.allow(caller)) return json({ error: 'rate-limited' }, 429);
+  if (!(await deps.allow(caller))) return json({ error: 'rate-limited' }, 429);
 
   let text: string;
   try { text = await request.text(); } catch { return json({ error: 'bad-request' }, 400); }
@@ -52,7 +54,7 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
     audience: (audience ?? null) as Audience | null,
     knowledge: buildKnowledge(procedures, deps.now?.() ?? new Date(), money),
     catalog: procedures,
-    complete: deps.complete,
+    complete: deps.enabled === false ? undefined : deps.complete,
   });
   return json(answer);
 }

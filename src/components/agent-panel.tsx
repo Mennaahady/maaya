@@ -1,10 +1,16 @@
 'use client';
 
 import { Fragment, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import type { AgentAnswer, Citation } from '@/lib/agent/answer';
+import type { Backend } from '@/lib/backend/backend';
+import { giveAiConsent, loadAiConsent, withdrawAiConsent, type AiConsent } from '@/lib/consent/ai-consent';
+import { apiUrl } from '@/lib/http/api-base';
+import { deviceStore } from '@/lib/journey/storage';
 import type { Audience } from '@/lib/audience/audience';
 import type { Language } from '@/lib/i18n/direction';
 import { agentCopy } from './agent-copy';
+import { ReportButton } from './report-button';
 
 type State = { status: 'idle' } | { status: 'loading' } | { status: 'done'; answer: AgentAnswer } | { status: 'error'; rateLimited: boolean };
 
@@ -17,7 +23,17 @@ function withNumbers(text: string, citations: Citation[]) {
   });
 }
 
-export function AgentPanel({ language, audience, initialQuestion }: { language: Language; audience: Audience | null; initialQuestion: string }) {
+type Props = {
+  language: Language;
+  audience: Audience | null;
+  initialQuestion: string;
+  /** With a backend, a signed-in person can report a bad AI answer. */
+  backend?: Backend | null;
+  signedIn?: boolean;
+  onSignIn?: () => void;
+};
+
+export function AgentPanel({ language, audience, initialQuestion, backend = null, signedIn = false, onSignIn }: Props) {
   const t = agentCopy[language];
   const day = (value: string) => {
     const parsed = new Date(`${value}T12:00:00Z`);
@@ -26,26 +42,51 @@ export function AgentPanel({ language, audience, initialQuestion }: { language: 
   const [question, setQuestion] = useState(initialQuestion);
   const [state, setState] = useState<State>({ status: 'idle' });
   const [empty, setEmpty] = useState(false);
+  // The AI summary stays off until the person agrees. The agreement is kept on their device and read after the first render.
+  const [consent, setConsent] = useState<AiConsent | null>(null);
+  const [ticked, setTicked] = useState(false);
+  const [needConsent, setNeedConsent] = useState(false);
+  const [withdrawn, setWithdrawn] = useState(false);
+  const [reportId] = useState(() => `ai-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
   const controller = useRef<AbortController | null>(null);
 
   useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setConsent(loadAiConsent(deviceStore()));
+  }, []);
 
   async function ask(event: React.FormEvent) {
     event.preventDefault();
     if (!question.trim()) { setEmpty(true); return; }
     setEmpty(false);
+    if (!consent) {
+      if (!ticked) { setNeedConsent(true); return; }
+      setConsent(giveAiConsent(deviceStore()));
+      setNeedConsent(false);
+      setWithdrawn(false);
+    }
     controller.current?.abort();
     const next = new AbortController();
     controller.current = next;
     setState({ status: 'loading' });
     try {
-      const response = await fetch('/api/agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, language, audience }), signal: next.signal });
+      const response = await fetch(apiUrl('/api/agent'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, language, audience }), signal: next.signal });
       if (next.signal.aborted) return;
       if (!response.ok) { setState({ status: 'error', rateLimited: response.status === 429 }); return; }
       setState({ status: 'done', answer: (await response.json()) as AgentAnswer });
     } catch {
       if (!next.signal.aborted) setState({ status: 'error', rateLimited: false });
     }
+  }
+
+  function takeBack() {
+    controller.current?.abort();
+    withdrawAiConsent(deviceStore());
+    setConsent(null);
+    setTicked(false);
+    setWithdrawn(true);
+    setState({ status: 'idle' });
   }
 
   const answer = state.status === 'done' ? state.answer : null;
@@ -67,9 +108,23 @@ export function AgentPanel({ language, audience, initialQuestion }: { language: 
           <textarea id="agent-question" rows={2} maxLength={500} value={question} onChange={e => setQuestion(e.target.value)} aria-invalid={empty} />
           {empty && <span className="error" role="alert">{t.empty}</span>}
         </div>
+        {!consent && (
+          <div className="check-line-wrap">
+            <label className="check-line">
+              <input type="checkbox" checked={ticked} onChange={e => { setTicked(e.target.checked); if (e.target.checked) setNeedConsent(false); }} aria-describedby={needConsent ? 'agent-consent-error' : undefined} />
+              <span>{t.consentLabel} <Link href="/privacy">{t.consentLink}</Link></span>
+            </label>
+            {needConsent && <span className="error" id="agent-consent-error" role="alert">{t.consentNeeded}</span>}
+          </div>
+        )}
         <button type="submit" className="btn ghost" disabled={state.status === 'loading'}>{state.status === 'loading' ? t.asking : t.ask}</button>
         <p className="hint">{t.privacy}</p>
       </form>
+
+      {consent && (
+        <p className="hint">{t.agreed} <button type="button" className="link-btn" onClick={takeBack}>{t.withdraw}</button></p>
+      )}
+      {withdrawn && !consent && <p className="notice" role="status">{t.withdrawn}</p>}
 
       <div aria-live="polite" className="agent-result">
         {message && <p className={state.status === 'error' || answer?.kind === 'rejected' ? 'notice fix' : 'notice'}>{message}</p>}
@@ -79,6 +134,9 @@ export function AgentPanel({ language, audience, initialQuestion }: { language: 
             <p className="notice">{t.sourcesOnly}</p>
             <ul className="agent-passages">{answer.passages.map(passage => <li key={passage.id} dir="auto">{passage.text[language]}</li>)}</ul>
           </>
+        )}
+        {answer?.kind === 'answer' && (
+          <ReportButton language={language} backend={backend} signedIn={signedIn} targetType="ai-answer" targetId={reportId} onSignIn={onSignIn} attach={{ text: `Q: ${question.slice(0, 150)} A: ${answer.text.slice(0, 250)}`, note: t.reportNote }} />
         )}
         {citations.length > 0 && (
           <div className="agent-sources">
