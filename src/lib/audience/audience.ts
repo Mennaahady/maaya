@@ -5,7 +5,7 @@ import type { PlaceKind } from '@/lib/places/types';
 export const AUDIENCES = ['egyptian', 'tourist', 'expat'] as const;
 export type Audience = (typeof AUDIENCES)[number];
 
-export const AUDIENCE_KEY = 'meshwarmate.audience.v1';
+export const AUDIENCE_KEY = 'maaya.audience.v1';
 
 export const isAudience = (value: unknown): value is Audience => typeof value === 'string' && (AUDIENCES as readonly string[]).includes(value);
 

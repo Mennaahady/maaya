@@ -1,4 +1,4 @@
-# Product vision — Meshwarmate
+# Product vision — Ma’aya
 
 **Status:** Product direction updated from founder-provided brief · **Prepared:** 22 November 2026
 
@@ -16,7 +16,7 @@ Reading and browsing are open; users can optionally select a citizen, resident, 
 
 ## Problem
 
-People often need a real-world task completed but face fragmented procedures, changing requirements, uneven service information, and scattered firsthand advice. They need to see what an official source says, what another person experienced, what is uncertain, and the next practical step—without Meshwarmate pretending to be a government service or a generic chatbot.
+People often need a real-world task completed but face fragmented procedures, changing requirements, uneven service information, and scattered firsthand advice. They need to see what an official source says, what another person experienced, what is uncertain, and the next practical step—without Ma’aya pretending to be a government service or a generic chatbot.
 
 ## Value proposition
 
@@ -34,7 +34,7 @@ One place to get help, share what actually happened, and learn from other people
 
 ## Monetization direction
 
-Core guidance and community stories stay free. First revenue test: clearly labeled, business-paid local offers/profiles on a separate discovery surface; payment never changes story visibility, relevance, or moderation. Later options include one-time Journey Packs and Meshwarmate for Business subscriptions. No sale of user-level data and no paywall on core guidance. See [monetization research](MONETIZATION_RESEARCH.md).
+Core guidance and community stories stay free. First revenue test: clearly labeled, business-paid local offers/profiles on a separate discovery surface; payment never changes story visibility, relevance, or moderation. Later options include one-time Journey Packs and Ma’aya for Business subscriptions. No sale of user-level data and no paywall on core guidance. See [monetization research](MONETIZATION_RESEARCH.md).
 
 ## Long-term vision
 
@@ -46,5 +46,5 @@ Users can complete a relevant next step with fewer avoidable searches or visits,
 
 ## Research note
 
-Egypt-focused AI assistants already offer daily-life help, and Expat.com provides an Egypt living guide and peer forum. Meshwarmate's position is a task-first companion that connects verified procedures to firsthand experiences and clear next steps, not a generic chatbot or a government portal. This is a product hypothesis rather than a uniqueness claim; see [MVP scope](MVP_SCOPE.md).
+Egypt-focused AI assistants already offer daily-life help, and Expat.com provides an Egypt living guide and peer forum. Ma’aya's position is a task-first companion that connects verified procedures to firsthand experiences and clear next steps, not a generic chatbot or a government portal. This is a product hypothesis rather than a uniqueness claim; see [MVP scope](MVP_SCOPE.md).
 

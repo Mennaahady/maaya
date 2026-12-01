@@ -17,7 +17,7 @@
 - **Community publication:** an “anonymous” public name cannot mean an unmoderated or untraceable system. Keep internal abuse prevention private, retention-limited, and reviewed by counsel.
 - **Sponsored-content trust:** paid local offers could be confused with firsthand recommendations or official requirements. Use a separate surface, persistent paid label, plain referral disclosure, and no influence on community or official-source ranking.
 - **Partner quality/conflict:** merchants may make unverified claims, expire an offer, or attempt to suppress criticism. Require editorial review, expiry, reporting, clear terms, and removal controls before sale.
-- **Cold-start monetization:** public directory prices do not prove a merchant will pay Meshwarmate. Validate partner demand, pricing, and user trust in one local pilot before billing.
+- **Cold-start monetization:** public directory prices do not prove a merchant will pay Ma’aya. Validate partner demand, pricing, and user trust in one local pilot before billing.
 
 ## Legal/privacy review required
 

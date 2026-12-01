@@ -4,7 +4,7 @@ import { NOTE_MAX, type CheckIn } from '@/lib/checkins/checkin';
 /** The one journey a person is following, kept on their own device. */
 export type Journey = { procedureId: string; checked: boolean[]; checkIns: Record<string, CheckIn> };
 
-export const JOURNEY_KEY = 'meshwarmate.journey.v1';
+export const JOURNEY_KEY = 'maaya.journey.v1';
 
 /** The part of `Storage` we use, so tests can pass a fake. */
 export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;

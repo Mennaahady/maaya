@@ -24,7 +24,7 @@ export const remoteGeneralPoaCases: Procedure = {
       publishedDate: '2026-11-07',
       checkedAt: '2026-11-22',
       reviewBy: '2026-12-22',
-      owner: 'Meshwarmate founder (reviewer to be assigned)',
+      owner: 'Ma’aya founder (reviewer to be assigned)',
       scope: {
         en: 'Egyptian citizens using the remote general power of attorney for cases through Egypt Digital. It does not establish fees, eligibility edge cases, other types of power of attorney, or use by foreign residents.',
         ar: 'المواطنون المصريون اللي بيستخدموا خدمة التوكيل العام في القضايا عن بُعد عبر مصر الرقمية. المصدر مش بيحدد الرسوم ولا حالات الأهلية الخاصة ولا أنواع التوكيل التانية ولا استخدام الأجانب المقيمين.',
