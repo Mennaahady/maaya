@@ -28,7 +28,7 @@ async function openJourney(user: User) {
   await user.click(screen.getAllByRole('button', { name: /my journeys/i })[0]);
 }
 
-describe('Meshwarmate core experience', () => {
+describe('Ma’aya core experience', () => {
   it('introduces the product and offers the four core actions', () => {
     render(<HomeScreen />);
     expect(screen.getByRole('heading', { name: /what do you need to get done today/i })).toBeInTheDocument();
@@ -292,11 +292,11 @@ describe('Journey on this device', () => {
 
     await user.click(screen.getByRole('button', { name: /clear my journey/i }));
     expect(screen.queryByText('1 / 4')).not.toBeInTheDocument();
-    expect(window.localStorage.getItem('meshwarmate.journey.v1')).toBeNull();
+    expect(window.localStorage.getItem('maaya.journey.v1')).toBeNull();
   });
 
   it('ignores a damaged saved journey', async () => {
-    window.localStorage.setItem('meshwarmate.journey.v1', '{broken');
+    window.localStorage.setItem('maaya.journey.v1', '{broken');
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.click(screen.getAllByRole('button', { name: /my journeys/i })[0]);
@@ -348,14 +348,14 @@ describe('Audience choice', () => {
     const user = userEvent.setup();
     const first = render(<HomeScreen />);
     await user.click(screen.getByRole('radio', { name: /i live here, not egyptian/i }));
-    expect(window.localStorage.getItem('meshwarmate.audience.v1')).toBe('expat');
+    expect(window.localStorage.getItem('maaya.audience.v1')).toBe('expat');
     first.unmount();
     render(<HomeScreen />);
     expect(await screen.findByRole('radio', { name: /i live here, not egyptian/i })).toBeChecked();
   });
 
   it('ignores a damaged saved choice', async () => {
-    window.localStorage.setItem('meshwarmate.audience.v1', 'nonsense');
+    window.localStorage.setItem('maaya.audience.v1', 'nonsense');
     render(<HomeScreen />);
     for (const radio of screen.getAllByRole('radio', { name: /i live here|i am visiting/i })) expect(radio).not.toBeChecked();
   });

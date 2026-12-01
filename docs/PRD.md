@@ -4,7 +4,7 @@
 
 ## Product and scope
 
-Meshwarmate (مشوار), a product under MJOAT, is a task-first, community-powered, AI-assisted guide to life in Egypt. Its three connected experiences are **Get Help**, **Share Your Experience**, and **Learn From Others**. Users should leave knowing their next step, the basis for it, and what other people reported. Pilot city and category remain to be validated; coverage must not be implied where evidence is absent.
+Ma’aya (معايا), a product under MJOAT, is a task-first, community-powered, AI-assisted guide to life in Egypt. Its three connected experiences are **Get Help**, **Share Your Experience**, and **Learn From Others**. Users should leave knowing their next step, the basis for it, and what other people reported. Pilot city and category remain to be validated; coverage must not be implied where evidence is absent.
 
 Core guidance and stories are free. The first revenue test is business-paid local offers, visibly labeled and separated from guidance and community content. No paid ranking of community content and no sale of user data. The offer integration, partner availability and commercial terms are planned, not established; never represent placeholder offers as live.
 

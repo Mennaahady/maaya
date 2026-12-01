@@ -1,4 +1,4 @@
-# Meshwarmate user journeys
+# Ma’aya user journeys
 
 These diagrams describe the target product. Integrations not present in the repository are marked as planned; the local prototype must not present them as live.
 
