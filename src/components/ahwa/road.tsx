@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 export type StopState = 'done' | 'here' | 'todo';
 export type Stop = { key: string; state: StopState; content: ReactNode };
@@ -16,7 +16,7 @@ export function Road({ stops, label, animate = false }: { stops: Stop[]; label: 
         const side = index % 2 === 0 ? 'a' : 'b';
         const last = index === stops.length - 1;
         return (
-          <li key={stop.key} className={`road-stop is-${stop.state} side-${side}`} style={{ '--i': index } as CSSProperties}>
+          <li key={stop.key} className={`road-stop is-${stop.state} side-${side}`}>
             {!last && (
               <svg className="road-path" viewBox="0 0 56 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 <path d={side === 'a' ? 'M14 0C14 55 42 45 42 100' : 'M42 0C42 55 14 45 14 100'} vectorEffect="non-scaling-stroke" />

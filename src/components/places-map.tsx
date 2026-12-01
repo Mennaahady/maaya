@@ -16,19 +16,11 @@ export type PlacesMapProps = {
   focus?: { point: LatLng; nonce: number } | null;
 };
 
-const KIND_COLOR: Record<Place['kind'], string> = {
-  fawry: '#F36C51',
-  copy: '#782679',
-  bank: '#371144',
-  office: '#B94029',
-  supermarket: '#FD9C5F',
-};
-
 function markerIcon(place: Place) {
-  const color = KIND_COLOR[place.kind];
+  // The colour comes from a class, not an inline style, so a strict Content-Security-Policy can forbid inline styles.
   return L.divIcon({
     className: 'place-pin',
-    html: `<span style="background:${color}"></span>`,
+    html: `<span class="kind-${place.kind}"></span>`,
     iconSize: [22, 22],
     iconAnchor: [11, 11],
   });

@@ -1,0 +1,87 @@
+# Running Ma’aya
+
+What a person has to do to keep the app honest and up. Written 1 December 2026 for a very small team: today that is the founder as moderator and source reviewer. Names go in `PRODUCT.md`.
+
+## Every week
+
+| Task | How | If it fails |
+|---|---|---|
+| Source expiry | A GitHub Action calls `/api/health` every Monday and fails, which emails the owner, if a source is within 7 days of its review-by day | Re-read the official page (below) |
+| Uptime | Point a free uptime monitor at `/api/health`. Alert when it is not 200, or when the body says `"status": "attention"` | Check the host's status, then the logs |
+| Moderation queue | Open `/moderate`: stories waiting, places waiting, open reports | See "Moderation" |
+
+Set the repository variable `HEALTH_URL` once (Settings, Secrets and variables, Variables) or the source check does nothing.
+
+## Source review (monthly, and whenever the alert fires)
+
+A source past its review-by day disappears from the app and from the AI summary on its own, so a late review is safe but leaves a gap.
+
+1. Open the official page the procedure cites (its URL is in `src/lib/procedures/catalog.ts`).
+2. Compare it with the steps. Anything the page states that the catalog does not, or the other way round, changes the catalog. Never add a step, fee, date or eligibility rule the page does not state.
+3. Update `checkedAt` to today and `reviewBy` to 30 days later. Edit `notEstablished` if the page now states a fee or similar.
+4. If the page no longer exists or says something different, change the steps or remove the procedure. Tell people through the support page if it affects someone mid-journey.
+5. `npm test`, deploy, check `/api/health` says `ok`.
+
+New sources: the page's host must be in `src/lib/sources/allowlist.ts`. Adding a host is a decision made by a named person after reading the site.
+
+## Moderation
+
+- A person reads every story before it is shown, and every report. The promise is public (terms and support page), so keep to it. Pick a response time you can keep, write it in the terms after the lawyer has seen it, and block out the time.
+- **Publish** only what is true to the author's own experience and has no private details. Reject accusations of a crime or misconduct, named private people, adverts, hate, and anything you cannot judge.
+- **Reports**: "Take the story down", "Reject the place" or "Resolve, no action". Resolve every report you open so the queue shows what is left.
+- **Ban the author** when someone is abusive or spamming. "Ban and remove everything they wrote" rejects all their stories and places. A banned account can still read the app and delete its own account. To undo, use Unban under Banned accounts.
+- A story with private details already published: reject it at once (it vanishes), then look at the author.
+- Sock-puppet risk: anyone can sign up, so confirmations and ratings can be inflated by a few fake accounts. Public totals count only accounts with a confirmed email that are at least 2 days old, and one account can confirm at most 30 places a day. The 5-person and 3-confirmation thresholds still apply. **Turn on email confirmation in Supabase** (Authentication, Providers, Email): without it nobody counts. Watch for several accounts acting on the same place, and ban them.
+- **Report hold:** a story or place reported by 3 or more of those established accounts disappears from the public lists until you resolve the reports. Open `/moderate`, read it, then publish, reject or resolve. A stranger cannot hide content with new accounts, because new and unconfirmed accounts do not count.
+- **Add a second moderator.** Ask them to sign up in the app first. Then in the Supabase SQL editor, run `insert into public.moderators (account_id) select id from auth.users where email = 'their@email';`. They then see `/moderate`. To remove: `delete from public.moderators where account_id = (select id from auth.users where email = 'their@email');`. Share the weekly checklist with them and agree who covers which week.
+
+## Switches (no new release needed)
+
+Set on the host (Vercel: Settings, Environment Variables), then redeploy or wait for the next request:
+
+| Setting | Value | Effect |
+|---|---|---|
+| `AI_SUMMARY_ENABLED` | `false` | The AI summary stops. People see the reviewed passages as written. Works in the website and the store apps |
+| `PLACE_RATINGS_ENABLED` | `false` | "Show Google rating" says ratings are not switched on |
+
+Use the first at once if the AI says something wrong or harmful, or the model bill spikes.
+
+## Money and quotas
+
+- Set a monthly spend limit in the Anthropic console, and a quota cap on the Places API in Google Cloud. The routes also limit each caller (10 AI questions and 20 rating lookups a minute). With Supabase set up the limit is shared across servers (`/api/health` shows `sharedRateLimit`), and a daily cap stops the whole service at `AI_DAILY_LIMIT` questions (default 2000) and `RATINGS_DAILY_LIMIT` lookups (default 2000) a day. Set `RATE_LIMIT_SECRET` to a long random string so callers cannot be guessed. The daily cap is a safety net, not a budget: keep the spend limits too.
+- Watch the model bill the first weeks. Each summary is short, at low effort.
+
+## Backups and restore
+
+- Supabase takes backups on paid plans (and point-in-time recovery on higher ones). The free plan has none: **use a paid plan before launch**.
+- Do one restore drill before launch: restore a backup into a scratch project, apply `supabase/migrations`, and check an account, a story and a check-in are there. Write the date you did it here: _not done yet_.
+- Tell the lawyer the backup window, because the privacy policy says deleted data leaves backups "when those backups expire".
+
+## Support
+
+- One inbox, `NEXT_PUBLIC_SUPPORT_EMAIL`, read by a named person. Deletion requests from people who cannot sign in come here: delete the account in the Supabase dashboard (Authentication, Users), which removes everything it wrote, then reply to say it is done.
+- A person reporting a story with their own private details: reject the story first, then reply.
+
+## Secrets
+
+- `ANTHROPIC_API_KEY`, `GOOGLE_PLACES_API_KEY` and the Supabase service role key stay on the host only. The Supabase anon key and URL are public by design.
+- Rotate a key at once if it appears anywhere public. The store apps hold none of the private keys, so no app update is needed.
+- The Android upload key and the Apple signing certificate: keep copies in a password manager. Losing the Android upload key means asking Google to reset it.
+
+## Releasing
+
+1. `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` (CI runs these on every push).
+2. Website: deploy. The store apps call the website, so a server change reaches them straight away.
+3. Store apps: only when the pages themselves change (copy, screens, sources, legal text). Run `npm run build:native`, `npx cap sync`, build, raise the version, upload. See `docs/STORE_BUILD.md`.
+4. A source or legal-text change is a pages change, so it needs a store release for people on the app. Until they update, they see the older text. Keep that in mind before promising a correction.
+
+## If something goes wrong
+
+| What happened | First step |
+|---|---|
+| The AI said something wrong or harmful | Set `AI_SUMMARY_ENABLED=false`. Read the report. Fix the sources if the cause was a bad passage |
+| A published story shows private details | Reject it in `/moderate`. Then ban or contact the author, and tell the person it concerns |
+| A source is wrong | Fix the catalog, deploy. If people could act on it today, switch the AI summary off until the apps update |
+| Supabase is down | The pages, sources and saved journeys still work. Sign-in, shared content and ratings do not |
+| A key leaked | Rotate it, then check usage for the period |
+| Someone asks for their data | Point them to Delete my account, or delete it for them from the dashboard |

@@ -1,0 +1,36 @@
+# Brief for the lawyer
+
+Written 1 December 2026. Ma’aya is a bilingual (Egyptian Arabic and English) app that guides people through everyday procedures in Egypt. It shows steps taken from official pages (with publisher and check date), what other people say, an AI summary grounded in those pages only, and a map of nearby places. Users are Egyptians, foreign residents and visitors.
+
+The drafts to review are in `src/lib/legal/content.ts` (privacy policy, terms, support, delete-account), shown at `/privacy`, `/terms`, `/support` and `/delete-account`. Store form answers are in `docs/STORE_PRIVACY_ANSWERS.md`. Every page shows a "draft" notice until `LEGAL_IS_DRAFT` in `src/lib/legal/config.ts` is set to `false`.
+
+## What the product does with personal data
+
+- **Accounts**: email, sign-in provider id, audience choice. Sign-in by emailed link, Apple or Google. No passwords.
+- **What people write**: step check-ins (with a private note and optional cost), stories (optional first name, shown only after a person reads them), place ratings, places added, confirmations, reports. Public views show totals only, and only for groups of 5 or more different people. Published stories carry no account.
+- **Location**: only on a button press, used on the device, not sent to us. The map area (about 3 km wide) goes to public OpenStreetMap servers, which also see an internet address.
+- **AI summary**: the question goes to our server and on to Anthropic, only after the person agrees. We do not log or store it.
+- **Reports of an AI answer** send the question and the answer text to us, with a notice first.
+- **Deletion**: one action deletes the account and everything written by it, including published stories. Copies in the database provider's backups go when the backups expire.
+
+Third parties: Supabase (database, sign-in), Vercel (hosting), Anthropic (AI), Google (Places ratings, Maps directions, Google sign-in), Apple (Apple sign-in), OpenStreetMap servers (places, map tiles). No advertising, analytics or tracking tools.
+
+## Questions to settle
+
+1. **Which entity runs Ma’aya?** The pages say "{operator}" until it is set (`NEXT_PUBLIC_OPERATOR_NAME`). The support address is also unset (`NEXT_PUBLIC_SUPPORT_EMAIL`).
+2. **Egypt's personal data protection law**: does it apply to this app, what must the operator register or license, and who is the controller or processor for each third party above? Is a representative or an officer needed?
+3. **Moving data out of Egypt**: Supabase region (EU planned), Vercel, Anthropic and Google all process outside Egypt. What basis, notices and contracts are needed?
+4. **Minimum age**: the draft says 16 and over. Confirm, or choose another age.
+5. **Stories and liability**: people may describe experiences with named offices. What is the exposure under defamation, insult and cyber-crime rules, for the author and for us as publisher? Are the moderation steps (a person reads every story first, redaction of names and accusations, report and take-down) enough, and what must the terms say?
+6. **The moderation promise** in the terms and support page ("a person reads every story before it is shown", "a person reads every report") is an operating commitment. Confirm the wording, and the response time we should state, if any.
+7. **Content licence**: the terms give us permission to show a published story until the author deletes their account. Is that right?
+8. **Terms**: liability limits, the governing law and the court or forum. The terms leave these blank on purpose.
+9. **AI**: is the permission wording enough for Anthropic as a processor, and for the two stores? Do we need a data processing agreement with Anthropic, and what does their retention mean for what we tell people?
+10. **Official sources**: is it fine to summarise text from government pages with a link and a date, and to call the app independent? Does any page's terms restrict reuse? The sources are listed in `src/lib/procedures/catalog.ts`.
+11. **Cost reports and ratings from people** shown as ranges: any restriction on publishing prices that offices charge?
+12. **Retention**: how long backups may keep deleted data, and how long a reported item or a held story is kept after rejection (today: until the account is deleted).
+13. **Trademark**: the name Ma’aya has not been searched in Egypt (classes 9, 35, 42, 45). Separate engagement with a trademark agent.
+
+## What we will not claim until this is signed off
+
+That the app complies with any law. The pages describe what the app does and give people their choices; they do not say it is compliant.

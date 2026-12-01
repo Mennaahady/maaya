@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { Aref_Ruqaa, Baloo_Bhaijaan_2, Cairo } from 'next/font/google';
 import './globals.css';
 
@@ -12,7 +13,10 @@ export const metadata: Metadata = {
   description: 'A friendly guide to finding a clear next step for everyday life in Egypt.',
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // The website's Content-Security-Policy carries a fresh nonce for each request (src/proxy.ts), and Next.js can only
+  // put it on a page that is rendered per request. The store apps' pages are exported once, with no server, so skip it there.
+  if (process.env.MAAYA_NATIVE_BUILD !== '1') await connection();
   return (
     <html lang="en" dir="ltr" className={`${display.variable} ${ui.variable} ${hand.variable}`}>
       <body>{children}</body>

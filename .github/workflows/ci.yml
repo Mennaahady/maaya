@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      # Includes the database security tests: they run the migrations in a real Postgres, no Supabase account needed.
+      - run: npm test
+      - run: npm run build
+      # The static pages bundled in the store apps must build without the server routes.
+      - run: npm run build:native
+        env:
+          NEXT_PUBLIC_API_BASE: https://maaya.example
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-key-not-a-real-key-00000
+          NEXT_PUBLIC_SUPPORT_EMAIL: ci@example.com
