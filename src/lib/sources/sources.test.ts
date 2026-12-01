@@ -132,6 +132,6 @@ describe('retrieve', () => {
 
   it('never returns more than the passage limit', () => {
     const result = retrieve(knowledge, catalog, 'power of attorney', 'en', null);
-    if (result.status === 'ok') expect(result.passages.length).toBeLessThanOrEqual(6);
+    if (result.status === 'ok') expect(result.passages.length).toBeLessThanOrEqual(12);
   });
 });

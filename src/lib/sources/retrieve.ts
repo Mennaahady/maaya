@@ -1,5 +1,6 @@
 import type { Audience } from '@/lib/audience/audience';
 import type { Procedure } from '@/lib/procedures/types';
+import { searchProcedures } from '@/lib/search/search';
 import type { Knowledge, Passage } from './knowledge';
 
 type Language = 'en' | 'ar';
@@ -31,48 +32,31 @@ export type Retrieval =
   | { status: 'none' }
   | { status: 'other-audience' };
 
-export const MAX_PASSAGES = 6;
+/** A service must score at least this share of the best one to feed an answer. */
+const CLOSE_TO_BEST = 0.8;
 
-/** A word that turns up in more than this share of the passages says nothing about a topic (such as 'service' or 'portal'). */
-const COMMON_SHARE = 0.12;
-/** Below this many passages the share means little, so no word is ignored for being common. */
-const COMMON_MIN_PASSAGES = 40;
-
-function commonWords(passages: Passage[], language: Language): Set<string> {
-  if (passages.length < COMMON_MIN_PASSAGES) return new Set();
-  const counts = new Map<string, number>();
-  for (const passage of passages) for (const word of new Set(tokens(passage.text[language], language))) counts.set(word, (counts.get(word) ?? 0) + 1);
-  return new Set([...counts].filter(([, count]) => count / passages.length > COMMON_SHARE).map(([word]) => word));
-}
+/** Most passages one question can bring in. The best-matching service comes first, so a long list never pushes it out. */
+export const MAX_PASSAGES = 12;
 
 /**
- * Find the passages that bear on a question. Plain word overlap, on purpose: it is predictable and
- * testable. A question that matches nothing returns 'none', and one that matches only passages meant
- * for another audience returns 'other-audience'. Neither lets the agent guess.
+ * Find the passages that bear on a question: those of the services the search ranks for it, best service first.
+ * A question that matches no service returns 'none', and one that matches only services meant for another
+ * audience returns 'other-audience'. Neither lets the agent guess. Only reviewed passages exist here, so a
+ * service whose source has expired contributes nothing.
  */
 export function retrieve(knowledge: Knowledge, catalog: Procedure[], question: string, language: Language, audience: Audience | null): Retrieval {
-  const words = new Set(tokens(question, language));
-  if (words.size === 0) return { status: 'none' };
-  const asked = normalize(question);
-  const common = commonWords(knowledge.passages, language);
+  // Only services nearly as good as the best one: a looser neighbour would put unrelated steps in the answer.
+  const all = searchProcedures(catalog, question, language);
+  const hits = all.filter(hit => hit.score >= (all[0]?.score ?? 0) * CLOSE_TO_BEST);
+  const rank = new Map(hits.map((hit, index) => [hit.procedure.id, index]));
 
-  const topicMatch = new Set(
-    catalog
-      .filter(procedure => procedure.keywords[language].some(keyword => asked.includes(normalize(keyword))) || tokens(procedure.title[language], language).filter(word => words.has(word)).length >= 2)
-      .map(procedure => procedure.id),
-  );
+  const found = knowledge.passages
+    .map((passage, order) => ({ passage, order, rank: rank.get(passage.procedureId) }))
+    .filter((item): item is { passage: Passage; order: number; rank: number } => item.rank !== undefined)
+    .sort((a, b) => a.rank - b.rank || a.order - b.order);
 
-  const scored = knowledge.passages
-    .map(passage => {
-      const overlap = tokens(passage.text[language], language).filter(word => words.has(word) && !common.has(word));
-      const score = new Set(overlap).size + (topicMatch.has(passage.procedureId) ? 10 : 0);
-      return { passage, score, relevant: topicMatch.has(passage.procedureId) || new Set(overlap).size >= 2 };
-    })
-    .filter(item => item.relevant)
-    .sort((a, b) => b.score - a.score);
-
-  if (scored.length === 0) return { status: 'none' };
-  const fitting = scored.filter(item => !audience || item.passage.audiences.includes(audience));
+  if (found.length === 0) return { status: 'none' };
+  const fitting = found.filter(item => !audience || item.passage.audiences.includes(audience));
   if (fitting.length === 0) return { status: 'other-audience' };
   return { status: 'ok', passages: fitting.slice(0, MAX_PASSAGES).map(item => item.passage) };
 }

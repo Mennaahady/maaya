@@ -1,4 +1,5 @@
 import type { Audience } from '@/lib/audience/audience';
+import { searchProcedures } from '@/lib/search/search';
 import type { Answers, Evaluation, Procedure } from './types';
 
 const isoDay = (date: Date) => date.toISOString().slice(0, 10);
@@ -24,11 +25,10 @@ export function evaluate(procedure: Procedure | null, answers: Answers, now: Dat
   return { status: 'supported', procedure, steps: procedure.steps, sources: procedure.sources };
 }
 
-/** Procedures whose keywords appear in the text the user typed. Matching is intentionally simple. */
+/** The procedures that fit what the user typed, best first. See `searchProcedures`: it compares ideas, not just spellings. */
 export function matchProcedures(catalog: Procedure[], text: string, language: 'en' | 'ar'): Procedure[] {
-  const haystack = language === 'en' ? text.toLowerCase() : text;
-  if (!haystack.trim()) return [];
-  return catalog.filter(procedure => procedure.keywords[language].some(keyword => haystack.includes(language === 'en' ? keyword.toLowerCase() : keyword)));
+  if (!text.trim()) return [];
+  return searchProcedures(catalog, text, language).map(hit => hit.procedure);
 }
 
 const ISO_DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;

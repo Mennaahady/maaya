@@ -155,7 +155,7 @@ export const rationAddFamily = service({
   category: 'benefits',
   slug: 'ضم-أفراد-أسرتى',
   title: L('Add family members to your ration card', 'ضم أفراد أسرتي للبطاقة التموينية'),
-  keywords: { en: ['add family to ration card', 'add family members ration', 'add wife ration', 'add children ration'], ar: ['ضم أفراد أسرتي', 'ضم أفراد', 'إضافة أسرة للتموين'] },
+  keywords: { en: ['add baby to ration card', 'newborn ration card', 'add newborn', 'add family to ration card', 'add family members ration', 'add wife ration', 'add children ration'], ar: ['إضافة مولود للتموين', 'ضم مولود', 'ضم أفراد أسرتي', 'ضم أفراد', 'إضافة أسرة للتموين'] },
   does: L('Adds family members who are not yet on a ration card to your card.', 'بتضم أفراد أسرتك اللي مش متقيدين تموينيًا على بطاقتك.'),
   conditions: [
     rationExclusion,
@@ -239,7 +239,7 @@ export const birthCertificateFirst = service({
   category: 'papers',
   slug: 'اصدار-شهادة-ميلاد-مميكنة-لأول-مرة',
   title: L('Birth certificate, computerised, first time', 'إصدار شهادة ميلاد مميكنة لأول مرة'),
-  keywords: { en: ['first birth certificate', 'new birth certificate', 'birth certificate first time'], ar: ['شهادة ميلاد لأول مرة', 'شهادة ميلاد جديدة'] },
+  keywords: { en: ['register my baby', 'baby birth certificate', 'newborn birth certificate', 'first birth certificate', 'new birth certificate', 'birth certificate first time'], ar: ['تسجيل مولود', 'شهادة ميلاد لمولود', 'شهادة ميلاد لأول مرة', 'شهادة ميلاد جديدة'] },
   does: L('Issues a computerised birth certificate for the first time from where you are.', 'بتطلعلك شهادة ميلاد مميكنة لأول مرة من مكانك.'),
   conditions: [
     L('It is issued only if no computerised birth certificate has been issued before.', 'بتتطلع بشرط إن مفيش شهادة ميلاد مميكنة اتطلعت قبل كده.'),
