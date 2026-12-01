@@ -370,3 +370,31 @@ describe('Audience choice', () => {
     expect(screen.getByRole('checkbox', { name: /fawry/i })).not.toBeChecked();
   });
 });
+
+describe('Egypt e-Visa for a visitor', () => {
+  it('shows the sourced steps with the publisher and no invented date, and the fee as not stated', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
+    await user.click(screen.getByRole('button', { name: /get an e-visa for egypt/i }));
+    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    await user.click(screen.getByRole('radio', { name: /egypt e-visa application/i }));
+    await user.click(screen.getByRole('checkbox', { name: /visiting egypt and i.m not an egyptian citizen/i }));
+    await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
+    expect(screen.getByText(/sign up on the egypt e-visa portal/i)).toBeInTheDocument();
+    expect(screen.getByText(/ministry of interior/i)).toBeInTheDocument();
+    expect(screen.getByText(/no date shown by the publisher/i)).toBeInTheDocument();
+  });
+
+  it('tells an Egyptian resident the e-Visa source does not cover them', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getByRole('radio', { name: /i live here, egyptian/i }));
+    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    await user.click(screen.getByRole('radio', { name: /egypt e-visa application/i }));
+    await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
+    expect(screen.getByText(/covers egyptian citizens only/i)).toBeInTheDocument();
+    expect(screen.queryByText(/sign up on the egypt e-visa portal/i)).not.toBeInTheDocument();
+  });
+});
+

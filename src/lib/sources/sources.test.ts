@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalog, remoteGeneralPoaCases as poa } from '@/lib/procedures/catalog';
+import { catalog, egyptEVisa, remoteGeneralPoaCases as poa } from '@/lib/procedures/catalog';
 import type { Procedure } from '@/lib/procedures/types';
 import { htmlToText, isTrustedUrl } from './allowlist';
 import { buildKnowledge } from './knowledge';
@@ -31,7 +31,7 @@ describe('htmlToText', () => {
 describe('buildKnowledge', () => {
   it('turns steps and the not-established list into passages that each name a source', () => {
     const knowledge = buildKnowledge(catalog, FRESH);
-    expect(knowledge.passages.filter(p => p.kind === 'step')).toHaveLength(4);
+    expect(knowledge.passages.filter(p => p.kind === 'step')).toHaveLength(poa.steps.length + egyptEVisa.steps.length);
     expect(knowledge.passages.some(p => p.kind === 'not-established')).toBe(true);
     for (const passage of knowledge.passages) expect(knowledge.sources[passage.sourceId]).toBeDefined();
     expect(knowledge.skipped).toEqual([]);
@@ -51,7 +51,7 @@ describe('buildKnowledge', () => {
   it('leaves out a stale source, and one on a host that is not trusted', () => {
     const stale = buildKnowledge(catalog, new Date('2027-02-01T10:00:00Z'));
     expect(stale.passages).toEqual([]);
-    expect(stale.skipped).toEqual([{ sourceId: poa.sources[0].id, reason: 'stale' }]);
+    expect(stale.skipped).toEqual([{ sourceId: poa.sources[0].id, reason: 'stale' }, { sourceId: egyptEVisa.sources[0].id, reason: 'stale' }]);
 
     const untrusted: Procedure = { ...poa, sources: [{ ...poa.sources[0], url: 'https://blog.example.com/poa' }] };
     const result = buildKnowledge([untrusted], FRESH);
@@ -93,6 +93,17 @@ describe('retrieve', () => {
   it('returns other-audience when the only matches are meant for someone else', () => {
     expect(retrieve(knowledge, catalog, 'remote power of attorney', 'en', 'tourist').status).toBe('other-audience');
     expect(retrieve(knowledge, catalog, 'remote power of attorney', 'en', null).status).toBe('ok');
+  });
+
+  it('finds the e-Visa passages for a tourist, in English and Arabic, and keeps them from an Egyptian', () => {
+    expect(retrieve(knowledge, catalog, 'Get an e-Visa for Egypt', 'en', 'tourist').status).toBe('ok');
+    expect(retrieve(knowledge, catalog, 'أطلع تأشيرة إلكترونية لمصر', 'ar', 'tourist').status).toBe('ok');
+    expect(retrieve(knowledge, catalog, 'Get an e-Visa for Egypt', 'en', 'egyptian').status).toBe('other-audience');
+  });
+
+  it('keeps each audience to its own procedure', () => {
+    const result = retrieve(knowledge, catalog, 'Get an e-Visa for Egypt', 'en', 'tourist');
+    if (result.status === 'ok') expect(result.passages.every(p => p.procedureId === 'egypt-e-visa')).toBe(true);
   });
 
   it('never returns more than the passage limit', () => {

@@ -11,7 +11,7 @@ export type Copy = {
   resultTitle: string; concept: string; saved: string; journeyEmpty: string;
   navShare: string; navExplore: string; aiTag: string; assistant: string; pickUp: string; shortcuts: string[];
   howTitle: string; howBody: string; reactSame: string; reactDiff: string; draftTitle: string; edit: string;
-  nothingYet: string; verifiable: string; published: string; checked: string; navLabel: string; language: string;
+  nothingYet: string; verifiable: string; published: string; noPublishedDate: string; checked: string; navLabel: string; language: string;
   mainAction: string; consent: string;
   startsTitle: string; startsTitleVisit: string; placesEntry: string; placesEntryHint: string; starts: Record<Audience, string[]>; audienceTitle: string; audienceHint: string; audienceLabels: Record<Audience, string>; audienceNames: Record<Audience, string>; otherAudience: string; roadTitle: string; roadEmpty: string; roadHere: string; roadStart: string; youAsked: string; helpNext: string;
   notCovered: string; stale: string; notConfirmed: string; noMatch: string;
@@ -33,14 +33,14 @@ export const copy: Record<Language, Copy> = {
     shortcuts: ['Everyday procedures', 'Legal & paperwork', 'Home & housing', 'Everyday life'],
     howTitle: 'When stories arrive', howBody: 'You will be able to mark “I experienced this too” or “My experience was different”. Counts show how many people matched, not whether something is correct.',
     reactSame: 'I experienced this too', reactDiff: 'My experience was different', draftTitle: 'Your draft', edit: 'Edit',
-    nothingYet: 'Nothing here yet', verifiable: 'What we can verify', published: 'Published', checked: 'Checked', navLabel: 'Main navigation', language: 'Language',
+    nothingYet: 'Nothing here yet', verifiable: 'What we can verify', published: 'Published', noPublishedDate: 'No date shown by the publisher', checked: 'Checked', navLabel: 'Main navigation', language: 'Language',
     mainAction: 'Ma’aya home', consent: 'I reviewed this draft and want to submit it for moderation.',
     startsTitle: 'Settling in? Start here', startsTitleVisit: 'Visiting? Start here',
     placesEntry: 'Find a place near me', placesEntryHint: 'Fawry points, copy shops, banks, offices and supermarkets on a map.',
     starts: {
       egyptian: ['Sign or check my lease', 'Get electricity and water in my name', 'Set up internet at home', 'Register a child at school or nursery', 'Find a plumber or repair person'],
       expat: ['Sign or check my lease', 'Get electricity and water in my name', 'Set up internet at home', 'Register a child at school or nursery', 'Sort out my residency papers', 'Find a plumber or repair person'],
-      tourist: ['Where can I get cash?', 'Where is the nearest supermarket?', 'Get a local SIM card'],
+      tourist: ['Get an e-Visa for Egypt', 'Where can I get cash?', 'Where is the nearest supermarket?', 'Get a local SIM card'],
     },
     audienceTitle: 'Who is this for?', audienceHint: 'Pick one and what you see changes to fit. It is saved on this device only.',
     audienceLabels: { egyptian: 'I live here, Egyptian', expat: 'I live here, not Egyptian', tourist: 'I am visiting' },
@@ -71,14 +71,14 @@ export const copy: Record<Language, Copy> = {
     shortcuts: ['إجراءات يومية', 'ورق وحاجات قانونية', 'البيت والسكن', 'الحياة اليومية'],
     howTitle: 'لما الحكايات توصل', howBody: 'هتقدر تختار «حصل معايا برضه» أو «حصل معايا غير كده». الأرقام بتقول كام واحد حصل معاه زيك، مش إن المعلومة صح.',
     reactSame: 'حصل معايا برضه', reactDiff: 'حصل معايا غير كده', draftTitle: 'مسودتك', edit: 'عدّل',
-    nothingYet: 'لسه مافيش حاجة هنا', verifiable: 'المتاح للتأكد', published: 'تاريخ النشر', checked: 'تاريخ المراجعة', navLabel: 'القائمة الرئيسية', language: 'اللغة',
+    nothingYet: 'لسه مافيش حاجة هنا', verifiable: 'المتاح للتأكد', published: 'تاريخ النشر', noPublishedDate: 'الجهة مش كاتبة تاريخ', checked: 'تاريخ المراجعة', navLabel: 'القائمة الرئيسية', language: 'اللغة',
     mainAction: 'معايا — الرئيسية', consent: 'راجعت الحكاية وعايز/ة أبعتها للمراجعة.',
     startsTitle: 'لسه منتقل؟ ابدأ من هنا', startsTitleVisit: 'زائر؟ ابدأ من هنا',
     placesEntry: 'دوّر على مكان قريب', placesEntryHint: 'نقط فوري، تصوير، بنوك، مكاتب وسوبر ماركت على الخريطة.',
     starts: {
       egyptian: ['أمضي أو أراجع عقد الإيجار', 'أنقل الكهربا والمية على اسمي', 'أركّب إنترنت في البيت', 'أسجّل ابني في مدرسة أو حضانة', 'ألاقي سباك أو صنايعي'],
       expat: ['أمضي أو أراجع عقد الإيجار', 'أنقل الكهربا والمية على اسمي', 'أركّب إنترنت في البيت', 'أسجّل ابني في مدرسة أو حضانة', 'أظبّط ورق الإقامة', 'ألاقي سباك أو صنايعي'],
-      tourist: ['أسحب فلوس كاش منين؟', 'فين أقرب سوبر ماركت؟', 'أجيب شريحة موبايل محلية'],
+      tourist: ['أطلع تأشيرة إلكترونية لمصر', 'أسحب فلوس كاش منين؟', 'فين أقرب سوبر ماركت؟', 'أجيب شريحة موبايل محلية'],
     },
     audienceTitle: 'الأداة دي لمين؟', audienceHint: 'اختار واحد والمعروض هيتغيّر عشان يناسبك. بيتحفظ على جهازك ده بس.',
     audienceLabels: { egyptian: 'ساكن هنا، مصري/ة', expat: 'ساكن هنا، مش مصري/ة', tourist: 'زائر/ة' },

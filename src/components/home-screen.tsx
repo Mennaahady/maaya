@@ -111,8 +111,9 @@ export default function HomeScreen() {
   const sourceLine = (source: Source) => (
     <p className="source-line" key={source.id}>
       <span dir={language === 'ar' ? 'rtl' : 'ltr'}>{source.title[language]}</span>
+      <span dir={language === 'ar' ? 'rtl' : 'ltr'}>{source.publisher[language]}</span>
       <span>{t.checked} {formatDate(source.checkedAt)}</span>
-      <span>{t.published} {formatDate(source.publishedDate)}</span>
+      <span>{source.publishedDate ? `${t.published} ${formatDate(source.publishedDate)}` : t.noPublishedDate}</span>
       <a href={source.url} target="_blank" rel="noreferrer">{t.source}</a>
     </p>
   );

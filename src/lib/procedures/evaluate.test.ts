@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalog, findProcedure, remoteGeneralPoaCases as poa } from './catalog';
+import { catalog, egyptEVisa as visa, findProcedure, remoteGeneralPoaCases as poa } from './catalog';
 import { evaluate, matchProcedures, validateCatalog } from './evaluate';
 import type { Procedure } from './types';
 
@@ -137,6 +137,42 @@ describe('validateCatalog audiences', () => {
   it('flags a procedure that names no audience', () => {
     const broken: Procedure = { ...poa, audiences: [] };
     expect(validateCatalog([broken]).some(problem => /audience/.test(problem))).toBe(true);
+  });
+});
+
+describe('Egypt e-Visa procedure', () => {
+  const visitor = { visitor: true };
+
+  it('shows its four sourced steps to a visitor while the source is fresh, with no fee and no publication date invented', () => {
+    const result = evaluate(visa, visitor, FRESH, 'tourist');
+    expect(result.status).toBe('supported');
+    if (result.status === 'supported') {
+      expect(result.steps).toHaveLength(4);
+      expect(result.sources[0].url).toBe('https://visa2egypt.gov.eg/');
+    }
+    expect(visa.fees).toEqual([]);
+    expect(visa.sources[0].publishedDate).toBeNull();
+  });
+
+  it('is not shown to Egyptians or foreign residents, and abstains until the visitor box is ticked', () => {
+    expect(evaluate(visa, visitor, FRESH, 'egyptian').status).toBe('other-audience');
+    expect(evaluate(visa, visitor, FRESH, 'expat').status).toBe('other-audience');
+    expect(evaluate(visa, {}, FRESH, 'tourist').status).toBe('out-of-scope');
+  });
+
+  it('goes stale after its review-by day', () => {
+    expect(evaluate(visa, visitor, new Date('2027-01-05T10:00:00Z'), 'tourist').status).toBe('stale');
+  });
+
+  it('is matched by the word visa in English and Arabic', () => {
+    expect(matchProcedures(catalog, 'I need a visa', 'en').map(p => p.id)).toEqual(['egypt-e-visa']);
+    expect(matchProcedures(catalog, 'عايز تأشيرة', 'ar').map(p => p.id)).toEqual(['egypt-e-visa']);
+  });
+
+  it('keeps the catalog valid, and a bad publishedDate is flagged', () => {
+    expect(validateCatalog(catalog)).toEqual([]);
+    const bad: Procedure = { ...visa, sources: [{ ...visa.sources[0], publishedDate: 'last week' }] };
+    expect(validateCatalog([bad]).some(problem => /publishedDate/.test(problem))).toBe(true);
   });
 });
 

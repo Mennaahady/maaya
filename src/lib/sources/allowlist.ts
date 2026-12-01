@@ -24,6 +24,12 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     addedBy: 'Ma’aya founder',
     reviewedAt: '2026-12-01',
   },
+  {
+    host: 'visa2egypt.gov.eg',
+    publisher: { en: 'Ministry of Interior (Egypt e-Visa portal)', ar: 'وزارة الداخلية (بوابة التأشيرة الإلكترونية)' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-01',
+  },
 ];
 
 /** True when the URL is https and its host is a trusted host or a subdomain of one. */

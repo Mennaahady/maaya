@@ -8,7 +8,8 @@ export type Source = {
   title: Localized;
   publisher: Localized;
   url: string;
-  publishedDate: string;
+  /** Null when the publisher shows no date. Never fill it in from the day we read the page. */
+  publishedDate: string | null;
   checkedAt: string;
   /** After this day the source is stale and the steps built on it are withheld. */
   reviewBy: string;

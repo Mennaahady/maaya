@@ -52,9 +52,10 @@ export function validateCatalog(catalog: Procedure[]): string[] {
       const label = `${where}, source ${source.id}`;
       if (sourceIds.has(source.id)) problems.push(`${label}: duplicate id`);
       sourceIds.add(source.id);
-      for (const field of ['publishedDate', 'checkedAt', 'reviewBy'] as const) {
+      for (const field of ['checkedAt', 'reviewBy'] as const) {
         if (!ISO_DAY.test(source[field])) problems.push(`${label}: ${field} is not an ISO date`);
       }
+      if (source.publishedDate !== null && !ISO_DAY.test(source.publishedDate)) problems.push(`${label}: publishedDate must be an ISO date or null`);
       if (ISO_DAY.test(source.checkedAt) && ISO_DAY.test(source.reviewBy) && source.reviewBy < source.checkedAt) problems.push(`${label}: reviewBy is before checkedAt`);
       if (!source.owner.trim()) problems.push(`${label}: needs an owner`);
       if (!source.url.startsWith('https://')) problems.push(`${label}: url must be https`);
