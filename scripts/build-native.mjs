@@ -5,6 +5,10 @@
 // legal variables too (see .env.example). Then run `npx cap sync` to copy out/ into the Android and iOS projects.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import nextEnv from '@next/env';
+
+// Read the .env files the way `next build` does, so the checks below see them. Shell values still win.
+nextEnv.loadEnvConfig(process.cwd());
 
 const base = process.env.NEXT_PUBLIC_API_BASE;
 if (!base || !/^https:\/\//.test(base)) {

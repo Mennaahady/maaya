@@ -36,7 +36,17 @@ They are baked into the pages at build time, so a change needs a new build and a
 
 ## Android
 
-Needs JDK 17 and the Android SDK (Android Studio installs both).
+Needs JDK 21 and the Android SDK with platform 37 (Android Studio's SDK Manager installs it).
+
+If Gradle stops at once with "Unable to establish loopback connection" on Windows, Java cannot open a socket file in the temp folder. Point it at another folder that exists, for that shell, then build again:
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.gradle\tmp"
+```
+
+```powershell
+$env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=$($env:USERPROFILE -replace '\\','/')/.gradle/tmp"
+```
 
 ```powershell
 npm run build:native
@@ -83,7 +93,9 @@ Push notifications from a server are not built. If wanted later, they need an Ap
 
 Checked in this repository: the static export builds without the API routes; the screens behave correctly with the native pieces replaced by stand-ins (`src/lib/native/native.test.ts`, `src/components/home-native.test.tsx`); the website's two routes allow only the two app origins.
 
-Not checked: the Android build itself (Gradle would not start in the environment this was written in: "Unable to establish loopback connection", so run `./gradlew assembleDebug` on your own machine first and fix whatever it reports), running on a real phone or emulator, the iPhone project (no Mac here), sign-in return links on a device, and the store review itself. The Android SDK on that machine had platform 36, while the generated project asks for a newer `compileSdk`: if Gradle reports a missing platform, install it from Android Studio's SDK Manager.
+On 2 December 2026 `./gradlew assembleDebug` succeeded on Windows with JDK 21, Android platform 37 and the loopback fix above.
+
+Not checked: a signed release bundle, running on a real phone or emulator, the iPhone project (no Mac here), sign-in return links on a device, and the store review itself.
 
 ## Before submitting to a store
 
