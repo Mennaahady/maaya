@@ -35,6 +35,10 @@ New sources: the page's host must be in `src/lib/sources/allowlist.ts`. Adding a
 - **Report hold:** a story or place reported by 3 or more of those established accounts disappears from the public lists until you resolve the reports. Open `/moderate`, read it, then publish, reject or resolve. A stranger cannot hide content with new accounts, because new and unconfirmed accounts do not count.
 - **Add a second moderator.** Ask them to sign up in the app first. Then in the Supabase SQL editor, run `insert into public.moderators (account_id) select id from auth.users where email = 'their@email';`. They then see `/moderate`. To remove: `delete from public.moderators where account_id = (select id from auth.users where email = 'their@email');`. Share the weekly checklist with them and agree who covers which week.
 
+## Place directory (every three months)
+
+The map's directory of 23,000 places in Greater Cairo is a snapshot of open data. Rebuild it every three months and before each store submission: `python scripts/build-places.py <release>`, then `npm test`, then deploy. Steps, coverage and limits are in `docs/PLACES_DATA.md`. To remove a business number on request, add its id to `scripts/places-removed.txt` and rebuild.
+
 ## Switches (no new release needed)
 
 Set on the host (Vercel: Settings, Environment Variables), then redeploy or wait for the next request:

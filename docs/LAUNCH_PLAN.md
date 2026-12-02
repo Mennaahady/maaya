@@ -7,7 +7,7 @@ Written 1 December 2026. Decisions made: **Supabase** for the backend, a **Capac
 Built and tested (all in the repo, 242 tests):
 - Guidance from reviewed sources, with 36 procedures: power of attorney, e-Visa, help numbers, four from the Customs Authority, the residence permit appointment, and 26 read from the Digital Egypt portal on 1 December 2026 (seven ration card services, national ID replacement, birth, death, marriage and divorce certificates, criminal record, driving and vehicle licences, traffic fines, insurance number, travel declarations, notary appointment).
 - Audience choice (Egyptian, foreign resident, visitor) that changes what is shown.
-- Places map with OpenStreetMap places, directions and Google ratings on request.
+- Places map: a built-in directory of 23,000 places in Greater Cairo (22 kinds: schools, clinics, pharmacies, mechanics, plumbers and more, from Overture Maps open data, see `docs/PLACES_DATA.md`), live OpenStreetMap places elsewhere, directions and Google ratings on request. Tradespeople and kiosks are thin in any open data, so they depend on people adding places.
 - The AI summary, grounded in the reviewed sources only, with citations checked.
 - The logic for agreement, cost ranges, ratings and redaction, and the share and check-in forms.
 - Journey saved on the device. Ma’aya name and the decluttered look.

@@ -1,0 +1,156 @@
+// @vitest-environment node
+import fs from 'node:fs';
+import path from 'node:path';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fetchDirectory, mergePlaces, parseTile, resetDirectoryCache, tilesFor, type DirectoryIndex, type FetchJson } from './directory';
+import { PLACE_KINDS, type Place } from './types';
+
+const INDEX: DirectoryIndex = { release: '2026-11-18.0', builtOn: '2026-12-02', source: 'Overture', license: 'CDLA-Permissive-2.0', cell: 0.02, bounds: { south: 29.75, west: 30.85, north: 30.3, east: 31.75 }, tiles: 1, places: 2, counts: {} };
+const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body });
+const missing = { ok: false, status: 404, json: async () => ({}) };
+
+beforeEach(() => resetDirectoryCache());
+
+describe('tilesFor', () => {
+  it('covers a box with the tiles it touches, and none outside the directory', () => {
+    const box = { south: 30.04, west: 31.23, north: 30.05, east: 31.25 };
+    const tiles = tilesFor(box, INDEX);
+    expect(tiles).toContainEqual({ x: Math.floor((31.23 - 30.85) / 0.02), y: Math.floor((30.04 - 29.75) / 0.02) });
+    expect(tiles.length).toBeGreaterThanOrEqual(1);
+    expect(tiles.length).toBeLessThanOrEqual(4);
+    expect(tilesFor({ south: 31.2, west: 29.9, north: 31.21, east: 29.91 }, INDEX)).toEqual([]);
+    expect(tilesFor({ south: 25, west: 31.2, north: 25.01, east: 31.21 }, INDEX)).toEqual([]);
+  });
+
+  it('clips a box that sticks out of the directory instead of asking for tiles that cannot exist', () => {
+    const tiles = tilesFor({ south: 30.29, west: 31.74, north: 30.4, east: 31.9 }, INDEX);
+    const maxX = Math.floor((31.75 - 30.85) / 0.02);
+    const maxY = Math.floor((30.3 - 29.75) / 0.02);
+    for (const tile of tiles) { expect(tile.x).toBeLessThanOrEqual(maxX); expect(tile.y).toBeLessThanOrEqual(maxY); }
+    expect(tiles.length).toBeGreaterThan(0);
+  });
+});
+
+describe('parseTile', () => {
+  it('turns rows into directory places and drops rows that are not shaped right', () => {
+    const places = parseTile([
+      ['abc', 'plumber', 30.04, 31.23, 'Hassan', 'حسن', '+20100', 80],
+      ['def', 'school', 30.05, 31.24, '', 'مدرسة النيل', '', 55],
+      ['bad-kind', 'casino', 30.04, 31.23, 'X', '', '', 90],
+      ['no-name', 'bank', 30.04, 31.23, '', '', '', 90],
+      ['short', 'bank', 30.04],
+      'junk',
+      ['str-pos', 'bank', '30.04', 31.23, 'X', '', '', 90],
+    ]);
+    expect(places.map(place => place.id)).toEqual(['dir-abc', 'dir-def']);
+    expect(places[0]).toMatchObject({ kind: 'plumber', nameEn: 'Hassan', nameAr: 'حسن', phone: '+20100', source: 'directory', confidence: 80 });
+    expect(places[1].nameEn).toBeUndefined();
+    expect(places[1].phone).toBeUndefined();
+    for (const bad of [null, undefined, {}, 'x', 5]) expect(parseTile(bad)).toEqual([]);
+  });
+});
+
+describe('fetchDirectory', () => {
+  const tile = [['a1', 'plumber', 30.0445, 31.2358, 'Near', '', '+201', 70], ['a2', 'school', 30.0446, 31.2359, 'Nile School', '', '', 70], ['a3', 'plumber', 30.1, 31.5, 'Far', '', '', 70]];
+  const box = { south: 30.04, west: 31.23, north: 30.05, east: 31.24 };
+
+  it('loads only the tiles in view, keeps the kinds asked for, and stays inside the box', async () => {
+    const fetchMock = vi.fn(async (url: string) => (url.endsWith('index.json') ? ok(INDEX) : ok(tile)));
+    const result = await fetchDirectory(box, ['plumber'], fetchMock as unknown as FetchJson);
+    expect(result.covered).toBe(true);
+    expect(result.release).toBe('2026-11-18.0');
+    expect(result.places.map(place => place.nameEn)).toEqual(['Near']);
+    const urls = fetchMock.mock.calls.map(call => call[0]);
+    expect(urls[0]).toBe('/places/index.json');
+    expect(urls.slice(1).every(url => /^\/places\/tiles\/\d+_\d+\.json$/.test(url))).toBe(true);
+  });
+
+  it('loads each tile once and reuses it for the next search', async () => {
+    const fetchMock = vi.fn(async (url: string) => (url.endsWith('index.json') ? ok(INDEX) : ok(tile)));
+    await fetchDirectory(box, ['plumber'], fetchMock as unknown as FetchJson);
+    const first = fetchMock.mock.calls.length;
+    await fetchDirectory(box, ['school'], fetchMock as unknown as FetchJson);
+    expect(fetchMock.mock.calls.length).toBe(first);
+  });
+
+  it('treats a missing tile as an empty square, and says so outside the covered area', async () => {
+    const fetchMock = vi.fn(async (url: string) => (url.endsWith('index.json') ? ok(INDEX) : missing)) as unknown as FetchJson;
+    expect(await fetchDirectory(box, ['plumber'], fetchMock)).toMatchObject({ places: [], covered: true });
+    const alexandria = { south: 31.19, west: 29.9, north: 31.2, east: 29.92 };
+    expect(await fetchDirectory(alexandria, ['plumber'], fetchMock)).toMatchObject({ places: [], covered: false });
+  });
+
+  it('asks for nothing when no kind is chosen, and throws when the directory cannot load', async () => {
+    const never = vi.fn();
+    expect(await fetchDirectory(box, [], never as unknown as FetchJson)).toEqual({ places: [], covered: true });
+    expect(never).not.toHaveBeenCalled();
+    await expect(fetchDirectory(box, ['plumber'], (async () => ({ ok: false, status: 500, json: async () => ({}) })) as unknown as FetchJson)).rejects.toThrow(/500/);
+    resetDirectoryCache();
+    await expect(fetchDirectory(box, ['plumber'], (async () => ok({ nonsense: true })) as unknown as FetchJson)).rejects.toThrow(/expected shape/);
+  });
+
+  it('tries the index again after a failure instead of remembering it', async () => {
+    let calls = 0;
+    const flaky = (async (url: string) => {
+      if (url.endsWith('index.json')) { calls += 1; return calls === 1 ? { ok: false, status: 503, json: async () => ({}) } : ok(INDEX); }
+      return ok(tile);
+    }) as unknown as FetchJson;
+    await expect(fetchDirectory(box, ['plumber'], flaky)).rejects.toThrow();
+    expect((await fetchDirectory(box, ['plumber'], flaky)).places).toHaveLength(1);
+  });
+});
+
+describe('mergePlaces', () => {
+  const base = { lat: 30.0445, lng: 31.2358 };
+  const directory: Place = { id: 'dir-1', kind: 'pharmacy', nameEn: 'Seif', ...base, source: 'directory', phone: '+20100' };
+
+  it('keeps the directory listing and drops the same place from OpenStreetMap, but keeps different ones', () => {
+    const sameSpot: Place = { id: 'osm-node-1', kind: 'pharmacy', nameEn: 'Seif Pharmacy', lat: base.lat + 0.0001, lng: base.lng, source: 'osm' };
+    const otherKind: Place = { id: 'osm-node-2', kind: 'bank', nameEn: 'Bank', ...base, source: 'osm' };
+    const farAway: Place = { id: 'osm-node-3', kind: 'pharmacy', nameEn: 'Other', lat: base.lat + 0.01, lng: base.lng, source: 'osm' };
+    expect(mergePlaces([directory], [sameSpot, otherKind, farAway]).map(place => place.id)).toEqual(['dir-1', 'osm-node-2', 'osm-node-3']);
+  });
+});
+
+describe('the built directory files', () => {
+  const root = path.join(process.cwd(), 'public', 'places');
+  const index = JSON.parse(fs.readFileSync(path.join(root, 'index.json'), 'utf8')) as DirectoryIndex;
+  const files = fs.readdirSync(path.join(root, 'tiles'));
+  const rowsOf = (file: string) => JSON.parse(fs.readFileSync(path.join(root, 'tiles', file), 'utf8')) as unknown[][];
+
+  it('names its source and licence, and its counts add up to the places in the tiles', () => {
+    expect(index.license).toBe('CDLA-Permissive-2.0');
+    expect(index.source).toMatch(/Overture/);
+    expect(files).toHaveLength(index.tiles);
+    let total = 0;
+    const counts: Record<string, number> = {};
+    for (const file of files) {
+      for (const row of rowsOf(file)) { total += 1; counts[row[1] as string] = (counts[row[1] as string] ?? 0) + 1; }
+    }
+    expect(total).toBe(index.places);
+    expect(counts).toEqual(index.counts);
+  });
+
+  it('holds only valid rows: a known kind, a name, and a position inside the tile it is stored in', () => {
+    const ids = new Set<string>();
+    for (const file of files) {
+      const [x, y] = file.replace('.json', '').split('_').map(Number);
+      const rows = rowsOf(file);
+      expect(parseTile(rows)).toHaveLength(rows.length);
+      for (const row of rows) {
+        const [id, kind, lat, lng, en, ar] = row as [string, string, number, number, string, string];
+        expect(PLACE_KINDS).toContain(kind);
+        expect(en || ar).toBeTruthy();
+        expect(Math.floor((lng - index.bounds.west) / index.cell)).toBe(x);
+        expect(Math.floor((lat - index.bounds.south) / index.cell)).toBe(y);
+        expect(ids.has(id)).toBe(false);
+        ids.add(id);
+      }
+    }
+  });
+
+  it('covers the kinds people ask for, and keeps only a phone number as contact', () => {
+    for (const kind of ['school', 'clinic', 'pharmacy', 'mechanic', 'bank', 'hospital', 'plumber', 'electrician', 'kiosk']) expect(index.counts[kind]).toBeGreaterThan(0);
+    for (const file of files.slice(0, 40)) for (const row of rowsOf(file)) expect(String(row[6])).toMatch(/^[+\d\s()-]*$/);
+  });
+});

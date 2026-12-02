@@ -5,13 +5,14 @@ import { PlacesView } from './places-view';
 import type { PlaceRatingReport } from '@/lib/reviews/ratings';
 import type { Place } from '@/lib/places/types';
 import { fakeBackend } from '@/test/fake-backend';
+import { resetDirectoryCache } from '@/lib/places/directory';
 
 // Leaflet needs a real browser layout. The map is a stub here; the logic around it is what is tested.
 vi.mock('./places-map', () => ({ default: () => <div data-testid="map" /> }));
 
 const response = (elements: unknown[]) => ({ ok: true, status: 200, json: async () => ({ elements }) });
 
-afterEach(() => { vi.unstubAllGlobals(); });
+afterEach(() => { vi.unstubAllGlobals(); resetDirectoryCache(); });
 
 describe('Places view', () => {
   it('starts honest: no places listed before a search, and says what to do', async () => {
@@ -61,7 +62,7 @@ describe('Places view', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     render(<PlacesView language="en" onBack={() => {}} />);
-    for (const box of screen.getAllByRole('checkbox')) await user.click(box);
+    for (const box of screen.getAllByRole('checkbox').filter(item => (item as HTMLInputElement).checked)) await user.click(box);
     expect(screen.getByRole('button', { name: /find places here/i })).toBeDisabled();
     expect(screen.getByRole('alert')).toHaveTextContent(/at least one kind/i);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -116,6 +117,129 @@ const twoMarkets = [
   { type: 'node', id: 1, lat: 30.06, lon: 31.25, tags: { shop: 'supermarket', name: 'Far Market' } },
   { type: 'node', id: 2, lat: 30.0445, lon: 31.2358, tags: { shop: 'supermarket', name: 'Near Market' } },
 ];
+
+describe('Place kinds', () => {
+  it('groups the kinds, opens the groups in use and lets a person find a plumber or a school', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockResolvedValue(response([
+      { type: 'node', id: 1, lat: 30.0445, lon: 31.2358, tags: { craft: 'plumber', name: 'Hassan Plumbing' } },
+      { type: 'node', id: 2, lat: 30.0446, lon: 31.2359, tags: { amenity: 'school', name: 'Nile School' } },
+    ]));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<PlacesView language="en" audience="egyptian" onBack={() => {}} />);
+    for (const group of ['Money and offices', 'Shops and daily needs', 'Education', 'Health', 'Home repair', 'Cars']) expect(screen.getByText(group)).toBeInTheDocument();
+    // Plumbers start off, so Home repair is closed; open it and tick them, then tick schools under Education.
+    await user.click(screen.getByText('Home repair'));
+    await user.click(screen.getByRole('checkbox', { name: /plumbers/i }));
+    await user.click(screen.getByText('Education'));
+    await user.click(screen.getByRole('checkbox', { name: /^schools$/i }));
+    await user.click(screen.getByRole('button', { name: /find places here/i }));
+    const list = await screen.findByRole('list');
+    expect(within(list).getByText('Hassan Plumbing')).toBeInTheDocument();
+    expect(within(list).getByText('Nile School')).toBeInTheDocument();
+    const query = decodeURIComponent(String(fetchMock.mock.calls[0][1].body));
+    expect(query).toContain('["craft"="plumber"]');
+    expect(query).toContain('["amenity"="school"]');
+  });
+
+  it('offers every kind when adding a place, grouped, and names them in Arabic', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<PlacesView language="en" onBack={() => {}} backend={fakeBackend()} signedIn />);
+    const select = screen.getByLabelText(/what is it/i);
+    expect(within(select).getAllByRole('option').length).toBe(22);
+    expect(within(select).getByRole('option', { name: 'Electricians and electrical work' })).toBeInTheDocument();
+    expect(within(select).getByRole('option', { name: 'Kiosks and corner shops' })).toBeInTheDocument();
+    rerender(<PlacesView language="ar" onBack={() => {}} backend={fakeBackend()} signedIn />);
+    expect(screen.getByRole('option', { name: 'سباكين وأدوات صحية' })).toBeInTheDocument();
+    expect(user).toBeTruthy();
+  });
+});
+
+describe('Place directory', () => {
+  const index = { release: '2026-11-18.0', builtOn: '2026-12-02', source: 'Overture', license: 'CDLA-Permissive-2.0', cell: 0.02, bounds: { south: 29.75, west: 30.85, north: 30.3, east: 31.75 }, tiles: 1, places: 2, counts: {} };
+  const tile = [
+    ['d1', 'pharmacy', 30.0446, 31.2359, 'Seif Pharmacy', 'صيدلية سيف', '+20 100 123 4567', 90],
+    ['d2', 'pharmacy', 30.0448, 31.2361, 'Ezaby Pharmacy', '', '', 70],
+  ];
+  const route = (osm: unknown[] = []) => vi.fn(async (url: string) => {
+    if (url === '/places/index.json') return { ok: true, status: 200, json: async () => index };
+    if (url.startsWith('/places/tiles/')) return { ok: true, status: 200, json: async () => tile };
+    return { ok: true, status: 200, json: async () => ({ elements: osm }) };
+  });
+
+  it('lists directory places with a phone link, labelled as open data and not checked by us, and credits the source', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('fetch', route());
+    render(<PlacesView language="en" audience="egyptian" onBack={() => {}} />);
+    await user.click(screen.getByRole('button', { name: /find places here/i }));
+    const list = await screen.findByRole('list');
+    expect(within(list).getByText('Seif Pharmacy')).toBeInTheDocument();
+    expect(within(list).getByText('Ezaby Pharmacy')).toBeInTheDocument();
+    expect(within(list).getAllByText(/overture maps open data/i).length).toBe(2);
+    expect(within(list).getByRole('link', { name: /call \+20 100 123 4567/i })).toHaveAttribute('href', 'tel:+201001234567');
+    expect(screen.getByText(/overture maps foundation/i)).toBeInTheDocument();
+  });
+
+  it('shows the directory even when the OpenStreetMap servers fail, and does not list a place twice', async () => {
+    const user = userEvent.setup();
+    const osm = [{ type: 'node', id: 9, lat: 30.04461, lon: 31.23591, tags: { amenity: 'pharmacy', name: 'Seif' } }];
+    vi.stubGlobal('fetch', route(osm));
+    render(<PlacesView language="en" audience="egyptian" onBack={() => {}} />);
+    await user.click(screen.getByRole('button', { name: /find places here/i }));
+    const list = await screen.findByRole('list');
+    expect(within(list).getAllByRole('listitem').filter(item => /pharmac/i.test(item.textContent ?? '') ).length).toBe(2);
+    expect(within(list).queryByText('Seif')).not.toBeInTheDocument();
+
+    resetDirectoryCache();
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url === '/places/index.json') return { ok: true, status: 200, json: async () => index };
+      if (url.startsWith('/places/tiles/')) return { ok: true, status: 200, json: async () => tile };
+      throw new Error('OpenStreetMap is busy');
+    }));
+    await user.click(screen.getByRole('button', { name: /find places here/i }));
+    expect(await screen.findByText('Seif Pharmacy')).toBeInTheDocument();
+  });
+
+  it('shows the directory places at once, without waiting for the slow OpenStreetMap servers', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url === '/places/index.json') return Promise.resolve({ ok: true, status: 200, json: async () => index });
+      if (url.startsWith('/places/tiles/')) return Promise.resolve({ ok: true, status: 200, json: async () => tile });
+      return new Promise(() => {});
+    }));
+    render(<PlacesView language="en" audience="egyptian" onBack={() => {}} />);
+    await user.click(screen.getByRole('button', { name: /find places here/i }));
+    expect(await screen.findByText('Seif Pharmacy')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /looking/i })).toBeDisabled();
+  });
+
+  it('shows the closest 40 first and the rest on request, so a busy area is not a wall of rows', async () => {
+    const user = userEvent.setup();
+    const many = Array.from({ length: 100 }, (_, i) => ['m' + i, 'pharmacy', 30.0444 + i * 0.00005, 31.2357, 'Pharmacy ' + i, '', '', 80]);
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url === '/places/index.json') return { ok: true, status: 200, json: async () => index };
+      if (url.startsWith('/places/tiles/')) return { ok: true, status: 200, json: async () => many };
+      return { ok: true, status: 200, json: async () => ({ elements: [] }) };
+    }));
+    render(<PlacesView language="en" audience="egyptian" onBack={() => {}} />);
+    await user.click(screen.getByRole('button', { name: /find places here/i }));
+    await screen.findByText('Pharmacy 0');
+    expect(screen.getAllByText(/^Pharmacy [0-9]+$/)).toHaveLength(40);
+    expect(screen.getByText(/showing the closest 40 of 100/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /show 40 more/i }));
+    expect(screen.getAllByText(/^Pharmacy [0-9]+$/)).toHaveLength(80);
+    await user.click(screen.getByRole('button', { name: /show 20 more/i }));
+    expect(screen.queryByRole('button', { name: /show [0-9]+ more/i })).not.toBeInTheDocument();
+  });
+
+  it('says the directory covers Greater Cairo when the map is somewhere else', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (url === '/places/index.json' ? { ok: true, status: 200, json: async () => ({ ...index, bounds: { south: 10, west: 10, north: 11, east: 11 } }) } : { ok: true, status: 200, json: async () => ({ elements: [] }) })));
+    const user = userEvent.setup();
+    render(<PlacesView language="en" audience="egyptian" onBack={() => {}} />);
+    await user.click(screen.getByRole('button', { name: /find places here/i }));
+    expect(await screen.findByText(/directory covers greater cairo/i)).toBeInTheDocument();
+  });
+});
 
 describe('Place ratings', () => {
   it('says there are no ratings from people yet, and offers no sort order', async () => {

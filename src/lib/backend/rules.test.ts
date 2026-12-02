@@ -215,6 +215,15 @@ describe('places people add', () => {
     expect(await fails(() => as(a, () => addPlace(a, 'Odd kind', { kind: 'casino' })))).toMatch(/check/i);
   });
 
+  it('accepts every kind of place the app offers, and still refuses others', async () => {
+    const people = [await newUser(), await newUser()];
+    const kinds = ['fawry', 'bank', 'office', 'post', 'police', 'supermarket', 'kiosk', 'bakery', 'pharmacy', 'copy', 'hardware', 'school', 'nursery', 'university', 'hospital', 'clinic', 'plumber', 'electrician', 'carpenter', 'hvac', 'mechanic', 'fuel'];
+    // Two people share the work: one account may add at most 20 places a day.
+    for (const [index, kind] of kinds.entries()) await as(people[index % 2], () => addPlace(people[index % 2], `Kind ${index}`, { kind }));
+    expect(await rows('select kind from public.user_places order by kind')).toBeTruthy();
+    expect(await fails(() => as(people[0], () => addPlace(people[0], 'Odd kind', { kind: 'nightclub' })))).toMatch(/check/i);
+  });
+
   it('shows pending places to signed-in people so they can confirm, but not to visitors', async () => {
     const [a, b] = [await newUser(), await newUser()];
     await as(a, () => addPlace(a, 'Pending pin'));

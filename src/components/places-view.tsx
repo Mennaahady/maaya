@@ -3,14 +3,15 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { Language } from '@/lib/i18n/direction';
 import type { Backend } from '@/lib/backend/backend';
-import { PLACE_DEFAULTS, type Audience } from '@/lib/audience/audience';
+import { PLACE_DEFAULTS, PLACE_DEFAULTS_UNSET, type Audience } from '@/lib/audience/audience';
 import { apiUrl } from '@/lib/http/api-base';
 import { getPosition } from '@/lib/native/location';
 import { bboxAround, directionsUrl, distanceMeters, formatDistance, isValidPoint } from '@/lib/places/geo';
+import { fetchDirectory, mergePlaces } from '@/lib/places/directory';
 import { fetchPlaces } from '@/lib/places/overpass';
 import type { RatingResponse } from '@/lib/reviews/handler';
 import { rankPlaces, summarizeRatings, type PlaceRatingReport, type RankMode, type RatingSummary } from '@/lib/reviews/ratings';
-import { PLACE_KINDS, type LatLng, type Place, type PlaceKind } from '@/lib/places/types';
+import { groupOf, PLACE_GROUPS, type LatLng, type Place, type PlaceKind } from '@/lib/places/types';
 import { placesCopy } from './places-copy';
 import { ReportButton } from './report-button';
 
@@ -19,6 +20,8 @@ const PlacesMap = lazy(() => import('./places-map'));
 /** Cairo, near Tahrir. Only the starting view of the map, never a claim about where the person is. */
 const CAIRO: LatLng = { lat: 30.0444, lng: 31.2357 };
 const SEARCH_RADIUS_M = 1500;
+/** How many places the list and the map show at first. A dense area can have a thousand, so the rest wait behind "show more". */
+const PAGE = 40;
 
 type Status = 'idle' | 'loading' | 'error' | 'done';
 type Geo = 'idle' | 'asking' | 'denied' | 'unavailable';
@@ -42,13 +45,15 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
 
   const [center, setCenter] = useState<LatLng>(CAIRO);
   const [zoom, setZoom] = useState(13);
-  const [kinds, setKinds] = useState<PlaceKind[]>(audience ? [...PLACE_DEFAULTS[audience]] : [...PLACE_KINDS]);
+  const [kinds, setKinds] = useState<PlaceKind[]>([...(audience ? PLACE_DEFAULTS[audience] : PLACE_DEFAULTS_UNSET)]);
   const [found, setFound] = useState<Place[]>([]);
   const [mine, setMine] = useState<Place[]>([]);
   const [status, setStatus] = useState<Status>('idle');
   const [geo, setGeo] = useState<Geo>('idle');
   const [me, setMe] = useState<LatLng | null>(null);
   const [searchedAt, setSearchedAt] = useState<LatLng | null>(null);
+  const [outside, setOutside] = useState(false);
+  const [limit, setLimit] = useState(PAGE);
   const [focus, setFocus] = useState<{ point: LatLng; nonce: number } | null>(null);
   const [addKind, setAddKind] = useState<PlaceKind>('fawry');
   const [addName, setAddName] = useState('');
@@ -75,11 +80,22 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
     const next = new AbortController();
     controller.current = next;
     setStatus('loading');
+    setLimit(PAGE);
     const at = center;
     const box = bboxAround(at, SEARCH_RADIUS_M);
-    const [osm, people] = await Promise.allSettled([fetchPlaces(box, kinds, undefined, next.signal), backend ? backend.listPlaces(box) : Promise.resolve(null)]);
+    // All three start together. The directory is built into this site, so it answers at once and is shown straight
+    // away; the public OpenStreetMap servers can take many seconds, and their places join the list when they arrive.
+    const settle = <T,>(promise: Promise<T>) => promise.then(value => ({ status: 'fulfilled' as const, value }), () => ({ status: 'rejected' as const }));
+    const osmTask = settle(fetchPlaces(box, kinds, undefined, next.signal));
+    const peopleTask = settle(backend ? backend.listPlaces(box) : Promise.resolve(null));
+    const directory = await settle(fetchDirectory(box, kinds, undefined, next.signal));
     if (next.signal.aborted) return;
-    const fromOsm = osm.status === 'fulfilled' ? osm.value : null;
+    const fromDirectory = directory.status === 'fulfilled' ? directory.value : null;
+    setOutside(fromDirectory !== null && !fromDirectory.covered);
+    if (fromDirectory && fromDirectory.places.length > 0) { setFound(fromDirectory.places); setSearchedAt(at); }
+    const [osm, people] = await Promise.all([osmTask, peopleTask]);
+    if (next.signal.aborted) return;
+    const fromOsm = osm.status === 'fulfilled' || fromDirectory ? mergePlaces(fromDirectory?.places ?? [], osm.status === 'fulfilled' ? osm.value : []) : null;
     const fromPeople = people.status === 'fulfilled' && people.value && people.value.ok ? people.value.value.filter(place => kinds.includes(place.kind)) : [];
     setFound(fromOsm ?? []);
     setShared(fromPeople);
@@ -127,6 +143,8 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
   async function addPlace(event: React.FormEvent) {
     event.preventDefault();
     const name = addName.trim().slice(0, 60);
+    // A place the person adds must show on the map, so its kind is switched on if it was off.
+    setKinds(current => (current.includes(addKind) ? current : [...current, addKind]));
     // A signed-in person shares it through the server. It then waits as unconfirmed.
     if (backend && signedIn) {
       const result = await backend.addPlace({ kind: addKind, name, lat: center.lat, lng: center.lng });
@@ -166,6 +184,8 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
     [all, origin, summaries, rankMode, anyRated],
   );
 
+  const shown = useMemo(() => sorted.slice(0, limit), [sorted, limit]);
+
   async function showLicensed(place: Place, name: string) {
     setLicensed(current => ({ ...current, [place.id]: 'loading' }));
     try {
@@ -189,19 +209,27 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
 
       <fieldset className="kinds">
         <legend>{t.kindsLabel}</legend>
-        <div className="chips">
-          {PLACE_KINDS.map(kind => (
-            <label key={kind} className={kinds.includes(kind) ? `chip kind-${kind} on` : `chip kind-${kind}`}>
-              <input type="checkbox" checked={kinds.includes(kind)} onChange={() => toggle(kind)} />
-              <span className="chip-dot" aria-hidden="true" />{t.kinds[kind]}
-            </label>
-          ))}
-        </div>
+        {PLACE_GROUPS.map(group => {
+          const chosen = group.kinds.filter(kind => kinds.includes(kind)).length;
+          return (
+            <details key={group.id} className="kind-group" open={chosen > 0}>
+              <summary>{t.groups[group.id]}{chosen > 0 && <span className="kind-count"> · {numbers.format(chosen)}</span>}</summary>
+              <div className="chips">
+                {group.kinds.map(kind => (
+                  <label key={kind} className={kinds.includes(kind) ? `chip group-${group.id} on` : `chip group-${group.id}`}>
+                    <input type="checkbox" checked={kinds.includes(kind)} onChange={() => toggle(kind)} />
+                    <span className="chip-dot" aria-hidden="true" />{t.kinds[kind]}
+                  </label>
+                ))}
+              </div>
+            </details>
+          );
+        })}
       </fieldset>
 
       <div className="places-map-wrap">
         <Suspense fallback={<div className="places-map places-map-loading" aria-hidden="true" />}>
-          <PlacesMap center={center} zoom={zoom} places={all} label={t.mapLabel} focus={focus} onMove={(point, level) => { setCenter(point); setZoom(level); }} />
+          <PlacesMap center={center} zoom={zoom} places={shown.map(item => item.place)} label={t.mapLabel} focus={focus} onMove={(point, level) => { setCenter(point); setZoom(level); }} />
         </Suspense>
       </div>
 
@@ -214,6 +242,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
       <p className="hint">{t.searchHint}</p>
       <p className="hint">{t.privacy}</p>
       {kinds.length === 0 && <p className="error" role="alert">{t.noKinds}</p>}
+      {outside && status !== 'idle' && status !== 'loading' && <p className="notice" role="status">{t.outsideDirectory}</p>}
       {geoMessage && <p className="notice" role="status">{geoMessage}</p>}
       {status === 'error' && <p className="error summary" role="alert">{t.searchFailed}</p>}
 
@@ -232,14 +261,15 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
             <p className="gap">{status === 'done' ? t.noneFound : t.beforeSearch}</p>
           ) : (
             <ul>
-              {sorted.map(({ place, meters }) => (
-                <li key={place.id} className={`place kind-${place.kind}`}>
+              {shown.map(({ place, meters }) => (
+                <li key={place.id} className={`place group-${groupOf(place.kind)}`}>
                   <span className="chip-dot" aria-hidden="true" />
                   <div className="place-body">
                     <p className="place-name" dir="auto"><b>{nameOf(place)}</b> <span className="place-kind">{t.kinds[place.kind]}</span></p>
-                    <p className="hint">{formatDistance(meters, locale)} · {place.source === 'osm' ? t.fromOsm : place.source === 'shared' ? (place.pending ? t.fromSharedPending : t.fromSharedConfirmed).replace('{n}', numbers.format(place.confirmations ?? 0)) : t.fromYou}</p>
+                    <p className="hint">{formatDistance(meters, locale)} · {place.source === 'osm' ? t.fromOsm : place.source === 'directory' ? t.fromDirectory : place.source === 'shared' ? (place.pending ? t.fromSharedPending : t.fromSharedConfirmed).replace('{n}', numbers.format(place.confirmations ?? 0)) : t.fromYou}</p>
+                    {place.phone && <p className="hint"><a href={`tel:${place.phone.replace(/[^+\d]/g, '')}`}>{t.call} {place.phone}</a></p>}
                     {summaries[place.id]?.status === 'ok' && (() => { const s = summaries[place.id] as Extract<RatingSummary, { status: 'ok' }>; return <p className="place-rating">{t.peopleRating.replace('{mean}', numbers.format(s.mean)).replace('{count}', numbers.format(s.count))}</p>; })()}
-                    {place.source === 'osm' && (place.nameEn || place.nameAr) && (() => {
+                    {(place.source === 'osm' || place.source === 'directory') && (place.nameEn || place.nameAr) && (() => {
                       const entry = licensed[place.id];
                       if (!entry) return <button type="button" className="link-btn" onClick={() => showLicensed(place, (place.nameEn ?? place.nameAr) as string)}>{t.googleShow}</button>;
                       if (entry === 'loading') return <p className="hint">{t.googleLoading}</p>;
@@ -270,6 +300,12 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
               ))}
             </ul>
           )}
+          {sorted.length > shown.length && (
+            <div className="show-more">
+              <p className="hint">{t.showing.replace('{shown}', numbers.format(shown.length)).replace('{total}', numbers.format(sorted.length))}</p>
+              <button type="button" className="btn ghost" onClick={() => setLimit(current => current + PAGE)}>{t.showMore.replace('{n}', numbers.format(Math.min(PAGE, sorted.length - shown.length)))}</button>
+            </div>
+          )}
         </div>
         <p className="hint">{t.caution} {t.attribution}</p>
       </section>
@@ -280,7 +316,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
         <div className="field">
           <label htmlFor="add-kind">{t.addKind}</label>
           <select id="add-kind" value={addKind} onChange={e => setAddKind(e.target.value as PlaceKind)}>
-            {PLACE_KINDS.map(kind => <option key={kind} value={kind}>{t.kinds[kind]}</option>)}
+            {PLACE_GROUPS.map(group => <optgroup key={group.id} label={t.groups[group.id]}>{group.kinds.map(kind => <option key={kind} value={kind}>{t.kinds[kind]}</option>)}</optgroup>)}
           </select>
         </div>
         <div className="field">

@@ -1,6 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { bboxAround, directionsUrl, distanceMeters, formatDistance, isValidPoint, MAX_RADIUS_M } from './geo';
 import { buildQuery, classify, fetchPlaces, parseElements, type FetchLike } from './overpass';
+import { PLACE_GROUPS, PLACE_KINDS } from './types';
 
 describe('distanceMeters', () => {
   it('is zero for the same point and about 964 m for 0.01 degrees of longitude at latitude 30', () => {
@@ -83,7 +86,49 @@ describe('classify', () => {
     expect(classify({ shop: 'copyshop' })).toBe('copy');
     expect(classify({ office: 'government' })).toBe('office');
     expect(classify({ amenity: 'courthouse' })).toBe('office');
-    expect(classify({ shop: 'bakery' })).toBeNull();
+    expect(classify({ shop: 'jewelry' })).toBeNull();
+    expect(classify({ amenity: 'cafe' })).toBeNull();
+  });
+
+  it('recognises the everyday kinds people look for', () => {
+    const cases: [Record<string, string>, string][] = [
+      [{ shop: 'kiosk' }, 'kiosk'], [{ shop: 'bakery' }, 'bakery'], [{ amenity: 'pharmacy' }, 'pharmacy'], [{ amenity: 'post_office' }, 'post'], [{ amenity: 'police' }, 'police'],
+      [{ shop: 'hardware' }, 'hardware'], [{ amenity: 'school' }, 'school'], [{ amenity: 'kindergarten' }, 'nursery'], [{ amenity: 'university' }, 'university'], [{ amenity: 'college' }, 'university'],
+      [{ amenity: 'hospital' }, 'hospital'], [{ amenity: 'clinic' }, 'clinic'], [{ amenity: 'dentist' }, 'clinic'], [{ healthcare: 'doctor' }, 'clinic'],
+      [{ craft: 'plumber' }, 'plumber'], [{ craft: 'electrician' }, 'electrician'], [{ shop: 'electrical' }, 'electrician'], [{ craft: 'carpenter' }, 'carpenter'], [{ craft: 'hvac' }, 'hvac'],
+      [{ shop: 'car_repair' }, 'mechanic'], [{ amenity: 'fuel' }, 'fuel'],
+    ];
+    for (const [tags, kind] of cases) expect(classify(tags)).toBe(kind);
+  });
+
+  it('keeps Fawry ahead of the kind the shop would otherwise be', () => {
+    expect(classify({ shop: 'kiosk', name: 'Fawry' })).toBe('fawry');
+  });
+
+  it('has a filter for every kind', () => {
+    const box = { south: 29.95, west: 31.2, north: 29.97, east: 31.22 };
+    for (const kind of PLACE_KINDS) {
+      const query = buildQuery(box, [kind]);
+      expect(query).toContain('nwr');
+    }
+    expect(buildQuery(box, ['plumber'])).toContain('["craft"="plumber"]');
+    expect(buildQuery(box, ['kiosk'])).toContain('["shop"="kiosk"]');
+    expect(buildQuery(box, ['school'])).toContain('["amenity"="school"]');
+  });
+});
+
+describe('place groups', () => {
+  it('list every kind exactly once, each in one group', () => {
+    const listed = PLACE_GROUPS.flatMap(group => [...group.kinds]);
+    expect(new Set(listed).size).toBe(listed.length);
+    expect([...listed].sort()).toEqual([...PLACE_KINDS].sort());
+    for (const kind of PLACE_KINDS) expect(PLACE_GROUPS.some(group => (group.kinds as readonly string[]).includes(kind))).toBe(true);
+  });
+
+  it('match the kinds the database accepts', () => {
+    const sql = fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/20261204000000_more_place_kinds.sql'), 'utf8');
+    const accepted = [...(/check \(kind in \(([^)]*)\)\)/.exec(sql)?.[1] ?? '').matchAll(/'([a-z]+)'/g)].map(match => match[1]);
+    expect([...accepted].sort()).toEqual([...PLACE_KINDS].sort());
   });
 });
 
@@ -105,7 +150,7 @@ describe('parseElements', () => {
     const places = parseElements({
       elements: [
         { type: 'node', id: 1, tags: { shop: 'supermarket' } },
-        { type: 'node', id: 2, lat: 1, lon: 1, tags: { shop: 'bakery' } },
+        { type: 'node', id: 2, lat: 1, lon: 1, tags: { shop: 'jewelry' } },
         { type: 'node', id: 3, lat: 1, lon: 1, tags: { shop: 'supermarket' } },
         { type: 'node', id: 3, lat: 1, lon: 1, tags: { shop: 'supermarket' } },
       ],

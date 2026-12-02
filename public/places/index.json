@@ -1,0 +1,49 @@
+{
+ "release": "2026-11-18.0",
+ "builtOn": "2026-12-02",
+ "source": "Overture Maps Foundation, Places theme",
+ "license": "CDLA-Permissive-2.0",
+ "cell": 0.02,
+ "bounds": {
+  "south": 29.75,
+  "west": 30.85,
+  "north": 30.3,
+  "east": 31.75
+ },
+ "columns": [
+  "id",
+  "kind",
+  "lat",
+  "lng",
+  "nameEn",
+  "nameAr",
+  "phone",
+  "confidence"
+ ],
+ "tiles": 592,
+ "places": 23074,
+ "counts": {
+  "clinic": 5830,
+  "hospital": 2942,
+  "school": 2146,
+  "pharmacy": 1880,
+  "bank": 1684,
+  "mechanic": 1563,
+  "nursery": 1355,
+  "university": 961,
+  "supermarket": 928,
+  "office": 774,
+  "hardware": 649,
+  "hvac": 633,
+  "bakery": 447,
+  "copy": 412,
+  "fuel": 325,
+  "kiosk": 194,
+  "police": 88,
+  "post": 73,
+  "plumber": 70,
+  "electrician": 59,
+  "carpenter": 45,
+  "fawry": 16
+ }
+}

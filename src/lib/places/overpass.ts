@@ -11,10 +11,27 @@ const FAWRY = 'fawry|فوري|فورى';
 /** Overpass filters per kind. Tags come from OpenStreetMap, which anyone can edit, so results are not checked by us. */
 const FILTERS: Record<PlaceKind, string[]> = {
   fawry: [`["name"~"${FAWRY}",i]`, `["operator"~"${FAWRY}",i]`, `["brand"~"${FAWRY}",i]`],
-  copy: ['["shop"="copyshop"]', '["shop"="photo"]'],
   bank: ['["amenity"="atm"]', '["amenity"="bank"]'],
   office: ['["office"="government"]', '["amenity"~"^(townhall|courthouse|public_service)$"]'],
+  post: ['["amenity"="post_office"]'],
+  police: ['["amenity"="police"]'],
   supermarket: ['["shop"="supermarket"]'],
+  kiosk: ['["shop"="kiosk"]'],
+  bakery: ['["shop"="bakery"]'],
+  pharmacy: ['["amenity"="pharmacy"]'],
+  copy: ['["shop"="copyshop"]', '["shop"="photo"]'],
+  hardware: ['["shop"~"^(hardware|doityourself)$"]'],
+  school: ['["amenity"="school"]'],
+  nursery: ['["amenity"="kindergarten"]', '["amenity"="childcare"]'],
+  university: ['["amenity"~"^(university|college)$"]'],
+  hospital: ['["amenity"="hospital"]'],
+  clinic: ['["amenity"~"^(clinic|doctors|dentist)$"]', '["healthcare"~"^(clinic|doctor|dentist)$"]'],
+  plumber: ['["craft"="plumber"]', '["shop"="plumbing"]'],
+  electrician: ['["craft"="electrician"]', '["shop"="electrical"]'],
+  carpenter: ['["craft"="carpenter"]'],
+  hvac: ['["craft"="hvac"]'],
+  mechanic: ['["shop"="car_repair"]', '["craft"="car_repair"]'],
+  fuel: ['["amenity"="fuel"]'],
 };
 
 /** The Overpass query for a box and the kinds wanted. Returns an empty string when no kind is chosen. */
@@ -22,7 +39,7 @@ export function buildQuery(bbox: Bbox, kinds: PlaceKind[]): string {
   if (kinds.length === 0) return '';
   const box = `${bbox.south.toFixed(5)},${bbox.west.toFixed(5)},${bbox.north.toFixed(5)},${bbox.east.toFixed(5)}`;
   const lines = kinds.flatMap(kind => FILTERS[kind].map(filter => `  nwr${filter}(${box});`));
-  return `[out:json][timeout:20];\n(\n${lines.join('\n')}\n);\nout center 150;`;
+  return `[out:json][timeout:20];\n(\n${lines.join('\n')}\n);\nout center 300;`;
 }
 
 type Tags = Record<string, string>;
@@ -33,10 +50,30 @@ const fawryPattern = new RegExp(FAWRY, 'i');
 /** Decide which kind a result is. Fawry wins over bank, because many Fawry points are inside banks and shops. */
 export function classify(tags: Tags): PlaceKind | null {
   if (fawryPattern.test(tags.name ?? '') || fawryPattern.test(tags.operator ?? '') || fawryPattern.test(tags.brand ?? '')) return 'fawry';
-  if (tags.amenity === 'atm' || tags.amenity === 'bank') return 'bank';
-  if (tags.shop === 'supermarket') return 'supermarket';
-  if (tags.shop === 'copyshop' || tags.shop === 'photo') return 'copy';
-  if (tags.office === 'government' || ['townhall', 'courthouse', 'public_service'].includes(tags.amenity ?? '')) return 'office';
+  const amenity = tags.amenity ?? '';
+  const shop = tags.shop ?? '';
+  const craft = tags.craft ?? '';
+  if (amenity === 'atm' || amenity === 'bank') return 'bank';
+  if (tags.office === 'government' || ['townhall', 'courthouse', 'public_service'].includes(amenity)) return 'office';
+  if (amenity === 'post_office') return 'post';
+  if (amenity === 'police') return 'police';
+  if (shop === 'supermarket') return 'supermarket';
+  if (shop === 'kiosk') return 'kiosk';
+  if (shop === 'bakery') return 'bakery';
+  if (amenity === 'pharmacy') return 'pharmacy';
+  if (shop === 'copyshop' || shop === 'photo') return 'copy';
+  if (shop === 'hardware' || shop === 'doityourself') return 'hardware';
+  if (amenity === 'school') return 'school';
+  if (amenity === 'kindergarten' || amenity === 'childcare') return 'nursery';
+  if (amenity === 'university' || amenity === 'college') return 'university';
+  if (amenity === 'hospital') return 'hospital';
+  if (['clinic', 'doctors', 'dentist'].includes(amenity) || ['clinic', 'doctor', 'dentist'].includes(tags.healthcare ?? '')) return 'clinic';
+  if (craft === 'plumber' || shop === 'plumbing') return 'plumber';
+  if (craft === 'electrician' || shop === 'electrical') return 'electrician';
+  if (craft === 'carpenter') return 'carpenter';
+  if (craft === 'hvac') return 'hvac';
+  if (shop === 'car_repair' || craft === 'car_repair') return 'mechanic';
+  if (amenity === 'fuel') return 'fuel';
   return null;
 }
 

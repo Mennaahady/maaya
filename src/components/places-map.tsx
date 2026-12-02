@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type { LatLng, Place } from '@/lib/places/types';
+import { groupOf, type LatLng, type Place } from '@/lib/places/types';
 
 export type PlacesMapProps = {
   center: LatLng;
@@ -20,7 +20,7 @@ function markerIcon(place: Place) {
   // The colour comes from a class, not an inline style, so a strict Content-Security-Policy can forbid inline styles.
   return L.divIcon({
     className: 'place-pin',
-    html: `<span class="kind-${place.kind}"></span>`,
+    html: `<span class="group-${groupOf(place.kind)}"></span>`,
     iconSize: [22, 22],
     iconAnchor: [11, 11],
   });
