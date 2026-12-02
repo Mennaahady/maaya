@@ -228,10 +228,11 @@ export default function HomeScreen() {
       <div className="voice"><AiDot state="idle" /><b>{t.assistant}</b><span className="note-tag">{t.aiTag}</span></div>
       <p className="say">{t.selectType}</p>
       {unmatched && <p className="on-dark-note">{t.noMatch}</p>}
-      <div className="topics" role="group" aria-label={t.chooseTopic}>
-        {topics.map(topic => (
-          <button type="button" key={topic.id} className={category === topic.id ? 'topic on' : 'topic'} aria-pressed={category === topic.id} onClick={() => chooseTopic(topic.id)}>{topic.label[language]}</button>
-        ))}
+      <div className="topic-choice">
+        <label htmlFor="topic-choice">{t.chooseTopic}</label>
+        <select id="topic-choice" value={category} onChange={e => chooseTopic(e.target.value as CategoryId)}>
+          {topics.map(topic => <option key={topic.id} value={topic.id}>{topic.label[language]}</option>)}
+        </select>
       </div>
       <div className="options" role="radiogroup" aria-label={t.selectType}>
         {listed.map(procedure => (

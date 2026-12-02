@@ -372,9 +372,8 @@ describe('Audience choice', () => {
     render(<HomeScreen />);
     await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
     await user.click(screen.getByRole('button', { name: /find a place near me/i }));
-    expect(screen.getByRole('checkbox', { name: /banks and atms/i })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: /supermarkets/i })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: /fawry/i })).not.toBeChecked();
+    expect(screen.getByLabelText(/what are you looking for/i)).toHaveValue('common');
+    expect(screen.getByText('Banks and ATMs, Supermarkets and groceries, Pharmacies, Hospitals')).toBeInTheDocument();
   });
 });
 
@@ -398,7 +397,7 @@ describe('Egypt e-Visa for a visitor', () => {
     render(<HomeScreen />);
     await user.click(screen.getByRole('radio', { name: /i live here, egyptian/i }));
     await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
-    await user.click(screen.getByRole('button', { name: /visas and residence/i }));
+    await user.selectOptions(screen.getByRole('combobox', { name: /pick a topic/i }), 'visiting');
     await user.click(screen.getByRole('radio', { name: /egypt e-visa application/i }));
     await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
     expect(screen.getByText(/covers egyptian citizens only/i)).toBeInTheDocument();
@@ -414,14 +413,14 @@ describe('Topics', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await openHelp(user);
-    const topics = within(screen.getByRole('group', { name: /pick a topic/i })).getAllByRole('button');
+    const topics = within(screen.getByRole('combobox', { name: /pick a topic/i })).getAllByRole('option');
     expect(topics.length).toBeGreaterThan(4);
     expect(topics.map(topic => topic.textContent)).toEqual(expect.arrayContaining(['ID and civil records', 'Ration card and insurance', 'Cars and driving', 'Customs and baggage']));
     const first = catalog[0].category;
     expect(procedureRadios()).toHaveLength(catalog.filter(procedure => procedure.category === first).length + 1);
 
-    await user.click(screen.getByRole('button', { name: /^cars and driving$/i }));
-    expect(screen.getByRole('button', { name: /^cars and driving$/i })).toHaveAttribute('aria-pressed', 'true');
+    await user.selectOptions(screen.getByRole('combobox', { name: /pick a topic/i }), 'driving');
+    expect(screen.getByRole('combobox', { name: /pick a topic/i })).toHaveValue('driving');
     expect(screen.getByRole('radio', { name: /renew a vehicle licence/i })).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: /replace a lost national id card/i })).not.toBeInTheDocument();
     expect(procedureRadios()).toHaveLength(catalog.filter(procedure => procedure.category === 'driving').length + 1);
@@ -436,7 +435,7 @@ describe('Topics', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await openHelp(user);
-    await user.click(screen.getByRole('button', { name: /^ration card and insurance$/i }));
+    await user.selectOptions(screen.getByRole('combobox', { name: /pick a topic/i }), 'benefits');
     await user.click(screen.getByRole('radio', { name: /replace a lost or damaged ration card/i }));
     await user.click(screen.getByRole('checkbox', { name: /ration card holder/i }));
     await user.click(screen.getByRole('radio', { name: /move a ration card to another governorate/i }));
@@ -449,7 +448,7 @@ describe('Topics', () => {
     await user.type(screen.getByLabelText(/start with what.s on your mind/i), 'I lost my national ID');
     await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
     expect(screen.getByRole('radio', { name: /replace a lost national id card/i })).toBeChecked();
-    expect(screen.getByRole('button', { name: /^id and civil records$/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('combobox', { name: /pick a topic/i })).toHaveValue('papers');
   });
 
   it('puts the topics that have something for this person first, and names topics in Arabic', async () => {
@@ -457,11 +456,11 @@ describe('Topics', () => {
     render(<HomeScreen />);
     await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
     await openHelp(user);
-    const names = within(screen.getByRole('group', { name: /pick a topic/i })).getAllByRole('button').map(topic => topic.textContent);
+    const names = within(screen.getByRole('combobox', { name: /pick a topic/i })).getAllByRole('option').map(option => option.textContent);
     expect(names.indexOf('Visas and residence')).toBeLessThan(names.indexOf('Cars and driving'));
     expect(names.indexOf('Customs and baggage')).toBeLessThan(names.indexOf('ID and civil records'));
     fireEvent.change(screen.getByRole('combobox', { name: /language/i }), { target: { value: 'ar' } });
-    expect(screen.getByRole('button', { name: 'السيارات والقيادة' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'السيارات والقيادة' })).toBeInTheDocument();
   });
 });
 
@@ -477,7 +476,7 @@ describe('Asking a question at the top', () => {
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ question: 'my ID card was stolen', language: 'en' });
     const asking = screen.getByText('Ask Ma’aya');
-    const topics = screen.getByRole('group', { name: /pick a topic/i });
+    const topics = screen.getByRole('combobox', { name: /pick a topic/i });
     expect(asking.compareDocumentPosition(topics) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole('radio', { name: /replace a lost national id card/i })).toBeChecked();
     vi.unstubAllGlobals();

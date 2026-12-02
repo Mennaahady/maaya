@@ -11,7 +11,7 @@ import { fetchDirectory, mergePlaces } from '@/lib/places/directory';
 import { fetchPlaces } from '@/lib/places/overpass';
 import type { RatingResponse } from '@/lib/reviews/handler';
 import { rankPlaces, summarizeRatings, type PlaceRatingReport, type RankMode, type RatingSummary } from '@/lib/reviews/ratings';
-import { groupOf, PLACE_GROUPS, type LatLng, type Place, type PlaceKind } from '@/lib/places/types';
+import { groupOf, PLACE_GROUPS, type LatLng, type Place, type PlaceGroup, type PlaceKind } from '@/lib/places/types';
 import { placesCopy } from './places-copy';
 import { ReportButton } from './report-button';
 
@@ -22,6 +22,14 @@ const CAIRO: LatLng = { lat: 30.0444, lng: 31.2357 };
 const SEARCH_RADIUS_M = 1500;
 /** How many places the list and the map show at first. A dense area can have a thousand, so the rest wait behind "show more". */
 const PAGE = 40;
+/** The dropdown's choices: the everyday set for this person, one whole group, or one kind. */
+type Choice = 'common' | `group:${PlaceGroup}` | PlaceKind;
+
+function kindsFor(choice: Choice, audience: Audience | null): PlaceKind[] {
+  if (choice === 'common') return [...(audience ? PLACE_DEFAULTS[audience] : PLACE_DEFAULTS_UNSET)];
+  const group = PLACE_GROUPS.find(item => `group:${item.id}` === choice);
+  return group ? [...group.kinds] : [choice as PlaceKind];
+}
 
 type Status = 'idle' | 'loading' | 'error' | 'done';
 type Geo = 'idle' | 'asking' | 'denied' | 'unavailable';
@@ -45,7 +53,11 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
 
   const [center, setCenter] = useState<LatLng>(CAIRO);
   const [zoom, setZoom] = useState(13);
-  const [kinds, setKinds] = useState<PlaceKind[]>([...(audience ? PLACE_DEFAULTS[audience] : PLACE_DEFAULTS_UNSET)]);
+  const [choice, setChoice] = useState<Choice>('common');
+  // Kinds of places the person added themselves stay visible whatever the dropdown says, until they pick again.
+  const [addedKinds, setAddedKinds] = useState<PlaceKind[]>([]);
+  const [searchedKinds, setSearchedKinds] = useState<PlaceKind[]>([]);
+  const kinds = useMemo(() => [...new Set([...kindsFor(choice, audience), ...addedKinds])], [choice, audience, addedKinds]);
   const [found, setFound] = useState<Place[]>([]);
   const [mine, setMine] = useState<Place[]>([]);
   const [status, setStatus] = useState<Status>('idle');
@@ -70,17 +82,19 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
 
   useEffect(() => () => controller.current?.abort(), []);
 
-  function toggle(kind: PlaceKind) {
-    setKinds(current => (current.includes(kind) ? current.filter(k => k !== kind) : [...current, kind]));
+  function choose(next: Choice) {
+    setChoice(next);
+    setAddedKinds([]);
+    setLimit(PAGE);
   }
 
   async function search() {
-    if (kinds.length === 0) return;
     controller.current?.abort();
     const next = new AbortController();
     controller.current = next;
     setStatus('loading');
     setLimit(PAGE);
+    setSearchedKinds(kinds);
     const at = center;
     const box = bboxAround(at, SEARCH_RADIUS_M);
     // All three start together. The directory is built into this site, so it answers at once and is shown straight
@@ -144,7 +158,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
     event.preventDefault();
     const name = addName.trim().slice(0, 60);
     // A place the person adds must show on the map, so its kind is switched on if it was off.
-    setKinds(current => (current.includes(addKind) ? current : [...current, addKind]));
+    setAddedKinds(current => (kinds.includes(addKind) ? current : [...current, addKind]));
     // A signed-in person shares it through the server. It then waits as unconfirmed.
     if (backend && signedIn) {
       const result = await backend.addPlace({ kind: addKind, name, lat: center.lat, lng: center.lng });
@@ -207,25 +221,19 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
       <h2 id="view-title" tabIndex={-1} className="view-title">{t.title}</h2>
       <p className="lede dark">{t.lead}</p>
 
-      <fieldset className="kinds">
-        <legend>{t.kindsLabel}</legend>
-        {PLACE_GROUPS.map(group => {
-          const chosen = group.kinds.filter(kind => kinds.includes(kind)).length;
-          return (
-            <details key={group.id} className="kind-group" open={chosen > 0}>
-              <summary>{t.groups[group.id]}{chosen > 0 && <span className="kind-count"> · {numbers.format(chosen)}</span>}</summary>
-              <div className="chips">
-                {group.kinds.map(kind => (
-                  <label key={kind} className={kinds.includes(kind) ? `chip group-${group.id} on` : `chip group-${group.id}`}>
-                    <input type="checkbox" checked={kinds.includes(kind)} onChange={() => toggle(kind)} />
-                    <span className="chip-dot" aria-hidden="true" />{t.kinds[kind]}
-                  </label>
-                ))}
-              </div>
-            </details>
-          );
-        })}
-      </fieldset>
+      <div className="field kind-choice">
+        <label htmlFor="kind-choice">{t.kindsLabel}</label>
+        <select id="kind-choice" value={choice} onChange={e => choose(e.target.value as Choice)}>
+          <option value="common">{t.common}</option>
+          {PLACE_GROUPS.map(group => (
+            <optgroup key={group.id} label={t.groups[group.id]}>
+              <option value={`group:${group.id}`}>{t.allIn.replace('{group}', t.groups[group.id])}</option>
+              {group.kinds.map(kind => <option key={kind} value={kind}>{t.kinds[kind]}</option>)}
+            </optgroup>
+          ))}
+        </select>
+        {choice === 'common' && <p className="hint">{kindsFor(choice, audience).map(kind => t.kinds[kind]).join(language === 'ar' ? '، ' : ', ')}</p>}
+      </div>
 
       <div className="places-map-wrap">
         <Suspense fallback={<div className="places-map places-map-loading" aria-hidden="true" />}>
@@ -234,14 +242,15 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
       </div>
 
       <div className="actions">
-        <button type="button" className="btn" onClick={search} disabled={status === 'loading' || kinds.length === 0}>
+        <button type="button" className="btn" onClick={search} disabled={status === 'loading'}>
           {status === 'loading' ? t.searching : t.search}
         </button>
         <button type="button" className="btn ghost" onClick={locate} disabled={geo === 'asking'}>{t.locate}</button>
       </div>
       <p className="hint">{t.searchHint}</p>
       <p className="hint">{t.privacy}</p>
-      {kinds.length === 0 && <p className="error" role="alert">{t.noKinds}</p>}
+      {/* Choosing never sends anything by itself: only the button does, so say when it is needed. */}
+      {searchedAt && status !== 'loading' && kinds.some(kind => !searchedKinds.includes(kind) && !addedKinds.includes(kind)) && <p className="notice" role="status">{t.searchAgain}</p>}
       {outside && status !== 'idle' && status !== 'loading' && <p className="notice" role="status">{t.outsideDirectory}</p>}
       {geoMessage && <p className="notice" role="status">{geoMessage}</p>}
       {status === 'error' && <p className="error summary" role="alert">{t.searchFailed}</p>}

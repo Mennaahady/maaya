@@ -37,7 +37,9 @@ export type PlacesCopy = {
   addName: string;
   addButton: string;
   added: string;
-  noKinds: string;
+  common: string;
+  allIn: string;
+  searchAgain: string;
   attribution: string;
   caution: string;
   sortLabel: string;
@@ -70,7 +72,7 @@ export type PlacesCopy = {
 export const placesCopy: Record<Language, PlacesCopy> = {
   en: {
     title: 'Find a place nearby',
-    lead: 'Fawry points, copy shops, banks, offices and supermarkets around you.',
+    lead: 'Schools, clinics, pharmacies, mechanics, banks, shops and more around you.',
     back: 'Back to home',
     locate: 'Use my location',
     locating: 'Finding where you are…',
@@ -111,7 +113,9 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     addName: 'Name (optional)',
     addButton: 'Add at the middle of the map',
     added: 'Added in this page. When accounts exist, other people will be able to confirm it.',
-    noKinds: 'Choose at least one kind of place.',
+    common: 'Everyday essentials',
+    allIn: 'Everything in {group}',
+    searchAgain: 'Press “Find places here” to look for this.',
     attribution: 'Map data © OpenStreetMap contributors. Place directory: Overture Maps Foundation (CDLA-Permissive-2.0).',
     caution: 'Places and hours change. Check before you travel.',
     sortLabel: 'Order by',
@@ -142,7 +146,7 @@ export const placesCopy: Record<Language, PlacesCopy> = {
   },
   ar: {
     title: 'دوّر على مكان قريب',
-    lead: 'نقط فوري، محلات تصوير، بنوك، مكاتب وسوبر ماركت حواليك.',
+    lead: 'مدارس، عيادات، صيدليات، ميكانيكية، بنوك، محلات وأكتر حواليك.',
     back: 'ارجع للرئيسية',
     locate: 'استخدم موقعي',
     locating: 'بدوّر على مكانك…',
@@ -183,7 +187,9 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     addName: 'الاسم (اختياري)',
     addButton: 'ضيف في نص الخريطة',
     added: 'اتضاف في الصفحة دي. لما الحسابات تبقى موجودة، ناس تانية هتقدر تأكده.',
-    noKinds: 'اختار نوع مكان واحد على الأقل.',
+    common: 'الأساسيات اليومية',
+    allIn: 'كل اللي في {group}',
+    searchAgain: 'دوس «دوّر هنا» عشان تدوّر على ده.',
     attribution: 'بيانات الخريطة © مساهمو OpenStreetMap. دليل الأماكن: Overture Maps Foundation (CDLA-Permissive-2.0).',
     caution: 'الأماكن والمواعيد بتتغيّر. اتأكد قبل ما تتحرك.',
     sortLabel: 'رتّب حسب',

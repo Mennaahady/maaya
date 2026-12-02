@@ -57,15 +57,15 @@ describe('Places view', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/did not load/i);
   });
 
-  it('does not search when every kind is switched off', async () => {
-    const user = userEvent.setup();
-    const fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
-    render(<PlacesView language="en" onBack={() => {}} />);
-    for (const box of screen.getAllByRole('checkbox').filter(item => (item as HTMLInputElement).checked)) await user.click(box);
-    expect(screen.getByRole('button', { name: /find places here/i })).toBeDisabled();
-    expect(screen.getByRole('alert')).toHaveTextContent(/at least one kind/i);
-    expect(fetchMock).not.toHaveBeenCalled();
+  it('picks what to look for from one dropdown that starts on the everyday set, with no wall of buttons', async () => {
+    render(<PlacesView language="en" audience="tourist" onBack={() => {}} />);
+    const select = screen.getByLabelText(/what are you looking for/i) as HTMLSelectElement;
+    expect(select.value).toBe('common');
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(within(select).getByRole('option', { name: 'Everyday essentials' })).toBeInTheDocument();
+    // One entry per kind, one per group, and the everyday set.
+    expect(within(select).getAllByRole('option')).toHaveLength(22 + 6 + 1);
+    expect(screen.getByText('Banks and ATMs, Supermarkets and groceries, Pharmacies, Hospitals')).toBeInTheDocument();
   });
 
   it('filters the list by kind', async () => {
@@ -77,7 +77,7 @@ describe('Places view', () => {
     render(<PlacesView language="en" onBack={() => {}} />);
     await user.click(screen.getByRole('button', { name: /find places here/i }));
     expect(await screen.findAllByRole('listitem')).toHaveLength(2);
-    await user.click(screen.getByRole('checkbox', { name: /supermarkets/i }));
+    await user.selectOptions(screen.getByLabelText(/what are you looking for/i), 'bank');
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
     expect(screen.queryByText('Market')).not.toBeInTheDocument();
   });
@@ -119,7 +119,7 @@ const twoMarkets = [
 ];
 
 describe('Place kinds', () => {
-  it('groups the kinds, opens the groups in use and lets a person find a plumber or a school', async () => {
+  it('groups the kinds in the dropdown and searches for the one chosen', async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn().mockResolvedValue(response([
       { type: 'node', id: 1, lat: 30.0445, lon: 31.2358, tags: { craft: 'plumber', name: 'Hassan Plumbing' } },
@@ -127,19 +127,25 @@ describe('Place kinds', () => {
     ]));
     vi.stubGlobal('fetch', fetchMock);
     render(<PlacesView language="en" audience="egyptian" onBack={() => {}} />);
-    for (const group of ['Money and offices', 'Shops and daily needs', 'Education', 'Health', 'Home repair', 'Cars']) expect(screen.getByText(group)).toBeInTheDocument();
-    // Plumbers start off, so Home repair is closed; open it and tick them, then tick schools under Education.
-    await user.click(screen.getByText('Home repair'));
-    await user.click(screen.getByRole('checkbox', { name: /plumbers/i }));
-    await user.click(screen.getByText('Education'));
-    await user.click(screen.getByRole('checkbox', { name: /^schools$/i }));
+    for (const group of ['Money and offices', 'Shops and daily needs', 'Education', 'Health', 'Home repair', 'Cars']) expect(screen.getAllByRole('group', { name: group }).length).toBeGreaterThan(0);
+    await user.selectOptions(screen.getByLabelText(/what are you looking for/i), 'plumber');
     await user.click(screen.getByRole('button', { name: /find places here/i }));
     const list = await screen.findByRole('list');
     expect(within(list).getByText('Hassan Plumbing')).toBeInTheDocument();
-    expect(within(list).getByText('Nile School')).toBeInTheDocument();
-    const query = decodeURIComponent(String(fetchMock.mock.calls[0][1].body));
-    expect(query).toContain('["craft"="plumber"]');
-    expect(query).toContain('["amenity"="school"]');
+    expect(within(list).queryByText('Nile School')).not.toBeInTheDocument();
+    const queries = () => fetchMock.mock.calls.filter(call => String(call[1]?.body ?? '').startsWith('data=')).map(call => decodeURIComponent(String(call[1].body)));
+    expect(queries()[0]).toContain('["craft"="plumber"]');
+    expect(queries()[0]).not.toContain('["amenity"="school"]');
+
+    // Choosing something not yet searched for says so, and sends nothing until the button is pressed.
+    const sent = queries().length;
+    await user.selectOptions(screen.getByLabelText(/what are you looking for/i), 'group:learning');
+    expect(screen.getByText(/press .find places here. to look for this/i)).toBeInTheDocument();
+    expect(queries()).toHaveLength(sent);
+    await user.click(screen.getByRole('button', { name: /find places here/i }));
+    expect(await screen.findByText('Nile School')).toBeInTheDocument();
+    expect(queries()[sent]).toContain('["amenity"="school"]');
+    expect(screen.queryByText(/press .find places here. to look for this/i)).not.toBeInTheDocument();
   });
 
   it('offers every kind when adding a place, grouped, and names them in Arabic', async () => {
@@ -150,7 +156,7 @@ describe('Place kinds', () => {
     expect(within(select).getByRole('option', { name: 'Electricians and electrical work' })).toBeInTheDocument();
     expect(within(select).getByRole('option', { name: 'Kiosks and corner shops' })).toBeInTheDocument();
     rerender(<PlacesView language="ar" onBack={() => {}} backend={fakeBackend()} signedIn />);
-    expect(screen.getByRole('option', { name: 'سباكين وأدوات صحية' })).toBeInTheDocument();
+    expect(within(screen.getByLabelText('إيه هو؟')).getByRole('option', { name: 'سباكين وأدوات صحية' })).toBeInTheDocument();
     expect(user).toBeTruthy();
   });
 });

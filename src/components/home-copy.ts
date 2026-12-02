@@ -36,7 +36,7 @@ export const copy: Record<Language, Copy> = {
     nothingYet: 'Nothing here yet', verifiable: 'What we can verify', published: 'Published', noPublishedDate: 'No date shown by the publisher', checked: 'Checked', navLabel: 'Main navigation', language: 'Language',
     mainAction: 'Ma’aya home', consent: 'I reviewed this draft and want to submit it for moderation.',
     startsTitle: 'Settling in? Start here', startsTitleVisit: 'Visiting? Start here',
-    placesEntry: 'Find a place near me', placesEntryHint: 'Fawry points, copy shops, banks, offices and supermarkets on a map.',
+    placesEntry: 'Find a place near me', placesEntryHint: 'Schools, clinics, pharmacies, mechanics, banks and shops on a map.',
     starts: {
       egyptian: ['Replace a lost ration card', 'What can I bring back through customs?', 'Emergency and help numbers', 'Sign or check my lease', 'Get electricity and water in my name', 'Set up internet at home', 'Register a child at school or nursery', 'Find a plumber or repair person'],
       expat: ['Book a residence permit appointment', 'What can I bring back through customs?', 'Emergency and help numbers', 'Sign or check my lease', 'Get electricity and water in my name', 'Set up internet at home', 'Register a child at school or nursery', 'Sort out my residency papers', 'Find a plumber or repair person'],
@@ -75,7 +75,7 @@ export const copy: Record<Language, Copy> = {
     nothingYet: 'لسه مافيش حاجة هنا', verifiable: 'المتاح للتأكد', published: 'تاريخ النشر', noPublishedDate: 'الجهة مش كاتبة تاريخ', checked: 'تاريخ المراجعة', navLabel: 'القائمة الرئيسية', language: 'اللغة',
     mainAction: 'معايا — الرئيسية', consent: 'راجعت الحكاية وعايز/ة أبعتها للمراجعة.',
     startsTitle: 'لسه منتقل؟ ابدأ من هنا', startsTitleVisit: 'زائر؟ ابدأ من هنا',
-    placesEntry: 'دوّر على مكان قريب', placesEntryHint: 'نقط فوري، تصوير، بنوك، مكاتب وسوبر ماركت على الخريطة.',
+    placesEntry: 'دوّر على مكان قريب', placesEntryHint: 'مدارس وعيادات وصيدليات وميكانيكية وبنوك ومحلات على الخريطة.',
     starts: {
       egyptian: ['أطلع بدل فاقد لبطاقة التموين', 'أرجّع إيه من الجمارك؟', 'أرقام الطوارئ والمساعدة', 'أمضي أو أراجع عقد الإيجار', 'أنقل الكهربا والمية على اسمي', 'أركّب إنترنت في البيت', 'أسجّل ابني في مدرسة أو حضانة', 'ألاقي سباك أو صنايعي'],
       expat: ['أحجز ميعاد لتصريح الإقامة', 'أرجّع إيه من الجمارك؟', 'أرقام الطوارئ والمساعدة', 'أمضي أو أراجع عقد الإيجار', 'أنقل الكهربا والمية على اسمي', 'أركّب إنترنت في البيت', 'أسجّل ابني في مدرسة أو حضانة', 'أظبّط ورق الإقامة', 'ألاقي سباك أو صنايعي'],
