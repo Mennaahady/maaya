@@ -1,14 +1,12 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 /**
- * The store apps. `npm run build:native` writes the static pages to out/, and `npx cap sync` copies them
- * into android/ and ios/. See docs/STORE_BUILD.md.
- *
- * appId is permanent once an app is published, on both stores. com.maaya.app is a placeholder: change it to
- * a reversed domain you own BEFORE the first store upload.
+ * appId is permanent once an app is published, on both stores. com.maayaapp.app comes from the domain
+ * maayaapp.com: own the domain before the first upload. docs/STORE_BUILD.md lists every file that carries the id,
+ * and a test keeps them the same.
  */
 const config: CapacitorConfig = {
-  appId: 'com.maaya.app',
+  appId: 'com.maayaapp.app',
   appName: 'Ma’aya',
   webDir: 'out',
   server: {

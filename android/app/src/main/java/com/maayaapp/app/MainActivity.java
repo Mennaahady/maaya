@@ -1,4 +1,4 @@
-package com.maaya.app;
+package com.maayaapp.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

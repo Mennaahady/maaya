@@ -9,11 +9,13 @@ npx cap sync           →  android/ and ios/ get a fresh copy of out/ and the p
 
 ## Before the first upload (these cannot be changed later)
 
-1. **App id.** `com.maaya.app` is a placeholder. Both stores treat the id as permanent. Pick a reversed domain you own, then change it in all of these and run `npx cap sync`:
+1. **App id.** It is `com.maayaapp.app`, taken from the domain **maayaapp.com**. Both stores treat the id as permanent, so **buy the domain before the first upload**, and change the id now if you end up with a different one. It is written in these places, and `src/lib/native/app-id.test.ts` fails if they differ:
    - `capacitor.config.ts` (`appId`)
-   - `android/app/build.gradle` (`namespace` and `applicationId`) and the folder `android/app/src/main/java/com/maaya/app` with the `package` line in `MainActivity.java`
+   - `android/app/build.gradle` (`namespace` and `applicationId`), `android/app/src/main/res/values/strings.xml`, and the folder `android/app/src/main/java/com/maayaapp/app` with the `package` line in `MainActivity.java`
    - `ios/App/App.xcodeproj/project.pbxproj` (`PRODUCT_BUNDLE_IDENTIFIER`)
-   - the iOS URL name `com.maaya.app.auth` in `ios/App/App/Info.plist`
+   - the iOS URL name `com.maayaapp.app.auth` in `ios/App/App/Info.plist`
+
+   Once the domain is yours and the hosted site is on it, set: `SITE_URL=https://maayaapp.com` and `APP_ID=com.maayaapp.app` on the host; `NEXT_PUBLIC_API_BASE=https://maayaapp.com` when building the apps; `https://maayaapp.com/moderate` in Supabase's Redirect URLs; and a support mailbox on the domain as `NEXT_PUBLIC_SUPPORT_EMAIL`.
 2. **The sign-in return address** `maaya://auth` is registered in `android/app/src/main/AndroidManifest.xml` and `ios/App/App/Info.plist`, and must also be listed under Redirect URLs in Supabase (Authentication, URL configuration). Another Android app can register the same scheme, so this is the weaker option. PKCE means a stolen code is still useless. The stronger option needs a domain you own, and is the last step before launch:
    1. Set `APP_ID`, `ANDROID_SHA256_FINGERPRINTS` (from the Play signing key, Play Console, App integrity) and `APPLE_TEAM_ID` on the host. The website then serves `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association` (both answer 404 until set).
    2. Add an `https` intent filter with `android:autoVerify="true"` for `/auth/*` to `AndroidManifest.xml`, and the `applinks:your-domain` entry to the iOS Associated Domains capability.
