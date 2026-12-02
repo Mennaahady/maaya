@@ -13,6 +13,7 @@ import type { RatingResponse } from '@/lib/reviews/handler';
 import { rankPlaces, summarizeRatings, type PlaceRatingReport, type RankMode, type RatingSummary } from '@/lib/reviews/ratings';
 import { groupOf, PLACE_GROUPS, type LatLng, type Place, type PlaceGroup, type PlaceKind } from '@/lib/places/types';
 import { placesCopy } from './places-copy';
+import { Dropdown } from './dropdown';
 import { ReportButton } from './report-button';
 
 const PlacesMap = lazy(() => import('./places-map'));
@@ -221,17 +222,19 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
       <h2 id="view-title" tabIndex={-1} className="view-title">{t.title}</h2>
       <p className="lede dark">{t.lead}</p>
 
-      <div className="field kind-choice">
-        <label htmlFor="kind-choice">{t.kindsLabel}</label>
-        <select id="kind-choice" value={choice} onChange={e => choose(e.target.value as Choice)}>
-          <option value="common">{t.common}</option>
-          {PLACE_GROUPS.map(group => (
-            <optgroup key={group.id} label={t.groups[group.id]}>
-              <option value={`group:${group.id}`}>{t.allIn.replace('{group}', t.groups[group.id])}</option>
-              {group.kinds.map(kind => <option key={kind} value={kind}>{t.kinds[kind]}</option>)}
-            </optgroup>
-          ))}
-        </select>
+      <div className="kind-choice">
+        <Dropdown
+          label={t.kindsLabel}
+          value={choice}
+          onChange={next => choose(next as Choice)}
+          groups={[
+            { options: [{ value: 'common', label: t.common }] },
+            ...PLACE_GROUPS.map(group => ({
+              label: t.groups[group.id],
+              options: [{ value: `group:${group.id}`, label: t.allIn.replace('{group}', t.groups[group.id]), dot: `group-${group.id}` }, ...group.kinds.map(kind => ({ value: kind, label: t.kinds[kind], dot: `group-${group.id}` }))],
+            })),
+          ]}
+        />
         {choice === 'common' && <p className="hint">{kindsFor(choice, audience).map(kind => t.kinds[kind]).join(language === 'ar' ? '، ' : ', ')}</p>}
       </div>
 
@@ -322,12 +325,12 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
       <form className="add-place" onSubmit={addPlace} aria-labelledby="add-title">
         <h3 id="add-title">{t.addTitle}</h3>
         <p className="hint">{t.addHint}</p>
-        <div className="field">
-          <label htmlFor="add-kind">{t.addKind}</label>
-          <select id="add-kind" value={addKind} onChange={e => setAddKind(e.target.value as PlaceKind)}>
-            {PLACE_GROUPS.map(group => <optgroup key={group.id} label={t.groups[group.id]}>{group.kinds.map(kind => <option key={kind} value={kind}>{t.kinds[kind]}</option>)}</optgroup>)}
-          </select>
-        </div>
+        <Dropdown
+          label={t.addKind}
+          value={addKind}
+          onChange={next => setAddKind(next as PlaceKind)}
+          groups={PLACE_GROUPS.map(group => ({ label: t.groups[group.id], options: group.kinds.map(kind => ({ value: kind, label: t.kinds[kind], dot: `group-${group.id}` })) }))}
+        />
         <div className="field">
           <label htmlFor="add-name">{t.addName}</label>
           <input id="add-name" type="text" maxLength={60} value={addName} onChange={e => setAddName(e.target.value)} />

@@ -15,6 +15,7 @@ import { ShareFlow, type ShareStage } from './share-flow';
 import { StepCheckIn } from './step-checkin';
 import { PlacesView } from './places-view';
 import { AgentPanel } from './agent-panel';
+import { Dropdown } from './dropdown';
 import { AccountPanel } from './account-panel';
 import { PeoplePanel } from './people-panel';
 import { OfflineNotice } from './offline-notice';
@@ -228,12 +229,7 @@ export default function HomeScreen() {
       <div className="voice"><AiDot state="idle" /><b>{t.assistant}</b><span className="note-tag">{t.aiTag}</span></div>
       <p className="say">{t.selectType}</p>
       {unmatched && <p className="on-dark-note">{t.noMatch}</p>}
-      <div className="topic-choice">
-        <label htmlFor="topic-choice">{t.chooseTopic}</label>
-        <select id="topic-choice" value={category} onChange={e => chooseTopic(e.target.value as CategoryId)}>
-          {topics.map(topic => <option key={topic.id} value={topic.id}>{topic.label[language]}</option>)}
-        </select>
-      </div>
+      <Dropdown tone="dark" label={t.chooseTopic} value={category} onChange={next => chooseTopic(next as CategoryId)} groups={[{ options: topics.map(topic => ({ value: topic.id, label: topic.label[language] })) }]} />
       <div className="options" role="radiogroup" aria-label={t.selectType}>
         {listed.map(procedure => (
           <label key={procedure.id} className={selected === procedure.id ? 'option selected' : 'option'}>

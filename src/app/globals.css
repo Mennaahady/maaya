@@ -188,9 +188,6 @@ input.stop-dot:checked {
 .options { display: grid; gap: 8px; }
 .option { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid rgba(254, 249, 239, .45); border-radius: 8px; cursor: pointer; font-weight: 700; }
 .option.selected { background: var(--cream); color: var(--ink); border-color: var(--cream); }
-.topic-choice { display: grid; gap: 6px; }
-.topic-choice label { font-weight: 800; font-size: 15px; }
-.topic-choice select { width: 100%; min-height: 48px; padding: 0 12px; border: 2px solid var(--cream); border-radius: 8px; background: var(--cream); color: var(--ink); font-weight: 700; }
 .check-line { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; }
 input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--plum); flex: none; }
 .assistant input { accent-color: var(--sun); }
@@ -316,7 +313,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .chip:focus-within { outline: 3px solid var(--plum); outline-offset: 2px; }
 .chip-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
-.kind-choice select { width: 100%; }
+.kind-choice { display: grid; gap: 6px; }
 .group-money .chip-dot { background: #371144; }
 .group-shops .chip-dot { background: #FD9C5F; }
 .group-learning .chip-dot { background: #782679; }
@@ -423,3 +420,33 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 
 .agent-group { display: grid; gap: 6px; }
 .agent-group h5 { margin: 0; font-size: 15px; }
+
+/* The app's own dropdown. Everything is a class: the Content-Security-Policy forbids inline styles. */
+.dd { position: relative; display: grid; gap: 6px; min-width: 0; }
+.dd-label { font-weight: 800; font-size: 17px; cursor: default; }
+.dd-button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 10px 16px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-weight: 800; font-size: 17px; text-align: start; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+.dd-button:hover { background: var(--sun-tint); }
+.dd.open .dd-button { box-shadow: 0 1px 0 var(--ink); transform: translateY(2px); background: var(--sun-tint); }
+.dd-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-chevron { flex: none; width: 10px; height: 10px; margin-block-start: -4px; border-inline-end: 3px solid currentColor; border-block-end: 3px solid currentColor; transform: rotate(45deg); transition: transform .15s ease; }
+:dir(rtl) .dd-chevron { transform: rotate(-45deg); }
+.dd.open .dd-chevron { margin-block-start: 6px; transform: rotate(225deg); }
+:dir(rtl).dd.open .dd-chevron, :dir(rtl) .dd.open .dd-chevron { transform: rotate(135deg); }
+.dd-list { position: absolute; z-index: 1200; inset-inline: 0; top: calc(100% + 8px); max-height: min(340px, 55vh); overflow-y: auto; overscroll-behavior: contain; padding: 8px; border: 2px solid var(--ink); border-radius: 22px; background: var(--card); color: var(--ink); box-shadow: 0 14px 30px rgba(55, 17, 68, .28); }
+.dd-group + .dd-group { margin-block-start: 6px; padding-block-start: 6px; border-block-start: 2px dotted rgba(55, 17, 68, .25); }
+.dd-group-label { padding: 8px 12px 4px; font-weight: 800; font-size: 13px; color: var(--plum); }
+.dd-option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border-radius: 14px; font-weight: 700; font-size: 16px; cursor: pointer; }
+.dd-option.active { background: var(--sun-tint); }
+.dd-option[aria-selected="true"] { background: var(--ink); color: var(--cream); }
+.dd-option[aria-selected="true"].active { box-shadow: inset 0 0 0 3px var(--sun); }
+.dd-option-label { flex: 1; min-width: 0; }
+.dd-check { flex: none; width: 7px; height: 13px; margin-inline-end: 4px; border-right: 3px solid transparent; border-bottom: 3px solid transparent; transform: rotate(45deg); }
+.dd-option[aria-selected="true"] .dd-check { border-color: var(--sun); }
+.dd-dot { display: inline-flex; flex: none; }
+.dd-dot .chip-dot { display: block; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 2px var(--cream); }
+.dd-dark .dd-button { border-color: var(--sun); box-shadow: 0 3px 0 var(--sun); background: var(--cream); }
+.dd-dark.open .dd-button { box-shadow: 0 1px 0 var(--sun); background: var(--sun-tint); }
+.dd-dark .dd-list { border-color: var(--sun); }
+.dd-dark .dd-label { font-size: 15px; }
+.assistant .dd-button:focus-visible { outline-color: var(--sun); }
+@media (prefers-reduced-motion: reduce) { .dd-chevron { transition: none; } }

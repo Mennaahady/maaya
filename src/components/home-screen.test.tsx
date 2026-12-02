@@ -1,10 +1,11 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import HomeScreen from './home-screen';
 import { getBackend } from '@/lib/backend';
 import { fakeBackend } from '@/test/fake-backend';
 import { catalog } from '@/lib/procedures/catalog';
+import { dropdown, optionLabels, pickOption } from '@/test/dropdown';
 import { giveAiConsent } from '@/lib/consent/ai-consent';
 import { CATEGORIES } from '@/lib/procedures/categories';
 
@@ -372,7 +373,7 @@ describe('Audience choice', () => {
     render(<HomeScreen />);
     await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
     await user.click(screen.getByRole('button', { name: /find a place near me/i }));
-    expect(screen.getByLabelText(/what are you looking for/i)).toHaveValue('common');
+    expect(dropdown(/what are you looking for/i)).toHaveTextContent('Everyday essentials');
     expect(screen.getByText('Banks and ATMs, Supermarkets and groceries, Pharmacies, Hospitals')).toBeInTheDocument();
   });
 });
@@ -397,7 +398,7 @@ describe('Egypt e-Visa for a visitor', () => {
     render(<HomeScreen />);
     await user.click(screen.getByRole('radio', { name: /i live here, egyptian/i }));
     await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
-    await user.selectOptions(screen.getByRole('combobox', { name: /pick a topic/i }), 'visiting');
+    await pickOption(user, /pick a topic/i, 'Visas and residence');
     await user.click(screen.getByRole('radio', { name: /egypt e-visa application/i }));
     await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
     expect(screen.getByText(/covers egyptian citizens only/i)).toBeInTheDocument();
@@ -413,14 +414,14 @@ describe('Topics', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await openHelp(user);
-    const topics = within(screen.getByRole('combobox', { name: /pick a topic/i })).getAllByRole('option');
+    const topics = await optionLabels(user, /pick a topic/i);
     expect(topics.length).toBeGreaterThan(4);
-    expect(topics.map(topic => topic.textContent)).toEqual(expect.arrayContaining(['ID and civil records', 'Ration card and insurance', 'Cars and driving', 'Customs and baggage']));
+    expect(topics).toEqual(expect.arrayContaining(['ID and civil records', 'Ration card and insurance', 'Cars and driving', 'Customs and baggage']));
     const first = catalog[0].category;
     expect(procedureRadios()).toHaveLength(catalog.filter(procedure => procedure.category === first).length + 1);
 
-    await user.selectOptions(screen.getByRole('combobox', { name: /pick a topic/i }), 'driving');
-    expect(screen.getByRole('combobox', { name: /pick a topic/i })).toHaveValue('driving');
+    await pickOption(user, /pick a topic/i, 'Cars and driving');
+    expect(dropdown(/pick a topic/i)).toHaveTextContent('Cars and driving');
     expect(screen.getByRole('radio', { name: /renew a vehicle licence/i })).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: /replace a lost national id card/i })).not.toBeInTheDocument();
     expect(procedureRadios()).toHaveLength(catalog.filter(procedure => procedure.category === 'driving').length + 1);
@@ -435,7 +436,7 @@ describe('Topics', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await openHelp(user);
-    await user.selectOptions(screen.getByRole('combobox', { name: /pick a topic/i }), 'benefits');
+    await pickOption(user, /pick a topic/i, 'Ration card and insurance');
     await user.click(screen.getByRole('radio', { name: /replace a lost or damaged ration card/i }));
     await user.click(screen.getByRole('checkbox', { name: /ration card holder/i }));
     await user.click(screen.getByRole('radio', { name: /move a ration card to another governorate/i }));
@@ -448,7 +449,7 @@ describe('Topics', () => {
     await user.type(screen.getByLabelText(/start with what.s on your mind/i), 'I lost my national ID');
     await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
     expect(screen.getByRole('radio', { name: /replace a lost national id card/i })).toBeChecked();
-    expect(screen.getByRole('combobox', { name: /pick a topic/i })).toHaveValue('papers');
+    expect(dropdown(/pick a topic/i)).toHaveTextContent('ID and civil records');
   });
 
   it('puts the topics that have something for this person first, and names topics in Arabic', async () => {
@@ -456,11 +457,11 @@ describe('Topics', () => {
     render(<HomeScreen />);
     await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
     await openHelp(user);
-    const names = within(screen.getByRole('combobox', { name: /pick a topic/i })).getAllByRole('option').map(option => option.textContent);
+    const names = await optionLabels(user, /pick a topic/i);
     expect(names.indexOf('Visas and residence')).toBeLessThan(names.indexOf('Cars and driving'));
     expect(names.indexOf('Customs and baggage')).toBeLessThan(names.indexOf('ID and civil records'));
     fireEvent.change(screen.getByRole('combobox', { name: /language/i }), { target: { value: 'ar' } });
-    expect(screen.getByRole('option', { name: 'السيارات والقيادة' })).toBeInTheDocument();
+    expect(await optionLabels(user, /اختار الموضوع/)).toContain('السيارات والقيادة');
   });
 });
 
@@ -476,7 +477,7 @@ describe('Asking a question at the top', () => {
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ question: 'my ID card was stolen', language: 'en' });
     const asking = screen.getByText('Ask Ma’aya');
-    const topics = screen.getByRole('combobox', { name: /pick a topic/i });
+    const topics = dropdown(/pick a topic/i);
     expect(asking.compareDocumentPosition(topics) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole('radio', { name: /replace a lost national id card/i })).toBeChecked();
     vi.unstubAllGlobals();

@@ -6,6 +6,7 @@ import type { PlaceRatingReport } from '@/lib/reviews/ratings';
 import type { Place } from '@/lib/places/types';
 import { fakeBackend } from '@/test/fake-backend';
 import { resetDirectoryCache } from '@/lib/places/directory';
+import { dropdown, optionLabels, pickOption } from '@/test/dropdown';
 
 // Leaflet needs a real browser layout. The map is a stub here; the logic around it is what is tested.
 vi.mock('./places-map', () => ({ default: () => <div data-testid="map" /> }));
@@ -59,12 +60,12 @@ describe('Places view', () => {
 
   it('picks what to look for from one dropdown that starts on the everyday set, with no wall of buttons', async () => {
     render(<PlacesView language="en" audience="tourist" onBack={() => {}} />);
-    const select = screen.getByLabelText(/what are you looking for/i) as HTMLSelectElement;
-    expect(select.value).toBe('common');
+    expect(dropdown(/what are you looking for/i)).toHaveTextContent('Everyday essentials');
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
-    expect(within(select).getByRole('option', { name: 'Everyday essentials' })).toBeInTheDocument();
     // One entry per kind, one per group, and the everyday set.
-    expect(within(select).getAllByRole('option')).toHaveLength(22 + 6 + 1);
+    const labels = await optionLabels(userEvent.setup(), /what are you looking for/i);
+    expect(labels[0]).toBe('Everyday essentials');
+    expect(labels).toHaveLength(22 + 6 + 1);
     expect(screen.getByText('Banks and ATMs, Supermarkets and groceries, Pharmacies, Hospitals')).toBeInTheDocument();
   });
 
@@ -77,7 +78,7 @@ describe('Places view', () => {
     render(<PlacesView language="en" onBack={() => {}} />);
     await user.click(screen.getByRole('button', { name: /find places here/i }));
     expect(await screen.findAllByRole('listitem')).toHaveLength(2);
-    await user.selectOptions(screen.getByLabelText(/what are you looking for/i), 'bank');
+    await pickOption(user, /what are you looking for/i, 'Banks and ATMs');
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
     expect(screen.queryByText('Market')).not.toBeInTheDocument();
   });
@@ -127,8 +128,10 @@ describe('Place kinds', () => {
     ]));
     vi.stubGlobal('fetch', fetchMock);
     render(<PlacesView language="en" audience="egyptian" onBack={() => {}} />);
-    for (const group of ['Money and offices', 'Shops and daily needs', 'Education', 'Health', 'Home repair', 'Cars']) expect(screen.getAllByRole('group', { name: group }).length).toBeGreaterThan(0);
-    await user.selectOptions(screen.getByLabelText(/what are you looking for/i), 'plumber');
+    await user.click(dropdown(/what are you looking for/i));
+    for (const group of ['Money and offices', 'Shops and daily needs', 'Education', 'Health', 'Home repair', 'Cars']) expect(screen.getByRole('group', { name: group })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await pickOption(user, /what are you looking for/i, 'Plumbers and plumbing shops');
     await user.click(screen.getByRole('button', { name: /find places here/i }));
     const list = await screen.findByRole('list');
     expect(within(list).getByText('Hassan Plumbing')).toBeInTheDocument();
@@ -139,7 +142,7 @@ describe('Place kinds', () => {
 
     // Choosing something not yet searched for says so, and sends nothing until the button is pressed.
     const sent = queries().length;
-    await user.selectOptions(screen.getByLabelText(/what are you looking for/i), 'group:learning');
+    await pickOption(user, /what are you looking for/i, 'Everything in Education');
     expect(screen.getByText(/press .find places here. to look for this/i)).toBeInTheDocument();
     expect(queries()).toHaveLength(sent);
     await user.click(screen.getByRole('button', { name: /find places here/i }));
@@ -151,13 +154,11 @@ describe('Place kinds', () => {
   it('offers every kind when adding a place, grouped, and names them in Arabic', async () => {
     const user = userEvent.setup();
     const { rerender } = render(<PlacesView language="en" onBack={() => {}} backend={fakeBackend()} signedIn />);
-    const select = screen.getByLabelText(/what is it/i);
-    expect(within(select).getAllByRole('option').length).toBe(22);
-    expect(within(select).getByRole('option', { name: 'Electricians and electrical work' })).toBeInTheDocument();
-    expect(within(select).getByRole('option', { name: 'Kiosks and corner shops' })).toBeInTheDocument();
+    const labels = await optionLabels(user, /what is it/i);
+    expect(labels).toHaveLength(22);
+    expect(labels).toEqual(expect.arrayContaining(['Electricians and electrical work', 'Kiosks and corner shops']));
     rerender(<PlacesView language="ar" onBack={() => {}} backend={fakeBackend()} signedIn />);
-    expect(within(screen.getByLabelText('إيه هو؟')).getByRole('option', { name: 'سباكين وأدوات صحية' })).toBeInTheDocument();
-    expect(user).toBeTruthy();
+    expect(await optionLabels(user, /إيه هو؟/)).toContain('سباكين وأدوات صحية');
   });
 });
 
@@ -423,7 +424,7 @@ describe('Places with a backend', () => {
     const user = userEvent.setup();
     const signedIn = render(<PlacesView language="en" backend={backend} signedIn onBack={() => {}} />);
     await user.type(screen.getByLabelText(/name \(optional\)/i), 'Corner ATM');
-    await user.selectOptions(screen.getByLabelText(/what is it/i), 'bank');
+    await pickOption(user, /what is it/i, 'Banks and ATMs');
     await user.click(screen.getByRole('button', { name: /add at the middle of the map/i }));
     expect(addPlace).toHaveBeenCalledWith({ kind: 'bank', name: 'Corner ATM', lat: expect.any(Number), lng: expect.any(Number) });
     expect(await screen.findByText(/unconfirmed until 3 other people confirm it/i)).toBeInTheDocument();
