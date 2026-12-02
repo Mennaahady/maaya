@@ -133,20 +133,23 @@ describe('the built directory files', () => {
 
   it('holds only valid rows: a known kind, a name, and a position inside the tile it is stored in', () => {
     const ids = new Set<string>();
+    const kinds = new Set<string>(PLACE_KINDS);
+    // Problems are collected and checked once: an assertion per field would be far too slow over every row.
+    const problems: string[] = [];
     for (const file of files) {
       const [x, y] = file.replace('.json', '').split('_').map(Number);
       const rows = rowsOf(file);
-      expect(parseTile(rows)).toHaveLength(rows.length);
+      if (parseTile(rows).length !== rows.length) problems.push(file + ': a row the app would drop');
       for (const row of rows) {
         const [id, kind, lat, lng, en, ar] = row as [string, string, number, number, string, string];
-        expect(PLACE_KINDS).toContain(kind);
-        expect(en || ar).toBeTruthy();
-        expect(Math.floor((lng - index.bounds.west) / index.cell)).toBe(x);
-        expect(Math.floor((lat - index.bounds.south) / index.cell)).toBe(y);
-        expect(ids.has(id)).toBe(false);
+        if (!kinds.has(kind)) problems.push(id + ': unknown kind ' + kind);
+        if (!en && !ar) problems.push(id + ': no name');
+        if (Math.floor((lng - index.bounds.west) / index.cell) !== x || Math.floor((lat - index.bounds.south) / index.cell) !== y) problems.push(id + ': in the wrong tile ' + file);
+        if (ids.has(id)) problems.push(id + ': repeated');
         ids.add(id);
       }
     }
+    expect(problems.slice(0, 20)).toEqual([]);
   });
 
   it('covers the kinds people ask for, and keeps only a phone number as contact', () => {
