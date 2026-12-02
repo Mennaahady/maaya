@@ -17,6 +17,7 @@ import { PlacesView } from './places-view';
 import { AgentPanel } from './agent-panel';
 import { Dropdown } from './dropdown';
 import { placeIntent, type PlaceChoice } from '@/lib/places/intent';
+import { groupOf } from '@/lib/places/types';
 import { placesCopy } from './places-copy';
 import { AccountPanel } from './account-panel';
 import { PeoplePanel } from './people-panel';
@@ -39,6 +40,8 @@ import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
 const VIEWS = ['home', 'help', 'share', 'explore', 'journeys', 'places', 'account'] as const;
 type View = (typeof VIEWS)[number];
 const OTHER = 'other';
+/** Everyday things people look for nearby. Shown in place of partner offers until there are partners: nothing here is paid for. */
+const LOCAL_FINDS = ['pharmacy', 'supermarket', 'bakery', 'plumber', 'electrician', 'mechanic'] as const;
 
 export default function HomeScreen() {
   const [language, setLanguage] = useState<Language>('en');
@@ -467,9 +470,16 @@ export default function HomeScreen() {
               <p className="gap">{t.empty}</p>
             </aside>
 
-            <aside className="partner" aria-labelledby="partner-title">
-              <div className="partner-head"><h2 id="partner-title">{t.partner}</h2><span className="paid-flag">{t.sponsored}</span></div>
-              <p>{t.partnerEmpty}</p>
+            <aside className="finds" aria-labelledby="finds-title">
+              <h2 id="finds-title">{t.finds}</h2>
+              <p>{t.findsHint}</p>
+              <ul>
+                {LOCAL_FINDS.map(kind => (
+                  <li key={kind} className={`group-${groupOf(kind)}`}>
+                    <button type="button" onClick={() => { setAskedPlace(kind); setView('places'); }}><span className="chip-dot" aria-hidden="true" />{placesCopy[language].kinds[kind]}</button>
+                  </li>
+                ))}
+              </ul>
             </aside>
           </div>
         )}

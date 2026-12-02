@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import HomeScreen from './home-screen';
@@ -73,6 +73,20 @@ describe('The back button', () => {
     await screen.findByText('Ask Ma’aya');
     await new Promise(resolve => setTimeout(resolve, 50));
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers everyday local needs instead of an empty partner box, none of them paid, each opening the map on it', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404, json: async () => ({}) }));
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    const box = screen.getByRole('complementary', { name: /good local finds/i });
+    expect(box).toHaveTextContent(/nothing here is paid for/i);
+    expect(box).not.toHaveTextContent(/paid partner/i);
+    expect(within(box).getAllByRole('button')).toHaveLength(6);
+    await user.click(within(box).getByRole('button', { name: /pharmacies/i }));
+    expect(screen.getByRole('combobox', { name: /what are you looking for/i })).toHaveTextContent('Pharmacies');
+    back();
+    await waitFor(() => expect(screen.getByRole('complementary', { name: /good local finds/i })).toBeInTheDocument());
   });
 
   it('comes back from the map to where the person was', async () => {

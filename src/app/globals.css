@@ -248,10 +248,14 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .how-demo span { padding: 6px 14px; border: 2px solid var(--ink); border-radius: 6px; font-weight: 800; font-size: 14px; }
 
 /* partner (paid) */
-.partner { display: grid; gap: 8px; padding: 20px; border: 2px dashed var(--ink); border-radius: 4px; }
-.partner-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.partner h2 { font-size: 22px; }
-.partner p { color: var(--muted); }
+.finds { display: grid; gap: 10px; padding: 20px; border: 2px dashed var(--ink); border-radius: 4px; min-width: 0; }
+.finds h2 { font-size: 22px; }
+.finds p { color: var(--muted); }
+.finds ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.finds li { display: grid; }
+.finds button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-weight: 800; font-size: 15px; line-height: 1.35; text-align: start; cursor: pointer; }
+.finds button:hover { background: var(--sun-tint); }
+.finds .chip-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; }
 .paid-flag { padding: 2px 12px; border-radius: 4px; background: var(--sun); color: var(--ink); font-size: 12px; font-weight: 800; }
 .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin: 40px 20px 0; padding-top: 14px; border-top: 2px solid var(--ink); color: var(--muted); font-size: 13px; }
 
