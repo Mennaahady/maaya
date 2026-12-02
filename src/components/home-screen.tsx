@@ -16,6 +16,8 @@ import { StepCheckIn } from './step-checkin';
 import { PlacesView } from './places-view';
 import { AgentPanel } from './agent-panel';
 import { Dropdown } from './dropdown';
+import { placeIntent, type PlaceChoice } from '@/lib/places/intent';
+import { placesCopy } from './places-copy';
 import { AccountPanel } from './account-panel';
 import { PeoplePanel } from './people-panel';
 import { OfflineNotice } from './offline-notice';
@@ -51,6 +53,8 @@ export default function HomeScreen() {
   const [category, setCategory] = useState<CategoryId>(catalog[0].category);
   // Goes up each time a question is submitted at the top, so the assistant answers it at once.
   const [askNonce, setAskNonce] = useState(0);
+  // The place the person asked for in the ask box, if that is why the map is opening.
+  const [askedPlace, setAskedPlace] = useState<PlaceChoice | null>(null);
   const deviceLoaded = useRef(false);
   const [backend] = useState(() => getBackend());
   const [session, setSession] = useState<Session | null>(null);
@@ -159,8 +163,17 @@ export default function HomeScreen() {
   }, [view]);
 
   function openView(next: View) {
+    setAskedPlace(null);
     if (next === 'help') {
       const matches = matchProcedures(catalog, question, language);
+      const place = placeIntent(question);
+      // "Find me a plumber" is about the map, not paperwork: open it there, and send the question nowhere.
+      if (place && matches.length === 0) {
+        setAskedPlace(place);
+        setView('places');
+        setEvaluation(null);
+        return;
+      }
       setSelected(matches[0]?.id ?? (question.trim() ? OTHER : catalog[0].id));
       if (matches[0]) setCategory(matches[0].category);
       // Arriving with a question typed: the assistant answers it now.
@@ -307,7 +320,14 @@ export default function HomeScreen() {
     document.getElementById('browse')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}<AgentPanel language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) };
+  const placeAsked = placeIntent(question);
+  const placeName = (choice: PlaceChoice) => (choice.startsWith('group:') ? placesCopy[language].groups[choice.slice(6) as keyof typeof placesCopy.en.groups] : placesCopy[language].kinds[choice as keyof typeof placesCopy.en.kinds]);
+  // A question about paperwork that also names a place keeps the answer and offers the map beside it.
+  const mapOffer = placeAsked && (
+    <button type="button" className="btn ghost map-offer" onClick={() => { setAskedPlace(placeAsked); setView('places'); }}>{t.showOnMap.replace('{place}', placeName(placeAsked))}<Icon name="arrow" mirror /></button>
+  );
+
+  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) };
 
   const helpStops: Stop[] = [
     agentStop,
@@ -488,7 +508,7 @@ export default function HomeScreen() {
           />
         )}
 
-        {view === 'places' && <PlacesView language={language} audience={audience} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} onBack={() => openView('home')} />}
+        {view === 'places' && <PlacesView asked={askedPlace} language={language} audience={audience} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} onBack={() => openView('home')} />}
 
         {view === 'journeys' && (
           <div className="view journeys">

@@ -40,6 +40,7 @@ export type PlacesCopy = {
   common: string;
   allIn: string;
   searchAgain: string;
+  directoryOnly: string;
   attribution: string;
   caution: string;
   sortLabel: string;
@@ -116,6 +117,7 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     common: 'Everyday essentials',
     allIn: 'Everything in {group}',
     searchAgain: 'Press “Find places here” to look for this.',
+    directoryOnly: 'These are from the built-in directory around the middle of the map, in central Cairo. Move the map or use your location, then press “Find places here” to search there.',
     attribution: 'Map data © OpenStreetMap contributors. Place directory: Overture Maps Foundation (CDLA-Permissive-2.0).',
     caution: 'Places and hours change. Check before you travel.',
     sortLabel: 'Order by',
@@ -190,6 +192,7 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     common: 'الأساسيات اليومية',
     allIn: 'كل اللي في {group}',
     searchAgain: 'دوس «دوّر هنا» عشان تدوّر على ده.',
+    directoryOnly: 'دول من الدليل اللي جوه التطبيق حوالين نص الخريطة، في وسط القاهرة. حرّك الخريطة أو استخدم مكانك وبعدين دوس «دوّر هنا» عشان تدوّر هناك.',
     attribution: 'بيانات الخريطة © مساهمو OpenStreetMap. دليل الأماكن: Overture Maps Foundation (CDLA-Permissive-2.0).',
     caution: 'الأماكن والمواعيد بتتغيّر. اتأكد قبل ما تتحرك.',
     sortLabel: 'رتّب حسب',

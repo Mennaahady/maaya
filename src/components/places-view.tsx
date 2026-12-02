@@ -11,7 +11,8 @@ import { fetchDirectory, mergePlaces } from '@/lib/places/directory';
 import { fetchPlaces } from '@/lib/places/overpass';
 import type { RatingResponse } from '@/lib/reviews/handler';
 import { rankPlaces, summarizeRatings, type PlaceRatingReport, type RankMode, type RatingSummary } from '@/lib/reviews/ratings';
-import { groupOf, PLACE_GROUPS, type LatLng, type Place, type PlaceGroup, type PlaceKind } from '@/lib/places/types';
+import type { PlaceChoice } from '@/lib/places/intent';
+import { groupOf, PLACE_GROUPS, type LatLng, type Place, type PlaceKind } from '@/lib/places/types';
 import { placesCopy } from './places-copy';
 import { Dropdown } from './dropdown';
 import { ReportButton } from './report-button';
@@ -24,7 +25,7 @@ const SEARCH_RADIUS_M = 1500;
 /** How many places the list and the map show at first. A dense area can have a thousand, so the rest wait behind "show more". */
 const PAGE = 40;
 /** The dropdown's choices: the everyday set for this person, one whole group, or one kind. */
-type Choice = 'common' | `group:${PlaceGroup}` | PlaceKind;
+type Choice = 'common' | PlaceChoice;
 
 function kindsFor(choice: Choice, audience: Audience | null): PlaceKind[] {
   if (choice === 'common') return [...(audience ? PLACE_DEFAULTS[audience] : PLACE_DEFAULTS_UNSET)];
@@ -45,16 +46,20 @@ type Props = {
   signedIn?: boolean;
   onSignIn?: () => void;
   onBack: () => void;
+  /** What the person asked for in the ask box. The view opens on it and lists the built-in directory at once. */
+  asked?: PlaceChoice | null;
 };
 
-export function PlacesView({ language, audience = null, ratings = [], backend = null, signedIn = false, onSignIn, onBack }: Props) {
+export function PlacesView({ language, audience = null, ratings = [], backend = null, signedIn = false, onSignIn, onBack, asked = null }: Props) {
   const t = placesCopy[language];
   const locale = language === 'ar' ? 'ar-EG' : 'en';
   const numbers = new Intl.NumberFormat(locale);
 
   const [center, setCenter] = useState<LatLng>(CAIRO);
   const [zoom, setZoom] = useState(13);
-  const [choice, setChoice] = useState<Choice>('common');
+  const [choice, setChoice] = useState<Choice>(asked ?? 'common');
+  // True while the list holds only the built-in directory, shown on arrival without asking any outside server.
+  const [directoryOnly, setDirectoryOnly] = useState(false);
   // Kinds of places the person added themselves stay visible whatever the dropdown says, until they pick again.
   const [addedKinds, setAddedKinds] = useState<PlaceKind[]>([]);
   const [searchedKinds, setSearchedKinds] = useState<PlaceKind[]>([]);
@@ -83,6 +88,27 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
 
   useEffect(() => () => controller.current?.abort(), []);
 
+  // Someone who asked for a place sees the directory around the middle of the map straight away. The directory is
+  // part of this site, so nothing is sent anywhere: OpenStreetMap is asked only when they press the button.
+  useEffect(() => {
+    if (!asked) return;
+    let gone = false;
+    const wanted = kindsFor(asked, audience);
+    fetchDirectory(bboxAround(CAIRO, SEARCH_RADIUS_M), wanted)
+      .then(result => {
+        if (gone) return;
+        setFound(result.places);
+        setSearchedAt(CAIRO);
+        setSearchedKinds(wanted);
+        setStatus('done');
+        setDirectoryOnly(true);
+      })
+      .catch(() => { /* the button still searches */ });
+    return () => { gone = true; };
+    // Only on arrival: later choices are made on this page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asked]);
+
   function choose(next: Choice) {
     setChoice(next);
     setAddedKinds([]);
@@ -96,6 +122,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
     setStatus('loading');
     setLimit(PAGE);
     setSearchedKinds(kinds);
+    setDirectoryOnly(false);
     const at = center;
     const box = bboxAround(at, SEARCH_RADIUS_M);
     // All three start together. The directory is built into this site, so it answers at once and is shown straight
@@ -252,6 +279,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
       </div>
       <p className="hint">{t.searchHint}</p>
       <p className="hint">{t.privacy}</p>
+      {directoryOnly && status === 'done' && <p className="notice" role="status">{t.directoryOnly}</p>}
       {/* Choosing never sends anything by itself: only the button does, so say when it is needed. */}
       {searchedAt && status !== 'loading' && kinds.some(kind => !searchedKinds.includes(kind) && !addedKinds.includes(kind)) && <p className="notice" role="status">{t.searchAgain}</p>}
       {outside && status !== 'idle' && status !== 'loading' && <p className="notice" role="status">{t.outsideDirectory}</p>}

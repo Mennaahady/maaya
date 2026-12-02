@@ -450,3 +450,5 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .dd-dark .dd-label { font-size: 15px; }
 .assistant .dd-button:focus-visible { outline-color: var(--sun); }
 @media (prefers-reduced-motion: reduce) { .dd-chevron { transition: none; } }
+
+.map-offer { margin-block-end: 12px; justify-self: start; }

@@ -10,14 +10,16 @@ const ARABIC = /[؀-ۿ]/;
 export const isArabic = (text: string) => ARABIC.test(text);
 
 const STOP: Record<Language, Set<string>> = {
-  en: new Set(['the', 'a', 'an', 'of', 'to', 'in', 'for', 'and', 'or', 'my', 'me', 'i', 'how', 'do', 'does', 'can', 'what', 'is', 'are', 'it', 'on', 'with', 'get', 'need', 'where', 'find', 'you', 'your', 'from', 'be', 'should', 'will', 'when', 'this', 'that', 'about', 'there', 'which', 'who', 'why', 'if', 'at', 'by', 'as', 'not', 'good', 'want', 'would', 'like', 'please', 'help', 'much', 'many', 'have', 'has', 'had', 'was', 'were', 'am', 'we', 'our', 'us', 'so', 'but', 'any', 'some', 'into', 'out', 'up', 'just', 'got', 'been', 'going', 'tell', 'know', 'way', 'way', 'one', 'new', 'ask', 'job', 'work', 'thing', 'sort', 'fix', 'handle', 'arrange', 'make', 'take', 'start', 'begin', 'apply', 'process', 'use', 'using', 'try', 'trying', 'wanna', 'doing', 'done', 'give', 'put', 'set', 'let', 'see', 'look', 'come', 'go', 'say', 'call', 'through', 'back', 'around', 'within', 'during', 'without', 'after', 'before', 'again', 'here', 'then', 'also', 'still', 'really', 'very', 'too', 'bring', 'tomorrow', 'rain', 'best', 'things', 'stuff', 'someone', 'person', 'people', 'time', 'today', 'now']),
-  ar: new Set(['في', 'من', 'على', 'و', 'ان', 'انا', 'ايه', 'ازاي', 'هو', 'هي', 'عن', 'مع', 'لو', 'اللي', 'ده', 'دي', 'عايز', 'عايزه', 'محتاج', 'محتاجه', 'عايزين', 'ممكن', 'لازم', 'هل', 'ما', 'ماذا', 'كيف', 'اريد', 'عاوز', 'عاوزه', 'بقى', 'يعني', 'كده', 'دا', 'الى', 'الي', 'لي', 'ليا', 'عشان', 'علشان', 'اعمل', 'اعمله', 'اللى', 'فين', 'امتى', 'كام', 'قبل', 'بعد', 'ولا', 'او', 'بس', 'ايش']),
+  en: new Set(['the', 'a', 'an', 'of', 'to', 'in', 'for', 'and', 'or', 'my', 'me', 'i', 'how', 'do', 'does', 'can', 'what', 'is', 'are', 'it', 'on', 'with', 'get', 'need', 'where', 'find', 'you', 'your', 'from', 'be', 'should', 'will', 'when', 'this', 'that', 'about', 'there', 'which', 'who', 'why', 'if', 'at', 'by', 'as', 'not', 'good', 'want', 'would', 'like', 'please', 'help', 'much', 'many', 'have', 'has', 'had', 'was', 'were', 'am', 'we', 'our', 'us', 'so', 'but', 'any', 'some', 'into', 'out', 'up', 'just', 'got', 'been', 'going', 'tell', 'know', 'way', 'way', 'one', 'new', 'ask', 'home', 'house', 'near', 'nearby', 'nearest', 'job', 'work', 'thing', 'sort', 'fix', 'handle', 'arrange', 'make', 'take', 'start', 'begin', 'apply', 'process', 'use', 'using', 'try', 'trying', 'wanna', 'doing', 'done', 'give', 'put', 'set', 'let', 'see', 'look', 'come', 'go', 'say', 'call', 'through', 'back', 'around', 'within', 'during', 'without', 'after', 'before', 'again', 'here', 'then', 'also', 'still', 'really', 'very', 'too', 'bring', 'tomorrow', 'rain', 'best', 'things', 'stuff', 'someone', 'person', 'people', 'time', 'today', 'now']),
+  ar: new Set(['في', 'من', 'على', 'و', 'ان', 'انا', 'ايه', 'ازاي', 'هو', 'هي', 'عن', 'مع', 'لو', 'اللي', 'ده', 'دي', 'عايز', 'عايزه', 'محتاج', 'محتاجه', 'عايزين', 'ممكن', 'لازم', 'هل', 'ما', 'ماذا', 'كيف', 'اريد', 'عاوز', 'عاوزه', 'بقى', 'يعني', 'كده', 'دا', 'الى', 'الي', 'لي', 'ليا', 'عشان', 'علشان', 'اعمل', 'اعمله', 'اللى', 'فين', 'امتى', 'كام', 'قبل', 'بعد', 'ولا', 'او', 'بس', 'ايش', 'ارجع', 'ارجّع', 'اظبط', 'ظبط', 'البيت', 'بيت', 'قريب', 'قريبه', 'اقرب']),
 };
 
 /** Make Arabic spellings comparable: no diacritics or tatweel, one form of alef, ya and ta marbuta. */
 export function normalize(text: string): string {
   return text
     .toLowerCase()
+    // Arabic punctuation (the question mark, comma and the rest) sits in the same block as the letters.
+    .replace(/[\u0609\u060A\u060C\u060D\u061B\u061D\u061E\u061F\u066A\u066B\u066C\u066D\u06D4]/g, ' ')
     .replace(/[ً-ٰٟـ]/g, '')
     .replace(/[أإآ]/g, 'ا')
     .replace(/ى/g, 'ي')

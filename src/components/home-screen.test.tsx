@@ -144,7 +144,7 @@ describe('Ma’aya core experience', () => {
     unmount();
 
     render(<HomeScreen />);
-    await user.click(screen.getByRole('button', { name: /get electricity and water in my name/i }));
+    await user.type(screen.getByRole('textbox', { name: /start with what.s on your mind/i }), 'Get electricity and water in my name');
     await user.click(screen.getByRole('button', { name: /find my next step/i }));
     expect(screen.getByRole('radio', { name: /something else/i })).toBeChecked();
     expect(screen.getByText(/nothing we have checked matches/i)).toBeInTheDocument();

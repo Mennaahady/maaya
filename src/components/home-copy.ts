@@ -4,7 +4,7 @@ import type { Language } from '@/lib/i18n/direction';
 export type Copy = {
   tagline: string; title: string; intro: string; ask: string; placeholder: string; privacy: string; go: string;
   get: string; share: string; explore: string; journeys: string; categories: string; procedures: string; legal: string;
-  home: string; people: string; today: string; action: string; otherType: string; chooseTopic: string; continue: string;
+  home: string; people: string; today: string; action: string; otherType: string; chooseTopic: string; showOnMap: string; continue: string;
   official: string; source: string; completed: string; checklist: string; savedHere: string; clearJourney: string; shareSteps: string; shareFailed: string; reminderSet: string; reminderOn: string; reminderCancel: string; reminderDenied: string; reminderFailed: string;
   shareTitle: string; sharePrompt: string; review: string; pending: string; learnTitle: string; empty: string;
   partner: string; partnerEmpty: string; sponsored: string; footer: string; fromSources: string; whatPeopleSay: string; demo: string; selectType: string; privacyLabel: string;
@@ -22,10 +22,10 @@ export type Copy = {
 export const copy: Record<Language, Copy> = {
   en: {
     tagline: 'A little less figuring it out alone.', title: 'What do you need to get done today?',
-    intro: 'Lease, electricity, internet, school, residency. Get a next step from a source you can check, and see what happened to people who did it before you.',
+    intro: 'Ration card, ID, car licence, residency, a plumber nearby. Get a next step from a source you can check, and see what happened to people who did it before you.',
     ask: 'Start with what’s on your mind', placeholder: 'Tell us what you’re trying to do…', privacy: 'Leave out ID numbers and private details.', go: 'Find my next step',
     get: 'Get help', share: 'Share my experience', explore: 'Explore experiences', journeys: 'My journeys', categories: 'A few places to start', procedures: 'Everyday procedures', legal: 'Legal & paperwork',
-    home: 'Home', people: 'From people, for people', today: 'A clearer next step', action: 'Choose your path', otherType: 'Something else', chooseTopic: 'Pick a topic', continue: 'Show me what’s known',
+    home: 'Home', people: 'From people, for people', today: 'A clearer next step', action: 'Choose your path', otherType: 'Something else', chooseTopic: 'Pick a topic', showOnMap: 'Show {place} on the map', continue: 'Show me what’s known',
     official: 'From the sources', source: 'Open source', fromSources: 'From the sources', whatPeopleSay: 'What people say', completed: 'Done', checklist: 'Your small checklist', savedHere: 'Prototype only: progress is saved on this device, not in an account. Clearing your browser data removes it.', clearJourney: 'Clear my journey from this device', shareSteps: 'Share these steps', shareFailed: 'Could not open sharing. Try again.', reminderSet: 'Remind me in 2 days', reminderOn: 'We will remind you on {date}. The reminder does not say which procedure it is.', reminderCancel: 'Cancel the reminder', reminderDenied: 'Notifications are off for Ma’aya. Turn them on in your phone settings to get a reminder.', reminderFailed: 'The reminder could not be set. Try again.',
     shareTitle: 'What happened when you tried it?', sharePrompt: 'Your experience can help someone take their next step.', review: 'Review my story', pending: 'Prototype only: this draft is not sent or published. A real community would review it before anyone could see it.',
     learnTitle: 'Real people. Real context.', empty: 'No community stories here yet. We won’t fill this with made-up experiences.', partner: 'Good local finds', partnerEmpty: 'We’re still meeting local businesses. No partner offers are live yet.', sponsored: 'Paid partner', footer: 'Made for getting through the everyday, together.', demo: 'A first look at Ma’aya', selectType: 'What kind of paperwork?', privacyLabel: 'Your details stay in this browser demo.', resultTitle: 'Your next steps', concept: 'Concept preview • Nothing submitted or stored', saved: 'Added to My Journeys in this browser demo.', journeyEmpty: 'No journeys yet. Start with a source-backed Get Help flow and add its steps to your list.',
@@ -38,9 +38,9 @@ export const copy: Record<Language, Copy> = {
     startsTitle: 'Settling in? Start here', startsTitleVisit: 'Visiting? Start here',
     placesEntry: 'Find a place near me', placesEntryHint: 'Schools, clinics, pharmacies, mechanics, banks and shops on a map.',
     starts: {
-      egyptian: ['Replace a lost ration card', 'What can I bring back through customs?', 'Emergency and help numbers', 'Sign or check my lease', 'Get electricity and water in my name', 'Set up internet at home', 'Register a child at school or nursery', 'Find a plumber or repair person'],
-      expat: ['Book a residence permit appointment', 'What can I bring back through customs?', 'Emergency and help numbers', 'Sign or check my lease', 'Get electricity and water in my name', 'Set up internet at home', 'Register a child at school or nursery', 'Sort out my residency papers', 'Find a plumber or repair person'],
-      tourist: ['Get an e-Visa for Egypt', 'What can I bring into Egypt?', 'Emergency and help numbers', 'Where can I get cash?', 'Where is the nearest supermarket?', 'Get a local SIM card'],
+      egyptian: ['Replace a lost ration card', 'I lost my national ID', 'Renew my car licence', 'What can I bring back through customs?', 'Emergency and help numbers', 'Find a school or nursery near me', 'Find a plumber or repair person', 'Pharmacy near me'],
+      expat: ['Book a residence permit appointment', 'What can I bring back through customs?', 'Emergency and help numbers', 'Find a school or nursery near me', 'Sort out my residency papers', 'Find a plumber or repair person', 'Pharmacy near me'],
+      tourist: ['Get an e-Visa for Egypt', 'What can I bring into Egypt?', 'Emergency and help numbers', 'Where can I get cash?', 'Where is the nearest supermarket?', 'Pharmacy near me'],
     },
     audienceTitle: 'Who is this for?', audienceHint: 'Pick one and what you see changes to fit. It is saved on this device only.',
     audienceLabels: { egyptian: 'I live here, Egyptian', expat: 'I live here, not Egyptian', tourist: 'I am visiting' },
@@ -61,10 +61,10 @@ export const copy: Record<Language, Copy> = {
   },
   ar: {
     tagline: 'مش لازم تفهم كل حاجة لوحدك.', title: 'محتاج تخلّص إيه النهارده؟',
-    intro: 'عقد الإيجار، الكهربا، الإنترنت، المدرسة، الإقامة. اعرف خطوتك الجاية من مصدر تقدر تراجعه، وشوف اللي حصل مع ناس عدّت قبلك.',
+    intro: 'بطاقة التموين، البطاقة، رخصة العربية، الإقامة، سباك قريب. اعرف خطوتك الجاية من مصدر تقدر تراجعه، وشوف اللي حصل مع ناس عدّت قبلك.',
     ask: 'ابدأ من اللي في بالك', placeholder: 'احكيلنا بتحاول تعمل إيه…', privacy: 'من غير أرقام هوية أو تفاصيل خاصة.', go: 'اعرف خطوتك الجاية',
     get: 'محتاج مساعدة', share: 'احكيلنا حصل معاك إيه', explore: 'شوف تجارب الناس', journeys: 'مشاويري', categories: 'نبدأ منين؟', procedures: 'إجراءات يومية', legal: 'ورق وحاجات قانونية',
-    home: 'الرئيسية', people: 'من الناس للناس', today: 'خطوة أوضح', action: 'اختار طريقك', otherType: 'نوع تاني', chooseTopic: 'اختار الموضوع', continue: 'ورّيني المتاح',
+    home: 'الرئيسية', people: 'من الناس للناس', today: 'خطوة أوضح', action: 'اختار طريقك', otherType: 'نوع تاني', chooseTopic: 'اختار الموضوع', showOnMap: 'اعرض {place} على الخريطة', continue: 'ورّيني المتاح',
     official: 'من المصادر', source: 'افتح المصدر', fromSources: 'من المصادر', whatPeopleSay: 'اللي الناس بتقوله', completed: 'تم', checklist: 'قائمة خطواتك', savedHere: 'نسخة تجريبية: التقدم محفوظ على جهازك ده مش في حساب. لو مسحت بيانات المتصفح بيتمسح.', clearJourney: 'امسح مشواري من الجهاز ده', shareSteps: 'شارك الخطوات دي', shareFailed: 'ماقدرناش نفتح المشاركة. جرّب تاني.', reminderSet: 'فكّرني بعد يومين', reminderOn: 'هنفكّرك يوم {date}. التذكير مابيقولش الإجراء إيه.', reminderCancel: 'الغي التذكير', reminderDenied: 'الإشعارات مقفولة لمعايا. افتحها من إعدادات موبايلك عشان توصلك تذكيرات.', reminderFailed: 'ماقدرناش نظبط التذكير. جرّب تاني.',
     shareTitle: 'حصل إيه لما جرّبت؟', sharePrompt: 'تجربتك ممكن تساعد حد يعرف خطوته الجاية.', review: 'راجع حكايتي', pending: 'نسخة تجريبية: الحكاية مش بتتبعت أو بتتنشر. المجتمع الحقيقي بيراجعها قبل ما حد يشوفها.',
     learnTitle: 'ناس حقيقية. تفاصيل تفرق.', empty: 'لسه مافيش حكايات من المجتمع هنا. مش هنخترع تجارب.', partner: 'أماكن حلوة قريبة', partnerEmpty: 'لسه بنتعرف على المحلات والأماكن المحلية. مافيش عروض شغالة دلوقتي.', sponsored: 'شريك مدفوع', footer: 'الحياة أسهل لما نعدّيها سوا.', demo: 'تجربة أولية لمشاوير', selectType: 'نوع الورق إيه؟', privacyLabel: 'تفاصيلك بتفضل في النسخة التجريبية دي.', resultTitle: 'خطواتك الجاية', concept: 'عرض تجريبي • ما اتبعتش أو اتحفظت بيانات', saved: 'اتضافت لمشاويري في النسخة التجريبية دي.', journeyEmpty: 'لسه مافيش مشوار. ابدأ بمعلومة موثوقة واضيف خطواتها لقائمتك.',
@@ -77,9 +77,9 @@ export const copy: Record<Language, Copy> = {
     startsTitle: 'لسه منتقل؟ ابدأ من هنا', startsTitleVisit: 'زائر؟ ابدأ من هنا',
     placesEntry: 'دوّر على مكان قريب', placesEntryHint: 'مدارس وعيادات وصيدليات وميكانيكية وبنوك ومحلات على الخريطة.',
     starts: {
-      egyptian: ['أطلع بدل فاقد لبطاقة التموين', 'أرجّع إيه من الجمارك؟', 'أرقام الطوارئ والمساعدة', 'أمضي أو أراجع عقد الإيجار', 'أنقل الكهربا والمية على اسمي', 'أركّب إنترنت في البيت', 'أسجّل ابني في مدرسة أو حضانة', 'ألاقي سباك أو صنايعي'],
-      expat: ['أحجز ميعاد لتصريح الإقامة', 'أرجّع إيه من الجمارك؟', 'أرقام الطوارئ والمساعدة', 'أمضي أو أراجع عقد الإيجار', 'أنقل الكهربا والمية على اسمي', 'أركّب إنترنت في البيت', 'أسجّل ابني في مدرسة أو حضانة', 'أظبّط ورق الإقامة', 'ألاقي سباك أو صنايعي'],
-      tourist: ['أطلع تأشيرة إلكترونية لمصر', 'أدخّل إيه مصر؟', 'أرقام الطوارئ والمساعدة', 'أسحب فلوس كاش منين؟', 'فين أقرب سوبر ماركت؟', 'أجيب شريحة موبايل محلية'],
+      egyptian: ['أطلع بدل فاقد لبطاقة التموين', 'بطاقتي الشخصية ضاعت', 'أجدد رخصة العربية', 'أرجّع إيه من الجمارك؟', 'أرقام الطوارئ والمساعدة', 'مدرسة أو حضانة قريبة', 'ألاقي سباك أو صنايعي', 'صيدلية قريبة'],
+      expat: ['أحجز ميعاد لتصريح الإقامة', 'أرجّع إيه من الجمارك؟', 'أرقام الطوارئ والمساعدة', 'مدرسة أو حضانة قريبة', 'أظبّط ورق الإقامة', 'ألاقي سباك أو صنايعي', 'صيدلية قريبة'],
+      tourist: ['أطلع تأشيرة إلكترونية لمصر', 'أدخّل إيه مصر؟', 'أرقام الطوارئ والمساعدة', 'أسحب فلوس كاش منين؟', 'فين أقرب سوبر ماركت؟', 'صيدلية قريبة'],
     },
     audienceTitle: 'الأداة دي لمين؟', audienceHint: 'اختار واحد والمعروض هيتغيّر عشان يناسبك. بيتحفظ على جهازك ده بس.',
     audienceLabels: { egyptian: 'ساكن هنا، مصري/ة', expat: 'ساكن هنا، مش مصري/ة', tourist: 'زائر/ة' },
