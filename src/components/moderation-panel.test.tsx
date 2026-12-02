@@ -19,7 +19,7 @@ describe('ModerationPanel gates', () => {
 
   it('asks a visitor to sign in first', async () => {
     render(<ModerationPanel backend={fakeBackend()} />);
-    expect(await screen.findByText(/sign in on the/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /sign in to moderate/i })).toBeInTheDocument();
   });
 
   it('turns away a signed-in account that is not a moderator, and never loads the queue', async () => {

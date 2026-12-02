@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import type { Backend, Session } from '@/lib/backend/backend';
 import type { BannedAccount, HeldStory, OpenReport, PendingPlace } from '@/lib/backend/moderation';
 import { findIssues } from '@/lib/share/redaction';
+import { ModeratorSignIn } from './moderator-sign-in';
 
 type Gate = 'loading' | 'off' | 'signed-out' | 'not-moderator' | 'ready' | 'failed';
 
@@ -65,14 +65,16 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
 
   if (gate === 'off') return <p className="notice">Accounts are not switched on in this build, so there is nothing to moderate.</p>;
   if (gate === 'loading') return <p className="hint" role="status">Checking your account…</p>;
-  if (gate === 'signed-out') return <p className="notice">Sign in on the <Link href="/">main page</Link> first, in this same browser, then come back here.</p>;
-  if (gate === 'not-moderator') return <p className="notice fix" role="alert">This account is not a moderator.</p>;
+  if (gate === 'signed-out') return <ModeratorSignIn backend={backend!} />;
+  const signOut = <button type="button" className="link-btn" onClick={() => { void backend!.signOut(); }}>Sign out</button>;
+  if (gate === 'not-moderator') return <><p className="notice fix" role="alert">This account is not a moderator.</p>{signOut}</>;
   if (gate === 'failed') return <p className="notice fix" role="alert">Could not load the queue. Reload to try again.</p>;
 
   const dateOf = (iso: string) => iso.slice(0, 10);
 
   return (
     <div className="moderation">
+      {signOut}
       {message && <p className="notice" role="status">{message}</p>}
 
       <section aria-labelledby="mod-stories">

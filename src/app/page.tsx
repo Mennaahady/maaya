@@ -1,5 +1,7 @@
+import { GetTheApp } from '@/components/get-app';
 import HomeScreen from '@/components/home-screen';
+import { showsTheApp, storeLinks } from '@/lib/http/web-home';
 
 export default function Home() {
-  return <HomeScreen />;
+  return showsTheApp() ? <HomeScreen /> : <GetTheApp {...storeLinks()} />;
 }

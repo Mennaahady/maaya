@@ -40,6 +40,12 @@ New sources: the page's host must be in `src/lib/sources/allowlist.ts`. Adding a
 
 The map's directory of 23,000 places in Greater Cairo is a snapshot of open data. Rebuild it every three months and before each store submission: `python scripts/build-places.py <release>`, then `npm test`, then deploy. Steps, coverage and limits are in `docs/PLACES_DATA.md`. To remove a business number on request, add its id to `scripts/places-removed.txt` and rebuild.
 
+## What is hosted
+
+Ma’aya is the Android and iPhone apps. The hosted site keeps only what they and the stores need: the two server routes (AI answers and Google ratings), `/privacy`, `/terms`, `/support`, `/delete-account`, the moderation page `/moderate`, and the files that let links open the apps. Its home page only points to the stores: set `GOOGLE_PLAY_URL` and `APP_STORE_URL` once the listings exist. The app screens appear in a browser only on a developer’s machine (`npm run dev`), or on a test deployment with `WEB_APP=1`.
+
+Moderators sign in on `/moderate` itself. Add `https://your-domain/moderate` to the Redirect URLs in Supabase (Authentication, URL configuration).
+
 ## Search engines
 
 Set `SITE_URL` to the website's https address once there is a domain. `/sitemap.xml` then lists the public pages and `/robots.txt` points to it. Until then the sitemap is empty.

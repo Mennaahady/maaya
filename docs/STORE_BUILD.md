@@ -1,6 +1,6 @@
 # Building the Google Play and App Store apps
 
-The store apps are the website's pages bundled inside a Capacitor shell. The pages and the reviewed sources live on the phone, so guidance, the saved journey and the legal pages work offline. The AI summary, Google ratings, the places search, sign-in and everything shared between people call the deployed website and Supabase.
+Ma'aya is these store apps: its screens are bundled inside a Capacitor shell. The hosted site only serves the two server routes, the legal and account pages and moderation, and its home page points to the stores. The pages and the reviewed sources live on the phone, so guidance, the saved journey and the legal pages work offline. The AI summary, Google ratings, the places search, sign-in and everything shared between people call the deployed website and Supabase.
 
 ```
 npm run build:native   →  out/      (static pages; the two API routes are left out on purpose)

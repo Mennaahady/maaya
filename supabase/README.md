@@ -26,7 +26,7 @@ In the dashboard, Authentication:
 ## Moderators
 
 A moderator can publish or reject stories, approve or reject added places, and read reports. Add one by hand in the SQL editor
-(this is deliberately not possible from the app). Then sign in on the main page in the same browser and open `/moderate`:
+(this is deliberately not possible from the app). Then open `/moderate` on the hosted site and sign in there (its address, `https://your-domain/moderate`, must be in the Redirect URLs):
 
 ```sql
 insert into public.moderators (account_id) values ('<the person''s auth user id>');
