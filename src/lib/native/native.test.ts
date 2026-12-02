@@ -9,6 +9,7 @@ const plugins = vi.hoisted(() => ({
   schedule: vi.fn(),
   cancel: vi.fn(),
   addListener: vi.fn(),
+  minimize: vi.fn(),
   browserOpen: vi.fn(),
   browserClose: vi.fn(),
 }));
@@ -17,10 +18,10 @@ vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => native.
 vi.mock('@capacitor/share', () => ({ Share: { share: plugins.share } }));
 vi.mock('@capacitor/geolocation', () => ({ Geolocation: { getCurrentPosition: plugins.position } }));
 vi.mock('@capacitor/local-notifications', () => ({ LocalNotifications: { requestPermissions: plugins.requestPermissions, schedule: plugins.schedule, cancel: plugins.cancel } }));
-vi.mock('@capacitor/app', () => ({ App: { addListener: plugins.addListener } }));
+vi.mock('@capacitor/app', () => ({ App: { addListener: plugins.addListener, minimizeApp: plugins.minimize } }));
 vi.mock('@capacitor/browser', () => ({ Browser: { open: plugins.browserOpen, close: plugins.browserClose } }));
 
-import { listenForLinks } from './app-links';
+import { listenForBack, listenForLinks } from './app-links';
 import { parseAuthLink } from './auth-link';
 import { closeExternal, openExternal } from './browser';
 import { getPosition } from './location';
@@ -192,6 +193,31 @@ describe('links and the browser sheet', () => {
     expect(handler).toHaveBeenCalledWith('maaya://auth?code=1');
     stop();
     expect(remove).toHaveBeenCalledOnce();
+  });
+
+  it('makes Android’s back button go back a screen, and puts the app away only from the first one', async () => {
+    const remove = vi.fn();
+    plugins.addListener.mockResolvedValue({ remove });
+    await listenForBack();
+    expect(plugins.addListener).not.toHaveBeenCalled();
+    native.isNative = true;
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+    const stop = await listenForBack();
+    expect(plugins.addListener.mock.calls[0][0]).toBe('backButton');
+    const press = plugins.addListener.mock.calls[0][1] as (event: { canGoBack: boolean }) => void;
+    press({ canGoBack: true });
+    expect(back).toHaveBeenCalledOnce();
+    expect(plugins.minimize).not.toHaveBeenCalled();
+    // Opened straight onto an inner screen: first back goes home, the next puts the app away.
+    window.history.replaceState(null, '', '/#places');
+    press({ canGoBack: false });
+    expect(window.location.hash).toBe('');
+    expect(plugins.minimize).not.toHaveBeenCalled();
+    press({ canGoBack: false });
+    expect(plugins.minimize).toHaveBeenCalledOnce();
+    stop();
+    expect(remove).toHaveBeenCalledOnce();
+    back.mockRestore();
   });
 
   it('opens and closes the phone’s browser sheet', async () => {

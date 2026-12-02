@@ -282,6 +282,14 @@ describe('reports', () => {
     expect(await fails(() => as(a, () => report(a, 'story-3', 'because')))).toMatch(/check/i);
   });
 
+  it('takes a report of a directory or OpenStreetMap listing, and still refuses unknown kinds of thing', async () => {
+    const a = await newUser();
+    const send = (type: string, target: string) => db.query("insert into public.reports (reporter_id, target_type, target_id, reason) values ($1, $2, $3, 'private-info')", [a, type, target]);
+    await as(a, () => send('listing', 'dir-3407072978624018'));
+    await as(a, () => send('listing', 'osm-node-7'));
+    expect(await fails(() => as(a, () => send('shop', 'x')))).toMatch(/check/i);
+  });
+
   it('is readable and resolvable only by a moderator', async () => {
     const [a, b] = [await newUser(), await newUser()];
     const mod = await makeModerator();

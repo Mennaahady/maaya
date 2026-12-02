@@ -142,6 +142,8 @@ describe('Ma’aya core experience', () => {
     expect(screen.getByRole('radio', { name: /remote general power of attorney/i })).toBeChecked();
     expect(screen.queryByText(/nothing we have checked matches/i)).toBeNull();
     unmount();
+    // The screen is kept in the address, so a fresh visit starts at home again.
+    window.history.replaceState(null, '', '/');
 
     render(<HomeScreen />);
     await user.type(screen.getByRole('textbox', { name: /start with what.s on your mind/i }), 'Get electricity and water in my name');

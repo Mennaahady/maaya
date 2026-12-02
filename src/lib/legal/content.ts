@@ -191,6 +191,7 @@ export const support: LegalDocument = {
       heading: p('Report something in the app', 'بلّغ عن حاجة من التطبيق'),
       items: [
         p('Under a story, a place or an AI answer, press “Report”, pick a reason and send. You need to be signed in. A person reads every report.', 'تحت الحكاية أو المكان أو إجابة الذكاء الاصطناعي دوس «بلّغ»، اختار السبب وابعت. لازم تكون مسجّل دخول. شخص بيقرا كل بلاغ.'),
+        p('A place on the map from the built-in directory or OpenStreetMap can be reported the same way, for wrong details or a phone number that should not be there. If you cannot sign in, write to us with the code shown beside it. A person checks it, and a directory listing we agree about is removed at the next update.', 'أي مكان على الخريطة من الدليل أو من OpenStreetMap ممكن تبلّغ عنه بنفس الطريقة، لو البيانات غلط أو فيه رقم مش المفروض يبقى هناك. لو مش قادر تسجّل دخول اكتبلنا بالكود اللي جنبه. شخص بيراجعه، ولو اتفقنا بنشيله من الدليل في أول تحديث.'),
         p('If a story shows your private details, report it with the reason “It shows private information”, or write to us.', 'لو حكاية فيها بياناتك الخاصة بلّغ عنها بسبب «فيه معلومات خاصة»، أو اكتبلنا.'),
       ],
     },

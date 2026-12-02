@@ -39,7 +39,8 @@ export type PublicStory = {
   createdAt: string;
 };
 
-export type ReportTarget = 'story' | 'place' | 'ai-answer';
+/** `listing` is a place from the built-in directory or OpenStreetMap, which no one here wrote. */
+export type ReportTarget = 'story' | 'place' | 'ai-answer' | 'listing';
 export type ReportReason = 'inaccurate' | 'private-info' | 'abuse' | 'spam' | 'other';
 export const REPORT_REASONS: ReportReason[] = ['inaccurate', 'private-info', 'abuse', 'spam', 'other'];
 

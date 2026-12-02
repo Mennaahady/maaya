@@ -41,6 +41,8 @@ export type PlacesCopy = {
   allIn: string;
   searchAgain: string;
   directoryOnly: string;
+  tellUs: string;
+  listingNote: string;
   attribution: string;
   caution: string;
   sortLabel: string;
@@ -117,6 +119,8 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     common: 'Everyday essentials',
     allIn: 'Everything in {group}',
     searchAgain: 'Press “Find places here” to look for this.',
+    tellUs: 'Wrong or private details? Tell us',
+    listingNote: 'The listing’s name, kind, phone number and position are sent with your report, so a person can check it.',
     directoryOnly: 'These are from the built-in directory around the middle of the map, in central Cairo. Move the map or use your location, then press “Find places here” to search there.',
     attribution: 'Map data © OpenStreetMap contributors. Place directory: Overture Maps Foundation (CDLA-Permissive-2.0).',
     caution: 'Places and hours change. Check before you travel.',
@@ -192,6 +196,8 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     common: 'الأساسيات اليومية',
     allIn: 'كل اللي في {group}',
     searchAgain: 'دوس «دوّر هنا» عشان تدوّر على ده.',
+    tellUs: 'بيانات غلط أو خاصة؟ قولّنا',
+    listingNote: 'اسم المكان ونوعه ورقمه ومكانه بيتبعتوا مع البلاغ عشان شخص يراجعه.',
     directoryOnly: 'دول من الدليل اللي جوه التطبيق حوالين نص الخريطة، في وسط القاهرة. حرّك الخريطة أو استخدم مكانك وبعدين دوس «دوّر هنا» عشان تدوّر هناك.',
     attribution: 'بيانات الخريطة © مساهمو OpenStreetMap. دليل الأماكن: Overture Maps Foundation (CDLA-Permissive-2.0).',
     caution: 'الأماكن والمواعيد بتتغيّر. اتأكد قبل ما تتحرك.',

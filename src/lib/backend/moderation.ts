@@ -41,7 +41,7 @@ export function mapHeldStories(rows: Row[]): HeldStory[] {
 }
 
 const REASONS: ReportReason[] = ['inaccurate', 'private-info', 'abuse', 'spam', 'other'];
-const TARGETS: ReportTarget[] = ['story', 'place', 'ai-answer'];
+const TARGETS: ReportTarget[] = ['story', 'place', 'ai-answer', 'listing'];
 
 export function mapReports(rows: Row[]): OpenReport[] {
   return rows.flatMap(row => {

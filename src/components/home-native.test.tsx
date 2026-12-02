@@ -18,7 +18,7 @@ vi.mock('@/lib/native/reminders', () => ({
   scheduleJourneyReminder: vi.fn(),
   cancelJourneyReminder: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('@/lib/native/app-links', () => ({ listenForLinks: vi.fn().mockResolvedValue(() => {}) }));
+vi.mock('@/lib/native/app-links', () => ({ listenForLinks: vi.fn().mockResolvedValue(() => {}), listenForBack: vi.fn().mockResolvedValue(() => {}) }));
 vi.mock('@/lib/native/browser', () => ({ closeExternal: vi.fn().mockResolvedValue(undefined), openExternal: vi.fn() }));
 
 beforeEach(() => {

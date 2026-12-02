@@ -142,6 +142,9 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
                   ? <p className="hint" dir="auto">Story ({story.status}): {story.goal}. {story.steps.slice(0, 200)}</p>
                   : <p className="hint">The story no longer exists.</p>)}
                 {report.targetType === 'ai-answer' && <p className="hint" dir="auto">AI answer: {report.targetId}</p>}
+                {report.targetType === 'listing' && (report.targetId.startsWith('dir-')
+                  ? <p className="hint">Directory listing. To take it out, add <code>{report.targetId.slice(4)}</code> to scripts/places-removed.txt, rebuild the directory and deploy, then resolve this report.</p>
+                  : <p className="hint">OpenStreetMap listing {report.targetId}. It is not ours to delete: correct it on openstreetmap.org, then resolve this report.</p>)}
                 <div className="actions">
                   {report.targetType === 'story' && story && story.status !== 'rejected' && (
                     <button type="button" className="btn ghost danger" onClick={() => act(async () => { const r = await backend!.reviewStory(report.targetId, 'rejected', `Taken down after a report: ${report.reason}`); if (!r.ok) return r; return backend!.resolveReport(report.id); }, 'Story taken down and report resolved.')}>Take the story down</button>

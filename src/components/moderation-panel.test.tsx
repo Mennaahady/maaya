@@ -168,3 +168,18 @@ describe('ModerationPanel banning', () => {
     expect(await screen.findByText(/nothing changed/i)).toBeInTheDocument();
   });
 });
+
+describe('reports of listings nobody here wrote', () => {
+  it('tells the moderator how to take a directory listing out, and never offers to ban anyone', async () => {
+    render(<ModerationPanel backend={moderator({ listOpenReports: vi.fn().mockResolvedValue({ ok: true, value: [report({ targetType: 'listing', targetId: 'dir-3407072978624018', detail: 'Seif Pharmacy | Pharmacies | +201001234567' })] }) })} />);
+    expect(await screen.findByText('3407072978624018')).toBeInTheDocument();
+    expect(screen.getByText(/places-removed\.txt/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /resolve, no action/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /ban the author/i })).not.toBeInTheDocument();
+  });
+
+  it('sends an OpenStreetMap listing to openstreetmap.org to be corrected', async () => {
+    render(<ModerationPanel backend={moderator({ listOpenReports: vi.fn().mockResolvedValue({ ok: true, value: [report({ targetType: 'listing', targetId: 'osm-node-7' })] }) })} />);
+    expect(await screen.findByText(/correct it on openstreetmap\.org/i)).toBeInTheDocument();
+  });
+});

@@ -406,16 +406,41 @@ describe('Places with a backend', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/cannot confirm a place you added yourself/i);
   });
 
-  it('offers to report an added place but not an OpenStreetMap one', async () => {
+  it('offers to report every place: one someone added, and a listing nobody here wrote, with what it shows sent along', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(twoMarkets)));
     const backend = fakeBackend({ listPlaces: vi.fn().mockResolvedValue({ ok: true, value: [sharedPlace()] }) });
     const user = userEvent.setup();
     render(<PlacesView language="en" backend={backend} signedIn onBack={() => {}} />);
     await search(user);
-    expect(screen.getAllByRole('button', { name: /^report$/i })).toHaveLength(1);
-    await user.click(screen.getByRole('button', { name: /^report$/i }));
-    await user.click(screen.getByRole('button', { name: /send report/i }));
-    expect(backend.report).toHaveBeenCalledWith({ targetType: 'place', targetId: 'p1', reason: 'inaccurate', detail: '' });
+    const rows = screen.getAllByRole('listitem');
+    for (const row of rows) expect(within(row).getByRole('button', { name: /^report$/i })).toBeInTheDocument();
+
+    const added = rows.find(row => /unconfirmed|confirmed by/i.test(row.textContent ?? '')) as HTMLElement;
+    await user.click(within(added).getByRole('button', { name: /^report$/i }));
+    await user.click(within(added).getByRole('button', { name: /send report/i }));
+    expect(backend.report).toHaveBeenLastCalledWith({ targetType: 'place', targetId: 'p1', reason: 'inaccurate', detail: '' });
+
+    const listing = rows.find(row => /from openstreetmap/i.test(row.textContent ?? '')) as HTMLElement;
+    await user.click(within(listing).getByRole('button', { name: /^report$/i }));
+    expect(within(listing).getByText(/name, kind, phone number and position are sent/i)).toBeInTheDocument();
+    await user.selectOptions(within(listing).getByRole('combobox'), 'private-info');
+    await user.click(within(listing).getByRole('button', { name: /send report/i }));
+    const sent = vi.mocked(backend.report).mock.calls.at(-1)?.[0];
+    expect(sent).toMatchObject({ targetType: 'listing', reason: 'private-info' });
+    expect(sent?.targetId).toMatch(/^osm-node-/);
+    expect(sent?.detail).toMatch(/Supermarkets and groceries \| \d+\.\d+, \d+\.\d+/);
+  });
+
+  it('without accounts, points a listing to support with its code', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(twoMarkets)));
+    const user = userEvent.setup();
+    render(<PlacesView language="en" onBack={() => {}} />);
+    await search(user);
+    expect(screen.queryByRole('button', { name: /^report$/i })).not.toBeInTheDocument();
+    const links = screen.getAllByRole('link', { name: /wrong or private details/i });
+    expect(links.length).toBeGreaterThan(0);
+    expect(links[0]).toHaveAttribute('href', '/support');
+    expect(links[0].closest('li')?.textContent).toMatch(/\(osm-node-\d+\)/);
   });
 
   it('shares a new place through the server when signed in, and keeps it local with a hint when not', async () => {

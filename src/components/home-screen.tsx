@@ -21,7 +21,8 @@ import { placesCopy } from './places-copy';
 import { AccountPanel } from './account-panel';
 import { PeoplePanel } from './people-panel';
 import { OfflineNotice } from './offline-notice';
-import { listenForLinks } from '@/lib/native/app-links';
+import { listenForBack, listenForLinks } from '@/lib/native/app-links';
+import { useViewHistory } from './use-view-history';
 import { closeExternal } from '@/lib/native/browser';
 import { isNative } from '@/lib/native/platform';
 import { cancelJourneyReminder, remindersAvailable, scheduleJourneyReminder } from '@/lib/native/reminders';
@@ -35,12 +36,16 @@ import { AUDIENCES, loadAudience, saveAudience, type Audience } from '@/lib/audi
 import { deviceStore, loadJourney, saveJourney as storeJourney, type Journey } from '@/lib/journey/storage';
 import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
 
-type View = 'home' | 'help' | 'share' | 'explore' | 'journeys' | 'places' | 'account';
+const VIEWS = ['home', 'help', 'share', 'explore', 'journeys', 'places', 'account'] as const;
+type View = (typeof VIEWS)[number];
 const OTHER = 'other';
 
 export default function HomeScreen() {
   const [language, setLanguage] = useState<Language>('en');
-  const [view, setView] = useState<View>('home');
+  // Goes up each time a question is submitted at the top, so the assistant answers it at once.
+  const [askNonce, setAskNonce] = useState(0);
+  // Going back must not send the last question to the assistant again, so the signal to answer is cleared.
+  const [view, setView] = useViewHistory<View>(VIEWS, 'home', () => setAskNonce(0));
   const [question, setQuestion] = useState('');
   const [selected, setSelected] = useState<string>(catalog[0].id);
   const [answers, setAnswers] = useState<Answers>({});
@@ -51,8 +56,6 @@ export default function HomeScreen() {
   const [journey, setJourney] = useState<Journey | null>(null);
   const [audience, setAudience] = useState<Audience | null>(null);
   const [category, setCategory] = useState<CategoryId>(catalog[0].category);
-  // Goes up each time a question is submitted at the top, so the assistant answers it at once.
-  const [askNonce, setAskNonce] = useState(0);
   // The place the person asked for in the ask box, if that is why the map is opening.
   const [askedPlace, setAskedPlace] = useState<PlaceChoice | null>(null);
   const deviceLoaded = useRef(false);
@@ -106,6 +109,14 @@ export default function HomeScreen() {
   }, [backend]);
 
   useCheckInSync(backend, Boolean(session), journey);
+
+  // Android's back button walks the same history as the browser's.
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    let alive = true;
+    listenForBack().then(remove => { if (alive) stop = remove; else remove(); });
+    return () => { alive = false; stop?.(); };
+  }, []);
 
   // In the app, sign-in comes back as a maaya://auth link. Finish it, then close the phone's browser sheet.
   useEffect(() => {

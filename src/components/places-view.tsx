@@ -1,6 +1,7 @@
 'use client';
 
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import type { Language } from '@/lib/i18n/direction';
 import type { Backend } from '@/lib/backend/backend';
 import { PLACE_DEFAULTS, PLACE_DEFAULTS_UNSET, type Audience } from '@/lib/audience/audience';
@@ -317,6 +318,10 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
                       if (entry.kind === 'none') return <p className="hint">{t.googleNone}</p>;
                       return <p className="place-rating">{t.googleResult.replace('{rating}', numbers.format(entry.rating.rating)).replace('{count}', numbers.format(entry.rating.count))} · <a href={entry.rating.url} target="_blank" rel="noreferrer">Google</a><br /><span className="hint">{t.googleNote}</span></p>;
                     })()}
+                    {/* Without accounts there is no report button, so a listing can still be taken to support by its code. */}
+                    {!backend && (place.source === 'directory' || place.source === 'osm') && (
+                      <p className="hint"><Link href="/support">{t.tellUs}</Link> <span dir="ltr">({place.id})</span></p>
+                    )}
                     {backend && place.source !== 'user' && (
                       <div className="place-actions">
                         {rating === place.id ? (
@@ -329,6 +334,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
                           <button type="button" className="link-btn" onClick={() => setRating(place.id)}>{t.rate}</button>
                         )}
                         {place.source === 'shared' && place.pending && place.sharedId && <button type="button" className="link-btn" onClick={() => confirm(place)}>{t.confirm}</button>}
+                        {(place.source === 'directory' || place.source === 'osm') && <ReportButton language={language} backend={backend} signedIn={signedIn} targetType="listing" targetId={place.id} onSignIn={onSignIn} attach={{ text: `${nameOf(place)} | ${t.kinds[place.kind]}${place.phone ? ` | ${place.phone}` : ''} | ${place.lat.toFixed(5)}, ${place.lng.toFixed(5)}`, note: t.listingNote }} />}
                         {place.source === 'shared' && place.sharedId && <ReportButton language={language} backend={backend} signedIn={signedIn} targetType="place" targetId={place.sharedId} onSignIn={onSignIn} />}
                       </div>
                     )}
