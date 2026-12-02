@@ -40,6 +40,10 @@ New sources: the page's host must be in `src/lib/sources/allowlist.ts`. Adding a
 
 The map's directory of 23,000 places in Greater Cairo is a snapshot of open data. Rebuild it every three months and before each store submission: `python scripts/build-places.py <release>`, then `npm test`, then deploy. Steps, coverage and limits are in `docs/PLACES_DATA.md`. To remove a business number on request, add its id to `scripts/places-removed.txt` and rebuild.
 
+## Search engines
+
+Set `SITE_URL` to the website's https address once there is a domain. `/sitemap.xml` then lists the public pages and `/robots.txt` points to it. Until then the sitemap is empty.
+
 ## Switches (no new release needed)
 
 Set on the host (Vercel: Settings, Environment Variables), then redeploy or wait for the next request:

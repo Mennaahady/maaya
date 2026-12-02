@@ -457,3 +457,12 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 @media (prefers-reduced-motion: reduce) { .dd-chevron { transition: none; } }
 
 .map-offer { margin-block-end: 12px; justify-self: start; }
+
+/* A missing or broken page. */
+.stranded { max-width: 640px; margin: 0 auto; padding: 40px 20px 64px; display: grid; gap: 24px; }
+.stranded-brand { font-family: var(--font-display), system-ui, sans-serif; font-size: 28px; font-weight: 800; }
+.stranded-brand i { color: var(--coral); font-style: normal; }
+.stranded section { display: grid; gap: 8px; }
+.stranded h1, .stranded h2 { font-size: 28px; line-height: 1.25; }
+.stranded p { color: var(--muted); }
+.stranded a.btn { text-decoration: none; }
