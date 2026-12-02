@@ -320,7 +320,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .group-health .chip-dot { background: #B94029; }
 .group-repair .chip-dot { background: #F36C51; }
 .group-cars .chip-dot { background: #5E4B6B; }
-.places-map-wrap { border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+/* The map library stacks its layers up to z-index 1000. `isolation` keeps them inside the map, under the bottom bar. */
+.places-map-wrap { position: relative; z-index: 0; isolation: isolate; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
 .places-map { width: 100%; height: min(60vh, 420px); min-height: 280px; background: var(--lilac); }
 .place-pin span.group-money { background: #371144; }
 .place-pin span.group-shops { background: #FD9C5F; }

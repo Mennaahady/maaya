@@ -19,3 +19,9 @@ describe('visual palette', () => {
     expect(styles).toMatch(/--muted:\s*#6B4A72;/i);
   });
 });
+
+describe('the map', () => {
+  it('keeps its layers to itself, so they cannot cover the bottom bar', () => {
+    expect(styles).toMatch(/\.places-map-wrap \{[^}]*isolation: isolate/);
+  });
+});
