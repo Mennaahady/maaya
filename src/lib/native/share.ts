@@ -3,14 +3,13 @@ import { isNative } from './platform';
 
 type Language = 'en' | 'ar';
 
-const FOOTER = { en: 'From Ma’aya, an independent guide. Not an official source. Check the source page before you act.', ar: 'من معايا، دليل مستقل. مش مصدر رسمي. اتأكد من صفحة المصدر قبل ما تتصرف.' };
-const SOURCE = { en: 'Source', ar: 'المصدر' };
-const CHECKED = { en: 'checked', ar: 'اتراجع' };
+const FOOTER = { en: 'From Ma’aya, an independent guide. Not an official source. Check before you act.', ar: 'من معايا، دليل مستقل. مش مصدر رسمي. اتأكد قبل ما تتصرف.' };
+const CHECKED = { en: 'Last checked', ar: 'آخر مراجعة' };
 const TITLE = { en: 'Steps from Ma’aya', ar: 'خطوات من معايا' };
 
 /**
- * What gets shared for a procedure: its title, the sourced steps, and the source link with the date we
- * checked it. Only reviewed content, never anything a person typed.
+ * What gets shared for a procedure: its title, the checked steps and the date we checked them, with no
+ * link out. Only reviewed content, never anything a person typed.
  */
 export function procedureShareText(procedure: Procedure, language: Language): string {
   const source = procedure.sources[0];
@@ -20,8 +19,7 @@ export function procedureShareText(procedure: Procedure, language: Language): st
     '',
     ...steps,
     '',
-    `${SOURCE[language]}: ${source.publisher[language]}, ${CHECKED[language]} ${source.checkedAt}`,
-    source.url,
+    `${CHECKED[language]} ${source.checkedAt}`,
     '',
     FOOTER[language],
   ].join('\n');

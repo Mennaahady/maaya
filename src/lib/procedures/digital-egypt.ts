@@ -73,7 +73,7 @@ function service(s: Service): Procedure {
       id: 'documents',
       text: documents.length > 0
         ? L(`Have ready: ${joinEn(documents)}.`, `جهّز: ${joinAr(documents)}.`)
-        : L('The service page lists no required documents.', 'صفحة الخدمة مكتوب فيها إن مفيش مستندات مطلوبة.'),
+        : L('No required documents are listed for this service.', 'مفيش مستندات مطلوبة مكتوبة للخدمة دي.'),
     },
     ...(s.extra ?? []).map((text, index) => ({ id: `note-${index + 1}`, text })),
   ].map(step => ({ ...step, sourceId }));
@@ -95,8 +95,8 @@ function service(s: Service): Procedure {
       reviewBy: readOn.reviewBy,
       owner: OWNER,
       scope: L(
-        `Egyptians using this Digital Egypt service. The page does not establish: ${joinEn(notEstablished).toLowerCase()}.`,
-        `المصريين اللي بيستخدموا الخدمة دي على مصر الرقمية. الصفحة مش بتحدد: ${joinAr(notEstablished)}.`,
+        `Egyptians using this Digital Egypt service. It does not establish: ${joinEn(notEstablished).toLowerCase()}.`,
+        `المصريين اللي بيستخدموا الخدمة دي على مصر الرقمية. المعلومات دي مش بتحدد: ${joinAr(notEstablished)}.`,
       ),
     }],
     steps,
@@ -190,7 +190,7 @@ export const rationInquiry = service({
   title: L('Check what your ration card has been issued', 'الاستعلام عن صرف البطاقة التموينية'),
   keywords: { en: ['ration inquiry', 'check ration', 'ration disbursement'], ar: ['استعلام عن صرف', 'الاستعلام عن التموين', 'صرف التموين'] },
   does: L('Lets you check the disbursement on your ration card.', 'بتخليك تستعلم عن صرف البطاقة التموينية.'),
-  notEstablished: [L('Which documents the inquiry needs (the page’s document list reads like it was copied from another service)', 'المستندات المطلوبة للاستعلام (قايمة المستندات في الصفحة شكلها منسوخة من خدمة تانية)')],
+  notEstablished: [L('Which documents the inquiry needs (the published document list reads like it was copied from another service)', 'المستندات المطلوبة للاستعلام (قايمة المستندات المعلنة شكلها منسوخة من خدمة تانية)')],
 });
 
 // ——— Civil status ———
@@ -203,7 +203,7 @@ export const nationalIdLost = service({
   keywords: { en: ['lost national id', 'lost my national id', 'lost my id', 'lost id card', 'replace national id', 'lost id'], ar: ['بدل فاقد بطاقة', 'بطاقة الرقم القومي فاقد', 'ضاعت البطاقة', 'بطاقة ضايعة'] },
   does: L('Issues a replacement for your lost national ID card from where you are and delivers it to your address.', 'بتطلعلك بدل فاقد لبطاقة الرقم القومي من مكانك وبتوصلها لعنوانك.'),
   notEstablished: [
-    L('Which conditions or documents apply (the page gives none)', 'إيه الشروط أو المستندات (الصفحة مش بتذكر حاجة)'),
+    L('Which conditions or documents apply (none are published)', 'إيه الشروط أو المستندات (مفيش حاجة معلنة)'),
     L('How long delivery takes', 'مدة التوصيل'),
   ],
 });
@@ -216,7 +216,7 @@ export const nationalIdDamaged = service({
   keywords: { en: ['damaged national id', 'my id is damaged', 'damaged id card', 'replace damaged id'], ar: ['بدل تالف بطاقة', 'بطاقة تالفة', 'بطاقة الرقم القومي تالف'] },
   does: L('Issues a replacement for your damaged national ID card from where you are and delivers it to your address.', 'بتطلعلك بدل تالف لبطاقة الرقم القومي من مكانك وبتوصلها لعنوانك.'),
   notEstablished: [
-    L('Which conditions or documents apply (the page gives none)', 'إيه الشروط أو المستندات (الصفحة مش بتذكر حاجة)'),
+    L('Which conditions or documents apply (none are published)', 'إيه الشروط أو المستندات (مفيش حاجة معلنة)'),
     L('How long delivery takes', 'مدة التوصيل'),
   ],
 });
@@ -391,7 +391,7 @@ export const vehicleLicenceLost = service({
   keywords: { en: ['lost car licence', 'lost vehicle licence', 'lost car license', 'lost car registration'], ar: ['بدل فاقد رخصة مركبة', 'رخصة عربية ضايعة', 'رخصة السيارة فاقد'] },
   does: L('Lets you apply for a replacement for your lost vehicle licence from where you are.', 'بتخليك تقدم على بدل فاقد لرخصة مركبتك من مكانك.'),
   hasTerms: false,
-  notEstablished: [L('Which conditions or documents apply (the page lists none)', 'إيه الشروط أو المستندات (الصفحة مش بتذكر حاجة)')],
+  notEstablished: [L('Which conditions or documents apply (none are published)', 'إيه الشروط أو المستندات (مفيش حاجة معلنة)')],
 });
 
 export const vehicleLicenceDamaged = service({
@@ -402,7 +402,7 @@ export const vehicleLicenceDamaged = service({
   keywords: { en: ['damaged car licence', 'damaged vehicle licence', 'damaged car license'], ar: ['بدل تالف رخصة مركبة', 'رخصة العربية تالفة'] },
   does: L('Lets you apply for a replacement for your damaged vehicle licence from where you are.', 'بتخليك تقدم على بدل تالف لرخصة مركبتك من مكانك.'),
   hasTerms: false,
-  notEstablished: [L('Which conditions or documents apply (the page lists none)', 'إيه الشروط أو المستندات (الصفحة مش بتذكر حاجة)')],
+  notEstablished: [L('Which conditions or documents apply (none are published)', 'إيه الشروط أو المستندات (مفيش حاجة معلنة)')],
 });
 
 export const vehicleFinesCheck = service({
@@ -454,7 +454,7 @@ export const vehicleFinesPay = service({
   keywords: { en: ['pay vehicle fines', 'appeal traffic fine', 'appeal fine', 'dispute traffic fine'], ar: ['سداد مخالفات مركبة', 'تظلم على مخالفة', 'التظلم من مخالفة'] },
   does: L('Lets you pay fines and get a fines clearance certificate, or appeal.', 'بتخليك تسدد المخالفات وتطلع شهادة براءة الذمة أو تتظلم.'),
   hasTerms: false,
-  notEstablished: [L('How to appeal, and what the conditions are (the page lists none)', 'إزاي تتظلم وإيه الشروط (الصفحة مش بتذكر حاجة)')],
+  notEstablished: [L('How to appeal, and what the conditions are (none are published)', 'إزاي تتظلم وإيه الشروط (مفيش حاجة معلنة)')],
 });
 
 // ——— Other everyday services ———
@@ -488,7 +488,7 @@ export const travelDeclarationWife = service({
   does: L('Lets you draft a declaration for your wife to travel outside Egypt, for Hajj or any other purpose, under the laws and rules in force.', 'بتخليك تحرر إقرار بسفر زوجتك خارج البلاد، لأداء مناسك الحج أو لأي غرض تاني، وفقًا للقوانين والضوابط المعمول بها.'),
   conditions: travelConditions,
   questions: travelQuestions,
-  notEstablished: [L('What you need to bring to the notary office (the page lists none)', 'إيه اللي تجيبه معاك مكتب التوثيق (الصفحة مش بتذكر حاجة)')],
+  notEstablished: [L('What you need to bring to the notary office (none are published)', 'إيه اللي تجيبه معاك مكتب التوثيق (مفيش حاجة معلنة)')],
 });
 
 export const travelDeclarationSon = service({
@@ -500,7 +500,7 @@ export const travelDeclarationSon = service({
   does: L('Lets you draft a declaration for your son to travel outside Egypt, for Hajj, Umrah or any other purpose, under the laws and rules in force.', 'بتخليك تحرر إقرار بسفر ابنك خارج البلاد، لأداء مناسك الحج أو العمرة أو لأي غرض تاني، وفقًا للقوانين والضوابط المعمول بها.'),
   conditions: travelConditions,
   questions: travelQuestions,
-  notEstablished: [L('What you need to bring to the notary office (the page lists none)', 'إيه اللي تجيبه معاك مكتب التوثيق (الصفحة مش بتذكر حاجة)')],
+  notEstablished: [L('What you need to bring to the notary office (none are published)', 'إيه اللي تجيبه معاك مكتب التوثيق (مفيش حاجة معلنة)')],
 });
 
 export const notaryAppointment = service({
@@ -531,7 +531,7 @@ const saleQuestions: Question[] = [
   { id: 'sole-owner', label: L('I’m 21 or over, and the vehicle belongs to one person', 'عمري 21 سنة أو أكتر، والمركبة ملك شخص واحد') },
   { id: 'private-new-plates', label: L('It is a private vehicle with the new plates (numbers and letters)', 'المركبة ملاكي وعليها لوحات جديدة (أرقام وحروف)') },
 ];
-const saleCopied = L('Whether every term applies to cars (parts of the page’s terms speak of a motorcycle)', 'لو كل الشروط بتنطبق على العربيات (أجزاء من شروط الصفحة بتتكلم عن دراجة نارية)');
+const saleCopied = L('Whether every term applies to cars (parts of the published terms speak of a motorcycle)', 'لو كل الشروط بتنطبق على العربيات (أجزاء من الشروط المعلنة بتتكلم عن دراجة نارية)');
 
 export const vehicleSaleContract = service({
   id: 'vehicle-sale-contract',
@@ -566,7 +566,7 @@ export const vehicleDataVerify = service({
   slug: 'التأكد-من-صحة-بيانات-مركبة',
   title: L('Check a car licence before buying it used', 'التأكد من صحة بيانات مركبة'),
   keywords: { en: ['check used car', 'buying a used car', 'check car licence data'], ar: ['صحة بيانات مركبة', 'شراء عربية مستعملة', 'التأكد من رخصة عربية'] },
-  does: L('Lets you check that the data on a car licence is correct and that a traffic licensing unit issued it. The page advises using it before buying any used vehicle.', 'بتتأكد من صحة بيانات رخصة السيارة وإنها صادرة من وحدة تراخيص مرور. الصفحة بتنصح باستخدامها قبل شراء أي مركبة مستعملة.'),
+  does: L('Lets you check that the data on a car licence is correct and that a traffic licensing unit issued it. The service advises using it before buying any used vehicle.', 'بتتأكد من صحة بيانات رخصة السيارة وإنها صادرة من وحدة تراخيص مرور. الخدمة بتنصح باستخدامها قبل شراء أي مركبة مستعملة.'),
   hasTerms: false,
 });
 
@@ -616,7 +616,7 @@ export const propertyDispositions = service({
   keywords: { en: ['property dispositions certificate', 'dealings on a property', 'property history certificate'], ar: ['شهادة تصرفات عقارية', 'تصرفات عقارية'] },
   does: L('Lets you get a certificate of the dealings recorded on a property.', 'بتمكنك من استخراج شهادة تصرفات عقارية.'),
   documents: [L('the period', 'الفترة'), L('the address of the land or property', 'عنوان الأرض أو العقار')],
-  notEstablished: [L('Which conditions apply (the page’s terms read as copied from a power-of-attorney service)', 'الشروط المطبقة (شروط الصفحة شكلها منسوخة من خدمة توكيل)')],
+  notEstablished: [L('Which conditions apply (the published terms read as copied from a power-of-attorney service)', 'الشروط المطبقة (الشروط المعلنة شكلها منسوخة من خدمة توكيل)')],
 });
 
 export const pensionPoa = service({

@@ -18,7 +18,7 @@ const unhcr = L('UNHCR, the United Nations refugee agency', 'المفوضية ا
 const travelPage = page('tagned-travel-permit', defence,
   L('Conscription department: travel permits', 'إدارة التجنيد: تصاريح وأذونات السفر'),
   'https://tagned.mod.gov.eg/18militaryServiceTravelPermission.aspx',
-  L('Who needs a conscription travel permit and who issues it. It does not establish the fee, the documents or the time.', 'مين محتاج إذن سفر من التجنيد ومين بيطلعه. الصفحة مش بتحدد الرسوم ولا المستندات ولا المدة.'));
+  L('Who needs a conscription travel permit and who issues it. It does not establish the fee, the documents or the time.', 'مين محتاج إذن سفر من التجنيد ومين بيطلعه. المعلومات دي مش بتحدد الرسوم ولا المستندات ولا المدة.'));
 
 export const militaryTravelPermit = procedure({
   id: 'military-travel-permit',
@@ -40,7 +40,7 @@ export const militaryTravelPermit = procedure({
 const deferPage = page('tagned-deferment', defence,
   L('Conscription department: study deferment', 'إدارة التجنيد: حالات التأجيل الدراسي'),
   'https://tagned.mod.gov.eg/17militaryServicePostpone.aspx',
-  L('Who may defer military service to study, in peacetime, and the form used. It does not establish the fee amount or the time.', 'مين يجوز تأجيل خدمته للدراسة وقت السلم والنموذج المستخدم. الصفحة مش بتحدد قيمة الرسم ولا المدة.'));
+  L('Who may defer military service to study, in peacetime, and the form used. It does not establish the fee amount or the time.', 'مين يجوز تأجيل خدمته للدراسة وقت السلم والنموذج المستخدم. المعلومات دي مش بتحدد قيمة الرسم ولا المدة.'));
 
 export const militaryStudyDeferment = procedure({
   id: 'military-study-deferment',
@@ -93,7 +93,7 @@ export const landlineNew = procedure({
 const waterPage = page('hcww-end-contract', water,
   L('Water holding company: ending a contract', 'القابضة للمياه: إنهاء تعاقد'),
   'https://www.hcww.com.eg/%D8%A7%D9%86%D9%87%D8%A7%D8%A1-%D8%AA%D8%B9%D8%A7%D9%82%D8%AF',
-  L('Ending a water contract at the customer’s request: documents, steps and working days. It does not establish the fee amounts.', 'إنهاء تعاقد المياه بناء على رغبة العميل: المستندات والإجراءات وأيام العمل. الصفحة مش بتحدد قيمة الرسوم.'));
+  L('Ending a water contract at the customer’s request: documents, steps and working days. It does not establish the fee amounts.', 'إنهاء تعاقد المياه بناء على رغبة العميل: المستندات والإجراءات وأيام العمل. المعلومات دي مش بتحدد قيمة الرسوم.'));
 
 export const waterContractEnd = procedure({
   id: 'water-contract-end',
@@ -107,9 +107,9 @@ export const waterContractEnd = procedure({
     ['request', 'Fill in the request to remove the meter at a customer service centre.', 'استوفي طلب رفع العداد في مركز خدمة العملاء.'],
     ['pay', 'Pay the set fee and anything still due on the meter’s account.', 'سدد الرسوم المقررة وكل المستحقات على اشتراك العداد.'],
     ['company', 'The water network removes the meter and stores it, the commercial sector closes the account, and billing stops.', 'شبكة المياه بترفع العداد وتودعه المخازن، والقطاع التجاري بيقفل الاشتراك، والفواتير بتقف.'],
-    ['time', 'The page gives 6 working days in total: 1 for the request, 3 to remove the meter and 2 to close the account.', 'الصفحة بتقول إجمالي 6 أيام عمل: يوم للطلب و3 لرفع العداد ويومين لقفل الاشتراك.'],
+    ['time', 'The stated time is 6 working days in total: 1 for the request, 3 to remove the meter and 2 to close the account.', 'المدة المعلنة 6 أيام عمل إجمالي: يوم للطلب و3 لرفع العداد ويومين لقفل الاشتراك.'],
   ]),
-  notEstablished: [L('The fee amounts (the page refers to the unified commercial rules)', 'قيمة الرسوم (الصفحة بتحيل للائحة التجارية الموحدة)'), L('Whether your local water company differs', 'لو شركة المياه في منطقتك بتختلف')],
+  notEstablished: [L('The fee amounts (they follow the unified commercial rules)', 'قيمة الرسوم (حسب اللائحة التجارية الموحدة)'), L('Whether your local water company differs', 'لو شركة المياه في منطقتك بتختلف')],
 });
 
 // ——— Degree equivalence ———
@@ -117,7 +117,7 @@ export const waterContractEnd = procedure({
 const equivalenceGuide = page('scu-equivalence-guide', universities,
   L('Supreme Council of Universities: equivalence guidance', 'المجلس الأعلى للجامعات: إرشادات المعادلات'),
   'https://equ.scu.eg/GuideLines.aspx',
-  L('Certifying documents, fees and general rules for degree equivalence. It does not establish the full list of documents or how long it takes.', 'توثيق المستندات والمقابل المادي والملاحظات العامة للمعادلة. الصفحة مش بتحدد قايمة المستندات الكاملة ولا المدة.'));
+  L('Certifying documents, fees and general rules for degree equivalence. It does not establish the full list of documents or how long it takes.', 'توثيق المستندات والمقابل المادي والملاحظات العامة للمعادلة. المعلومات دي مش بتحدد قايمة المستندات الكاملة ولا المدة.'));
 const equivalenceHome = page('scu-equivalence-home', universities,
   L('Supreme Council of Universities: electronic equivalence system', 'المجلس الأعلى للجامعات: النظام الإلكتروني للمعادلات'),
   'https://equ.scu.eg/',
@@ -152,7 +152,7 @@ export const degreeEquivalence = procedure({
     { id: 'doctorate', label: L('Doctorate', 'دكتوراه'), amountEgp: 3000, unit: egyptians, sourceId: equivalenceGuide.id },
     { id: 'doctorate-scholarship', label: L('Doctorate, state scholarship holder meeting all conditions', 'دكتوراه لمبعوث مستوفي كل الشروط'), amountEgp: 945, unit: egyptians, sourceId: equivalenceGuide.id },
   ],
-  notEstablished: [L('The full list of documents and how long it takes', 'قايمة المستندات الكاملة والمدة'), L('Whether originals can still be handed in at the council (the two pages differ)', 'لو لسه ينفع تسلم الأصول في المجلس (الصفحتين مختلفين)')],
+  notEstablished: [L('The full list of documents and how long it takes', 'قايمة المستندات الكاملة والمدة'), L('Whether originals can still be handed in at the council (the published guidance differs)', 'لو لسه ينفع تسلم الأصول في المجلس (التعليمات المعلنة مختلفة)')],
 });
 
 // ——— Refugees ———
@@ -178,7 +178,7 @@ export const refugeeRegistration = procedure({
     ['online', 'Sudanese nationals can ask for an appointment with UNHCR’s online tool. Registered refugees and asylum seekers can renew their card on the MyUNHCR portal.', 'السودانيين يقدروا يطلبوا ميعاد من أداة الحجز أونلاين. والمسجلين يقدروا يجددوا الكارت من بوابة MyUNHCR.'],
     ['arrive', 'Scheduled applicants are told the details by phone or text. Arrive only 15 minutes before the appointment.', 'صاحب الميعاد بيتبلغ بالتليفون أو برسالة. روح قبل الميعاد بربع ساعة بس.'],
   ]),
-  notEstablished: [L('How long registration takes', 'مدة التسجيل'), L('How early a renewal can be booked (the page says both within 3 months of expiry and up to 6 months ahead)', 'التجديد يتحجز قبلها بقد إيه (الصفحة بتقول 3 شهور و6 شهور)')],
+  notEstablished: [L('How long registration takes', 'مدة التسجيل'), L('How early a renewal can be booked (UNHCR gives both within 3 months of expiry and up to 6 months ahead)', 'التجديد يتحجز قبلها بقد إيه (المفوضية بتقول 3 شهور و6 شهور)')],
 });
 
 export const otherSiteProcedures: Procedure[] = [

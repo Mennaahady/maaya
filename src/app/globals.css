@@ -203,7 +203,6 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .fees ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .small-gap { font-size: 15px; font-weight: 500; }
 .source-line { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 13px; }
-.source-line a { color: var(--coral-deep); font-weight: 800; }
 .source .btn { justify-self: start; }
 .people { display: grid; gap: 10px; padding: 22px 22px 22px; background: var(--peach); border-radius: 30px 30px 30px 4px; min-width: 0; }
 .people h2, .people h3 { font-size: 22px; }
@@ -351,10 +350,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .agent-form .btn { justify-self: start; }
 .agent-result { display: grid; gap: 10px; }
 .agent-text { margin: 0; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
-.cite { margin-inline: 2px; padding: 0 5px; border-radius: 4px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 800; }
 .agent-passages { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
-.agent-sources h4 { margin: 0 0 4px; font-size: 15px; }
-.agent-sources ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; font-size: 14px; }
 
 /* places: ratings and ordering */
 .sort { display: flex; flex-wrap: wrap; gap: 8px; }

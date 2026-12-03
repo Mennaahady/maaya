@@ -51,12 +51,13 @@ describe('platform', () => {
 });
 
 describe('share', () => {
-  it('shares only reviewed content: title, sourced steps, the source link and the date we checked it', () => {
+  it('shares only reviewed content: title, checked steps and the date we checked them, with no link', () => {
     const text = procedureShareText(egyptEVisa, 'en');
     expect(text).toContain(egyptEVisa.title.en);
     for (const step of egyptEVisa.steps) expect(text).toContain(step.text.en);
-    expect(text).toContain('https://visa2egypt.gov.eg/');
-    expect(text).toContain('checked 2026-12-01');
+    expect(text).not.toContain('http');
+    expect(text).not.toContain(egyptEVisa.sources[0].publisher.en);
+    expect(text).toContain('Last checked 2026-12-01');
     expect(text).toMatch(/Not an official source/);
     expect(procedureShareText(egyptEVisa, 'ar')).toContain(egyptEVisa.steps[0].text.ar);
   });

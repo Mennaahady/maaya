@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AgentAnswer } from '@/lib/agent/answer';
@@ -40,17 +40,17 @@ describe('AgentPanel', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('posts the question, language and audience, then shows the answer with numbered sources', async () => {
+  it('posts the question, language and audience, then shows the answer with no source list or link out', async () => {
     const fetchMock = vi.fn().mockResolvedValue(reply({ kind: 'answer', text: `Sign in first [${source.id}].`, citations: [citation], passages: [] }));
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     render(<AgentPanel language="en" audience="egyptian" initialQuestion="" />);
     await submit(user);
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ question: 'remote power of attorney', language: 'en', audience: 'egyptian' });
-    expect(await screen.findByText(/sign in first/i)).toBeInTheDocument();
+    expect(await screen.findByText('Sign in first.')).toBeInTheDocument();
     expect(screen.queryByText(`[${source.id}]`, { exact: false })).not.toBeInTheDocument();
-    const list = screen.getByRole('list');
-    expect(within(list).getByRole('link', { name: /open source/i })).toHaveAttribute('href', source.url);
+    expect(document.querySelector('.agent-result a, .agent-result sup, .agent-sources')).toBeNull();
+    expect(screen.queryByText(source.publisher.en, { exact: false })).not.toBeInTheDocument();
   });
 
   it('shows the source passages as written when no model is configured', async () => {
@@ -63,8 +63,8 @@ describe('AgentPanel', () => {
   });
 
   it.each([
-    [{ kind: 'not-covered' }, /do not cover this yet/i],
-    [{ kind: 'other-audience' }, /cover other people/i],
+    [{ kind: 'not-covered' }, /no checked information on this yet/i],
+    [{ kind: 'other-audience' }, /covers other people/i],
     [{ kind: 'rejected', reason: 'personal-details' }, /looks like an id/i],
     [{ kind: 'rejected', reason: 'bad-answer' }, /thrown away/i],
     [{ kind: 'rejected', reason: 'refused' }, /declined/i],

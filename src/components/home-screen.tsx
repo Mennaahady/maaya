@@ -6,7 +6,7 @@ import { getDirection, type Language } from '@/lib/i18n/direction';
 import { catalog, findProcedure } from '@/lib/procedures/catalog';
 import { CATEGORIES, type CategoryId } from '@/lib/procedures/categories';
 import { evaluate, matchProcedures } from '@/lib/procedures/evaluate';
-import type { Answers, Evaluation, Procedure, Source } from '@/lib/procedures/types';
+import type { Answers, Evaluation, Procedure } from '@/lib/procedures/types';
 import { copy } from './home-copy';
 import { AiDot } from './ahwa/ai-dot';
 import { Icon, type IconName } from './ahwa/icons';
@@ -230,15 +230,8 @@ export default function HomeScreen() {
   const stateOf = (index: number): Stop['state'] => (checked[index] ? 'done' : index === hereIndex ? 'here' : 'todo');
   const money = new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en', { style: 'currency', currency: 'EGP', maximumFractionDigits: 2 });
   const dot = <span className="stop-dot" aria-hidden="true" />;
-  const sourceLine = (source: Source) => (
-    <p className="source-line" key={source.id}>
-      <span dir={language === 'ar' ? 'rtl' : 'ltr'}>{source.title[language]}</span>
-      <span dir={language === 'ar' ? 'rtl' : 'ltr'}>{source.publisher[language]}</span>
-      <span>{t.checked} {formatDate(source.checkedAt)}</span>
-      <span>{source.publishedDate ? `${t.published} ${formatDate(source.publishedDate)}` : t.noPublishedDate}</span>
-      <a href={source.url} target="_blank" rel="noreferrer">{t.source}</a>
-    </p>
-  );
+  // The app shows what was read and links to no page. The day it was checked stays: it says how fresh it is.
+  const checkedLine = (sources: { checkedAt: string }[]) => <p className="source-line">{t.checked} {formatDate(sources.map(source => source.checkedAt).sort()[0])}</p>;
 
   const roadStops: Stop[] = saved
     ? saved.steps.map((step, index) => ({
@@ -315,7 +308,7 @@ export default function HomeScreen() {
           </>
         )}
         {result.status === 'stale' && <p>{t.stale.replace('{date}', formatDate(result.staleSources[0].checkedAt))}</p>}
-        {result.sources.map(sourceLine)}
+        {result.status !== 'stale' && checkedLine(result.sources)}
         {result.status === 'supported' && <button type="button" className="btn" onClick={() => saveJourney(procedure.id, result.steps.length)}>{t.journeys} +</button>}
         {result.status === 'supported' && canShare && <button type="button" className="btn ghost" onClick={() => share(procedure)}>{t.shareSteps}</button>}
         {nativeNote && <p className="error" role="alert">{nativeNote}</p>}

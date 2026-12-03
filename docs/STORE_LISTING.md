@@ -5,7 +5,7 @@ Paste these into Play Console and App Store Connect. `src/lib/store-listing.test
 Before pasting:
 - **Accounts.** The text mentions stories, ratings and blocking. They work only in a build made with the Supabase values. If you ship without them, remove the paragraph under "From people".
 - **AI summary.** It works only once `ANTHROPIC_API_KEY` is set on the website. If it is not, remove the sentence about the AI summary.
-- **Government information.** Both stores look closely at apps about government services. Keep the "not a government app" line and the source links in the full description.
+- **Government information.** Both stores look closely at apps about government services. Keep the "not a government app" line and the list of sources in the full description. The app itself links to no source, so Google Play's rule that apps passing on government information show where it comes from is met only by that list. Do not remove it.
 
 ## English
 
@@ -24,13 +24,13 @@ Paperwork and places in Egypt
 ### Short description, Google Play (80)
 
 ```text
-Egypt paperwork and nearby places, with sources. Not a government app.
+Egypt paperwork and nearby places, step by step. Not a government app.
 ```
 
 ### Promotional text, App Store (170)
 
 ```text
-Know what to do before you go: steps with their source and the date we checked it, and places around you in Greater Cairo. Arabic and English.
+Know what to do before you go: steps with the date we checked them, and places around you in Greater Cairo. Arabic and English.
 ```
 
 ### Keywords, App Store (100)
@@ -46,14 +46,14 @@ Ma’aya helps you get everyday things done in Egypt, in Arabic or English.
 
 Ma’aya is not a government app. It is not affiliated with, or endorsed by, any government body.
 
-STEPS WITH THEIR SOURCE
+STEP BY STEP, IN THE APP
 • Everyday procedures such as ID and civil records, passports, ration cards, health insurance, vehicles and driving, power of attorney, property papers, military service, landlines, visas, residence and customs.
-• Each one links to the page of the office or provider it came from and shows the date we checked it.
-• A fee or a time appears only when the source page states it. When it does not, we say so.
+• You read each one inside the app, with the date we checked it. Our sources are listed below.
+• A fee or a time appears only when our source states it. When it does not, we say so.
 • A procedure past its review date is hidden until someone checks it again.
 
 ASK IN YOUR OWN WORDS
-Type your question in English or Egyptian Arabic. Ma’aya finds the matching passages. If you agree, an AI summary can put them together. The summary can be wrong, is shown apart from the source text, and can be reported.
+Type your question in English or Egyptian Arabic. Ma’aya finds the matching passages. If you agree, an AI summary can put them together. The summary can be wrong, is shown apart from the checked steps, and can be reported.
 
 PLACES AROUND YOU
 • Pharmacies, schools, clinics, mechanics, plumbers, electricians, kiosks, supermarkets and more.
@@ -77,6 +77,15 @@ OFFICIAL SOURCES INCLUDE
 • Egypt e-Visa portal: https://visa2egypt.gov.eg
 • Ministry of Interior: https://moi.gov.eg
 • Ministry of Interior residence services: https://eres.moi.gov.eg
+• Traffic Prosecution and traffic services: https://traffic.moi.gov.eg
+• University admission coordination: https://tansik.digital.gov.eg
+• Ministry of Defence conscription department: https://tagned.mod.gov.eg
+• Holding Company for Water and Wastewater: https://www.hcww.com.eg
+• Supreme Council of Universities, equivalence: https://equ.scu.eg
+
+OTHER SOURCES
+• Telecom Egypt, a company: https://te.eg
+• UNHCR, the United Nations refugee agency: https://help.unhcr.org/egypt
 
 Support: support@maayaapp.com
 ```
@@ -98,13 +107,13 @@ Support: support@maayaapp.com
 ### الوصف المختصر، Google Play (80)
 
 ```text
-ورقك وأماكن قريبة منك في مصر، بمصادرها. مش تطبيق حكومي.
+ورقك وأماكن قريبة منك في مصر، خطوة بخطوة. مش تطبيق حكومي.
 ```
 
 ### النص الترويجي، App Store (170)
 
 ```text
-اعرف تعمل إيه قبل ما تنزل: خطوات بمصدرها وتاريخ مراجعتنا ليه، وأماكن حواليك في القاهرة الكبرى. بالعربي والإنجليزي.
+اعرف تعمل إيه قبل ما تنزل: خطوات بتاريخ مراجعتنا ليها، وأماكن حواليك في القاهرة الكبرى. بالعربي والإنجليزي.
 ```
 
 ### الكلمات المفتاحية، App Store (100)
@@ -120,14 +129,14 @@ Support: support@maayaapp.com
 
 معايا مش تطبيق حكومي. مش تابع لأي جهة حكومية ولا معتمد منها.
 
-خطوات ومعاها مصدرها
+خطوة بخطوة جوه التطبيق
 • إجراءات يومية زي البطاقة والأوراق المدنية، وجواز السفر، والتموين، والتأمين الصحي، والسيارات والرخص، والتوكيلات، وأوراق العقارات، والتجنيد، والتليفون الأرضي، والتأشيرات، والإقامة، والجمارك.
-• كل إجراء معاه رابط صفحة المصدر وتاريخ مراجعتنا ليها.
-• الرسوم أو المدة بتظهر لما صفحة المصدر تقولها بس. ولو ما قالتش بنقول كده.
+• بتقرا كل إجراء جوه التطبيق، بتاريخ مراجعتنا ليه. ومصادرنا مكتوبة تحت.
+• الرسوم أو المدة بتظهر لما مصدرنا يقولها بس. ولو ما قالتش بنقول كده.
 • الإجراء اللي تاريخ مراجعته خلص بيتخبّى لحد ما حد يراجعه تاني.
 
 اسأل بطريقتك
-اكتب سؤالك بالعامية المصرية أو بالإنجليزي. معايا بيلاقي الفقرات المناسبة. ولو وافقت، ملخص بالذكاء الاصطناعي يجمعها. الملخص ممكن يغلط، وبيظهر منفصل عن نص المصدر، وتقدر تبلّغ عنه.
+اكتب سؤالك بالعامية المصرية أو بالإنجليزي. معايا بيلاقي الفقرات المناسبة. ولو وافقت، ملخص بالذكاء الاصطناعي يجمعها. الملخص ممكن يغلط، وبيظهر منفصل عن الخطوات المتراجعة، وتقدر تبلّغ عنه.
 
 أماكن حواليك
 • صيدليات ومدارس وعيادات وميكانيكية وسباكين وكهربائية وأكشاك وسوبر ماركت وغيرها.
@@ -151,6 +160,15 @@ Support: support@maayaapp.com
 • بوابة التأشيرة الإلكترونية: https://visa2egypt.gov.eg
 • وزارة الداخلية: https://moi.gov.eg
 • خدمات الإقامة بوزارة الداخلية: https://eres.moi.gov.eg
+• خدمات المرور: https://traffic.moi.gov.eg
+• مكتب التنسيق: https://tansik.digital.gov.eg
+• وزارة الدفاع، إدارة التجنيد: https://tagned.mod.gov.eg
+• القابضة لمياه الشرب والصرف الصحي: https://www.hcww.com.eg
+• المجلس الأعلى للجامعات، المعادلات: https://equ.scu.eg
+
+مصادر تانية
+• المصرية للاتصالات، شركة: https://te.eg
+• المفوضية السامية للأمم المتحدة لشؤون اللاجئين: https://help.unhcr.org/egypt
 
 الدعم: support@maayaapp.com
 ```
@@ -171,7 +189,7 @@ Support: support@maayaapp.com
 ## Notes for the reviewer
 
 ```text
-Ma’aya is an independent guide, not a government app. Every procedure shows the page it came from, who published it and the date it was checked.
+Ma’aya is an independent guide, not a government app. Every procedure shows the date it was checked. The sources are listed in the app description.
 
 No account is needed to read. To try the community features, sign in with the review account given below.
 Reporting: "Report" under a story, a place or an AI answer.

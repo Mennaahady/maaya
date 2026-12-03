@@ -39,11 +39,11 @@ export const procedure = (entry: Entry): Procedure => ({ questions: [], fees: []
 const passportPapers = page('moi-passport-papers', interior,
   L('Ministry of Interior: documents for a passport', 'وزارة الداخلية: المستندات اللازمة لجواز السفر'),
   'https://moi.gov.eg/Passports/home/PassportRequiredPapers',
-  L('The documents and instructions for getting an Egyptian passport. It does not establish how long it takes.', 'المستندات والتعليمات لاستخراج جواز سفر مصري. الصفحة مش بتحدد المدة.'));
+  L('The documents and instructions for getting an Egyptian passport. It does not establish how long it takes.', 'المستندات والتعليمات لاستخراج جواز سفر مصري. المعلومات دي مش بتحدد المدة.'));
 const passportFees = page('moi-passport-fees', interior,
   L('Ministry of Interior: issuing a passport', 'وزارة الداخلية: استخراج جواز سفر'),
   'https://moi.gov.eg/passports/home/getpassport/1',
-  L('Where to apply and the fees. The page shows no date, so confirm the amounts at the passports office.', 'مكان التقديم والرسوم. الصفحة من غير تاريخ، فاتأكد من المبالغ في مكتب الجوازات.'));
+  L('Where to apply and the fees. The amounts are published without a date, so confirm them at the passports office.', 'مكان التقديم والرسوم. المبالغ منشورة من غير تاريخ، فاتأكد منها في مكتب الجوازات.'));
 
 const passportWhere: [string, string, string][] = [
   ['where', 'Inside Egypt, apply at the passports administration or its branch for your area. Abroad, apply at an Egyptian consulate.', 'جوه مصر قدّم في الإدارة العامة للجوازات أو فرعها حسب محل إقامتك. وبره مصر في القنصلية المصرية.'],
@@ -90,13 +90,13 @@ export const passportReplacement = procedure({
     ['fee', 'A replacement for a lost or damaged passport has its own fee, shown below.', 'جواز بدل الفاقد أو التالف له رسم خاص موضح تحت.'],
   ]),
   fees: [{ id: 'replacement', label: L('Replacement for a lost or damaged passport', 'جواز بدل فاقد أو تالف'), amountEgp: 1155, sourceId: passportFees.id }],
-  notEstablished: [L('Extra documents or reports needed for a loss (the page does not list them)', 'المستندات أو المحاضر الإضافية في حالة الفقد (الصفحة مش بتذكرها)'), L('How long it takes', 'المدة')],
+  notEstablished: [L('Extra documents or reports needed for a loss (they are not published)', 'المستندات أو المحاضر الإضافية في حالة الفقد (مش معلنة)'), L('How long it takes', 'المدة')],
 });
 
 const minors = page('moi-minor-travel', interior,
   L('Ministry of Interior: travel permits', 'وزارة الداخلية: تصاريح السفر للخارج'),
   'https://moi.gov.eg/passports/foreigners/index/1',
-  L('When a minor, or an Egyptian going to certain countries, needs a travel permit. It does not establish the fee, the documents or the time.', 'إمتى القاصر أو المصري المسافر لدول معينة محتاج تصريح سفر. الصفحة مش بتحدد الرسوم ولا المستندات ولا المدة.'));
+  L('When a minor, or an Egyptian going to certain countries, needs a travel permit. It does not establish the fee, the documents or the time.', 'إمتى القاصر أو المصري المسافر لدول معينة محتاج تصريح سفر. المعلومات دي مش بتحدد الرسوم ولا المستندات ولا المدة.'));
 
 export const minorTravelPermit = procedure({
   id: 'minor-travel-permit',
@@ -111,7 +111,7 @@ export const minorTravelPermit = procedure({
     ['countries', 'Egyptians need a travel permit for Turkey (ages 12 to 40), Somalia and Sudan (18 to 45) and Georgia (15 to 45).', 'المصريين محتاجين تصريح سفر لتركيا (من 12 لـ40 سنة) والصومال والسودان (من 18 لـ45) وجورجيا (من 15 لـ45).'],
     ['screened', 'Travel to Jordan, Lebanon, South Korea, Malaysia and Indonesia is checked through the liaison officer. For Libya, the Ministry of Foreign Affairs receives the request first.', 'السفر للأردن ولبنان وكوريا الجنوبية وماليزيا وإندونيسيا بيتفحص من ضابط الاتصال. وليبيا: وزارة الخارجية هي اللي بتستقبل الطلب الأول.'],
   ]),
-  notEstablished: [L('The fee, the documents and how long it takes', 'الرسوم والمستندات والمدة'), L('Whether the list of countries has changed since the page was written', 'لو قايمة الدول اتغيرت من وقت كتابة الصفحة')],
+  notEstablished: [L('The fee, the documents and how long it takes', 'الرسوم والمستندات والمدة'), L('Whether the list of countries has changed since it was published', 'لو قايمة الدول اتغيرت من وقت نشرها')],
 });
 
 // ——— Traffic ———
@@ -183,9 +183,9 @@ export const residenceApply = procedure({
   steps: steps(residence, [
     ['apply', 'Every foreigner living in Egypt applies to the passports, emigration and nationality administration on its form to get or renew residence, for any purpose.', 'كل أجنبي مقيم يقدم للإدارة العامة للجوازات والهجرة والجنسية على النموذج المعد للحصول على الإقامة لأي غرض أو تجديدها.'],
     ['transfer', 'Attach the receipt showing you changed the value of the residence card fees and any overstay fines from dollars or another free currency into Egyptian pounds, at a bank in Egypt or an approved exchange company, no more than fifteen days old.', 'أرفق إيصال تحويل ما يعادل رسوم بطاقة الإقامة وغرامات التخلف من الدولار أو عملة حرة للجنيه من بنك في مصر أو شركة صرافة معتمدة، بصلاحية لا تزيد عن 15 يوم.'],
-    ['where', 'Only certain passport offices handle residence for foreigners. The page lists them.', 'خدمات إقامة الأجانب في أقسام جوازات معينة بس، ومكتوبة في الصفحة.'],
+    ['where', 'Only certain passport offices handle residence for foreigners.', 'خدمات إقامة الأجانب في أقسام جوازات معينة بس.'],
   ]),
-  notEstablished: [L('The documents for each type of residence (those parts of the page did not load)', 'مستندات كل نوع إقامة (الأجزاء دي من الصفحة ماتحملتش)'), L('The fee amounts and how long it takes', 'قيمة الرسوم والمدة')],
+  notEstablished: [L('The documents for each type of residence (those parts could not be read)', 'مستندات كل نوع إقامة (الأجزاء دي ماتقريتش)'), L('Which passport offices these are (the list is not in the app yet)', 'أنهي أقسام الجوازات دي (القايمة لسه مش في التطبيق)'), L('The fee amounts and how long it takes', 'قيمة الرسوم والمدة')],
 });
 
 // ——— University admission ———

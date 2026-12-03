@@ -5,13 +5,13 @@ export type Copy = {
   tagline: string; title: string; intro: string; ask: string; placeholder: string; privacy: string; go: string;
   get: string; share: string; explore: string; journeys: string; categories: string; procedures: string; legal: string;
   home: string; people: string; today: string; action: string; otherType: string; chooseTopic: string; showOnMap: string; continue: string;
-  official: string; source: string; completed: string; checklist: string; savedHere: string; clearJourney: string; shareSteps: string; shareFailed: string; reminderSet: string; reminderOn: string; reminderCancel: string; reminderDenied: string; reminderFailed: string;
+  official: string; completed: string; checklist: string; savedHere: string; clearJourney: string; shareSteps: string; shareFailed: string; reminderSet: string; reminderOn: string; reminderCancel: string; reminderDenied: string; reminderFailed: string;
   shareTitle: string; sharePrompt: string; review: string; pending: string; learnTitle: string; empty: string;
   finds: string; findsHint: string; footer: string; fromSources: string; whatPeopleSay: string; demo: string; selectType: string; privacyLabel: string;
   resultTitle: string; concept: string; saved: string; journeyEmpty: string;
   navShare: string; navExplore: string; aiTag: string; assistant: string; pickUp: string; shortcuts: string[];
   howTitle: string; howBody: string; reactSame: string; reactDiff: string; draftTitle: string; edit: string;
-  nothingYet: string; verifiable: string; published: string; noPublishedDate: string; checked: string; navLabel: string; language: string;
+  nothingYet: string; verifiable: string; checked: string; navLabel: string; language: string;
   mainAction: string; consent: string;
   startsTitle: string; startsTitleVisit: string; placesEntry: string; placesEntryHint: string; starts: Record<Audience, string[]>; audienceTitle: string; audienceHint: string; audienceLabels: Record<Audience, string>; audienceNames: Record<Audience, string>; otherAudience: string; roadTitle: string; roadEmpty: string; roadHere: string; roadStart: string; youAsked: string; helpNext: string;
   notCovered: string; stale: string; notConfirmed: string; noMatch: string;
@@ -22,18 +22,18 @@ export type Copy = {
 export const copy: Record<Language, Copy> = {
   en: {
     tagline: 'A little less figuring it out alone.', title: 'What do you need to get done today?',
-    intro: 'Ration card, ID, car licence, residency, a plumber nearby. Get a next step from a source you can check, and see what happened to people who did it before you.',
+    intro: 'Ration card, ID, car licence, residency, a plumber nearby. Get your next step, and see what happened to people who did it before you.',
     ask: 'Start with what’s on your mind', placeholder: 'Tell us what you’re trying to do…', privacy: 'Leave out ID numbers and private details.', go: 'Find my next step',
     get: 'Get help', share: 'Share my experience', explore: 'Explore experiences', journeys: 'My journeys', categories: 'A few places to start', procedures: 'Everyday procedures', legal: 'Legal & paperwork',
     home: 'Home', people: 'From people, for people', today: 'A clearer next step', action: 'Choose your path', otherType: 'Something else', chooseTopic: 'Pick a topic', showOnMap: 'Show {place} on the map', continue: 'Show me what’s known',
-    official: 'From the sources', source: 'Open source', fromSources: 'From the sources', whatPeopleSay: 'What people say', completed: 'Done', checklist: 'Your small checklist', savedHere: 'Prototype only: progress is saved on this device, not in an account. Clearing your browser data removes it.', clearJourney: 'Clear my journey from this device', shareSteps: 'Share these steps', shareFailed: 'Could not open sharing. Try again.', reminderSet: 'Remind me in 2 days', reminderOn: 'We will remind you on {date}. The reminder does not say which procedure it is.', reminderCancel: 'Cancel the reminder', reminderDenied: 'Notifications are off for Ma’aya. Turn them on in your phone settings to get a reminder.', reminderFailed: 'The reminder could not be set. Try again.',
+    official: 'Steps', fromSources: 'Steps', whatPeopleSay: 'What people say', completed: 'Done', checklist: 'Your small checklist', savedHere: 'Prototype only: progress is saved on this device, not in an account. Clearing your browser data removes it.', clearJourney: 'Clear my journey from this device', shareSteps: 'Share these steps', shareFailed: 'Could not open sharing. Try again.', reminderSet: 'Remind me in 2 days', reminderOn: 'We will remind you on {date}. The reminder does not say which procedure it is.', reminderCancel: 'Cancel the reminder', reminderDenied: 'Notifications are off for Ma’aya. Turn them on in your phone settings to get a reminder.', reminderFailed: 'The reminder could not be set. Try again.',
     shareTitle: 'What happened when you tried it?', sharePrompt: 'Your experience can help someone take their next step.', review: 'Review my story', pending: 'Prototype only: this draft is not sent or published. A real community would review it before anyone could see it.',
-    learnTitle: 'Real people. Real context.', empty: 'No community stories here yet. We won’t fill this with made-up experiences.', finds: 'Good local finds', findsHint: 'What do you need nearby? Each one opens the map. Nothing here is paid for or recommended by us: we have no partners yet.', footer: 'Made for getting through the everyday, together.', demo: 'A first look at Ma’aya', selectType: 'What kind of paperwork?', privacyLabel: 'Your details stay in this browser demo.', resultTitle: 'Your next steps', concept: 'Concept preview • Nothing submitted or stored', saved: 'Added to My Journeys in this browser demo.', journeyEmpty: 'No journeys yet. Start with a source-backed Get Help flow and add its steps to your list.',
+    learnTitle: 'Real people. Real context.', empty: 'No community stories here yet. We won’t fill this with made-up experiences.', finds: 'Good local finds', findsHint: 'What do you need nearby? Each one opens the map. Nothing here is paid for or recommended by us: we have no partners yet.', footer: 'Made for getting through the everyday, together.', demo: 'A first look at Ma’aya', selectType: 'What kind of paperwork?', privacyLabel: 'Your details stay in this browser demo.', resultTitle: 'Your next steps', concept: 'Concept preview • Nothing submitted or stored', saved: 'Added to My Journeys in this browser demo.', journeyEmpty: 'No journeys yet. Start from Get Help and add the steps to your list.',
     navShare: 'Share', navExplore: 'Explore', aiTag: 'Not an official source', assistant: 'Ma’aya', pickUp: 'Pick up your journey',
     shortcuts: ['Everyday procedures', 'Legal & paperwork', 'Home & housing', 'Everyday life'],
     howTitle: 'When stories arrive', howBody: 'You will be able to mark “I experienced this too” or “My experience was different”. Counts show how many people matched, not whether something is correct.',
     reactSame: 'I experienced this too', reactDiff: 'My experience was different', draftTitle: 'Your draft', edit: 'Edit',
-    nothingYet: 'Nothing here yet', verifiable: 'What we can verify', published: 'Published', noPublishedDate: 'No date shown by the publisher', checked: 'Checked', navLabel: 'Main navigation', language: 'Language',
+    nothingYet: 'Nothing here yet', verifiable: 'What we can tell you', checked: 'Checked', navLabel: 'Main navigation', language: 'Language',
     mainAction: 'Ma’aya home', consent: 'I reviewed this draft and want to submit it for moderation.',
     startsTitle: 'Settling in? Start here', startsTitleVisit: 'Visiting? Start here',
     placesEntry: 'Find a place near me', placesEntryHint: 'Schools, clinics, pharmacies, mechanics, banks and shops on a map.',
@@ -46,33 +46,33 @@ export const copy: Record<Language, Copy> = {
     audienceLabels: { egyptian: 'I live here, Egyptian', expat: 'I live here, not Egyptian', tourist: 'I am visiting' },
     audienceNames: { egyptian: 'Egyptians', expat: 'foreign residents', tourist: 'tourists' },
     otherAudience: 'What we have on this covers Egyptian citizens only. We have nothing sourced for {audience} on this yet.',
-    roadTitle: 'Your road', roadEmpty: 'Ask for help and the steps land here as stops on your road. This demo keeps them on this device only.', roadHere: 'You are here', roadStart: 'Start: say what you need', youAsked: 'You asked', helpNext: 'Next: what the source says, then what people say.',
-    notCovered: 'We don’t have a checked source for this yet, so we won’t guess. If you have been through it, your experience would help the next person.',
-    stale: 'The source for this was last checked on {date} and is overdue for review, so we are not showing its steps. Open the source to read it yourself.',
+    roadTitle: 'Your road', roadEmpty: 'Ask for help and the steps land here as stops on your road. This demo keeps them on this device only.', roadHere: 'You are here', roadStart: 'Start: say what you need', youAsked: 'You asked', helpNext: 'Next: the steps, then what people say.',
+    notCovered: 'We don’t have checked information on this yet, so we won’t guess. If you have been through it, your experience would help the next person.',
+    stale: 'This was last checked on {date} and is overdue for review, so we are not showing its steps.',
     notConfirmed: 'Not confirmed:',
     noMatch: 'Nothing we have checked matches what you typed yet.',
     checkinTitle: 'How did this step go?', checkinSame: 'Went as listed', checkinDiff: 'Different from the list',
     checkinNote: 'What was different?', checkinHint: 'Say what you were asked for or what happened. No names or numbers.',
     checkinCounted: 'Counted toward what people say once at least 5 different people have checked this step. Only the first answer, your cost and, if you wrote one, a note that stays private.', checkinSignIn: 'Saved on this device. Sign in (the person icon at the top) to add it to what people say.',
     checkinSaved: 'Saved on this device only. Once stories launch, check-ins like this will help show what most people experienced.',
-    feesTitle: 'Fees', feeNone: 'The source does not state the fee, so we are not showing one. We will add it once a source does.',
+    feesTitle: 'Fees', feeNone: 'We don’t have a confirmed fee for this, so we are not showing one.',
     noCosts: 'No cost reports yet. When people share what they paid, the typical range shows here with how many reported.',
     costCheckin: 'What did this step cost? (EGP)', costCheckinHint: 'Official fees and normal costs only. Leave it empty if you are not sure.', costInvalid: 'Enter a number above 0.',
   },
   ar: {
     tagline: 'مش لازم تفهم كل حاجة لوحدك.', title: 'محتاج تخلّص إيه النهارده؟',
-    intro: 'بطاقة التموين، البطاقة، رخصة العربية، الإقامة، سباك قريب. اعرف خطوتك الجاية من مصدر تقدر تراجعه، وشوف اللي حصل مع ناس عدّت قبلك.',
+    intro: 'بطاقة التموين، البطاقة، رخصة العربية، الإقامة، سباك قريب. اعرف خطوتك الجاية، وشوف اللي حصل مع ناس عدّت قبلك.',
     ask: 'ابدأ من اللي في بالك', placeholder: 'احكيلنا بتحاول تعمل إيه…', privacy: 'من غير أرقام هوية أو تفاصيل خاصة.', go: 'اعرف خطوتك الجاية',
     get: 'محتاج مساعدة', share: 'احكيلنا حصل معاك إيه', explore: 'شوف تجارب الناس', journeys: 'مشاويري', categories: 'نبدأ منين؟', procedures: 'إجراءات يومية', legal: 'ورق وحاجات قانونية',
     home: 'الرئيسية', people: 'من الناس للناس', today: 'خطوة أوضح', action: 'اختار طريقك', otherType: 'نوع تاني', chooseTopic: 'اختار الموضوع', showOnMap: 'اعرض {place} على الخريطة', continue: 'ورّيني المتاح',
-    official: 'من المصادر', source: 'افتح المصدر', fromSources: 'من المصادر', whatPeopleSay: 'اللي الناس بتقوله', completed: 'تم', checklist: 'قائمة خطواتك', savedHere: 'نسخة تجريبية: التقدم محفوظ على جهازك ده مش في حساب. لو مسحت بيانات المتصفح بيتمسح.', clearJourney: 'امسح مشواري من الجهاز ده', shareSteps: 'شارك الخطوات دي', shareFailed: 'ماقدرناش نفتح المشاركة. جرّب تاني.', reminderSet: 'فكّرني بعد يومين', reminderOn: 'هنفكّرك يوم {date}. التذكير مابيقولش الإجراء إيه.', reminderCancel: 'الغي التذكير', reminderDenied: 'الإشعارات مقفولة لمعايا. افتحها من إعدادات موبايلك عشان توصلك تذكيرات.', reminderFailed: 'ماقدرناش نظبط التذكير. جرّب تاني.',
+    official: 'الخطوات', fromSources: 'الخطوات', whatPeopleSay: 'اللي الناس بتقوله', completed: 'تم', checklist: 'قائمة خطواتك', savedHere: 'نسخة تجريبية: التقدم محفوظ على جهازك ده مش في حساب. لو مسحت بيانات المتصفح بيتمسح.', clearJourney: 'امسح مشواري من الجهاز ده', shareSteps: 'شارك الخطوات دي', shareFailed: 'ماقدرناش نفتح المشاركة. جرّب تاني.', reminderSet: 'فكّرني بعد يومين', reminderOn: 'هنفكّرك يوم {date}. التذكير مابيقولش الإجراء إيه.', reminderCancel: 'الغي التذكير', reminderDenied: 'الإشعارات مقفولة لمعايا. افتحها من إعدادات موبايلك عشان توصلك تذكيرات.', reminderFailed: 'ماقدرناش نظبط التذكير. جرّب تاني.',
     shareTitle: 'حصل إيه لما جرّبت؟', sharePrompt: 'تجربتك ممكن تساعد حد يعرف خطوته الجاية.', review: 'راجع حكايتي', pending: 'نسخة تجريبية: الحكاية مش بتتبعت أو بتتنشر. المجتمع الحقيقي بيراجعها قبل ما حد يشوفها.',
-    learnTitle: 'ناس حقيقية. تفاصيل تفرق.', empty: 'لسه مافيش حكايات من المجتمع هنا. مش هنخترع تجارب.', finds: 'أماكن حلوة قريبة', findsHint: 'محتاج إيه قريب منك؟ كل واحدة بتفتح الخريطة. مفيش حاجة هنا مدفوعة ولا بنرشحها: لسه معندناش شركاء.', footer: 'الحياة أسهل لما نعدّيها سوا.', demo: 'تجربة أولية لمشاوير', selectType: 'نوع الورق إيه؟', privacyLabel: 'تفاصيلك بتفضل في النسخة التجريبية دي.', resultTitle: 'خطواتك الجاية', concept: 'عرض تجريبي • ما اتبعتش أو اتحفظت بيانات', saved: 'اتضافت لمشاويري في النسخة التجريبية دي.', journeyEmpty: 'لسه مافيش مشوار. ابدأ بمعلومة موثوقة واضيف خطواتها لقائمتك.',
+    learnTitle: 'ناس حقيقية. تفاصيل تفرق.', empty: 'لسه مافيش حكايات من المجتمع هنا. مش هنخترع تجارب.', finds: 'أماكن حلوة قريبة', findsHint: 'محتاج إيه قريب منك؟ كل واحدة بتفتح الخريطة. مفيش حاجة هنا مدفوعة ولا بنرشحها: لسه معندناش شركاء.', footer: 'الحياة أسهل لما نعدّيها سوا.', demo: 'تجربة أولية لمشاوير', selectType: 'نوع الورق إيه؟', privacyLabel: 'تفاصيلك بتفضل في النسخة التجريبية دي.', resultTitle: 'خطواتك الجاية', concept: 'عرض تجريبي • ما اتبعتش أو اتحفظت بيانات', saved: 'اتضافت لمشاويري في النسخة التجريبية دي.', journeyEmpty: 'لسه مافيش مشوار. ابدأ من «محتاج مساعدة» وضيف الخطوات لقائمتك.',
     navShare: 'احكي', navExplore: 'تجارب', aiTag: 'مش مصدر رسمي', assistant: 'معايا', pickUp: 'كمّل مشوارك',
     shortcuts: ['إجراءات يومية', 'ورق وحاجات قانونية', 'البيت والسكن', 'الحياة اليومية'],
     howTitle: 'لما الحكايات توصل', howBody: 'هتقدر تختار «حصل معايا برضه» أو «حصل معايا غير كده». الأرقام بتقول كام واحد حصل معاه زيك، مش إن المعلومة صح.',
     reactSame: 'حصل معايا برضه', reactDiff: 'حصل معايا غير كده', draftTitle: 'مسودتك', edit: 'عدّل',
-    nothingYet: 'لسه مافيش حاجة هنا', verifiable: 'المتاح للتأكد', published: 'تاريخ النشر', noPublishedDate: 'الجهة مش كاتبة تاريخ', checked: 'تاريخ المراجعة', navLabel: 'القائمة الرئيسية', language: 'اللغة',
+    nothingYet: 'لسه مافيش حاجة هنا', verifiable: 'اللي نقدر نقوله', checked: 'تاريخ المراجعة', navLabel: 'القائمة الرئيسية', language: 'اللغة',
     mainAction: 'معايا — الرئيسية', consent: 'راجعت الحكاية وعايز/ة أبعتها للمراجعة.',
     startsTitle: 'لسه منتقل؟ ابدأ من هنا', startsTitleVisit: 'زائر؟ ابدأ من هنا',
     placesEntry: 'دوّر على مكان قريب', placesEntryHint: 'مدارس وعيادات وصيدليات وميكانيكية وبنوك ومحلات على الخريطة.',
@@ -85,16 +85,16 @@ export const copy: Record<Language, Copy> = {
     audienceLabels: { egyptian: 'ساكن هنا، مصري/ة', expat: 'ساكن هنا، مش مصري/ة', tourist: 'زائر/ة' },
     audienceNames: { egyptian: 'المصريين', expat: 'المقيمين الأجانب', tourist: 'السياح' },
     otherAudience: 'اللي معانا في الموضوع ده بيغطي المواطنين المصريين بس. معندناش حاجة موثّقة لـ{audience} في الموضوع ده لسه.',
-    roadTitle: 'طريقك', roadEmpty: 'اطلب مساعدة وخطواتك هتظهر هنا محطات على طريقك. النسخة التجريبية بتحتفظ بيها على جهازك ده بس.', roadHere: 'إنت هنا', roadStart: 'البداية: قول محتاج إيه', youAsked: 'سألت', helpNext: 'بعد كده: اللي بيقوله المصدر، وبعدين اللي بيقوله الناس.',
-    notCovered: 'لسه ماعندناش مصدر متراجع للموضوع ده، فمش هنخمّن. لو عدّيت بيه، تجربتك هتساعد اللي بعدك.',
-    stale: 'آخر مراجعة للمصدر كانت في {date} ومتأخرة عن موعدها، فمش هنعرض خطواته. افتح المصدر واقراه بنفسك.',
+    roadTitle: 'طريقك', roadEmpty: 'اطلب مساعدة وخطواتك هتظهر هنا محطات على طريقك. النسخة التجريبية بتحتفظ بيها على جهازك ده بس.', roadHere: 'إنت هنا', roadStart: 'البداية: قول محتاج إيه', youAsked: 'سألت', helpNext: 'بعد كده: الخطوات، وبعدين اللي بيقوله الناس.',
+    notCovered: 'لسه ماعندناش معلومات متراجعة في الموضوع ده، فمش هنخمّن. لو عدّيت بيه، تجربتك هتساعد اللي بعدك.',
+    stale: 'آخر مراجعة للموضوع ده كانت في {date} ومتأخرة عن موعدها، فمش هنعرض خطواته.',
     notConfirmed: 'لسه ما أكدتش:',
     noMatch: 'مفيش حاجة متراجعة عندنا بتطابق اللي كتبته لسه.',
     checkinTitle: 'الخطوة دي مشيت إزاي؟', checkinSame: 'زي المكتوب', checkinDiff: 'اختلفت عن المكتوب',
     checkinNote: 'إيه اللي اختلف؟', checkinHint: 'قول طلبوا منك إيه أو حصل إيه. من غير أسماء أو أرقام.',
     checkinCounted: 'بتتحسب في اللي الناس بتقوله لما ٥ ناس مختلفين على الأقل يأكدوا الخطوة دي. إجابتك والتكلفة بس، والملاحظة لو كتبت واحدة بتفضل خاصة.', checkinSignIn: 'اتحفظت على جهازك. سجّل الدخول (أيقونة الشخص فوق) عشان تتضاف لللي الناس بتقوله.',
     checkinSaved: 'اتحفظت على جهازك ده بس. لما الحكايات تبدأ، تقييمات زي دي هتساعد تبيّن اللي حصل مع أغلب الناس.',
-    feesTitle: 'الرسوم', feeNone: 'المصدر مش بيذكر قيمة الرسوم، فمش هنعرض رقم. هنضيفها لما مصدر يقولها.',
+    feesTitle: 'الرسوم', feeNone: 'معندناش رسوم متأكدين منها للموضوع ده، فمش هنعرض رقم.',
     noCosts: 'لسه مافيش تقارير عن التكلفة. لما الناس تحكي دفعت كام، المدى المعتاد هيظهر هنا مع عدد اللي بلّغوا.',
     costCheckin: 'الخطوة دي كلّفتك كام؟ (جنيه)', costCheckinHint: 'الرسوم الرسمية والمصاريف العادية بس. سيبها فاضية لو مش متأكد.', costInvalid: 'اكتب رقم أكبر من صفر.',
   },

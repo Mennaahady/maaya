@@ -9,9 +9,6 @@ export type AgentCopy = {
   asking: string;
   privacy: string;
   empty: string;
-  from: string;
-  checked: string;
-  openSource: string;
   sourcesOnly: string;
   notCovered: string;
   otherAudience: string;
@@ -36,23 +33,20 @@ export const agentCopy: Record<Language, AgentCopy> = {
   en: {
     title: 'Ask Ma’aya',
     tag: 'Not an official source',
-    lead: 'Ask in your own words, in English or Arabic. Ma’aya answers only from the reviewed sources and shows where each sentence comes from. If they do not cover it, it says so.',
+    lead: 'Ask in your own words, in English or Arabic. Ma’aya answers only from information it has checked. If that does not cover your question, it says so.',
     label: 'Your question',
     ask: 'Ask',
-    asking: 'Reading the sources…',
+    asking: 'Looking it up…',
     privacy: 'Pressing the button sends your question to our server and to the AI provider. Leave out ID numbers, phone numbers and emails. Nothing is saved.',
     empty: 'Type a question first.',
-    from: 'Sources',
-    checked: 'Checked',
-    openSource: 'Open source',
-    sourcesOnly: 'No AI is connected here, so this is what the reviewed sources say, as written.',
+    sourcesOnly: 'No AI is connected here, so this is the checked information as written.',
     openService: 'Review the steps for this service',
     consentFirst: 'To answer, Ma’aya sends your question to an AI provider. Tick the box below, then press Ask.',
-    notCovered: 'The reviewed sources do not cover this yet. Nothing is made up. You can share what happened to you.',
-    otherAudience: 'The reviewed sources for this cover other people, not your choice at the top of the page. Nothing sourced for you yet.',
+    notCovered: 'We have no checked information on this yet. Nothing is made up. You can share what happened to you.',
+    otherAudience: 'What we have checked on this covers other people, not your choice at the top of the screen. Nothing for you yet.',
     tooLong: 'That question is too long. Keep it under 500 characters.',
     personal: 'Your question has what looks like an ID, phone number or email. Take it out and try again.',
-    badAnswer: 'The AI answer did not cite the sources properly, so it was thrown away. Try rephrasing.',
+    badAnswer: 'The AI answer did not match the checked information, so it was thrown away. Try rephrasing.',
     refused: 'The AI declined to answer this one.',
     error: 'Something went wrong. Try again in a minute.',
     rateLimited: 'Too many questions just now. Wait a minute and try again.',
@@ -67,23 +61,20 @@ export const agentCopy: Record<Language, AgentCopy> = {
   ar: {
     title: 'اسأل معايا',
     tag: 'مش مصدر رسمي',
-    lead: 'اسأل بكلامك، بالعربي أو الإنجليزي. معايا بيجاوب من المصادر المراجعة بس وبيوريك كل جملة جاية منين. ولو مش مغطّياها بيقولك كده.',
+    lead: 'اسأل بكلامك، بالعربي أو الإنجليزي. معايا بيجاوب من المعلومات المتراجعة بس. ولو مش مغطّية سؤالك بيقولك كده.',
     label: 'سؤالك',
     ask: 'اسأل',
-    asking: 'بقرا المصادر…',
+    asking: 'بدوّر على الإجابة…',
     privacy: 'لما تدوس الزرار، سؤالك بيتبعت للسيرفر بتاعنا ولمزوّد الذكاء الاصطناعي. ماتكتبش أرقام بطاقة أو موبايل أو إيميل. مفيش حاجة بتتحفظ.',
     empty: 'اكتب سؤال الأول.',
-    from: 'المصادر',
-    checked: 'اتراجع',
-    openSource: 'افتح المصدر',
-    sourcesOnly: 'مفيش ذكاء اصطناعي متوصّل هنا، فده اللي المصادر المراجعة بتقوله زي ما هو.',
+    sourcesOnly: 'مفيش ذكاء اصطناعي متوصّل هنا، فدي المعلومات المتراجعة زي ما هي.',
     openService: 'راجع خطوات الخدمة دي',
     consentFirst: 'عشان نجاوبك، معايا بيبعت سؤالك لمزوّد ذكاء اصطناعي. علّم على المربع تحت وبعدين دوس اسأل.',
-    notCovered: 'المصادر المراجعة مش بتغطي ده لسه. مفيش حاجة بتتألف. ممكن تحكي اللي حصل معاك.',
-    otherAudience: 'المصادر المراجعة للموضوع ده بتغطي ناس تانيين مش اختيارك اللي فوق. مفيش حاجة موثّقة ليك لسه.',
+    notCovered: 'لسه معندناش معلومات متراجعة في ده. مفيش حاجة بتتألف. ممكن تحكي اللي حصل معاك.',
+    otherAudience: 'المعلومات المتراجعة للموضوع ده بتغطي ناس تانيين مش اختيارك اللي فوق. مفيش حاجة ليك لسه.',
     tooLong: 'السؤال طويل. خليه أقل من ٥٠٠ حرف.',
     personal: 'في سؤالك حاجة شبه رقم بطاقة أو موبايل أو إيميل. شيلها وجرّب تاني.',
-    badAnswer: 'إجابة الذكاء الاصطناعي ماذكرتش المصادر صح فاتشالت. جرّب صياغة تانية.',
+    badAnswer: 'إجابة الذكاء الاصطناعي ماطابقتش المعلومات المتراجعة فاتشالت. جرّب صياغة تانية.',
     refused: 'الذكاء الاصطناعي رفض يجاوب على ده.',
     error: 'حصلت مشكلة. جرّب تاني بعد دقيقة.',
     rateLimited: 'أسئلة كتير دلوقتي. استنى دقيقة وجرّب تاني.',

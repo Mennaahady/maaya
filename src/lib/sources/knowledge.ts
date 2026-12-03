@@ -56,7 +56,7 @@ export function buildKnowledge(catalog: Procedure[], now: Date = new Date(), mon
     if (first && procedure.notEstablished.length > 0) {
       knowledge.passages.push({
         id: `${procedure.id}:not-established`, procedureId: procedure.id, sourceId: first.id, kind: 'not-established', audiences: procedure.audiences,
-        text: { en: `The source does not establish: ${procedure.notEstablished.map(item => item.en).join('; ')}.`, ar: `المصدر مش بيحدد: ${procedure.notEstablished.map(item => item.ar).join('، ')}.` },
+        text: { en: `Not established: ${procedure.notEstablished.map(item => item.en).join('; ')}.`, ar: `مش محدد: ${procedure.notEstablished.map(item => item.ar).join('، ')}.` },
       });
     }
   }

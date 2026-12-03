@@ -123,14 +123,26 @@ describe('Ma’aya core experience', () => {
     expect(screen.getByText(/does not establish fees/i)).toBeInTheDocument();
   });
 
-  it('abstains for something we have no checked source for, and invites a story instead', async () => {
+  it('keeps the information in the app: no link out and no source block, only the day it was checked', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    await user.click(screen.getByRole('checkbox', { name: /egyptian citizen/i }));
+    await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
+    const panel = document.querySelector('section.source') as HTMLElement;
+    expect(panel).toHaveTextContent(/sign in to egypt digital/i);
+    expect(panel.querySelector('a')).toBeNull();
+    expect(panel).toHaveTextContent(/checked 3 December 2026/i);
+    expect(panel).not.toHaveTextContent(/ministry of communications|from the sources|open source|published/i);
+  });
+
+  it('abstains for something we have not checked, and invites a story instead', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
     await user.click(screen.getByRole('radio', { name: /something else/i }));
     await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
-    expect(screen.getByText(/don.t have a checked source for this yet/i)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /open source/i })).toBeNull();
+    expect(screen.getByText(/don.t have checked information on this yet/i)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /share my experience/i }).length).toBeGreaterThan(1);
   });
 
@@ -163,7 +175,7 @@ describe('Ma’aya core experience', () => {
     expect(screen.getByText(/overdue for review/i)).toHaveTextContent(/3 December 2026/);
     expect(screen.queryByText(/sign in to egypt digital/i)).toBeNull();
     expect(screen.queryByRole('button', { name: /my journeys \+/i })).toBeNull();
-    expect(screen.getByRole('link', { name: /open source/i })).toBeInTheDocument();
+    expect(document.querySelector('section.source a')).toBeNull();
   });
 
   it('switches the visible experience to Arabic and RTL', () => {
@@ -237,7 +249,7 @@ describe('Ma’aya core experience', () => {
     await user.click(screen.getByRole('checkbox', { name: /egyptian citizen/i }));
     await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
     expect(screen.getByRole('heading', { name: /^fees$/i })).toBeInTheDocument();
-    expect(screen.getByText(/does not state the fee/i)).toBeInTheDocument();
+    expect(screen.getByText(/don.t have a confirmed fee/i)).toBeInTheDocument();
     expect(screen.getByText(/no cost reports yet/i)).toBeInTheDocument();
     expect(screen.queryByText(/EGP\s?\d/)).toBeNull();
   });
@@ -381,7 +393,7 @@ describe('Audience choice', () => {
 });
 
 describe('Egypt e-Visa for a visitor', () => {
-  it('shows the sourced steps with the publisher and no invented date, and the fee as not stated', async () => {
+  it('shows the checked steps in the app with no link out, and says there is no confirmed fee', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
@@ -391,8 +403,9 @@ describe('Egypt e-Visa for a visitor', () => {
     await user.click(screen.getByRole('checkbox', { name: /visiting egypt and i.m not an egyptian citizen/i }));
     await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
     expect(screen.getByText(/sign up on the egypt e-visa portal/i)).toBeInTheDocument();
-    expect(screen.getByText(/ministry of interior/i)).toBeInTheDocument();
-    expect(screen.getByText(/no date shown by the publisher/i)).toBeInTheDocument();
+    const panel = document.querySelector('section.source') as HTMLElement;
+    expect(panel.querySelector('a')).toBeNull();
+    expect(panel).toHaveTextContent(/don.t have a confirmed fee/i);
   });
 
   it('tells an Egyptian resident the e-Visa source does not cover them', async () => {

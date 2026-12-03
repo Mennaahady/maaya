@@ -30,7 +30,8 @@ export function buildPrompt(question: string, language: Language, passages: Pass
     'Use ONLY the numbered passages in the user message. Do not use anything else you know, and do not guess.',
     `Every sentence of your answer must end with the id of the source it comes from, in square brackets, for example [${passages[0]?.sourceId ?? 'source-id'}]. Use only the source ids given.`,
     `If the passages do not answer the question, reply with exactly ${NOT_COVERED_MARK} and nothing else.`,
-    'If a passage says the source does not establish something, say that plainly instead of filling it in.',
+    'If a passage says something is not established, say that plainly instead of filling it in.',
+    'The person sees only your words, with the bracketed ids removed. Never mention a source or a page, and never tell them to open or read one.',
     `Write in ${language === 'ar' ? 'Egyptian Arabic' : 'plain English'}. Be short. Do not give legal advice and do not invent fees, dates, offices or documents.`,
   ].join('\n');
 

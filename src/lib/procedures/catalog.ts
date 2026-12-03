@@ -31,7 +31,7 @@ export const remoteGeneralPoaCases: Procedure = {
       owner: 'Ma’aya founder (reviewer to be assigned)',
       scope: {
         en: 'Egyptian citizens using the remote general power of attorney for cases through Egypt Digital. It does not establish fees, eligibility edge cases, other types of power of attorney, or use by foreign residents.',
-        ar: 'المواطنون المصريون اللي بيستخدموا خدمة التوكيل العام في القضايا عن بُعد عبر مصر الرقمية. المصدر مش بيحدد الرسوم ولا حالات الأهلية الخاصة ولا أنواع التوكيل التانية ولا استخدام الأجانب المقيمين.',
+        ar: 'المواطنون المصريون اللي بيستخدموا خدمة التوكيل العام في القضايا عن بُعد عبر مصر الرقمية. المعلومات دي مش بتحدد الرسوم ولا حالات الأهلية الخاصة ولا أنواع التوكيل التانية ولا استخدام الأجانب المقيمين.',
       },
     },
   ],
@@ -102,8 +102,8 @@ export const egyptEVisa: Procedure = {
       reviewBy: '2026-12-31',
       owner: 'Ma’aya founder (reviewer to be assigned)',
       scope: {
-        en: 'Visitors applying through the Egypt e-Visa portal. The portal home page does not establish the fee, which nationalities can use it, how long processing takes, or how long the visa is valid.',
-        ar: 'الزوار اللي بيقدموا عن طريق بوابة التأشيرة الإلكترونية. الصفحة الرئيسية للبوابة مش بتحدد الرسوم ولا الجنسيات اللي تقدر تستخدمها ولا مدة المعالجة ولا مدة صلاحية التأشيرة.',
+        en: 'Visitors applying through the Egypt e-Visa portal. It does not establish the fee, which nationalities can use it, how long processing takes, or how long the visa is valid.',
+        ar: 'الزوار اللي بيقدموا عن طريق بوابة التأشيرة الإلكترونية. المعلومات دي مش بتحدد الرسوم ولا الجنسيات اللي تقدر تستخدمها ولا مدة المعالجة ولا مدة صلاحية التأشيرة.',
       },
     },
   ],
@@ -175,8 +175,8 @@ export const rationCardReplacement: Procedure = {
       reviewBy: '2026-12-31',
       owner: 'Ma’aya founder (reviewer to be assigned)',
       scope: {
-        en: 'Egyptians who hold a ration card, using the Digital Egypt service. The page does not establish the fee, what the exclusion rules are, how long it takes, or how the new card reaches you.',
-        ar: 'المصريين اللي معاهم بطاقة تموين، وبيستخدموا خدمة مصر الرقمية. الصفحة مش بتحدد الرسوم ولا إيه شروط الاستبعاد ولا المدة ولا إزاي البطاقة الجديدة بتوصلك.',
+        en: 'Egyptians who hold a ration card, using the Digital Egypt service. It does not establish the fee, what the exclusion rules are, how long it takes, or how the new card reaches you.',
+        ar: 'المصريين اللي معاهم بطاقة تموين، وبيستخدموا خدمة مصر الرقمية. المعلومات دي مش بتحدد الرسوم ولا إيه شروط الاستبعاد ولا المدة ولا إزاي البطاقة الجديدة بتوصلك.',
       },
     },
   ],
@@ -209,8 +209,8 @@ export const rationCardReplacement: Procedure = {
       id: 'documents',
       sourceId: 'digital-egypt-ration-replace-2026-12-01',
       text: {
-        en: 'The service page lists no required documents.',
-        ar: 'صفحة الخدمة مكتوب فيها إن مفيش مستندات مطلوبة.',
+        en: 'No required documents are listed for this service.',
+        ar: 'مفيش مستندات مطلوبة مكتوبة للخدمة دي.',
       },
     },
   ],
@@ -243,8 +243,8 @@ export const rationCardActivation: Procedure = {
       reviewBy: '2026-12-31',
       owner: 'Ma’aya founder (reviewer to be assigned)',
       scope: {
-        en: 'Egyptians who hold a ration card that has been handed to them, using the Digital Egypt service. The page does not establish the fee or how long it takes.',
-        ar: 'المصريين اللي اتسلّمت لهم بطاقة تموين، وبيستخدموا خدمة مصر الرقمية. الصفحة مش بتحدد الرسوم ولا المدة.',
+        en: 'Egyptians who hold a ration card that has been handed to them, using the Digital Egypt service. It does not establish the fee or how long it takes.',
+        ar: 'المصريين اللي اتسلّمت لهم بطاقة تموين، وبيستخدموا خدمة مصر الرقمية. المعلومات دي مش بتحدد الرسوم ولا المدة.',
       },
     },
   ],
@@ -277,8 +277,8 @@ export const rationCardActivation: Procedure = {
       id: 'documents',
       sourceId: 'digital-egypt-ration-activate-2026-12-01',
       text: {
-        en: 'The service page lists no required documents.',
-        ar: 'صفحة الخدمة مكتوب فيها إن مفيش مستندات مطلوبة.',
+        en: 'No required documents are listed for this service.',
+        ar: 'مفيش مستندات مطلوبة مكتوبة للخدمة دي.',
       },
     },
   ],
@@ -312,8 +312,8 @@ export const helpNumbers: Procedure = {
       reviewBy: '2026-12-31',
       owner: 'Ma’aya founder (reviewer to be assigned)',
       scope: {
-        en: 'The numbers shown on that page of the Digital Egypt portal, with the labels the page gives them. It does not establish other emergency numbers such as the fire brigade or tourist police, opening hours, or whether the numbers work from a foreign SIM.',
-        ar: 'الأرقام اللي ظاهرة على الصفحة دي من بوابة مصر الرقمية، بالأسماء اللي الصفحة كاتباها. مش بتحدد أرقام طوارئ تانية زي المطافي أو شرطة السياحة ولا مواعيد الرد ولا لو الأرقام بتشتغل من شريحة أجنبية.',
+        en: 'The numbers shown on the Digital Egypt portal, with the labels it gives them. It does not establish other emergency numbers such as the fire brigade or tourist police, opening hours, or whether the numbers work from a foreign SIM.',
+        ar: 'الأرقام اللي ظاهرة على بوابة مصر الرقمية، بالأسماء اللي البوابة كاتباها. مش بتحدد أرقام طوارئ تانية زي المطافي أو شرطة السياحة ولا مواعيد الرد ولا لو الأرقام بتشتغل من شريحة أجنبية.',
       },
     },
   ],
@@ -364,8 +364,8 @@ const ECA_PASSENGERS = {
   reviewBy: '2026-12-31',
   owner: 'Ma’aya founder (reviewer to be assigned)',
   scope: {
-    en: 'What the Customs Authority’s passengers page states about personal baggage, allowances and common restricted goods. The allowances can change: check the page before you travel. It does not establish duty rates, the rules for goods sent separately, or the full list of restricted goods (it says its list is only examples).',
-    ar: 'اللي بتقوله صفحة الركاب على موقع مصلحة الجمارك عن الأمتعة الشخصية والإعفاءات والسلع المقيدة الشائعة. الإعفاءات ممكن تتغيّر: راجع الصفحة قبل ما تسافر. الصفحة مش بتحدد نسب الجمارك ولا قواعد البضائع المشحونة لوحدها ولا القائمة الكاملة للسلع المقيدة (بتقول إن قايمتها أمثلة بس).',
+    en: 'What the Customs Authority states for passengers about personal baggage, allowances and common restricted goods. The allowances can change: confirm them before you travel. It does not establish duty rates, the rules for goods sent separately, or the full list of restricted goods (the published list is only examples).',
+    ar: 'اللي بتقوله مصلحة الجمارك للركاب عن الأمتعة الشخصية والإعفاءات والسلع المقيدة الشائعة. الإعفاءات ممكن تتغيّر: اتأكد منها قبل ما تسافر. المعلومات دي مش بتحدد نسب الجمارك ولا قواعد البضائع المشحونة لوحدها ولا القائمة الكاملة للسلع المقيدة (القايمة المعلنة أمثلة بس).',
   },
 } as const;
 
@@ -379,8 +379,8 @@ const ECA_BAGGAGE = {
   reviewBy: '2026-12-31',
   owner: 'Ma’aya founder (reviewer to be assigned)',
   scope: {
-    en: 'What the Customs Authority’s personal baggage page states about the conditions, the declaration form, the documents and the steps at customs. It does not establish allowance amounts (the passengers page does), duty rates, or how long clearance takes.',
-    ar: 'اللي بتقوله صفحة الأمتعة الشخصية على موقع مصلحة الجمارك عن الشروط واستمارة الإقرار والمستندات وخطوات الجمرك. الصفحة مش بتحدد مبالغ الإعفاء (دي في صفحة الركاب) ولا نسب الجمارك ولا مدة التخليص.',
+    en: 'What the Customs Authority states on personal baggage: the conditions, the declaration form, the documents and the steps at customs. It does not establish allowance amounts (see the passenger allowances), duty rates, or how long clearance takes.',
+    ar: 'اللي بتقوله مصلحة الجمارك عن الأمتعة الشخصية: الشروط واستمارة الإقرار والمستندات وخطوات الجمرك. المعلومات دي مش بتحدد مبالغ الإعفاء (دي في إعفاءات الركاب) ولا نسب الجمارك ولا مدة التخليص.',
   },
 } as const;
 
@@ -397,8 +397,8 @@ export const customsVisitorAllowance: Procedure = {
       id: 'personal-items',
       sourceId: ECA_PASSENGERS.id,
       text: {
-        en: 'For a tourist or someone in transit, the page allows used personal clothes, cameras and the other things such travellers normally use on a trip (new or used), personal jewellery, and medicines for personal use as the regulator decides, as long as none of it is for trade.',
-        ar: 'للسائح أو العابر، الصفحة بتسمح بالهدوم الشخصية المستعملة والكاميرات وباقي اللي المسافرين دول بيستخدموه عادة في رحلتهم (جديد أو مستعمل) والمجوهرات الشخصية والأدوية للاستعمال الشخصي حسب تقدير الجهة الرقابية، طالما مفيش حاجة منها للتجارة.',
+        en: 'For a tourist or someone in transit, customs allows used personal clothes, cameras and the other things such travellers normally use on a trip (new or used), personal jewellery, and medicines for personal use as the regulator decides, as long as none of it is for trade.',
+        ar: 'للسائح أو العابر، الجمارك بتسمح بالهدوم الشخصية المستعملة والكاميرات وباقي اللي المسافرين دول بيستخدموه عادة في رحلتهم (جديد أو مستعمل) والمجوهرات الشخصية والأدوية للاستعمال الشخصي حسب تقدير الجهة الرقابية، طالما مفيش حاجة منها للتجارة.',
       },
     },
     {
@@ -421,8 +421,8 @@ export const customsVisitorAllowance: Procedure = {
       id: 'duty-free-shop',
       sourceId: ECA_PASSENGERS.id,
       text: {
-        en: 'Items bought for personal use in the duty-free shops inside the customs area within 48 hours of arrival are allowed up to USD 200, with extra limits and duty percentages for spirits (up to 3 litres) and cigarettes (2 cartons) that the page sets out.',
-        ar: 'الحاجات اللي بتتشتري للاستعمال الشخصي من الأسواق الحرة جوه الدايرة الجمركية خلال ٤٨ ساعة من الوصول مسموح بيها لحد ٢٠٠ دولار، مع حدود ونسب جمارك إضافية للمشروبات الروحية (لحد ٣ لتر) والسجاير (٢ كرتونة) الصفحة موضّحاها.',
+        en: 'Items bought for personal use in the duty-free shops inside the customs area within 48 hours of arrival are allowed up to USD 200, with extra limits and duty percentages for spirits (up to 3 litres) and cigarettes (2 cartons) that customs sets.',
+        ar: 'الحاجات اللي بتتشتري للاستعمال الشخصي من الأسواق الحرة جوه الدايرة الجمركية خلال ٤٨ ساعة من الوصول مسموح بيها لحد ٢٠٠ دولار، مع حدود ونسب جمارك إضافية للمشروبات الروحية (لحد ٣ لتر) والسجاير (٢ كرتونة) الجمارك محدداها.',
       },
     },
     {
@@ -438,7 +438,7 @@ export const customsVisitorAllowance: Procedure = {
   notEstablished: [
     { en: 'Customs duty rates on what is above the allowance', ar: 'نسب الجمارك على اللي فوق الإعفاء' },
     { en: 'Allowances for other groups, such as diplomats', ar: 'إعفاءات فئات تانية زي الدبلوماسيين' },
-    { en: 'Whether the allowance amounts have changed since the page was read', ar: 'لو مبالغ الإعفاء اتغيّرت من وقت قراءة الصفحة' },
+    { en: 'Whether the allowance amounts have changed since they were last checked', ar: 'لو مبالغ الإعفاء اتغيّرت من وقت آخر مراجعة' },
   ],
 };
 
@@ -487,8 +487,8 @@ export const customsReturningResident: Procedure = {
       id: 'duty-free-shop',
       sourceId: ECA_PASSENGERS.id,
       text: {
-        en: 'Items bought for personal use in the duty-free shops in Egypt within 48 hours of arrival are allowed up to USD 300, under conditions the page lists, including limits on spirits, cigarettes, tobacco and cologne.',
-        ar: 'الحاجات اللي بتتشتري للاستعمال الشخصي من الأسواق الحرة في مصر خلال ٤٨ ساعة من الوصول مسموح بيها لحد ٣٠٠ دولار، بشروط الصفحة كاتباها، منها حدود على المشروبات الروحية والسجاير والتبغ والكولونيا.',
+        en: 'Items bought for personal use in the duty-free shops in Egypt within 48 hours of arrival are allowed up to USD 300, under set conditions, including limits on spirits, cigarettes, tobacco and cologne.',
+        ar: 'الحاجات اللي بتتشتري للاستعمال الشخصي من الأسواق الحرة في مصر خلال ٤٨ ساعة من الوصول مسموح بيها لحد ٣٠٠ دولار، بشروط محددة، منها حدود على المشروبات الروحية والسجاير والتبغ والكولونيا.',
       },
     },
     {
@@ -502,9 +502,9 @@ export const customsReturningResident: Procedure = {
   ],
   fees: [],
   notEstablished: [
-    { en: 'Who counts as a resident, and whether foreign residents are included: the page says “residents” without defining them', ar: 'مين بيتحسب مقيم، ولو الأجانب المقيمين داخلين: الصفحة بتقول «المقيمين» من غير ما تحدد' },
+    { en: 'Who counts as a resident, and whether foreign residents are included: the rule says “residents” without defining them', ar: 'مين بيتحسب مقيم، ولو الأجانب المقيمين داخلين: القاعدة بتقول «المقيمين» من غير ما تحدد' },
     { en: 'Customs duty rates on what is above the allowance', ar: 'نسب الجمارك على اللي فوق الإعفاء' },
-    { en: 'Whether the allowance amounts have changed since the page was read', ar: 'لو مبالغ الإعفاء اتغيّرت من وقت قراءة الصفحة' },
+    { en: 'Whether the allowance amounts have changed since they were last checked', ar: 'لو مبالغ الإعفاء اتغيّرت من وقت آخر مراجعة' },
   ],
 };
 
@@ -521,16 +521,16 @@ export const customsRestrictedItems: Procedure = {
       id: 'prohibited',
       sourceId: ECA_PASSENGERS.id,
       text: {
-        en: 'Prohibited goods may not be imported or exported at all. The page gives as examples drugs, antiquities, weapons, atomic waste, and indecent pictures, magazines and tapes.',
-        ar: 'البضائع الممنوعة مينفعش تتستورد أو تتصدّر خالص. الصفحة بتدّي أمثلة: المخدرات والآثار والأسلحة والنفايات الذرية والصور والمجلات والأشرطة المخلة بالآداب.',
+        en: 'Prohibited goods may not be imported or exported at all. Examples are drugs, antiquities, weapons, atomic waste, and indecent pictures, magazines and tapes.',
+        ar: 'البضائع الممنوعة مينفعش تتستورد أو تتصدّر خالص. من أمثلتها: المخدرات والآثار والأسلحة والنفايات الذرية والصور والمجلات والأشرطة المخلة بالآداب.',
       },
     },
     {
       id: 'restricted',
       sourceId: ECA_PASSENGERS.id,
       text: {
-        en: 'Restricted goods may enter or leave only if they meet the conditions of the body that controls them. The page says its list of such bodies and goods is examples, not everything.',
-        ar: 'البضائع المقيدة مينفعش تدخل أو تخرج غير لو استوفت شروط الجهة اللي بتراقبها. الصفحة بتقول إن قايمة الجهات والبضائع دي أمثلة مش كل حاجة.',
+        en: 'Restricted goods may enter or leave only if they meet the conditions of the body that controls them. The published list of such bodies and goods is examples, not everything.',
+        ar: 'البضائع المقيدة مينفعش تدخل أو تخرج غير لو استوفت شروط الجهة اللي بتراقبها. قايمة الجهات والبضائع المعلنة أمثلة مش كل حاجة.',
       },
     },
     {
@@ -553,14 +553,14 @@ export const customsRestrictedItems: Procedure = {
       id: 'needs-approval',
       sourceId: ECA_PASSENGERS.id,
       text: {
-        en: 'The page lists these as needing a regulatory body’s approval: gold and silver items beyond personal use, remotely piloted aircraft (drones), electronic cigarettes, daggers and bladed weapons, cosmetics beyond personal use, agricultural seeds and pesticides, military or camouflage clothing, natural hair pieces and wigs, and veterinary medicines.',
-        ar: 'الصفحة بتذكر دول على إنهم محتاجين موافقة جهة رقابية: المشغولات الدهب والفضة اللي فوق الاستعمال الشخصي، والطائرات الموجهة لاسلكيًا (الدرون)، والسجاير الإلكترونية، والخناجر والأسلحة البيضاء، ومستحضرات التجميل اللي فوق الاستعمال الشخصي، والبذور والمبيدات الزراعية، والملابس العسكرية أو المموهة، وخصل الشعر الطبيعي والباروكات، والأدوية البيطرية.',
+        en: 'These need a regulatory body’s approval: gold and silver items beyond personal use, remotely piloted aircraft (drones), electronic cigarettes, daggers and bladed weapons, cosmetics beyond personal use, agricultural seeds and pesticides, military or camouflage clothing, natural hair pieces and wigs, and veterinary medicines.',
+        ar: 'دول محتاجين موافقة جهة رقابية: المشغولات الدهب والفضة اللي فوق الاستعمال الشخصي، والطائرات الموجهة لاسلكيًا (الدرون)، والسجاير الإلكترونية، والخناجر والأسلحة البيضاء، ومستحضرات التجميل اللي فوق الاستعمال الشخصي، والبذور والمبيدات الزراعية، والملابس العسكرية أو المموهة، وخصل الشعر الطبيعي والباروكات، والأدوية البيطرية.',
       },
     },
   ],
   fees: [],
   notEstablished: [
-    { en: 'The full list of restricted goods, which the page says is only examples', ar: 'القايمة الكاملة للسلع المقيدة، اللي الصفحة بتقول إنها أمثلة بس' },
+    { en: 'The full list of restricted goods (the published one is only examples)', ar: 'القايمة الكاملة للسلع المقيدة (المعلنة أمثلة بس)' },
     { en: 'How to apply to each regulatory body', ar: 'إزاي تقدّم لكل جهة رقابية' },
     { en: 'Penalties for breaking the rules', ar: 'العقوبات على المخالفة' },
   ],
@@ -618,7 +618,7 @@ export const customsBaggageCheck: Procedure = {
   ],
   fees: [],
   notEstablished: [
-    { en: 'The allowance amounts (they are on the passengers page)', ar: 'مبالغ الإعفاء (دي في صفحة الركاب)' },
+    { en: 'The allowance amounts (see the passenger allowances)', ar: 'مبالغ الإعفاء (دي في إعفاءات الركاب)' },
     { en: 'Customs duty rates', ar: 'نسب الجمارك' },
     { en: 'How long clearance takes', ar: 'مدة التخليص' },
   ],
@@ -648,7 +648,7 @@ export const residencePermitAppointment: Procedure = {
       owner: 'Ma’aya founder (reviewer to be assigned)',
       scope: {
         en: 'How to book an appointment for a residence permit on the Ministry of Interior’s booking site. It does not establish the fee, the documents to bring, who is eligible, which permit you need, or how long the permit takes.',
-        ar: 'إزاي تحجز ميعاد لتصريح إقامة على موقع الحجز بتاع وزارة الداخلية. الصفحة مش بتحدد الرسوم ولا المستندات اللي تجيبها ولا مين مستحق ولا أنهي تصريح محتاجه ولا مدة التصريح.',
+        ar: 'إزاي تحجز ميعاد لتصريح إقامة على موقع الحجز بتاع وزارة الداخلية. المعلومات دي مش بتحدد الرسوم ولا المستندات اللي تجيبها ولا مين مستحق ولا أنهي تصريح محتاجه ولا مدة التصريح.',
       },
     },
   ],

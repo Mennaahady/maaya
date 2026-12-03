@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { AgentAnswer, Citation } from '@/lib/agent/answer';
 import type { Backend } from '@/lib/backend/backend';
@@ -15,13 +15,9 @@ import { ReportButton } from './report-button';
 
 type State = { status: 'idle' } | { status: 'loading' } | { status: 'done'; answer: AgentAnswer } | { status: 'error'; rateLimited: boolean };
 
-/** Replace each [source-id] with a small number that matches the source list below it. */
-function withNumbers(text: string, citations: Citation[]) {
-  return text.split(/(\[[^\[\]\s]+\])/).map((part, index) => {
-    const id = /^\[([^\[\]\s]+)\]$/.exec(part)?.[1];
-    const at = id ? citations.findIndex(citation => citation.id === id) : -1;
-    return at >= 0 ? <sup key={index} className="cite">{at + 1}</sup> : <Fragment key={index}>{part}</Fragment>;
-  });
+/** The server checks that every sentence cites what it was given. The app shows the words without the marks. */
+function withoutMarks(text: string, citations: Citation[]) {
+  return text.replace(/\s*\[([^\[\]\s]+)\]/g, (mark, id) => (citations.some(citation => citation.id === id) ? '' : mark));
 }
 
 type Props = {
@@ -40,10 +36,6 @@ type Props = {
 
 export function AgentPanel({ language, audience, initialQuestion, backend = null, signedIn = false, onSignIn, askNow = 0, onOpenService }: Props) {
   const t = agentCopy[language];
-  const day = (value: string) => {
-    const parsed = new Date(`${value}T12:00:00Z`);
-    return Number.isNaN(parsed.getTime()) ? value : new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(parsed);
-  };
   const [question, setQuestion] = useState(initialQuestion);
   const [state, setState] = useState<State>({ status: 'idle' });
   const [empty, setEmpty] = useState(false);
@@ -127,7 +119,6 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
     : answer?.kind === 'other-audience' ? t.otherAudience
     : answer?.kind === 'rejected' ? { empty: t.empty, 'too-long': t.tooLong, 'personal-details': t.personal, 'bad-answer': t.badAnswer, refused: t.refused }[answer.reason]
     : null;
-  const citations = answer?.kind === 'answer' || answer?.kind === 'sources-only' ? answer.citations : [];
 
   return (
     <section className="agent" aria-labelledby="agent-title">
@@ -160,7 +151,7 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
 
       <div aria-live="polite" className="agent-result">
         {message && <p className={state.status === 'error' || answer?.kind === 'rejected' ? 'notice fix' : 'notice'}>{message}</p>}
-        {answer?.kind === 'answer' && <p className="agent-text" dir="auto">{withNumbers(answer.text, citations)}</p>}
+        {answer?.kind === 'answer' && <p className="agent-text" dir="auto">{withoutMarks(answer.text, answer.citations)}</p>}
         {answer?.kind === 'sources-only' && (
           <>
             <p className="notice">{t.sourcesOnly}</p>
@@ -181,19 +172,6 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
         )}
         {answer?.kind === 'answer' && (
           <ReportButton language={language} backend={backend} signedIn={signedIn} targetType="ai-answer" targetId={reportId} onSignIn={onSignIn} attach={{ text: `Q: ${question.slice(0, 150)} A: ${answer.text.slice(0, 250)}`, note: t.reportNote }} />
-        )}
-        {citations.length > 0 && (
-          <div className="agent-sources">
-            <h4>{t.from}</h4>
-            <ol>
-              {citations.map((citation, index) => (
-                <li key={citation.id} value={index + 1}>
-                  <span dir={language === 'ar' ? 'rtl' : 'ltr'}>{citation.title[language]}</span> · {citation.publisher[language]} · {t.checked} {day(citation.checkedAt)}{' '}
-                  <a href={citation.url} target="_blank" rel="noreferrer">{t.openSource}</a>
-                </li>
-              ))}
-            </ol>
-          </div>
         )}
       </div>
     </section>
