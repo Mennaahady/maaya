@@ -1,0 +1,191 @@
+# Store listing text
+
+Paste these into Play Console and App Store Connect. `src/lib/store-listing.test.ts` checks the length limits and the wording rules.
+
+Before pasting:
+- **Accounts.** The text mentions stories, ratings and blocking. They work only in a build made with the Supabase values. If you ship without them, remove the paragraph under "From people".
+- **AI summary.** It works only once `ANTHROPIC_API_KEY` is set on the website. If it is not, remove the sentence about the AI summary.
+- **Government information.** Both stores look closely at apps about government services. Keep the "not a government app" line and the source links in the full description.
+
+## English
+
+### App name (30)
+
+```text
+Ma’aya: Egypt step by step
+```
+
+### Subtitle, App Store (30)
+
+```text
+Paperwork and places in Egypt
+```
+
+### Short description, Google Play (80)
+
+```text
+Egypt paperwork and nearby places, with sources. Not a government app.
+```
+
+### Promotional text, App Store (170)
+
+```text
+Know what to do before you go: steps from official pages with the date we checked them, and places around you in Greater Cairo. Arabic and English.
+```
+
+### Keywords, App Store (100)
+
+```text
+egypt,cairo,paperwork,visa,evisa,ration card,notary,license,customs,residence,pharmacy,plumber
+```
+
+### Full description (4000)
+
+```text
+Ma’aya helps you get everyday things done in Egypt, in Arabic or English.
+
+Ma’aya is not a government app. It is not affiliated with, or endorsed by, any government body.
+
+STEPS WITH THEIR SOURCE
+• Everyday procedures such as ID and civil records, ration cards, vehicles and driving, power of attorney, visas, residence and customs.
+• Each one links to the official page it came from and shows the date we checked it.
+• A fee or a time appears only when the official page states it. When it does not, we say so.
+• A procedure past its review date is hidden until someone checks it again.
+
+ASK IN YOUR OWN WORDS
+Type your question in English or Egyptian Arabic. Ma’aya finds the matching passages. If you agree, an AI summary can put them together. The summary can be wrong, is shown apart from the official text, and can be reported.
+
+PLACES AROUND YOU
+• Pharmacies, schools, clinics, mechanics, plumbers, electricians, kiosks, supermarkets and more.
+• A built-in list for Greater Cairo from open map data. We have not checked these listings.
+• Your location is used only when you press the button.
+
+FROM PEOPLE
+• Stories from people who did it, read by a person before anyone else sees them.
+• Ratings and step check-ins, shown only as totals once at least 5 people have given one.
+• Report anything, or block the person who posted it.
+
+WORKS WITHOUT A CONNECTION
+The guidance and your saved journey stay on your phone. Search for places online, the AI summary and sign-in need a connection.
+
+No adverts and no tracking. You do not need an account to read.
+
+OFFICIAL SOURCES INCLUDE
+• Digital Egypt: https://digital.gov.eg
+• Ministry of Communications and Information Technology: https://mcit.gov.eg
+• Egyptian Customs Authority: https://www.customs.gov.eg
+• Egypt e-Visa portal: https://visa2egypt.gov.eg
+• Ministry of Interior residence services: https://eres.moi.gov.eg
+
+Support: support@maayaapp.com
+```
+
+## العربية
+
+### اسم التطبيق (30)
+
+```text
+معايا: خطوة بخطوة في مصر
+```
+
+### العنوان الفرعي، App Store (30)
+
+```text
+ورق وأماكن في مصر
+```
+
+### الوصف المختصر، Google Play (80)
+
+```text
+ورقك وأماكن قريبة منك في مصر، بمصادرها. مش تطبيق حكومي.
+```
+
+### النص الترويجي، App Store (170)
+
+```text
+اعرف تعمل إيه قبل ما تنزل: خطوات من الصفحات الرسمية بتاريخ مراجعتنا ليها، وأماكن حواليك في القاهرة الكبرى. بالعربي والإنجليزي.
+```
+
+### الكلمات المفتاحية، App Store (100)
+
+```text
+مصر,القاهرة,ورق,تأشيرة,فيزا,تموين,توكيل,رخصة,مرور,جمارك,إقامة,صيدلية,سباك,كهربائي
+```
+
+### الوصف الكامل (4000)
+
+```text
+معايا بيساعدك تخلّص مشاويرك اليومية في مصر، بالعربي أو الإنجليزي.
+
+معايا مش تطبيق حكومي. مش تابع لأي جهة حكومية ولا معتمد منها.
+
+خطوات ومعاها مصدرها
+• إجراءات يومية زي البطاقة والأوراق المدنية، والتموين، والسيارات والرخص، والتوكيلات، والتأشيرات، والإقامة، والجمارك.
+• كل إجراء معاه رابط الصفحة الرسمية وتاريخ مراجعتنا ليها.
+• الرسوم أو المدة بتظهر لما الصفحة الرسمية تقولها بس. ولو ما قالتش بنقول كده.
+• الإجراء اللي تاريخ مراجعته خلص بيتخبّى لحد ما حد يراجعه تاني.
+
+اسأل بطريقتك
+اكتب سؤالك بالعامية المصرية أو بالإنجليزي. معايا بيلاقي الفقرات المناسبة. ولو وافقت، ملخص بالذكاء الاصطناعي يجمعها. الملخص ممكن يغلط، وبيظهر منفصل عن النص الرسمي، وتقدر تبلّغ عنه.
+
+أماكن حواليك
+• صيدليات ومدارس وعيادات وميكانيكية وسباكين وكهربائية وأكشاك وسوبر ماركت وغيرها.
+• قايمة جاهزة للقاهرة الكبرى من بيانات خرايط مفتوحة. إحنا ما راجعناهاش.
+• موقعك بيُستخدم لما تدوس الزرار بس.
+
+من الناس
+• حكايات من ناس عملوها، وشخص بيقراها قبل ما حد تاني يشوفها.
+• تقييمات وتأكيدات خطوات، بتظهر كإجمالي بس لما ٥ ناس على الأقل يشاركوا.
+• بلّغ عن أي حاجة، أو احجب اللي نشرها.
+
+شغال من غير نت
+الإرشادات ومشوارك المحفوظ بيفضلوا على موبايلك. البحث عن الأماكن أونلاين والملخص وتسجيل الدخول محتاجين نت.
+
+مفيش إعلانات ولا تتبع. ومش محتاج حساب عشان تقرا.
+
+من المصادر الرسمية
+• مصر الرقمية: https://digital.gov.eg
+• وزارة الاتصالات وتكنولوجيا المعلومات: https://mcit.gov.eg
+• مصلحة الجمارك المصرية: https://www.customs.gov.eg
+• بوابة التأشيرة الإلكترونية: https://visa2egypt.gov.eg
+• خدمات الإقامة بوزارة الداخلية: https://eres.moi.gov.eg
+
+الدعم: support@maayaapp.com
+```
+
+## Other fields
+
+| Field | Value |
+|---|---|
+| Category | Google Play: Tools. App Store: Utilities (secondary: Travel). Not "News" and nothing that suggests a government body |
+| Privacy policy URL | `https://maayaapp.com/privacy` |
+| Support URL | `https://maayaapp.com/support` |
+| Account deletion URL (Play) | `https://maayaapp.com/delete-account` |
+| Marketing URL | `https://maayaapp.com` |
+| Contact email | `support@maayaapp.com` |
+| Developer name | `MJOAT` |
+| Contains ads | No |
+
+## Notes for the reviewer
+
+```text
+Ma’aya is an independent guide, not a government app. Every procedure shows the official page it came from and the date it was checked.
+
+No account is needed to read. To try the community features, sign in with the review account given below.
+Reporting: "Report" under a story, a place or an AI answer.
+Blocking: "Block this person" under a story or an added place. Undo it on the account screen (person icon, "Blocked people").
+Moderation: a person reads every story before it is shown, and every report.
+Account deletion: person icon, "Delete my account".
+Location: approximate only, asked when "Use my location" is pressed.
+AI: permission is asked before a question is sent.
+```
+
+Add the review account's sign-in details in the store's own field, not in this file. Sign-in is by email link or Apple or Google, so give the reviewer an account they can open.
+
+## Pictures
+
+`store/screenshots/` holds phone screenshots (Google Play at 1080×1920, App Store 6.9" at 1320×2868), in English and Arabic, and `store/feature-graphic.jpg` (1024×500) for Google Play. They were taken from the static app build in desktop Chrome at phone size, **not on a phone**, so the status bar is absent and fonts may differ slightly. Replace them with device screenshots when you have a phone build you are happy with. Make them again with:
+
+```powershell
+node scripts/store-screenshots.mjs
+```
