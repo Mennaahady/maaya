@@ -28,6 +28,14 @@ export type PeopleCopy = {
   reportNeedSignIn: string;
   reportSignIn: string;
   cancel: string;
+  block: string;
+  blockAnonymous: string;
+  blockSigned: string;
+  blockConfirm: string;
+  blocking: string;
+  blockFailed: string;
+  blockNeedSignIn: string;
+  blockDone: string;
 };
 
 export const peopleCopy: Record<Language, PeopleCopy> = {
@@ -63,6 +71,14 @@ export const peopleCopy: Record<Language, PeopleCopy> = {
     reportNeedSignIn: 'Sign in to report something.',
     reportSignIn: 'Go to sign in',
     cancel: 'Cancel',
+    block: 'Block this person',
+    blockAnonymous: 'You will no longer see this person’s anonymous stories or the places they added. They are not told. You can undo this in your account.',
+    blockSigned: 'You will no longer see the stories this person signed with their first name. They are not told. You can undo this in your account.',
+    blockConfirm: 'Block',
+    blocking: 'Blocking…',
+    blockFailed: 'Could not block. Try again.',
+    blockNeedSignIn: 'Sign in to block someone.',
+    blockDone: 'Blocked. You can undo this in your account.',
   },
   ar: {
     loading: 'بنحمّل اللي الناس قالته…',
@@ -96,5 +112,13 @@ export const peopleCopy: Record<Language, PeopleCopy> = {
     reportNeedSignIn: 'سجّل الدخول عشان تبلّغ.',
     reportSignIn: 'روح لتسجيل الدخول',
     cancel: 'إلغاء',
+    block: 'احجب الشخص ده',
+    blockAnonymous: 'مش هتشوف تاني حكايات الشخص ده المجهولة ولا الأماكن اللي ضافها. مش هيتقال له. تقدر ترجع في كلامك من حسابك.',
+    blockSigned: 'مش هتشوف تاني الحكايات اللي الشخص ده كاتب عليها اسمه الأول. مش هيتقال له. تقدر ترجع في كلامك من حسابك.',
+    blockConfirm: 'احجب',
+    blocking: 'بيتحجب…',
+    blockFailed: 'ماقدرناش نحجبه. جرّب تاني.',
+    blockNeedSignIn: 'سجّل الدخول عشان تحجب حد.',
+    blockDone: 'اتحجب. تقدر ترجع في كلامك من حسابك.',
   },
 };

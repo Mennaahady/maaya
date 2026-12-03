@@ -6,6 +6,7 @@ import { isEmail } from '@/lib/backend/backend';
 import type { Language } from '@/lib/i18n/direction';
 import { authRedirect } from '@/lib/native/platform';
 import { accountCopy } from './account-copy';
+import { BlockedList } from './blocked-list';
 
 type Props = {
   language: Language;
@@ -89,6 +90,8 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted }: 
           <div className="actions">
             <button type="button" className="btn ghost" onClick={signOut}>{t.signOut}</button>
           </div>
+
+          <BlockedList language={language} backend={backend} />
 
           <div className="account-delete">
             <h3>{t.deleteTitle}</h3>

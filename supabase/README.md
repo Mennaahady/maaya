@@ -39,6 +39,7 @@ insert into public.moderators (account_id) values ('<the person''s auth user id>
 - Stories and places reported by 3 or more of those accounts are hidden until a moderator resolves the reports. One account can confirm at most 30 places a day.
 - `hit_rate_limit` is a shared counter used by the AI and rating routes (see `RATE_LIMIT_SECRET` in `.env.example`). It is callable by anyone, and only stores a bucket name and a time.
 - Stories start held and are shown only after a moderator publishes them.
+- A signed-in person can block whoever wrote a story or added a place (`block_author`). The public views then leave that writing out for them only. Anonymous and signed writing are blocked separately, so a block never reveals who wrote something anonymous. The table of blocks holds account ids and cannot be read directly.
 - Emails and runs of 9 or more digits are refused in any text field, even if the app is bypassed.
 - `delete_my_account()` removes the account and everything it wrote, including published stories.
 

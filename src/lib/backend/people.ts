@@ -46,6 +46,9 @@ export const REPORT_REASONS: ReportReason[] = ['inaccurate', 'private-info', 'ab
 
 export type ReportInput = { targetType: ReportTarget; targetId: string; reason: ReportReason; detail?: string };
 
+/** Something a person blocked from. `label` is what was on the screen then. No account id ever reaches the app. */
+export type Blocked = { id: string; label: string; createdAt: string };
+
 /** Everything people write and read. Each call acts as the signed-in person, and the database rules decide what is allowed. */
 export type People = {
   submitCheckIn(input: CheckInInput): Promise<Result>;
@@ -61,6 +64,10 @@ export type People = {
   listPlaces(bbox: Bbox): Promise<Result<Place[]>>;
   confirmPlace(sharedId: string): Promise<Result>;
   report(input: ReportInput): Promise<Result>;
+  /** Hide what the author of a story or an added place wrote, from this person only. */
+  blockAuthor(targetType: 'story' | 'place', targetId: string): Promise<Result>;
+  listBlocked(): Promise<Result<Blocked[]>>;
+  unblock(blockId: string): Promise<Result>;
 };
 
 type Row = Record<string, unknown>;
@@ -125,6 +132,14 @@ export function mapPlaces(rows: Row[], pending: boolean): Place[] {
 }
 
 export function createSupabasePeople(client: SupabaseClient, getUserId: () => Promise<string | null>): People {
+  const call = async (name: string, args: Record<string, unknown>): Promise<Result> => {
+    try {
+      if (!(await getUserId())) return { ok: false, reason: 'signed-out' };
+      const { error } = await client.rpc(name, args);
+      return error ? failed() : okVoid();
+    } catch { return failed(); }
+  };
+
   return {
     async submitCheckIn(input) {
       try {
@@ -210,11 +225,18 @@ export function createSupabasePeople(client: SupabaseClient, getUserId: () => Pr
       } catch { return failed(); }
     },
 
-    async confirmPlace(sharedId) {
+    confirmPlace: sharedId => call('confirm_place', { target: sharedId }),
+
+    blockAuthor: (targetType, targetId) => call('block_author', { target_type: targetType, target_id: targetId }),
+
+    unblock: blockId => call('unblock_author', { block: blockId }),
+
+    async listBlocked() {
       try {
         if (!(await getUserId())) return { ok: false, reason: 'signed-out' };
-        const { error } = await client.rpc('confirm_place', { target: sharedId });
-        return error ? failed() : okVoid();
+        const { data, error } = await client.from('my_blocks').select('*').order('created_at', { ascending: false });
+        if (error) return failed();
+        return { ok: true, value: ((data ?? []) as Row[]).flatMap(row => (text(row.id) ? [{ id: text(row.id), label: text(row.label), createdAt: text(row.created_at) }] : [])) };
       } catch { return failed(); }
     },
 

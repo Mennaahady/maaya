@@ -181,7 +181,7 @@ input.stop-dot:checked {
 .empty { display: grid; gap: 22px; justify-items: start; }
 
 /* three voices: AI = dark arch, source = ruled document with a tab, people = peach speech bubble */
-.assistant { display: grid; gap: 14px; padding: 22px 20px; background: var(--ink); color: var(--cream); border-radius: 36px 36px 10px 10px; }
+.assistant { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 22px 20px; background: var(--ink); color: var(--cream); border-radius: 36px 36px 10px 10px; }
 .assistant .note-tag { background: var(--plum); color: var(--cream); }
 .say { font-family: var(--font-display), system-ui, sans-serif; font-size: 22px; font-weight: 800; line-height: 1.25; }
 .on-dark-note { padding: 8px 12px; border-radius: 4px; background: rgba(254, 249, 239, .14); font-size: 14px; font-weight: 600; }
@@ -370,6 +370,10 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .account-signin form { display: grid; gap: 14px; }
 .account-signin .btn, .account-session .btn { justify-self: start; }
 .account-delete { display: grid; gap: 10px; padding-top: 16px; border-top: 2px solid var(--ink); }
+.account-blocked { display: grid; gap: 10px; padding-top: 16px; border-top: 2px solid var(--ink); }
+.account-blocked ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.account-blocked li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.account-blocked li span { min-width: 0; overflow-wrap: anywhere; }
 .btn.danger { background: #8E2B18; color: #fff; }
 .btn.ghost.danger { background: transparent; color: #8E2B18; border-color: #8E2B18; }
 .btn.ghost.danger:hover { background: #FFE3DB; }
@@ -427,12 +431,12 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .agent-group h5 { margin: 0; font-size: 15px; }
 
 /* The app's own dropdown. Everything is a class: the Content-Security-Policy forbids inline styles. */
-.dd { position: relative; display: grid; gap: 6px; min-width: 0; }
+.dd { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
 .dd-label { font-weight: 800; font-size: 17px; cursor: default; }
 .dd-button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 10px 16px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-weight: 800; font-size: 17px; text-align: start; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
 .dd-button:hover { background: var(--sun-tint); }
 .dd.open .dd-button { box-shadow: 0 1px 0 var(--ink); transform: translateY(2px); background: var(--sun-tint); }
-.dd-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-value { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
 .dd-chevron { flex: none; width: 10px; height: 10px; margin-block-start: -4px; border-inline-end: 3px solid currentColor; border-block-end: 3px solid currentColor; transform: rotate(45deg); transition: transform .15s ease; }
 :dir(rtl) .dd-chevron { transform: rotate(-45deg); }
 .dd.open .dd-chevron { margin-block-start: 6px; transform: rotate(225deg); }

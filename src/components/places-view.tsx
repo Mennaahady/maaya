@@ -16,6 +16,8 @@ import type { PlaceChoice } from '@/lib/places/intent';
 import { groupOf, PLACE_GROUPS, type LatLng, type Place, type PlaceKind } from '@/lib/places/types';
 import { placesCopy } from './places-copy';
 import { Dropdown } from './dropdown';
+import { BlockButton } from './block-button';
+import { peopleCopy } from './people-copy';
 import { ReportButton } from './report-button';
 
 const PlacesMap = lazy(() => import('./places-map'));
@@ -80,6 +82,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
   const controller = useRef<AbortController | null>(null);
   const [rankMode, setRankMode] = useState<RankMode>('closest');
   const [shared, setShared] = useState<Place[]>([]);
+  const [blockedNotice, setBlockedNotice] = useState(false);
   const [serverRatings, setServerRatings] = useState<PlaceRatingReport[]>([]);
   const [myStars, setMyStars] = useState<Record<string, number>>({});
   const [rating, setRating] = useState<string | null>(null);
@@ -150,6 +153,15 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
       const loaded = await backend.listPlaceRatings(ids);
       if (!next.signal.aborted && loaded.ok) setServerRatings(loaded.value);
     }
+  }
+
+  // The blocked place goes at once. The list is then asked again, because the same person may have added others.
+  async function afterBlock(place: Place) {
+    setBlockedNotice(true);
+    setShared(current => current.filter(item => item.id !== place.id));
+    if (!backend || !searchedAt) return;
+    const result = await backend.listPlaces(bboxAround(searchedAt, SEARCH_RADIUS_M));
+    if (result.ok) setShared(result.value.filter(item => searchedKinds.includes(item.kind)));
   }
 
   const note = (id: string, kind: 'ok' | 'error', text: string) => setNotes(current => ({ ...current, [id]: { kind, text } }));
@@ -298,6 +310,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
         )}
         {sorted.length > 0 && !anyRated && <p className="hint">{t.noPeopleRatings}</p>}
         <div aria-live="polite">
+          {blockedNotice && <p className="notice" role="status">{peopleCopy[language].blockDone}</p>}
           {sorted.length === 0 ? (
             <p className="gap">{status === 'done' ? t.noneFound : t.beforeSearch}</p>
           ) : (
@@ -336,6 +349,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
                         {place.source === 'shared' && place.pending && place.sharedId && <button type="button" className="link-btn" onClick={() => confirm(place)}>{t.confirm}</button>}
                         {(place.source === 'directory' || place.source === 'osm') && <ReportButton language={language} backend={backend} signedIn={signedIn} targetType="listing" targetId={place.id} onSignIn={onSignIn} attach={{ text: `${nameOf(place)} | ${t.kinds[place.kind]}${place.phone ? ` | ${place.phone}` : ''} | ${place.lat.toFixed(5)}, ${place.lng.toFixed(5)}`, note: t.listingNote }} />}
                         {place.source === 'shared' && place.sharedId && <ReportButton language={language} backend={backend} signedIn={signedIn} targetType="place" targetId={place.sharedId} onSignIn={onSignIn} />}
+                        {place.source === 'shared' && place.sharedId && <BlockButton language={language} backend={backend} signedIn={signedIn} targetType="place" targetId={place.sharedId} onSignIn={onSignIn} onBlocked={() => afterBlock(place)} />}
                       </div>
                     )}
                     {notes[place.id] && <p className={notes[place.id].kind === 'error' ? 'error' : 'hint'} role={notes[place.id].kind === 'error' ? 'alert' : 'status'}>{notes[place.id].text}</p>}

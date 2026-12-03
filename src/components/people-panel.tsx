@@ -7,6 +7,7 @@ import { computeConsensus, DEFAULT_OPTIONS } from '@/lib/consensus/consensus';
 import { summarizeCosts } from '@/lib/costs/costs';
 import type { Language } from '@/lib/i18n/direction';
 import type { Procedure } from '@/lib/procedures/types';
+import { BlockButton } from './block-button';
 import { peopleCopy } from './people-copy';
 import { ReportButton } from './report-button';
 
@@ -38,6 +39,8 @@ export function PeoplePanel({ language, procedure = null, backend, signedIn, onS
   const money = new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en', { style: 'currency', currency: 'EGP', maximumFractionDigits: 0 });
   const [state, setState] = useState<State>({ status: 'loading' });
   const procedureId = procedure?.id ?? null;
+  // Raised after a block, so the server is asked again and leaves out what this person no longer sees.
+  const [blocks, setBlocks] = useState(0);
 
   useEffect(() => {
     if (!backend) return;
@@ -48,7 +51,7 @@ export function PeoplePanel({ language, procedure = null, backend, signedIn, onS
       setState(steps.ok && stories.ok ? { status: 'ready', data: { steps: steps.value, stories: stories.value } } : { status: 'failed' });
     })();
     return () => { alive = false; };
-  }, [backend, procedureId]);
+  }, [backend, procedureId, blocks]);
 
   if (!backend) {
     return (
@@ -98,6 +101,7 @@ export function PeoplePanel({ language, procedure = null, backend, signedIn, onS
       {data && (
         <div className="people-stories">
           <h4>{t.storiesTitle}</h4>
+          {blocks > 0 && <p className="notice" role="status">{t.blockDone}</p>}
           {data.stories.length === 0 ? <p className="gap">{t.noStories}</p> : (
             <ul>
               {data.stories.map(story => (
@@ -109,7 +113,10 @@ export function PeoplePanel({ language, procedure = null, backend, signedIn, onS
                   {story.unexpected && <p dir="auto" className="hint">{story.unexpected}</p>}
                   <p className="hint">{t.outcomes[story.outcome as keyof typeof t.outcomes]}{story.cost !== null ? ` · ${t.cost} ${money.format(story.cost)}` : ''}</p>
                   {story.advice && <p dir="auto">{story.advice}</p>}
-                  <ReportButton language={language} backend={backend} signedIn={signedIn} targetType="story" targetId={story.id} onSignIn={onSignIn} />
+                  <div className="place-actions">
+                    <ReportButton language={language} backend={backend} signedIn={signedIn} targetType="story" targetId={story.id} onSignIn={onSignIn} />
+                    <BlockButton language={language} backend={backend} signedIn={signedIn} targetType="story" targetId={story.id} signed={story.firstName !== null} onSignIn={onSignIn} onBlocked={() => setBlocks(n => n + 1)} />
+                  </div>
                 </li>
               ))}
             </ul>

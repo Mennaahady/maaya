@@ -606,3 +606,98 @@ describe('the shared rate limit', () => {
     expect(await fails(() => as(a, () => db.query('insert into public.rate_limit_hits (bucket) values ($1)', ['sneaky'])))).toMatch(/permission denied/i);
   });
 });
+
+describe('blocking a person', () => {
+  /** A published story by `author`, anonymous unless a first name is given. Returns its id. */
+  async function publishedStory(author: string, goal: string, firstName: string | null = null): Promise<string> {
+    await db.query(
+      "insert into public.stories (account_id, goal, institution, area, month, steps, outcome, status, display, first_name) values ($1, $2, 'I', 'A', '2026-11', 'S', 'done', 'published', $3, $4)",
+      [author, goal, firstName ? 'first-name' : 'anonymous', firstName]);
+    return (await rows<{ id: string }>('select id from public.stories where goal = $1', [goal]))[0].id;
+  }
+  const sees = async (viewer: string | null, goal: string) => (await as(viewer, () => rows('select 1 from public.stories_public where goal = $1', [goal]))).length === 1;
+  const block = (viewer: string, type: string, id: string) => as(viewer, () => db.query('select public.block_author($1, $2)', [type, id]));
+
+  async function addedPlace(owner: string, name: string): Promise<string> {
+    await db.query("insert into public.user_places (account_id, kind, name, lat, lng, status) values ($1, 'copy', $2, 30, 31, 'visible')", [owner, name]);
+    return (await rows<{ id: string }>('select id from public.user_places where name = $1', [name]))[0].id;
+  }
+  const seesPlace = async (viewer: string | null, name: string, view = 'places_public') => (await as(viewer, () => rows(`select 1 from public.${view} where name = $1`, [name]))).length === 1;
+
+  it('hides the author’s anonymous stories and added places from the person who blocked, and from nobody else', async () => {
+    const [author, other, viewer, bystander] = [await newUser(), await newUser(), await newUser(), await newUser()];
+    const id = await publishedStory(author, 'Block A1');
+    await publishedStory(author, 'Block A2');
+    await publishedStory(other, 'Block other');
+    await addedPlace(author, 'Block place');
+    await db.query("insert into public.user_places (account_id, kind, name, lat, lng) values ($1, 'copy', 'Block waiting', 30, 31)", [author]);
+
+    await block(viewer, 'story', id);
+
+    expect([await sees(viewer, 'Block A1'), await sees(viewer, 'Block A2'), await sees(viewer, 'Block other')]).toEqual([false, false, true]);
+    expect(await seesPlace(viewer, 'Block place')).toBe(false);
+    expect(await seesPlace(viewer, 'Block waiting', 'places_pending')).toBe(false);
+    expect([await sees(bystander, 'Block A1'), await sees(null, 'Block A1'), await sees(author, 'Block A1')]).toEqual([true, true, true]);
+    expect(await seesPlace(bystander, 'Block place')).toBe(true);
+  });
+
+  it('never ties an anonymous story to the same author’s named ones, in either direction', async () => {
+    const [author, viewerOne, viewerTwo] = [await newUser(), await newUser(), await newUser()];
+    const anonymous = await publishedStory(author, 'Tie anonymous');
+    const named = await publishedStory(author, 'Tie named', 'Sara');
+    await addedPlace(author, 'Tie place');
+
+    await block(viewerOne, 'story', anonymous);
+    expect([await sees(viewerOne, 'Tie anonymous'), await sees(viewerOne, 'Tie named')]).toEqual([false, true]);
+
+    await block(viewerTwo, 'story', named);
+    expect([await sees(viewerTwo, 'Tie anonymous'), await sees(viewerTwo, 'Tie named')]).toEqual([true, false]);
+    expect(await seesPlace(viewerTwo, 'Tie place')).toBe(true);
+  });
+
+  it('can start from an added place, which counts as anonymous', async () => {
+    const [author, viewer] = [await newUser(), await newUser()];
+    await publishedStory(author, 'From place story');
+    const place = await addedPlace(author, 'From place');
+    await block(viewer, 'place', place);
+    expect([await seesPlace(viewer, 'From place'), await sees(viewer, 'From place story')]).toEqual([false, false]);
+  });
+
+  it('lists a person’s own blocks without any account id, and lets only them undo one', async () => {
+    const [author, viewer, stranger] = [await newUser(), await newUser(), await newUser()];
+    const id = await publishedStory(author, 'Undo me please');
+    await block(viewer, 'story', id);
+    await block(viewer, 'story', id);
+
+    const mine = await as(viewer, () => rows<Record<string, unknown>>('select * from public.my_blocks'));
+    expect(mine).toHaveLength(1);
+    expect(Object.keys(mine[0]).sort()).toEqual(['created_at', 'id', 'label']);
+    expect(mine[0].label).toBe('Undo me please');
+    expect(await as(stranger, () => rows('select * from public.my_blocks'))).toHaveLength(0);
+    expect(await fails(() => as(viewer, () => rows('select * from public.blocked_accounts')))).toMatch(/permission denied/i);
+
+    await as(stranger, () => db.query('select public.unblock_author($1)', [mine[0].id]));
+    expect(await sees(viewer, 'Undo me please')).toBe(false);
+    await as(viewer, () => db.query('select public.unblock_author($1)', [mine[0].id]));
+    expect(await sees(viewer, 'Undo me please')).toBe(true);
+  });
+
+  it('refuses visitors, yourself, things that are not shown, and unknown targets', async () => {
+    const [author, viewer] = [await newUser(), await newUser()];
+    const id = await publishedStory(author, 'Refusals');
+    await db.query("insert into public.stories (account_id, goal, institution, area, month, steps, outcome) values ($1, 'Refusals held', 'I', 'A', '2026-11', 'S', 'done')", [author]);
+    const held = (await rows<{ id: string }>("select id from public.stories where goal = 'Refusals held'"))[0].id;
+
+    expect(await fails(() => as(null, () => db.query('select public.block_author($1, $2)', ['story', id])))).toMatch(/permission denied/i);
+    expect(await fails(() => block(author, 'story', id))).toMatch(/yourself/i);
+    expect(await fails(() => block(viewer, 'story', held))).toMatch(/No such item/i);
+    expect(await fails(() => block(viewer, 'listing', id))).toMatch(/Unknown target/i);
+  });
+
+  it('forgets blocks when either account is deleted', async () => {
+    const [author, viewer] = [await newUser(), await newUser()];
+    await block(viewer, 'story', await publishedStory(author, 'Cascade block'));
+    await as(viewer, () => db.query('select public.delete_my_account()'));
+    expect(await rows('select 1 from public.blocked_accounts where blocker_id = $1', [viewer])).toHaveLength(0);
+  });
+});

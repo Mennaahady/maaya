@@ -44,6 +44,7 @@ export const privacy: LegalDocument = {
         p('Step check-ins: whether a step went as listed, what you paid if you said, and a note if you wrote one. The note is private: it is never shown to anyone.', 'تأكيدات الخطوات: هل الخطوة مشيت زي المكتوب، وكام دفعت لو قلت، وملاحظة لو كتبت واحدة. الملاحظة خاصة: مابتظهرش لحد أبدًا.'),
         p('Stories you send: what you wrote, the place and month, what it cost, and a first name only if you choose to show one.', 'الحكايات اللي بتبعتها: اللي كتبته، والمكان والشهر، وكلّفت كام، والاسم الأول لو اخترت تظهره بس.'),
         p('Place ratings, places you add, confirmations of other people’s places, and reports you make.', 'تقييمات الأماكن، والأماكن اللي بتضيفها، وتأكيداتك لأماكن غيرك، والبلاغات اللي بتعملها.'),
+        p('Who you blocked, with the line that was on your screen when you did. Only you see your list, and the person is not told.', 'اللي حجبتهم، ومعاه السطر اللي كان قدامك ساعتها. قايمتك ماحدش بيشوفها غيرك، والشخص مابيتقالوش.'),
       ],
     },
     {
@@ -153,6 +154,7 @@ export const terms: LegalDocument = {
       items: [
         p('A person reads every story before it is shown. We may refuse a story, ask you to change it, or remove it later.', 'شخص بيقرا كل حكاية قبل ما تتعرض. ممكن نرفض حكاية أو نطلب منك تعدّلها أو نشيلها بعدين.'),
         p('Anyone signed in can report a story, a place or an AI answer with “Report”. A person reads every report. Content that breaks these terms is removed.', 'أي حد مسجّل دخول يقدر يبلّغ عن حكاية أو مكان أو إجابة ذكاء اصطناعي بـ«بلّغ». شخص بيقرا كل بلاغ. المحتوى اللي بيخالف الشروط بيتشال.'),
+        p('You can also block whoever wrote a story or added a place, with “Block this person”. You stop seeing it and they are not told. Blocking anonymous writing hides that person’s anonymous writing only, so nobody can use it to find out who wrote it. Undo it on the account screen.', 'تقدر كمان تحجب اللي كتب حكاية أو ضاف مكان بـ«احجب الشخص ده». مش هتشوفه تاني ومش هيتقال له. حجب كتابة مجهولة بيخبّي كتابة الشخص المجهولة بس، عشان ماحدش يستخدمه يعرف مين اللي كتب. وترجع في كلامك من شاشة الحساب.'),
         p('We may stop an account from adding anything, or close it, if it keeps breaking these terms. A person decides this, and you can still delete your own account.', 'ممكن نمنع حساب من إضافة أي حاجة، أو نقفله، لو بيخالف الشروط باستمرار. شخص هو اللي بيقرر ده، وتقدر تمسح حسابك إنت.'),
       ],
     },
@@ -192,6 +194,7 @@ export const support: LegalDocument = {
       items: [
         p('Under a story, a place or an AI answer, press “Report”, pick a reason and send. You need to be signed in. A person reads every report.', 'تحت الحكاية أو المكان أو إجابة الذكاء الاصطناعي دوس «بلّغ»، اختار السبب وابعت. لازم تكون مسجّل دخول. شخص بيقرا كل بلاغ.'),
         p('A place on the map from the built-in directory or OpenStreetMap can be reported the same way, for wrong details or a phone number that should not be there. If you cannot sign in, write to us with the code shown beside it. A person checks it, and a directory listing we agree about is removed at the next update.', 'أي مكان على الخريطة من الدليل أو من OpenStreetMap ممكن تبلّغ عنه بنفس الطريقة، لو البيانات غلط أو فيه رقم مش المفروض يبقى هناك. لو مش قادر تسجّل دخول اكتبلنا بالكود اللي جنبه. شخص بيراجعه، ولو اتفقنا بنشيله من الدليل في أول تحديث.'),
+        p('To stop seeing what someone posts, press “Block this person” under their story or place. Your blocked list is on the account screen, where you can undo it.', 'عشان ماتشوفش تاني اللي حد بينشره دوس «احجب الشخص ده» تحت حكايته أو مكانه. قايمة الحجب في شاشة الحساب ومنها ترجع في كلامك.'),
         p('If a story shows your private details, report it with the reason “It shows private information”, or write to us.', 'لو حكاية فيها بياناتك الخاصة بلّغ عنها بسبب «فيه معلومات خاصة»، أو اكتبلنا.'),
       ],
     },
@@ -227,7 +230,7 @@ export const deleteAccount: LegalDocument = {
       heading: p('What is deleted', 'إيه اللي بيتمسح'),
       items: [
         p('Your account, your email and your profile.', 'حسابك وإيميلك وملفك.'),
-        p('Your check-ins, ratings, confirmations, places you added, and reports.', 'تأكيداتك وتقييماتك وتأكيداتك لأماكن غيرك والأماكن اللي ضفتها وبلاغاتك.'),
+        p('Your check-ins, ratings, confirmations, places you added, reports, and blocked list.', 'تأكيداتك وتقييماتك وتأكيداتك لأماكن غيرك والأماكن اللي ضفتها وبلاغاتك وقايمة الحجب.'),
         p('Your stories, including stories already published and stories still waiting for review.', 'حكاياتك، حتى اللي اتنشرت واللي لسه مستنية المراجعة.'),
         p('Copies in our database provider’s backups are removed when those backups expire. Deleting cannot be undone.', 'النسخ في النسخ الاحتياطية عند مزوّد قاعدة البيانات بتتشال لما النسخ دي تنتهي. المسح مالوش رجوع.'),
       ],

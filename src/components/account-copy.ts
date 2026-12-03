@@ -33,6 +33,12 @@ export type AccountCopy = {
   terms: string;
   support: string;
   entry: string;
+  blockedTitle: string;
+  blockedBody: string;
+  blockedNone: string;
+  blockedFailed: string;
+  unblock: string;
+  unblockFailed: string;
 };
 
 export const accountCopy: Record<Language, AccountCopy> = {
@@ -69,6 +75,12 @@ export const accountCopy: Record<Language, AccountCopy> = {
     terms: 'Terms of use',
     support: 'Support',
     entry: 'Account',
+    blockedTitle: 'Blocked people',
+    blockedBody: 'Each line is what was on your screen when you blocked its author.',
+    blockedNone: 'You have not blocked anyone.',
+    blockedFailed: 'Could not load your blocked list. Try again later.',
+    unblock: 'Unblock',
+    unblockFailed: 'Could not unblock. Try again.',
   },
   ar: {
     title: 'حسابك',
@@ -103,5 +115,11 @@ export const accountCopy: Record<Language, AccountCopy> = {
     terms: 'شروط الاستخدام',
     support: 'الدعم',
     entry: 'الحساب',
+    blockedTitle: 'اللي حجبتهم',
+    blockedBody: 'كل سطر هو اللي كان قدامك وإنت بتحجب اللي كتبه.',
+    blockedNone: 'ماحجبتش حد.',
+    blockedFailed: 'ماقدرناش نحمّل قايمة الحجب. جرّب بعدين.',
+    unblock: 'شيل الحجب',
+    unblockFailed: 'ماقدرناش نشيل الحجب. جرّب تاني.',
   },
 };

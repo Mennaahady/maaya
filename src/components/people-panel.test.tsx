@@ -116,3 +116,51 @@ describe('ReportButton', () => {
     expect(signedInSession.userId).toBe('u1');
   });
 });
+
+describe('blocking from a story', () => {
+  const twice = () => vi.fn().mockResolvedValueOnce({ ok: true, value: [story] }).mockResolvedValue({ ok: true, value: [] });
+
+  it('says what will be hidden, blocks only after a second press, and reloads without it', async () => {
+    const backend = fakeBackend({ listStories: twice() });
+    const user = userEvent.setup();
+    render(<PeoplePanel language="en" backend={backend} signedIn legacy={legacy} />);
+    await user.click(await screen.findByRole('button', { name: /block this person/i }));
+    expect(screen.getByText(/anonymous stories or the places they added.*they are not told/i)).toBeInTheDocument();
+    expect(backend.blockAuthor).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /^block$/i }));
+    expect(backend.blockAuthor).toHaveBeenCalledWith('story', 's1');
+    expect(await screen.findByText(/no stories yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/blocked\. you can undo this in your account/i)).toBeInTheDocument();
+  });
+
+  it('promises only the signed stories when the story carries a first name', async () => {
+    const backend = fakeBackend({ listStories: vi.fn().mockResolvedValue({ ok: true, value: [{ ...story, firstName: 'Sara' }] }) });
+    const user = userEvent.setup();
+    render(<PeoplePanel language="en" backend={backend} signedIn legacy={legacy} />);
+    await user.click(await screen.findByRole('button', { name: /block this person/i }));
+    expect(screen.getByText(/stories this person signed with their first name/i)).toBeInTheDocument();
+    expect(screen.queryByText(/anonymous stories/i)).not.toBeInTheDocument();
+  });
+
+  it('keeps the story and says so when blocking fails', async () => {
+    const backend = fakeBackend({ listStories: vi.fn().mockResolvedValue({ ok: true, value: [story] }), blockAuthor: vi.fn().mockResolvedValue({ ok: false, reason: 'failed' }) });
+    const user = userEvent.setup();
+    render(<PeoplePanel language="en" backend={backend} signedIn legacy={legacy} />);
+    await user.click(await screen.findByRole('button', { name: /block this person/i }));
+    await user.click(screen.getByRole('button', { name: /^block$/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not block/i);
+    expect(screen.getByText(story.goal)).toBeInTheDocument();
+  });
+
+  it('asks a visitor to sign in first', async () => {
+    const backend = fakeBackend({ listStories: vi.fn().mockResolvedValue({ ok: true, value: [story] }) });
+    const onSignIn = vi.fn();
+    const user = userEvent.setup();
+    render(<PeoplePanel language="en" backend={backend} signedIn={false} onSignIn={onSignIn} legacy={legacy} />);
+    await user.click(await screen.findByRole('button', { name: /block this person/i }));
+    expect(screen.getByText(/sign in to block someone/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /go to sign in/i }));
+    expect(onSignIn).toHaveBeenCalledOnce();
+    expect(backend.blockAuthor).not.toHaveBeenCalled();
+  });
+});

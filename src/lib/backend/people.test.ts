@@ -196,3 +196,36 @@ describe('reports', () => {
     expect(await setup({ userId: null }).people.report({ targetType: 'story', targetId: 's1', reason: 'spam' })).toEqual({ ok: false, reason: 'signed-out' });
   });
 });
+
+describe('blocking', () => {
+  it('blocks whoever wrote a story or added a place, through the database function', async () => {
+    const { people, rpc } = setup();
+    expect((await people.blockAuthor('story', 's1')).ok).toBe(true);
+    expect(rpc).toHaveBeenLastCalledWith('block_author', { target_type: 'story', target_id: 's1' });
+    await people.blockAuthor('place', 'p1');
+    expect(rpc).toHaveBeenLastCalledWith('block_author', { target_type: 'place', target_id: 'p1' });
+  });
+
+  it('lists the person’s own blocks and drops rows with no id', async () => {
+    const { people } = setup({ tables: { my_blocks: { data: [{ id: 'b1', label: 'A story', created_at: '2026-12-03T10:00:00Z' }, { id: '', label: 'x' }] } } });
+    expect(await people.listBlocked()).toEqual({ ok: true, value: [{ id: 'b1', label: 'A story', createdAt: '2026-12-03T10:00:00Z' }] });
+  });
+
+  it('undoes one block', async () => {
+    const { people, rpc } = setup();
+    expect((await people.unblock('b1')).ok).toBe(true);
+    expect(rpc).toHaveBeenLastCalledWith('unblock_author', { block: 'b1' });
+  });
+
+  it('asks for sign-in first, and says when the server refuses', async () => {
+    const visitor = setup({ userId: null });
+    expect(await visitor.people.blockAuthor('story', 's1')).toEqual({ ok: false, reason: 'signed-out' });
+    expect(await visitor.people.listBlocked()).toEqual({ ok: false, reason: 'signed-out' });
+    expect(await visitor.people.unblock('b1')).toEqual({ ok: false, reason: 'signed-out' });
+    expect(visitor.rpc).not.toHaveBeenCalled();
+    const broken = setup({ rpcError: true, tables: { my_blocks: { error: { code: 'x' } } } });
+    expect(await broken.people.blockAuthor('story', 's1')).toEqual({ ok: false, reason: 'failed' });
+    expect(await broken.people.unblock('b1')).toEqual({ ok: false, reason: 'failed' });
+    expect(await broken.people.listBlocked()).toEqual({ ok: false, reason: 'failed' });
+  });
+});

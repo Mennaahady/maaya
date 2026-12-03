@@ -12,7 +12,7 @@ Written 1 December 2026 from what the code does today. **Check each answer again
 | Audience choice | Supabase (signed in) and the device | Show what fits | Yes | Account deleted |
 | Step check-ins: answer, cost, private note | Supabase | What people say | Yes (own rows); public only as totals | Account deleted |
 | Stories, optional first name | Supabase | Shared after a person checks them | Yes (private); published copy has no account | Account deleted |
-| Place ratings, added places, confirmations, reports | Supabase | What people say, moderation | Yes (private); public only as totals or without account | Account deleted |
+| Place ratings, added places, confirmations, reports, blocked list | Supabase | What people say, moderation | Yes (private); public only as totals or without account | Account deleted |
 | Questions to the AI summary | Our server, then Anthropic | Write the summary | Not stored by us | Not stored by us; Anthropic's terms apply |
 | Map area (box about 3 km wide) | OpenStreetMap servers (overpass-api.de, overpass.private.coffee) | Find places | Not stored by us; the servers see an internet address | Their rules apply |
 | Map tiles requested | tile.openstreetmap.org | Show the map | Not stored by us | Their rules apply |
@@ -39,7 +39,7 @@ Proposed answers. Apple counts data sent to a third-party partner as collected.
 Other Apple points
 - **Sign in with Apple** must be offered whenever another social sign-in is. It is built in `src/lib/backend`.
 - **Account deletion** inside the app is required: built (person icon, then "Delete my account…").
-- **User-generated content** (guideline 1.2): reporting, a published moderation promise, and the ability to remove content are all built. Blocking a person is not: say so in the review notes or build it.
+- **User-generated content** (guideline 1.2): reporting, blocking a person (under a story or an added place, undone on the account screen), banning an account, a published moderation promise, and the ability to remove content are all built.
 - **AI**: permission is asked before a question is sent, and an answer can be reported. Check the current wording of the guideline on sharing personal data with third-party AI.
 - **Review notes** need a test account with sample data. Create one in Supabase and list it in the notes.
 

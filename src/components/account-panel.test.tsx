@@ -110,3 +110,38 @@ describe('AccountPanel signed in', () => {
     expect(screen.getByLabelText('إيميلك')).toBeInTheDocument();
   });
 });
+
+describe('AccountPanel blocked people', () => {
+  const blocked = { id: 'b1', label: 'Do a remote power of attorney', createdAt: '2026-12-03T10:00:00Z' };
+
+  it('says when nobody is blocked', async () => {
+    setup(fakeBackend(), signedIn);
+    expect(await screen.findByText(/you have not blocked anyone/i)).toBeInTheDocument();
+  });
+
+  it('lists blocks by what was on screen and undoes one', async () => {
+    const backend = fakeBackend({ listBlocked: vi.fn().mockResolvedValue({ ok: true, value: [blocked] }) });
+    const user = userEvent.setup();
+    setup(backend, signedIn);
+    expect(await screen.findByText('Do a remote power of attorney')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /unblock/i }));
+    expect(backend.unblock).toHaveBeenCalledWith('b1');
+    expect(await screen.findByText(/you have not blocked anyone/i)).toBeInTheDocument();
+  });
+
+  it('keeps the entry and says so when undoing fails', async () => {
+    const user = userEvent.setup();
+    setup(fakeBackend({ listBlocked: vi.fn().mockResolvedValue({ ok: true, value: [blocked] }), unblock: vi.fn().mockResolvedValue(bad) }), signedIn);
+    await user.click(await screen.findByRole('button', { name: /unblock/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not unblock/i);
+    expect(screen.getByText('Do a remote power of attorney')).toBeInTheDocument();
+  });
+
+  it('says when the list did not load, and asks for nothing while signed out', async () => {
+    setup(fakeBackend({ listBlocked: vi.fn().mockResolvedValue(bad) }), signedIn);
+    expect(await screen.findByText(/could not load your blocked list/i)).toBeInTheDocument();
+    const visitor = fakeBackend();
+    setup(visitor);
+    expect(visitor.listBlocked).not.toHaveBeenCalled();
+  });
+});

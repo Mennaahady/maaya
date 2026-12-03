@@ -481,3 +481,23 @@ describe('Places with a backend', () => {
     expect(screen.queryByRole('button', { name: /rate this place|this place is real|^report$/i })).not.toBeInTheDocument();
   });
 });
+
+describe('blocking from the map list', () => {
+  it('is offered only on places a person added, and takes the place off the list', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(twoMarkets)));
+    const listPlaces = vi.fn().mockResolvedValueOnce({ ok: true, value: [sharedPlace()] }).mockResolvedValue({ ok: true, value: [] });
+    const backend = fakeBackend({ listPlaces });
+    const user = userEvent.setup();
+    render(<PlacesView language="en" backend={backend} signedIn onBack={() => {}} />);
+    await user.click(screen.getByRole('button', { name: /find places here/i }));
+    expect(await screen.findByText('Hassan kiosk')).toBeInTheDocument();
+    const buttons = await screen.findAllByRole('button', { name: /block this person/i });
+    expect(buttons).toHaveLength(1);
+    await user.click(buttons[0]);
+    await user.click(screen.getByRole('button', { name: /^block$/i }));
+    expect(backend.blockAuthor).toHaveBeenCalledWith('place', 'p1');
+    expect(await screen.findByText(/blocked\. you can undo this in your account/i)).toBeInTheDocument();
+    expect(screen.queryByText('Hassan kiosk')).not.toBeInTheDocument();
+    expect(listPlaces).toHaveBeenCalledTimes(2);
+  });
+});
