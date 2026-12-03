@@ -1,4 +1,6 @@
 import { digitalEgyptProcedures } from './digital-egypt';
+import { ministryProcedures } from './ministries';
+import { otherSiteProcedures } from './other-sites';
 import type { Procedure } from './types';
 
 /**
@@ -719,6 +721,6 @@ export const residencePermitAppointment: Procedure = {
   ],
 };
 
-export const catalog: Procedure[] = [remoteGeneralPoaCases, egyptEVisa, rationCardReplacement, rationCardActivation, helpNumbers, customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck, residencePermitAppointment, ...digitalEgyptProcedures];
+export const catalog: Procedure[] = [remoteGeneralPoaCases, egyptEVisa, rationCardReplacement, rationCardActivation, helpNumbers, customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck, residencePermitAppointment, ...digitalEgyptProcedures, ...ministryProcedures, ...otherSiteProcedures];
 
 export const findProcedure = (id: string): Procedure | null => catalog.find(procedure => procedure.id === id) ?? null;

@@ -47,8 +47,8 @@ Ma’aya helps you get everyday things done in Egypt, in Arabic or English.
 Ma’aya is not a government app. It is not affiliated with, or endorsed by, any government body.
 
 STEPS WITH THEIR SOURCE
-• Everyday procedures such as ID and civil records, ration cards, vehicles and driving, power of attorney, visas, residence and customs.
-• Each one links to the official page it came from and shows the date we checked it.
+• Everyday procedures such as ID and civil records, passports, ration cards, health insurance, vehicles and driving, power of attorney, property papers, military service, landlines, visas, residence and customs.
+• Each one links to the page of the office or provider it came from and shows the date we checked it.
 • A fee or a time appears only when the official page states it. When it does not, we say so.
 • A procedure past its review date is hidden until someone checks it again.
 
@@ -75,6 +75,7 @@ OFFICIAL SOURCES INCLUDE
 • Ministry of Communications and Information Technology: https://mcit.gov.eg
 • Egyptian Customs Authority: https://www.customs.gov.eg
 • Egypt e-Visa portal: https://visa2egypt.gov.eg
+• Ministry of Interior: https://moi.gov.eg
 • Ministry of Interior residence services: https://eres.moi.gov.eg
 
 Support: support@maayaapp.com
@@ -120,7 +121,7 @@ Support: support@maayaapp.com
 معايا مش تطبيق حكومي. مش تابع لأي جهة حكومية ولا معتمد منها.
 
 خطوات ومعاها مصدرها
-• إجراءات يومية زي البطاقة والأوراق المدنية، والتموين، والسيارات والرخص، والتوكيلات، والتأشيرات، والإقامة، والجمارك.
+• إجراءات يومية زي البطاقة والأوراق المدنية، وجواز السفر، والتموين، والتأمين الصحي، والسيارات والرخص، والتوكيلات، وأوراق العقارات، والتجنيد، والتليفون الأرضي، والتأشيرات، والإقامة، والجمارك.
 • كل إجراء معاه رابط الصفحة الرسمية وتاريخ مراجعتنا ليها.
 • الرسوم أو المدة بتظهر لما الصفحة الرسمية تقولها بس. ولو ما قالتش بنقول كده.
 • الإجراء اللي تاريخ مراجعته خلص بيتخبّى لحد ما حد يراجعه تاني.
@@ -148,6 +149,7 @@ Support: support@maayaapp.com
 • وزارة الاتصالات وتكنولوجيا المعلومات: https://mcit.gov.eg
 • مصلحة الجمارك المصرية: https://www.customs.gov.eg
 • بوابة التأشيرة الإلكترونية: https://visa2egypt.gov.eg
+• وزارة الداخلية: https://moi.gov.eg
 • خدمات الإقامة بوزارة الداخلية: https://eres.moi.gov.eg
 
 الدعم: support@maayaapp.com

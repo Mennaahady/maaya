@@ -5,7 +5,7 @@ import type { Localized, Procedure, Question } from './types';
 /**
  * Services from the Digital Egypt portal (digital.gov.eg), the government's own service portal.
  *
- * Read on 2026-12-01, one page per service, as the page shows to a visitor who is not signed in. Each page has
+ * Read on 2026-12-01 (services marked `readOn: ADDED` on 2026-12-03), one page per service, as the page shows to a visitor who is not signed in. Each page has
  * a description, terms and a list of required documents, and nothing else: no fee, processing time or delivery
  * information unless the page says so. So none appears here unless the page states it. Where a page's own text
  * looks copied from another service, the procedure says so instead of repeating it.
@@ -15,6 +15,7 @@ import type { Localized, Procedure, Question } from './types';
  */
 const CHECKED = '2026-12-01';
 const REVIEW_BY = '2026-12-31';
+const ADDED = { checkedAt: '2026-12-03', reviewBy: '2027-01-02' };
 const OWNER = 'Ma’aya founder (reviewer to be assigned)';
 const PORTAL = 'https://digital.gov.eg/categories/terms/';
 
@@ -47,10 +48,13 @@ type Service = {
   notEstablished?: Localized[];
   /** The page states how long it takes. */
   statesTime?: boolean;
+  /** When this page was read, if not on the first reading day. */
+  readOn?: { checkedAt: string; reviewBy: string };
 };
 
 function service(s: Service): Procedure {
-  const sourceId = `digital-egypt-${s.id}-${CHECKED}`;
+  const readOn = s.readOn ?? { checkedAt: CHECKED, reviewBy: REVIEW_BY };
+  const sourceId = `digital-egypt-${s.id}-${readOn.checkedAt}`;
   const conditions = s.conditions ?? [];
   const documents = s.documents ?? [];
   const notEstablished: Localized[] = [
@@ -87,8 +91,8 @@ function service(s: Service): Procedure {
       publisher: L('Digital Egypt portal', 'بوابة مصر الرقمية'),
       url: `${PORTAL}${encodeURIComponent(s.slug)}`,
       publishedDate: null,
-      checkedAt: CHECKED,
-      reviewBy: REVIEW_BY,
+      checkedAt: readOn.checkedAt,
+      reviewBy: readOn.reviewBy,
       owner: OWNER,
       scope: L(
         `Egyptians using this Digital Egypt service. The page does not establish: ${joinEn(notEstablished).toLowerCase()}.`,
@@ -327,7 +331,7 @@ export const drivingLicenceLost = service({
   category: 'driving',
   slug: 'اصدار-بدل-فاقد-رخصة-قيادة',
   title: L('Replace a lost driving licence', 'إصدار بدل فاقد رخصة قيادة'),
-  keywords: { en: ['lost driving licence', 'lost driving license', 'lost driver license', 'replace driving licence'], ar: ['بدل فاقد رخصة قيادة', 'رخصة قيادة ضايعة', 'رخصة القيادة فاقد'] },
+  keywords: { en: ['lost driving licence', 'lost driving license', 'lost driver license', 'replace driving licence'], ar: ['بدل فاقد رخصة قيادة', 'رخصة قيادة ضايعة', 'رخصة القيادة فاقد', 'رخصتي ضاعت'] },
   does: L('Lets you apply for a replacement for your lost driving licence from where you are.', 'بتخليك تقدم على بدل فاقد لرخصتك من مكانك.'),
   conditions: [
     L('You must have a valid traffic-fines clearance certificate.', 'لازم يكون عندك شهادة براءة ذمة (شهادة المخالفات) سارية.'),
@@ -510,10 +514,167 @@ export const notaryAppointment = service({
   questions: [{ id: 'party', label: L('I’m one of the parties to the document', 'أنا أحد أطراف المحرر') }],
 });
 
+// ——— Added on 3 December: vehicle sale, health insurance, property, pensions, education ———
+
+const saleConditions: Localized[] = [
+  L('You must be at least 21.', 'لازم يكون عمرك 21 سنة على الأقل.'),
+  L('The licence must be valid.', 'لازم الرخصة تكون سارية.'),
+  L('The vehicle must belong to one person, not shared between several.', 'لازم المركبة تكون ملك شخص واحد، مش مشتركة بين أكتر من حد.'),
+  L('Powers of attorney and sale contracts are offered for private vehicles with the new plates (numbers and letters) only.', 'التوكيلات وعقود البيع متاحة للمركبات الملاكي اللي عليها لوحات جديدة (أرقام وحروف) بس.'),
+  L('The portal cannot make one for more than one other party.', 'مينفعش تعمله لأكتر من طرف من خلال البوابة.'),
+  L('Both parties’ national ID cards must be valid, and you enter the second party’s national ID number.', 'لازم بطاقة الطرفين تكون سارية، وبتدخل الرقم القومي للطرف التاني.'),
+  L('You must be one of the first parties to the document.', 'لازم تكون أحد الأطراف الأولى للمحرر.'),
+  L('The vehicle data comes electronically from the traffic department. If it differs from reality, go to the traffic unit to correct it.', 'بيانات المركبة بتيجي إلكترونيًا من المرور. لو في اختلاف عن الواقع روح وحدة المرور تعدّلها.'),
+  L('Keep the request number, and go to the notary office or branch you chose on the day and time you chose.', 'احتفظ برقم الطلب وروح مكتب أو فرع التوثيق اللي اخترته في اليوم والميعاد.'),
+];
+const saleQuestions: Question[] = [
+  { id: 'sole-owner', label: L('I’m 21 or over, and the vehicle belongs to one person', 'عمري 21 سنة أو أكتر، والمركبة ملك شخص واحد') },
+  { id: 'private-new-plates', label: L('It is a private vehicle with the new plates (numbers and letters)', 'المركبة ملاكي وعليها لوحات جديدة (أرقام وحروف)') },
+];
+const saleCopied = L('Whether every term applies to cars (parts of the page’s terms speak of a motorcycle)', 'لو كل الشروط بتنطبق على العربيات (أجزاء من شروط الصفحة بتتكلم عن دراجة نارية)');
+
+export const vehicleSaleContract = service({
+  id: 'vehicle-sale-contract',
+  readOn: ADDED,
+  category: 'driving',
+  slug: 'تحرير-عقد-بيع-مركبة',
+  title: L('Draft a vehicle sale contract', 'تحرير عقد بيع مركبة'),
+  keywords: { en: ['sell my car', 'vehicle sale contract', 'car sale contract'], ar: ['عقد بيع مركبة', 'عقد بيع سيارة', 'بيع العربية'] },
+  does: L('Lets you draft a vehicle sale contract.', 'بتمكنك من تحرير عقد بيع مركبة.'),
+  conditions: saleConditions,
+  questions: saleQuestions,
+  notEstablished: [saleCopied],
+});
+
+export const vehicleSalePoa = service({
+  id: 'vehicle-sale-poa',
+  readOn: ADDED,
+  category: 'driving',
+  slug: 'تحرير-توكيل-بيع-مركبة',
+  title: L('Draft a power of attorney to sell a vehicle', 'تحرير توكيل بيع مركبة'),
+  keywords: { en: ['power of attorney to sell car', 'vehicle sale power of attorney'], ar: ['توكيل بيع مركبة', 'توكيل بيع سيارة', 'توكيل بيع عربية'] },
+  does: L('Lets you draft a power of attorney to sell a vehicle.', 'بتمكنك من تحرير توكيل بيع مركبة.'),
+  conditions: saleConditions,
+  questions: saleQuestions,
+  notEstablished: [saleCopied],
+});
+
+export const vehicleDataVerify = service({
+  id: 'vehicle-data-verify',
+  readOn: ADDED,
+  category: 'driving',
+  slug: 'التأكد-من-صحة-بيانات-مركبة',
+  title: L('Check a car licence before buying it used', 'التأكد من صحة بيانات مركبة'),
+  keywords: { en: ['check used car', 'buying a used car', 'check car licence data'], ar: ['صحة بيانات مركبة', 'شراء عربية مستعملة', 'التأكد من رخصة عربية'] },
+  does: L('Lets you check that the data on a car licence is correct and that a traffic licensing unit issued it. The page advises using it before buying any used vehicle.', 'بتتأكد من صحة بيانات رخصة السيارة وإنها صادرة من وحدة تراخيص مرور. الصفحة بتنصح باستخدامها قبل شراء أي مركبة مستعملة.'),
+  hasTerms: false,
+});
+
+export const healthInsuranceFamily = service({
+  id: 'health-insurance-family',
+  readOn: ADDED,
+  category: 'benefits',
+  slug: 'تسجيل-اسرة-تأمينية-جديدة',
+  title: L('Register your family for Universal Health Insurance', 'تسجيل أسرة تأمينية جديدة (التأمين الصحي الشامل)'),
+  keywords: { en: ['health insurance', 'universal health insurance', 'register family health insurance'], ar: ['التأمين الصحي الشامل', 'تسجيل أسرة تأمينية', 'كارت التأمين الصحي'] },
+  does: L('Lets you add and register all members of your insured family with the insurance authority.', 'بتمكنك من إضافة وتسجيل كل أفراد أسرتك التأمينية في الهيئة.'),
+  conditions: [
+    L('It is for Egyptians with a valid national ID in the governorates where the system applies. People in North Sinai can register at the system’s offices in Ismailia or South Sinai.', 'متاحة للمصريين اللي معاهم بطاقة سارية في محافظات تطبيق المنظومة. أهالي شمال سيناء يقدروا يسجلوا في مكاتب المنظومة بالإسماعيلية أو جنوب سيناء.'),
+    L('It is not available to people already registered.', 'مش متاحة لمن اتسجل قبل كده.'),
+    L('If some data is incomplete, go to the nearest customer service office or primary care outlet of the authority to complete it and finish registering there.', 'لو في بيانات ناقصة روح أقرب مكتب خدمة عملاء أو منفذ للهيئة عند وحدة رعاية أولية تستكملها وتتم التسجيل هناك.'),
+    L('The head of the family may choose the primary care unit nearest home, and receives the insurance card with the family file number once registration is complete.', 'من حق رب الأسرة يختار أقرب وحدة رعاية أولية لسكنه ويستلم كارت التأمين وعليه رقم الملف العائلي بعد اكتمال التسجيل.'),
+    L('After registering, the head of the family goes to the chosen primary care unit or centre for the first check and to open the family file.', 'بعد التسجيل رب الأسرة بيروح الوحدة أو المركز اللي اختاره للفحص المبدئي وفتح الملف العائلي.'),
+    L('People not covered by the social insurance law must go to a customer service centre in the governorate to give work and income data and pay contributions to get the card.', 'غير الخاضعين لقانون التأمينات الاجتماعية لازم يروحوا مركز خدمة العملاء في محافظة التطبيق لاستيفاء بيانات العمل والدخل ودفع الاشتراكات لاستخراج الكارت.'),
+  ],
+  documents: [L('the beneficiaries’ details', 'بيانات المستفيدين'), L('address details', 'بيانات العنوان')],
+  questions: [
+    { id: 'in-scope', label: L('I have a valid national ID and I’m in a governorate where the system applies', 'معايا بطاقة سارية وأنا في محافظة بتطبق المنظومة') },
+    { id: 'not-registered', label: L('My family has not been registered before', 'أسرتي ماتسجلتش قبل كده') },
+  ],
+  notEstablished: [L('Which governorates apply the system, and how much the contributions are', 'أنهي المحافظات بتطبق المنظومة، وقيمة الاشتراكات')],
+});
+
+export const registeredContractCopy = service({
+  id: 'registered-contract-copy',
+  readOn: ADDED,
+  category: 'property',
+  slug: 'إستخراج-صورة-من-عقد-مشهر',
+  title: L('Copy of a registered property contract', 'استخراج صورة من عقد مشهر'),
+  keywords: { en: ['registered contract copy', 'copy of property contract', 'real estate registry copy'], ar: ['صورة من عقد مشهر', 'عقد مشهر', 'صورة عقد الشقة المسجل'] },
+  does: L('Lets you get a copy of a contract registered with the real estate registry.', 'بتمكنك من استخراج صورة من عقد مشهر.'),
+  conditions: [L('The document must already have been issued a first time.', 'لازم يكون المستند اتطلع لأول مرة قبل كده.')],
+  documents: [L('the contract number', 'رقم العقد'), L('the year of the contract', 'سنة العقد')],
+  questions: [{ id: 'issued-before', label: L('The document was already issued once', 'المستند اتطلع مرة قبل كده') }],
+});
+
+export const propertyDispositions = service({
+  id: 'property-dispositions-certificate',
+  readOn: ADDED,
+  category: 'property',
+  slug: 'استخراج-شهادة-تصرفات-عقارية',
+  title: L('Certificate of dealings on a property', 'استخراج شهادة تصرفات عقارية'),
+  keywords: { en: ['property dispositions certificate', 'dealings on a property', 'property history certificate'], ar: ['شهادة تصرفات عقارية', 'تصرفات عقارية'] },
+  does: L('Lets you get a certificate of the dealings recorded on a property.', 'بتمكنك من استخراج شهادة تصرفات عقارية.'),
+  documents: [L('the period', 'الفترة'), L('the address of the land or property', 'عنوان الأرض أو العقار')],
+  notEstablished: [L('Which conditions apply (the page’s terms read as copied from a power-of-attorney service)', 'الشروط المطبقة (شروط الصفحة شكلها منسوخة من خدمة توكيل)')],
+});
+
+export const pensionPoa = service({
+  id: 'pension-poa',
+  readOn: ADDED,
+  category: 'legal',
+  slug: 'تحرير-توكيل-بالمعاش-بنفسه',
+  title: L('Draft a pension power of attorney', 'تحرير توكيل بالمعاش بنفسه'),
+  keywords: { en: ['pension power of attorney', 'someone to collect my pension'], ar: ['توكيل بالمعاش', 'توكيل معاش', 'حد يقبض المعاش'] },
+  does: L('Lets the person concerned draft a power of attorney for dealing with the authorities to receive the pension or complete the procedures, within what the power allows.', 'بتمكن صاحب الشأن من تحرير توكيل للتعامل مع الجهات المعنية للحصول على المعاش أو استكمال الإجراءات في حدود الوكالة.'),
+  conditions: [
+    L('Both parties’ national ID cards must be valid.', 'لازم بطاقة الطرفين تكون سارية.'),
+    L('Enter the second party’s national ID number.', 'لازم تدخل الرقم القومي للطرف التاني.'),
+    L('You must be one of the first parties to the document.', 'لازم تكون أحد الأطراف الأولى للمحرر.'),
+    L('If the power is given to more than one person, choose whether they act together or separately.', 'لو التوكيل لأكتر من طرف حدد مجتمعين أو منفردين.'),
+    L('Keep the request number, and go to the notary office or branch on the day and time you chose.', 'احتفظ برقم الطلب وروح مكتب أو فرع التوثيق في اليوم والميعاد اللي اخترته.'),
+  ],
+  questions: [{ id: 'ids-valid', label: L('Both parties have valid national ID cards', 'الطرفين معاهم بطاقة سارية') }],
+});
+
+export const pensionsView = service({
+  id: 'pensions-view',
+  readOn: ADDED,
+  category: 'benefits',
+  slug: 'استعراض-المعاشات-المستحقة-للمستفيد',
+  title: L('See the pensions due to you', 'استعراض المعاشات المستحقة للمستفيد'),
+  keywords: { en: ['my pension', 'pensions due', 'check pension'], ar: ['المعاشات المستحقة', 'استعلام عن معاشي', 'المعاش المستحق'] },
+  does: L('Lets you view the pensions due to the beneficiary.', 'بتمكنك من استعراض المعاشات المستحقة للمستفيد.'),
+  hasTerms: false,
+});
+
+export const schoolFeesPay = service({
+  id: 'school-fees-pay',
+  readOn: ADDED,
+  category: 'education',
+  slug: 'سداد-الرسوم-أونلاين',
+  title: L('Pay school fees online', 'سداد المدفوعات التعليمية أونلاين'),
+  keywords: { en: ['school fees', 'pay education charges'], ar: ['مصاريف المدرسة', 'سداد المصروفات المدرسية', 'المدفوعات التعليمية'] },
+  does: L('Lets you pay education charges online for the current school year, for general and technical education students.', 'بتمكنك من سداد المدفوعات التعليمية أونلاين للعام الدراسي الحالي لطلاب التعليم العام والفني.'),
+  conditions: [L('Enter the correct national ID number.', 'ادخل الرقم القومي الصحيح.')],
+});
+
+export const examSeatNumber = service({
+  id: 'exam-seat-number',
+  readOn: ADDED,
+  category: 'education',
+  slug: 'استعلام-عن-ارقام-الجلوس',
+  title: L('Look up an exam seat number', 'استعلام عن أرقام الجلوس'),
+  keywords: { en: ['seat number', 'exam seat number'], ar: ['رقم الجلوس', 'ارقام الجلوس', 'استعلام عن رقم الجلوس'] },
+  does: L('Lets you look up seat numbers from where you are.', 'بتمكنك من الاستعلام عن أرقام الجلوس من مكانك.'),
+  hasTerms: false,
+});
+
 /** Every procedure built from the Digital Egypt portal pages. */
 export const digitalEgyptProcedures: Procedure[] = [
   rationUpdateData, rationSeparateSelf, rationAddFamily, rationTransfer, rationInquiry,
   nationalIdLost, nationalIdDamaged, birthCertificateCopy, birthCertificateFirst, deathCertificate, marriageCertificateCopy, divorceCertificateCopy, criminalRecord,
   drivingLicenceLost, drivingLicenceDamaged, vehicleLicenceRenew, vehicleLicenceLost, vehicleLicenceDamaged, vehicleFinesCheck, drivingFinesCheck, drivingFinesPay, vehicleFinesPay,
   insuranceNumberLookup, travelDeclarationWife, travelDeclarationSon, notaryAppointment,
+  vehicleSaleContract, vehicleSalePoa, vehicleDataVerify, healthInsuranceFamily, registeredContractCopy, propertyDispositions, pensionPoa, pensionsView, schoolFeesPay, examSeatNumber,
 ];

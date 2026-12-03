@@ -38,7 +38,8 @@ describe('buildKnowledge', () => {
   });
 
   it('adds no fee passage when the sources state no fee', () => {
-    expect(buildKnowledge(catalog, FRESH).passages.some(p => p.kind === 'fee')).toBe(false);
+    const feeless = catalog.filter(procedure => procedure.fees.length === 0);
+    expect(buildKnowledge(feeless, FRESH).passages.some(p => p.kind === 'fee')).toBe(false);
   });
 
   it('includes a stated fee, formatted in the reader’s language', () => {

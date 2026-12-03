@@ -42,6 +42,36 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     addedBy: 'Ma’aya founder',
     reviewedAt: '2026-12-01',
   },
+  {
+    host: 'tagned.mod.gov.eg',
+    publisher: { en: 'Ministry of Defence (conscription department)', ar: 'وزارة الدفاع (إدارة التجنيد والتعبئة)' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-03',
+  },
+  {
+    host: 'te.eg',
+    publisher: { en: 'Telecom Egypt (a company)', ar: 'المصرية للاتصالات (شركة)' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-03',
+  },
+  {
+    host: 'hcww.com.eg',
+    publisher: { en: 'Holding Company for Water and Wastewater', ar: 'الشركة القابضة لمياه الشرب والصرف الصحي' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-03',
+  },
+  {
+    host: 'equ.scu.eg',
+    publisher: { en: 'Supreme Council of Universities (equivalence system)', ar: 'المجلس الأعلى للجامعات (نظام المعادلات)' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-03',
+  },
+  {
+    host: 'help.unhcr.org',
+    publisher: { en: 'UNHCR', ar: 'المفوضية السامية للأمم المتحدة لشؤون اللاجئين' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-03',
+  },
 ];
 
 /** True when the URL is https and its host is a trusted host or a subdomain of one. */

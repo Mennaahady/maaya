@@ -67,8 +67,9 @@ describe('evaluate by audience', () => {
 
 describe('matchProcedures', () => {
   it('matches English and Arabic keywords', () => {
-    expect(matchProcedures(catalog, 'I need a Power of Attorney', 'en')).toEqual([poa]);
-    expect(matchProcedures(catalog, 'عايز أعمل توكيل', 'ar')).toEqual([poa]);
+    const powers = [poa.id, 'vehicle-sale-poa', 'pension-poa'];
+    expect(matchProcedures(catalog, 'I need a Power of Attorney', 'en').map(p => p.id)).toEqual(powers);
+    expect(matchProcedures(catalog, 'عايز أعمل توكيل', 'ar').map(p => p.id)).toEqual(powers);
   });
 
   it('matches nothing for topics we have no source for', () => {
@@ -297,6 +298,8 @@ describe('Residence permit appointment', () => {
 
   it('is found by residency words in English and Arabic', () => {
     expect(matchProcedures(catalog, 'sort out my residency papers', 'en').map(p => p.id)).toContain('residence-permit-appointment');
-    expect(matchProcedures(catalog, 'عايز أجدد الإقامة', 'ar').map(p => p.id)).toContain('residence-permit-appointment');
+    expect(matchProcedures(catalog, 'عايز أحجز ميعاد إقامة', 'ar').map(p => p.id)).toContain('residence-permit-appointment');
+    // The booking pages do not say how to renew; the passports administration's own page does.
+    expect(matchProcedures(catalog, 'عايز أجدد الإقامة', 'ar').map(p => p.id)).toContain('residence-apply');
   });
 });

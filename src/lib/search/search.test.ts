@@ -51,9 +51,14 @@ describe('search understands what people mean, in Egyptian Arabic', () => {
 });
 
 describe('search does not guess', () => {
-  for (const query of ['Where can I find a good plumber?', 'What is the best restaurant in Cairo?', 'Is it going to rain tomorrow?', 'passport renewal', 'how do I get a mortgage', '???', '   ', 'فين أحسن مطعم', 'ازاي اجدد جواز السفر']) {
+  for (const query of ['Where can I find a good plumber?', 'What is the best restaurant in Cairo?', 'Is it going to rain tomorrow?', 'how do I get a mortgage', '???', '   ', 'فين أحسن مطعم']) {
     it(`finds nothing for "${query}"`, () => expect(top(query)).toEqual([]));
   }
+
+  it('answers a passport renewal with the passport pages, not another renewal', () => {
+    expect(top('passport renewal')[0]).toBe('passport-new');
+    expect(top('ازاي اجدد جواز السفر', 'ar')[0]).toBe('passport-new');
+  });
 
   it('matches whole words, so "registration" is not "ration"', () => {
     const ids = top('I want to renew my car registration');

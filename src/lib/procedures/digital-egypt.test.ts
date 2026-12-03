@@ -23,7 +23,7 @@ describe('procedures read from the Digital Egypt portal', () => {
       const [source] = procedure.sources;
       expect(isTrustedUrl(source.url)).toBe(true);
       expect(source.url).toMatch(/^https:\/\/digital\.gov\.eg\/categories\/terms\/%/);
-      expect(source.checkedAt).toBe('2026-12-01');
+      expect(['2026-12-01', '2026-12-03']).toContain(source.checkedAt);
       expect(source.publishedDate).toBeNull();
       expect(procedure.steps.every(step => step.sourceId === source.id)).toBe(true);
     }
