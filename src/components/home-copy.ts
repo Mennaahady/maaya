@@ -38,8 +38,8 @@ export const copy: Record<Language, Copy> = {
     startsTitle: 'Settling in? Start here', startsTitleVisit: 'Visiting? Start here',
     placesEntry: 'Find a place near me', placesEntryHint: 'Schools, clinics, pharmacies, mechanics, banks and shops on a map.',
     starts: {
-      egyptian: ['Replace a lost ration card', 'I lost my national ID', 'Renew my car licence', 'What can I bring back through customs?', 'Emergency and help numbers', 'Find a school or nursery near me', 'Find a plumber or repair person', 'Pharmacy near me'],
-      expat: ['Book a residence permit appointment', 'What can I bring back through customs?', 'Emergency and help numbers', 'Find a school or nursery near me', 'Sort out my residency papers', 'Find a plumber or repair person', 'Pharmacy near me'],
+      egyptian: ['Replace a lost ration card', 'I lost my national ID', 'Renew my car licence', 'Get a new passport', 'Transfer car ownership', 'Register my family for health insurance', 'What can I bring back through customs?', 'Emergency and help numbers', 'Find a school or nursery near me', 'Find a plumber or repair person', 'Pharmacy near me'],
+      expat: ['Book a residence permit appointment', 'What can I bring back through customs?', 'Emergency and help numbers', 'Find a school or nursery near me', 'Sort out my residency papers', 'Renew my residence', 'Get my foreign degree recognised', 'Find a plumber or repair person', 'Pharmacy near me'],
       tourist: ['Get an e-Visa for Egypt', 'What can I bring into Egypt?', 'Emergency and help numbers', 'Where can I get cash?', 'Where is the nearest supermarket?', 'Pharmacy near me'],
     },
     audienceTitle: 'Who is this for?', audienceHint: 'Pick one and what you see changes to fit. It is saved on this device only.',
@@ -77,8 +77,8 @@ export const copy: Record<Language, Copy> = {
     startsTitle: 'لسه منتقل؟ ابدأ من هنا', startsTitleVisit: 'زائر؟ ابدأ من هنا',
     placesEntry: 'دوّر على مكان قريب', placesEntryHint: 'مدارس وعيادات وصيدليات وميكانيكية وبنوك ومحلات على الخريطة.',
     starts: {
-      egyptian: ['أطلع بدل فاقد لبطاقة التموين', 'بطاقتي الشخصية ضاعت', 'أجدد رخصة العربية', 'أرجّع إيه من الجمارك؟', 'أرقام الطوارئ والمساعدة', 'مدرسة أو حضانة قريبة', 'ألاقي سباك أو صنايعي', 'صيدلية قريبة'],
-      expat: ['أحجز ميعاد لتصريح الإقامة', 'أرجّع إيه من الجمارك؟', 'أرقام الطوارئ والمساعدة', 'مدرسة أو حضانة قريبة', 'أظبّط ورق الإقامة', 'ألاقي سباك أو صنايعي', 'صيدلية قريبة'],
+      egyptian: ['أطلع بدل فاقد لبطاقة التموين', 'بطاقتي الشخصية ضاعت', 'أجدد رخصة العربية', 'أطلع جواز سفر جديد', 'أنقل ملكية العربية', 'أسجّل أسرتي في التأمين الصحي', 'أرجّع إيه من الجمارك؟', 'أرقام الطوارئ والمساعدة', 'مدرسة أو حضانة قريبة', 'ألاقي سباك أو صنايعي', 'صيدلية قريبة'],
+      expat: ['أحجز ميعاد لتصريح الإقامة', 'أرجّع إيه من الجمارك؟', 'أرقام الطوارئ والمساعدة', 'مدرسة أو حضانة قريبة', 'أظبّط ورق الإقامة', 'أجدد الإقامة', 'معادلة شهادتي الأجنبية', 'ألاقي سباك أو صنايعي', 'صيدلية قريبة'],
       tourist: ['أطلع تأشيرة إلكترونية لمصر', 'أدخّل إيه مصر؟', 'أرقام الطوارئ والمساعدة', 'أسحب فلوس كاش منين؟', 'فين أقرب سوبر ماركت؟', 'صيدلية قريبة'],
     },
     audienceTitle: 'الأداة دي لمين؟', audienceHint: 'اختار واحد والمعروض هيتغيّر عشان يناسبك. بيتحفظ على جهازك ده بس.',

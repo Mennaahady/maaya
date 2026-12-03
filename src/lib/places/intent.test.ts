@@ -66,7 +66,32 @@ describe('the suggested questions on the home page', () => {
     'أدخّل إيه مصر؟': 'customs-',
     'أسحب فلوس كاش منين؟': 'map:bank',
     'فين أقرب سوبر ماركت؟': 'map:supermarket',
+    'Get a new passport': 'passport-new',
+    'Transfer car ownership': 'vehicle-ownership-transfer',
+    'Register my family for health insurance': 'health-insurance-family',
+    'Renew my residence': 'residence-apply',
+    'Get my foreign degree recognised': 'degree-equivalence',
+    'أطلع جواز سفر جديد': 'passport-new',
+    'أنقل ملكية العربية': 'vehicle-ownership-transfer',
+    'أسجّل أسرتي في التأمين الصحي': 'health-insurance-family',
+    'أجدد الإقامة': 'residence-apply',
+    'معادلة شهادتي الأجنبية': 'degree-equivalence',
   };
+
+  for (const language of ['en', 'ar'] as const) {
+    for (const [audience, ids] of [
+      ['egyptian', ['passport-new', 'vehicle-ownership-transfer', 'health-insurance-family']],
+      ['expat', ['residence-apply', 'degree-equivalence']],
+    ] as const) {
+      it(`${language} ${audience} suggestions offer ${ids.join(', ')}`, () => {
+        const offered = copy[language].starts[audience]
+          .map(text => searchProcedures(catalog, text, language)[0]?.procedure)
+          .filter(procedure => procedure?.audiences.includes(audience))
+          .map(procedure => procedure?.id);
+        expect(offered).toEqual(expect.arrayContaining([...ids]));
+      });
+    }
+  }
 
   for (const language of ['en', 'ar'] as const) {
     for (const [audience, list] of Object.entries(copy[language].starts)) {
