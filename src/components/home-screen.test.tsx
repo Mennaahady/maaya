@@ -333,7 +333,7 @@ describe('Audience choice', () => {
     expect(screen.getByRole('button', { name: /find a plumber/i })).toBeInTheDocument();
   });
 
-  it('tells a tourist the one official source does not cover them, and shows no steps', async () => {
+  it('tells a tourist the only source does not cover them, and shows no steps', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.click(screen.getByRole('radio', { name: /i am visiting/i }));

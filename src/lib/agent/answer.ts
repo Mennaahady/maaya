@@ -26,7 +26,7 @@ export type Complete = (request: { system: string; user: string }) => Promise<{ 
 
 export function buildPrompt(question: string, language: Language, passages: Passage[], sources: Record<string, KnowledgeSource>): { system: string; user: string } {
   const system = [
-    'You summarise official sources for people in Egypt. You are not an official source and you never speak for a government body.',
+    'You summarise published sources for people in Egypt. You are not an official source and you never speak for a government body.',
     'Use ONLY the numbered passages in the user message. Do not use anything else you know, and do not guess.',
     `Every sentence of your answer must end with the id of the source it comes from, in square brackets, for example [${passages[0]?.sourceId ?? 'source-id'}]. Use only the source ids given.`,
     `If the passages do not answer the question, reply with exactly ${NOT_COVERED_MARK} and nothing else.`,

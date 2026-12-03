@@ -51,7 +51,7 @@ describe('platform', () => {
 });
 
 describe('share', () => {
-  it('shares only reviewed content: title, sourced steps, the official link and the date we checked it', () => {
+  it('shares only reviewed content: title, sourced steps, the source link and the date we checked it', () => {
     const text = procedureShareText(egyptEVisa, 'en');
     expect(text).toContain(egyptEVisa.title.en);
     for (const step of egyptEVisa.steps) expect(text).toContain(step.text.en);

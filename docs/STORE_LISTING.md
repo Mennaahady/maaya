@@ -30,7 +30,7 @@ Egypt paperwork and nearby places, with sources. Not a government app.
 ### Promotional text, App Store (170)
 
 ```text
-Know what to do before you go: steps from official pages with the date we checked them, and places around you in Greater Cairo. Arabic and English.
+Know what to do before you go: steps with their source and the date we checked it, and places around you in Greater Cairo. Arabic and English.
 ```
 
 ### Keywords, App Store (100)
@@ -49,11 +49,11 @@ Ma’aya is not a government app. It is not affiliated with, or endorsed by, any
 STEPS WITH THEIR SOURCE
 • Everyday procedures such as ID and civil records, passports, ration cards, health insurance, vehicles and driving, power of attorney, property papers, military service, landlines, visas, residence and customs.
 • Each one links to the page of the office or provider it came from and shows the date we checked it.
-• A fee or a time appears only when the official page states it. When it does not, we say so.
+• A fee or a time appears only when the source page states it. When it does not, we say so.
 • A procedure past its review date is hidden until someone checks it again.
 
 ASK IN YOUR OWN WORDS
-Type your question in English or Egyptian Arabic. Ma’aya finds the matching passages. If you agree, an AI summary can put them together. The summary can be wrong, is shown apart from the official text, and can be reported.
+Type your question in English or Egyptian Arabic. Ma’aya finds the matching passages. If you agree, an AI summary can put them together. The summary can be wrong, is shown apart from the source text, and can be reported.
 
 PLACES AROUND YOU
 • Pharmacies, schools, clinics, mechanics, plumbers, electricians, kiosks, supermarkets and more.
@@ -104,7 +104,7 @@ Support: support@maayaapp.com
 ### النص الترويجي، App Store (170)
 
 ```text
-اعرف تعمل إيه قبل ما تنزل: خطوات من الصفحات الرسمية بتاريخ مراجعتنا ليها، وأماكن حواليك في القاهرة الكبرى. بالعربي والإنجليزي.
+اعرف تعمل إيه قبل ما تنزل: خطوات بمصدرها وتاريخ مراجعتنا ليه، وأماكن حواليك في القاهرة الكبرى. بالعربي والإنجليزي.
 ```
 
 ### الكلمات المفتاحية، App Store (100)
@@ -122,12 +122,12 @@ Support: support@maayaapp.com
 
 خطوات ومعاها مصدرها
 • إجراءات يومية زي البطاقة والأوراق المدنية، وجواز السفر، والتموين، والتأمين الصحي، والسيارات والرخص، والتوكيلات، وأوراق العقارات، والتجنيد، والتليفون الأرضي، والتأشيرات، والإقامة، والجمارك.
-• كل إجراء معاه رابط الصفحة الرسمية وتاريخ مراجعتنا ليها.
-• الرسوم أو المدة بتظهر لما الصفحة الرسمية تقولها بس. ولو ما قالتش بنقول كده.
+• كل إجراء معاه رابط صفحة المصدر وتاريخ مراجعتنا ليها.
+• الرسوم أو المدة بتظهر لما صفحة المصدر تقولها بس. ولو ما قالتش بنقول كده.
 • الإجراء اللي تاريخ مراجعته خلص بيتخبّى لحد ما حد يراجعه تاني.
 
 اسأل بطريقتك
-اكتب سؤالك بالعامية المصرية أو بالإنجليزي. معايا بيلاقي الفقرات المناسبة. ولو وافقت، ملخص بالذكاء الاصطناعي يجمعها. الملخص ممكن يغلط، وبيظهر منفصل عن النص الرسمي، وتقدر تبلّغ عنه.
+اكتب سؤالك بالعامية المصرية أو بالإنجليزي. معايا بيلاقي الفقرات المناسبة. ولو وافقت، ملخص بالذكاء الاصطناعي يجمعها. الملخص ممكن يغلط، وبيظهر منفصل عن نص المصدر، وتقدر تبلّغ عنه.
 
 أماكن حواليك
 • صيدليات ومدارس وعيادات وميكانيكية وسباكين وكهربائية وأكشاك وسوبر ماركت وغيرها.
@@ -171,7 +171,7 @@ Support: support@maayaapp.com
 ## Notes for the reviewer
 
 ```text
-Ma’aya is an independent guide, not a government app. Every procedure shows the official page it came from and the date it was checked.
+Ma’aya is an independent guide, not a government app. Every procedure shows the page it came from, who published it and the date it was checked.
 
 No account is needed to read. To try the community features, sign in with the review account given below.
 Reporting: "Report" under a story, a place or an AI answer.

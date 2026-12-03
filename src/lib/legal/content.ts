@@ -134,7 +134,7 @@ export const terms: LegalDocument = {
       heading: p('What Ma’aya is, and is not', 'معايا إيه، ومش إيه'),
       items: [
         p('Ma’aya is an independent guide. It is not run by, or connected to, any government body.', 'معايا دليل مستقل. مش بتديره أي جهة حكومية ومش مرتبطة بأي جهة.'),
-        p('The “from the sources” steps come from official pages that we read and date. Each shows the publisher, the date we checked, and a link. Rules change. Check the official source before you act.', 'خطوات «من المصادر» جاية من صفحات رسمية قريناها وأرّخناها. كل واحدة بتبيّن الجهة وتاريخ مراجعتنا ورابط. القواعد بتتغيّر. اتأكد من المصدر الرسمي قبل ما تتصرف.'),
+        p('The “from the sources” steps come from pages of the government office, company or organisation named on each one, which we read and date. Each shows the publisher, the date we checked, and a link. Rules change. Check the source before you act.', 'خطوات «من المصادر» جاية من صفحات الجهة المكتوبة على كل واحدة، حكومية أو شركة أو منظمة، قريناها وأرّخناها. كل واحدة بتبيّن الجهة وتاريخ مراجعتنا ورابط. القواعد بتتغيّر. اتأكد من المصدر قبل ما تتصرف.'),
         p('What people say, the stories, and the AI summary are not official and can be wrong or out of date. They are not legal, medical or financial advice.', 'اللي الناس بتقوله والحكايات والملخص بالذكاء الاصطناعي مش رسميين وممكن يكونوا غلط أو قديمين. مش نصيحة قانونية ولا طبية ولا مالية.'),
         p('Ma’aya never submits anything to a government body for you.', 'معايا مابتقدّمش أي حاجة لأي جهة حكومية بالنيابة عنك.'),
       ],
@@ -201,7 +201,7 @@ export const support: LegalDocument = {
     {
       id: 'sources',
       heading: p('A source is wrong or out of date', 'مصدر غلط أو قديم'),
-      paragraphs: [p('Each source shows the date we checked it. If the official page has changed, tell us which procedure and what changed, with the official link. We recheck sources regularly and hide steps whose check date has expired.', 'كل مصدر بيبيّن تاريخ مراجعتنا ليه. لو الصفحة الرسمية اتغيّرت قولنا أنهي إجراء وإيه اللي اتغيّر مع الرابط الرسمي. بنراجع المصادر بانتظام وبنخبّي الخطوات اللي تاريخ مراجعتها خلص.')],
+      paragraphs: [p('Each source shows the date we checked it. If the source page has changed, tell us which procedure and what changed, with the link. We recheck sources regularly and hide steps whose check date has expired.', 'كل مصدر بيبيّن تاريخ مراجعتنا ليه. لو صفحة المصدر اتغيّرت قولنا أنهي إجراء وإيه اللي اتغيّر مع الرابط. بنراجع المصادر بانتظام وبنخبّي الخطوات اللي تاريخ مراجعتها خلص.')],
     },
     {
       id: 'delete',
