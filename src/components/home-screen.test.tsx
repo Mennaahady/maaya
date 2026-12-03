@@ -160,7 +160,7 @@ describe('Ma’aya core experience', () => {
     await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
     await user.click(screen.getByRole('checkbox', { name: /egyptian citizen/i }));
     await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
-    expect(screen.getByText(/overdue for review/i)).toHaveTextContent(/22 November 2026/);
+    expect(screen.getByText(/overdue for review/i)).toHaveTextContent(/3 December 2026/);
     expect(screen.queryByText(/sign in to egypt digital/i)).toBeNull();
     expect(screen.queryByRole('button', { name: /my journeys \+/i })).toBeNull();
     expect(screen.getByRole('link', { name: /open source/i })).toBeInTheDocument();

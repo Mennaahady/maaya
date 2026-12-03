@@ -13,7 +13,7 @@ describe('evaluate', () => {
     if (result.status === 'supported') {
       expect(result.steps).toHaveLength(4);
       expect(result.sources[0].url).toContain('mcit.gov.eg');
-      expect(result.sources[0].checkedAt).toBe('2026-11-22');
+      expect(result.sources[0].checkedAt).toBe('2026-12-03');
     }
   });
 
@@ -25,8 +25,8 @@ describe('evaluate', () => {
   });
 
   it('withholds the steps once the source is past its review-by day, and not before', () => {
-    expect(evaluate(poa, citizen, new Date('2026-12-22T23:59:00Z')).status).toBe('supported');
-    const stale = evaluate(poa, citizen, new Date('2026-12-23T00:00:00Z'));
+    expect(evaluate(poa, citizen, new Date('2027-01-02T23:59:00Z')).status).toBe('supported');
+    const stale = evaluate(poa, citizen, new Date('2027-01-03T00:00:00Z'));
     expect(stale.status).toBe('stale');
     expect(stale).not.toHaveProperty('steps');
     if (stale.status === 'stale') expect(stale.staleSources.map(s => s.id)).toEqual(['mcit-remote-poa-2026-11-07']);

@@ -24,8 +24,8 @@ export const remoteGeneralPoaCases: Procedure = {
       publisher: { en: 'Ministry of Communications and Information Technology (MCIT)', ar: 'وزارة الاتصالات وتكنولوجيا المعلومات' },
       url: 'https://mcit.gov.eg/ar/Media_Center/Latest_News/News/121620',
       publishedDate: '2026-11-07',
-      checkedAt: '2026-11-22',
-      reviewBy: '2026-12-22',
+      checkedAt: '2026-12-03',
+      reviewBy: '2027-01-02',
       owner: 'Ma’aya founder (reviewer to be assigned)',
       scope: {
         en: 'Egyptian citizens using the remote general power of attorney for cases through Egypt Digital. It does not establish fees, eligibility edge cases, other types of power of attorney, or use by foreign residents.',
