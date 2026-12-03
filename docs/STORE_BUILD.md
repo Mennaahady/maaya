@@ -58,11 +58,23 @@ cd android
 For the store, make a signing key once and keep it (and its passwords) somewhere safe: **if you lose it you cannot update the app.** Prefer Play App Signing, so Google holds the final key and you only keep the upload key.
 
 ```powershell
-keytool -genkeypair -v -keystore maaya-upload.jks -alias maaya -keyalg RSA -keysize 2048 -validity 10000
+keytool -genkeypair -v -keystore "$env:USERPROFILEmaaya-upload.jks" -alias maaya -keyalg RSA -keysize 2048 -validity 10000
+```
+
+```powershell
 ./gradlew bundleRelease        # android/app/build/outputs/bundle/release/app-release.aab
 ```
 
-Sign the bundle with the upload key (Android Studio: Build, Generate Signed Bundle, or a `signingConfigs` block reading the key from environment variables, never from a file in the repo). Upload the `.aab` in Play Console to Internal testing first.
+`android/app/build.gradle` signs the release bundle when these four are set in the shell, and builds it unsigned when none are:
+
+| Variable | Value |
+|---|---|
+| `MAAYA_UPLOAD_STORE_FILE` | Full path to `maaya-upload.jks`, kept outside the repository |
+| `MAAYA_UPLOAD_STORE_PASSWORD` | The keystore password |
+| `MAAYA_UPLOAD_KEY_ALIAS` | `maaya` |
+| `MAAYA_UPLOAD_KEY_PASSWORD` | The key password |
+
+Never write them into a file in the repository. Upload the `.aab` in Play Console to Internal testing first.
 
 Raise `versionCode` in `android/app/build.gradle` for every upload.
 
@@ -84,7 +96,7 @@ This needs a Mac with Xcode and an Apple Developer account. It cannot be done fr
 | Works offline | Pages, reviewed sources, the legal pages and the saved journey are on the phone | A notice says what still works. The AI summary, places search, ratings and sign-in need a connection |
 | Share | The phone's share sheet, for a procedure's sourced steps | Shares only reviewed content, the official link and the date checked |
 | Location | The phone's own prompt, only when "Use my location" is pressed | Approximate only (Android asks for `ACCESS_COARSE_LOCATION`); never sent to us or saved |
-| Reminders | A local notification 2 days later, scheduled on the phone | No push service or server. The text does not say which procedure |
+| Reminders | A local notification 2 days later, scheduled on the phone | No push service or server. The text does not say which procedure. No exact alarm (the permission is removed in the manifest), so Android may show it a little late |
 | Sign-in | Email link, Apple and Google return through `maaya://auth` | PKCE, so no session travels in a web address |
 
 Push notifications from a server are not built. If wanted later, they need an Apple push key and a Firebase project, and a table of device tokens (which would also need to be in the privacy policy).
@@ -102,5 +114,5 @@ Not checked: a signed release bundle, running on a real phone or emulator, the i
 - Replace the placeholder app id (see above) and the icon master.
 - Fill in `NEXT_PUBLIC_OPERATOR_NAME` and `NEXT_PUBLIC_SUPPORT_EMAIL`, and take the "draft" notice off the legal pages only after the lawyer signs off.
 - Create the review account with sample data, and say in the review notes how to reach each feature and that moderation is by a person.
-- Tell reviewers that blocking a person is not built, or build it first.
+- Say in the review notes where blocking is: “Block this person” under a story or an added place, undone on the account screen.
 - Run through `docs/STORE_PRIVACY_ANSWERS.md` against the forms' current wording.

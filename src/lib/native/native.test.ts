@@ -133,6 +133,8 @@ describe('reminders', () => {
     const notification = plugins.schedule.mock.calls[0][0].notifications[0];
     expect(notification).toMatchObject({ id: REMINDER_ID, title: 'Pick up your journey' });
     expect(notification.schedule.at.toISOString()).toBe('2026-12-03T10:00:00.000Z');
+    // The plugin asks for an exact alarm unless told not to, which opens an Android settings screen.
+    expect(notification.isExactNotification).toBe(false);
     for (const procedure of catalog) expect(`${notification.title} ${notification.body}`).not.toContain(procedure.title.en);
   });
 

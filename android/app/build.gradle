@@ -7,6 +7,15 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// The upload key for Google Play comes from the environment, never from a file in the repository.
+// With none of these set, the release bundle is built unsigned. With only some set, the build stops.
+def uploadKeyNames = ['MAAYA_UPLOAD_STORE_FILE', 'MAAYA_UPLOAD_STORE_PASSWORD', 'MAAYA_UPLOAD_KEY_ALIAS', 'MAAYA_UPLOAD_KEY_PASSWORD']
+def uploadKey = uploadKeyNames.collectEntries { [(it): System.getenv(it)] }
+def uploadKeyMissing = uploadKeyNames.findAll { !uploadKey[it] }
+if (uploadKeyMissing && uploadKeyMissing.size() < uploadKeyNames.size()) {
+    throw new GradleException("Release signing is half set up. Missing: ${uploadKeyMissing.join(', ')}")
+}
+
 android {
     namespace = "com.maayaapp.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,8 +31,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (!uploadKeyMissing) {
+            upload {
+                storeFile = file(uploadKey.MAAYA_UPLOAD_STORE_FILE)
+                storePassword = uploadKey.MAAYA_UPLOAD_STORE_PASSWORD
+                keyAlias = uploadKey.MAAYA_UPLOAD_KEY_ALIAS
+                keyPassword = uploadKey.MAAYA_UPLOAD_KEY_PASSWORD
+            }
+        }
+    }
     buildTypes {
         release {
+            if (!uploadKeyMissing) signingConfig = signingConfigs.upload
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

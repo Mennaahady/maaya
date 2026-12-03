@@ -8,6 +8,10 @@ coverage/
 .DS_Store
 *.tsbuildinfo
 
+# Android signing keys
+*.jks
+*.keystore
+
 .firebase/
 firebase-debug.log*
 

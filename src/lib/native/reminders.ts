@@ -28,7 +28,7 @@ export async function scheduleJourneyReminder(language: Language, now: Date = ne
     if (permission.display !== 'granted') return { ok: false, reason: 'denied' };
     const at = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
     await LocalNotifications.cancel({ notifications: [{ id: REMINDER_ID }] });
-    await LocalNotifications.schedule({ notifications: [{ id: REMINDER_ID, title: TEXT[language].title, body: TEXT[language].body, schedule: { at, allowWhileIdle: true } }] });
+    await LocalNotifications.schedule({ notifications: [{ id: REMINDER_ID, title: TEXT[language].title, body: TEXT[language].body, schedule: { at, allowWhileIdle: true }, isExactNotification: false }] });
     return { ok: true, at: at.toISOString() };
   } catch { return { ok: false, reason: 'failed' }; }
 }
