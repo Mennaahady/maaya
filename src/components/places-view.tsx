@@ -1,17 +1,15 @@
 'use client';
 
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { Language } from '@/lib/i18n/direction';
 import type { Backend } from '@/lib/backend/backend';
 import { PLACE_DEFAULTS, PLACE_DEFAULTS_UNSET, type Audience } from '@/lib/audience/audience';
-import { apiUrl } from '@/lib/http/api-base';
 import { getPosition } from '@/lib/native/location';
 import { bboxAround, directionsUrl, distanceMeters, formatDistance, isValidPoint } from '@/lib/places/geo';
 import { fetchDirectory, mergePlaces } from '@/lib/places/directory';
 import { fetchPlaces } from '@/lib/places/overpass';
-import type { RatingResponse } from '@/lib/reviews/handler';
-import { rankPlaces, summarizeRatings, type PlaceRatingReport, type RankMode, type RatingSummary } from '@/lib/reviews/ratings';
+import { rankPlaces, summarizeRatings, verdictOf, type PlaceRatingReport, type RankMode, type RatingSummary } from '@/lib/reviews/ratings';
 import type { PlaceChoice } from '@/lib/places/intent';
 import { groupOf, PLACE_GROUPS, type LatLng, type Place, type PlaceKind } from '@/lib/places/types';
 import { placesCopy } from './places-copy';
@@ -88,7 +86,6 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
   const [rating, setRating] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, { kind: 'ok' | 'error'; text: string }>>({});
   const [addMessage, setAddMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
-  const [licensed, setLicensed] = useState<Record<string, 'loading' | 'error' | RatingResponse>>({});
 
   useEffect(() => () => controller.current?.abort(), []);
 
@@ -241,19 +238,16 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
 
   const shown = useMemo(() => sorted.slice(0, limit), [sorted, limit]);
 
-  async function showLicensed(place: Place, name: string) {
-    setLicensed(current => ({ ...current, [place.id]: 'loading' }));
-    try {
-      const response = await fetch(apiUrl('/api/place-rating'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, lat: place.lat, lng: place.lng }) });
-      if (!response.ok) throw new Error(String(response.status));
-      const data = (await response.json()) as RatingResponse;
-      setLicensed(current => ({ ...current, [place.id]: data }));
-    } catch {
-      setLicensed(current => ({ ...current, [place.id]: 'error' }));
-    }
-  }
-
   const nameOf = (place: Place) => (language === 'ar' ? place.nameAr ?? place.nameEn : place.nameEn ?? place.nameAr) ?? t.unnamed;
+  /** What people's ratings of a place add up to, said here so nobody has to look anywhere else. */
+  const overallOf = (summary: Extract<RatingSummary, { status: 'ok' }>) => (
+    <>
+      <p className="place-rating">{t.overall[verdictOf(summary)!]}</p>
+      <p className="hint">{t.peopleRating.replace('{mean}', numbers.format(summary.mean)).replace('{count}', numbers.format(summary.count))}</p>
+      <p className="hint star-counts">{([5, 4, 3, 2, 1] as const).filter(stars => summary.distribution[stars] > 0).map((stars, index) => <Fragment key={stars}>{index > 0 && ' · '}<span>{t.starNames[stars - 1]}: {numbers.format(summary.distribution[stars])}</span></Fragment>)}</p>
+    </>
+  );
+
   const geoMessage = geo === 'asking' ? t.locating : geo === 'denied' ? t.locateDenied : geo === 'unavailable' ? t.locateUnavailable : '';
 
   return (
@@ -322,15 +316,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
                     <p className="place-name" dir="auto"><b>{nameOf(place)}</b> <span className="place-kind">{t.kinds[place.kind]}</span></p>
                     <p className="hint">{formatDistance(meters, locale)} · {place.source === 'osm' ? t.fromOsm : place.source === 'directory' ? t.fromDirectory : place.source === 'shared' ? (place.pending ? t.fromSharedPending : t.fromSharedConfirmed).replace('{n}', numbers.format(place.confirmations ?? 0)) : t.fromYou}</p>
                     {place.phone && <p className="hint"><a href={`tel:${place.phone.replace(/[^+\d]/g, '')}`}>{t.call} {place.phone}</a></p>}
-                    {summaries[place.id]?.status === 'ok' && (() => { const s = summaries[place.id] as Extract<RatingSummary, { status: 'ok' }>; return <p className="place-rating">{t.peopleRating.replace('{mean}', numbers.format(s.mean)).replace('{count}', numbers.format(s.count))}</p>; })()}
-                    {(place.source === 'osm' || place.source === 'directory') && (place.nameEn || place.nameAr) && (() => {
-                      const entry = licensed[place.id];
-                      if (!entry) return <button type="button" className="link-btn" onClick={() => showLicensed(place, (place.nameEn ?? place.nameAr) as string)}>{t.googleShow}</button>;
-                      if (entry === 'loading') return <p className="hint">{t.googleLoading}</p>;
-                      if (entry === 'error' || entry.kind === 'unavailable') return <p className="hint">{t.googleUnavailable}</p>;
-                      if (entry.kind === 'none') return <p className="hint">{t.googleNone}</p>;
-                      return <p className="place-rating">{t.googleResult.replace('{rating}', numbers.format(entry.rating.rating)).replace('{count}', numbers.format(entry.rating.count))} · <a href={entry.rating.url} target="_blank" rel="noreferrer">Google</a><br /><span className="hint">{t.googleNote}</span></p>;
-                    })()}
+                    {summaries[place.id]?.status === 'ok' && overallOf(summaries[place.id] as Extract<RatingSummary, { status: 'ok' }>)}
                     {/* Without accounts there is no report button, so a listing can still be taken to support by its code. */}
                     {!backend && (place.source === 'directory' || place.source === 'osm') && (
                       <p className="hint"><Link href="/support">{t.tellUs}</Link> <span dir="ltr">({place.id})</span></p>

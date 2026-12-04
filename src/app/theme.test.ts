@@ -32,6 +32,12 @@ describe('the home heading', () => {
   });
 });
 
+describe('the star counts on a place', () => {
+  it('never break between a number of stars and its count on a narrow phone', () => {
+    expect(styles).toMatch(/\.star-counts span \{[^}]*white-space: nowrap/);
+  });
+});
+
 describe('the map', () => {
   it('keeps its layers to itself, so they cannot cover the bottom bar', () => {
     expect(styles).toMatch(/\.places-map-wrap \{[^}]*isolation: isolate/);

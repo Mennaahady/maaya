@@ -41,11 +41,11 @@ describe('buildHealth', () => {
 
   it('reports which features are set up and switched on, as yes or no only', () => {
     const none = buildHealth(catalog, {}, at('2026-12-02')).features;
-    expect(none).toEqual({ accounts: false, aiSummary: false, aiSummaryOn: true, googleRatings: false, googleRatingsOn: true, sharedRateLimit: false });
-    const env = { NEXT_PUBLIC_SUPABASE_URL: 'https://x.supabase.co', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'k'.repeat(30), ANTHROPIC_API_KEY: 'sk-secret', GOOGLE_PLACES_API_KEY: 'gk-secret', AI_SUMMARY_ENABLED: 'false' };
+    expect(none).toEqual({ accounts: false, aiSummary: false, aiSummaryOn: true, sharedRateLimit: false });
+    const env = { NEXT_PUBLIC_SUPABASE_URL: 'https://x.supabase.co', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'k'.repeat(30), ANTHROPIC_API_KEY: 'sk-secret', AI_SUMMARY_ENABLED: 'false' };
     const some = buildHealth(catalog, env, at('2026-12-02'));
-    expect(some.features).toEqual({ accounts: true, aiSummary: true, aiSummaryOn: false, googleRatings: true, googleRatingsOn: true, sharedRateLimit: true });
-    expect(JSON.stringify(some)).not.toMatch(/sk-secret|gk-secret|supabase\.co|kkkkk/);
+    expect(some.features).toEqual({ accounts: true, aiSummary: true, aiSummaryOn: false, sharedRateLimit: true });
+    expect(JSON.stringify(some)).not.toMatch(/sk-secret|supabase\.co|kkkkk/);
   });
 });
 

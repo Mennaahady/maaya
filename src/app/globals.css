@@ -359,6 +359,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 /* places: ratings and ordering */
 .sort { display: flex; flex-wrap: wrap; gap: 8px; }
 .place-rating { margin: 4px 0 0; font-weight: 700; font-size: 15px; }
+.star-counts span { white-space: nowrap; }
 .link-btn { padding: 0; min-height: 36px; border: 0; background: none; color: var(--plum); font-weight: 800; font-size: 14px; text-decoration: underline; cursor: pointer; text-align: start; }
 
 /* account */

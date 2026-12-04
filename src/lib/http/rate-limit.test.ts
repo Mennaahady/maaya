@@ -19,7 +19,7 @@ describe('bucketName', () => {
     const a = bucketName('s', 'agent', '203.0.113.7');
     expect(bucketName('s', 'agent', '203.0.113.7')).toBe(a);
     expect(bucketName('s', 'agent', '203.0.113.8')).not.toBe(a);
-    expect(bucketName('s', 'place-rating', '203.0.113.7')).not.toBe(a);
+    expect(bucketName('s', 'another-route', '203.0.113.7')).not.toBe(a);
     expect(bucketName('other-secret', 'agent', '203.0.113.7')).not.toBe(a);
     expect(a).not.toContain('203');
     expect(a).toMatch(/^[0-9a-f]{48}$/);

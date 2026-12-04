@@ -16,7 +16,6 @@ Written 1 December 2026 from what the code does today. **Check each answer again
 | Questions to the AI summary | Our server, then Anthropic | Write the summary | Not stored by us | Not stored by us; Anthropic's terms apply |
 | Map area (box about 3 km wide) | OpenStreetMap servers (overpass-api.de, overpass.private.coffee) | Find places | Not stored by us; the servers see an internet address | Their rules apply |
 | Map tiles requested | tile.openstreetmap.org | Show the map | Not stored by us | Their rules apply |
-| Place name and position | Our server, then Google Places | Show a Google rating, only when asked | Not stored by us | Not stored |
 | Exact location | Stays on the device | Centre the map, only when the person presses the button | Never leaves the device | Not kept |
 | Journey, AI agreement | The device only | Remember progress and permission | Never leaves the device | Cleared when the account is deleted in the app, or when the app is removed |
 

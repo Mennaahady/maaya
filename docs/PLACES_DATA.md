@@ -45,6 +45,10 @@ Built from release `2026-11-18.0`, on 2 December 2026. `public/places/index.json
 - **Area:** Greater Cairo only (Cairo, Giza, 6th of October, New Cairo, Shorouk, Obour, Helwan). Outside it the app says so and shows OpenStreetMap places only.
 - **Not live:** it is a snapshot. Businesses open and close. Rebuild at least every three months.
 
+## No Google ratings
+
+The app showed a Google rating on request until 4 December 2026. [Google Maps Platform Terms](https://cloud.google.com/maps-platform/terms) 3.2.3(e), read that day, do not allow Places content to be used with or near a non-Google map, and this screen shows an OpenStreetMap map. Clause 3.2.3(d)(iii) also bars use in a listings or directory service. The button and its server route are removed, and a test keeps Google Places out. This is a reading of the text, not legal advice. Ratings from people stay.
+
 ## Personal data
 
 The directory holds business names, a position and a business phone number as published in the open listing, and nothing else (no email, no owner name, no website). Some small traders list a personal mobile number as the business line. If someone asks for a number to be removed, add the place's id (the part after `dir-`) to a skip list in `scripts/build-places.py` and rebuild, and tell the person it is gone once it is deployed.

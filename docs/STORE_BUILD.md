@@ -1,6 +1,6 @@
 # Building the Google Play and App Store apps
 
-Ma'aya is these store apps: its screens are bundled inside a Capacitor shell. The hosted site only serves the two server routes, the legal and account pages and moderation, and its home page points to the stores. The pages and the reviewed sources live on the phone, so guidance, the saved journey and the legal pages work offline. The AI summary, Google ratings, the places search, sign-in and everything shared between people call the deployed website and Supabase.
+Ma'aya is these store apps: its screens are bundled inside a Capacitor shell. The hosted site only serves the AI answer route, the legal and account pages and moderation, and its home page points to the stores. The pages and the reviewed sources live on the phone, so guidance, the saved journey and the legal pages work offline. The AI summary, the places search, sign-in and everything shared between people call the deployed website and Supabase.
 
 ```
 npm run build:native   →  out/      (static pages; the two API routes are left out on purpose)
@@ -24,7 +24,7 @@ npx cap sync           →  android/ and ios/ get a fresh copy of out/ and the p
    ```powershell
    npx @capacitor/assets generate --android --ios --iconBackgroundColor '#FEF9EF' --splashBackgroundColor '#FEF9EF'
    ```
-4. **Server address.** The app calls the AI summary and Google ratings on the deployed site. Set `NEXT_PUBLIC_API_BASE` to it, and `CORS_EXTRA_ORIGINS` on the site only for a staging address. The site already allows `capacitor://localhost` (iPhone) and `https://localhost` (Android).
+4. **Server address.** The app calls the AI summary on the deployed site. Set `NEXT_PUBLIC_API_BASE` to it, and `CORS_EXTRA_ORIGINS` on the site only for a staging address. The site already allows `capacitor://localhost` (iPhone) and `https://localhost` (Android).
 
 ## Build environment
 
@@ -32,7 +32,7 @@ Put these in the shell, or in `.env.local`, before `npm run build:native` (see `
 
 `NEXT_PUBLIC_API_BASE`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_OPERATOR_NAME`, `NEXT_PUBLIC_SUPPORT_EMAIL`.
 
-They are baked into the pages at build time, so a change needs a new build and a new store release. The Supabase anon key is public by design. Never put the service role key, `ANTHROPIC_API_KEY` or `GOOGLE_PLACES_API_KEY` in any of them: those stay on the website's server.
+They are baked into the pages at build time, so a change needs a new build and a new store release. The Supabase anon key is public by design. Never put the service role key, `ANTHROPIC_API_KEY` in any of them: those stay on the website's server.
 
 ## Android
 

@@ -274,55 +274,45 @@ describe('Place ratings', () => {
     expect(names()).toEqual(['Far Market', 'Near Market']);
   });
 
-  it('looks up a Google rating only when asked, labelled as not checked by us', async () => {
+  const mixedStars = () => {
+    const at = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString();
+    return [5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 2].map((stars, index): PlaceRatingReport => ({ accountId: `p${index}`, placeId: 'osm-node-1', stars, at }));
+  };
+
+  it('says what the ratings add up to on the place itself, with how many gave each number of stars', async () => {
     const user = userEvent.setup();
-    const fetchMock = vi.fn<(url: string, init?: { body?: string }) => Promise<unknown>>(async url => (url.includes('place-rating')
-      ? { ok: true, status: 200, json: async () => ({ kind: 'rating', rating: { provider: 'google', name: 'Near Market', rating: 4.3, count: 812, url: 'https://maps.google.com/?cid=1', fetchedAt: '2026-12-01T10:00:00Z' } }) }
-      : response(twoMarkets)));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(twoMarkets)));
+    render(<PlacesView language="en" ratings={mixedStars()} onBack={() => {}} />);
+    await user.click(screen.getByRole('button', { name: /find places here/i }));
+    await screen.findAllByRole('listitem');
+    expect(screen.getAllByText('Overall: mostly good')).toHaveLength(1);
+    const rated = screen.getByText('Overall: mostly good').closest('li') as HTMLElement;
+    expect(rated).toHaveTextContent('People rate it 4.5 out of 5, from 12 people');
+    expect(rated).toHaveTextContent('5 stars: 8 · 4 stars: 3 · 2 stars: 1');
+    expect(rated).not.toHaveTextContent('3 stars');
+    expect(rated).not.toHaveTextContent('1 star:');
+  });
+
+  it('says the same in Arabic', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(twoMarkets)));
+    render(<PlacesView language="ar" ratings={mixedStars()} onBack={() => {}} />);
+    await user.click(screen.getByRole('button', { name: 'دوّر هنا' }));
+    await screen.findAllByRole('listitem');
+    const rated = screen.getByText('الإجمالي: أغلب الناس شايفينه كويس').closest('li') as HTMLElement;
+    expect(rated).toHaveTextContent('٥ نجوم: ٨ · ٤ نجوم: ٣ · نجمتين: ١');
+  });
+
+  it('offers no Google rating beside the OpenStreetMap map, and asks our server for none', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockResolvedValue(response(twoMarkets));
     vi.stubGlobal('fetch', fetchMock);
     render(<PlacesView language="en" onBack={() => {}} />);
     await user.click(screen.getByRole('button', { name: /find places here/i }));
     await screen.findAllByRole('listitem');
-    expect(fetchMock.mock.calls.some(call => String(call[0]).includes('place-rating'))).toBe(false);
-    await user.click(screen.getAllByRole('button', { name: /show google rating/i })[0]);
-    expect(await screen.findByText(/google rating: 4.3 out of 5, from 812 ratings/i)).toBeInTheDocument();
-    expect(screen.getByText(/not checked by us. matched by name and position/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Google' })).toHaveAttribute('href', 'https://maps.google.com/?cid=1');
-    const ratingCall = fetchMock.mock.calls.find(call => String(call[0]).includes('place-rating'));
-    const body = JSON.parse(ratingCall?.[1]?.body ?? '{}');
-    expect(body).toMatchObject({ name: 'Near Market' });
-  });
-
-  it('says plainly when Google ratings are off, none match, or the request fails', async () => {
-    const user = userEvent.setup();
-    const answers = [{ kind: 'unavailable' }, { kind: 'none' }];
-    const fetchMock = vi.fn(async (url: string) => {
-      if (!url.includes('place-rating')) return response([...twoMarkets, { type: 'node', id: 4, lat: 30.047, lon: 31.238, tags: { shop: 'supermarket', name: 'Third Market' } }]);
-      const next = answers.shift();
-      if (!next) throw new Error('offline');
-      return { ok: true, status: 200, json: async () => next };
-    });
-    vi.stubGlobal('fetch', fetchMock);
-    render(<PlacesView language="en" onBack={() => {}} />);
-    await user.click(screen.getByRole('button', { name: /find places here/i }));
-    await screen.findAllByRole('listitem');
-    await user.click(screen.getAllByRole('button', { name: /show google rating/i })[0]);
-    expect(await screen.findByText(/google ratings are not switched on/i)).toBeInTheDocument();
-    await user.click(screen.getAllByRole('button', { name: /show google rating/i })[0]);
-    expect(await screen.findByText(/no matching google rating/i)).toBeInTheDocument();
-    await user.click(screen.getAllByRole('button', { name: /show google rating/i })[0]);
-    expect(await screen.findAllByText(/google ratings are not switched on/i)).toHaveLength(2);
-  });
-
-  it('offers no Google lookup for a place the person added, or one with no name', async () => {
-    const user = userEvent.setup();
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response([{ type: 'node', id: 3, lat: 30.045, lon: 31.236, tags: { shop: 'supermarket' } }])));
-    render(<PlacesView language="en" onBack={() => {}} />);
-    await user.type(screen.getByLabelText(/name \(optional\)/i), 'Hassan kiosk');
-    await user.click(screen.getByRole('button', { name: /add at the middle of the map/i }));
-    await user.click(screen.getByRole('button', { name: /find places here/i }));
-    await screen.findAllByRole('listitem');
-    expect(screen.queryByRole('button', { name: /show google rating/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /google/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/google rating/i)).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(call => String(call[0]).startsWith('/api/'))).toBe(false);
   });
 });
 

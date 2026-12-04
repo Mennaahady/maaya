@@ -7,7 +7,6 @@ import { agentCopy } from '@/components/agent-copy';
 import { peopleCopy } from '@/components/people-copy';
 import { placesCopy } from '@/components/places-copy';
 import { OVERPASS_URLS } from '@/lib/places/overpass';
-import { PLACES_URL } from '@/lib/reviews/licensed';
 import { parseLegalConfig } from './config';
 import { deleteAccount, fillText, LEGAL_DOCUMENTS, privacy, support, terms, type LegalDocument } from './content';
 
@@ -59,7 +58,6 @@ describe('the privacy policy matches what the code does', () => {
     for (const url of OVERPASS_URLS) expect(en).toContain(new URL(url).hostname);
     expect(read('src/components/places-map.tsx')).toContain('tile.openstreetmap.org');
     expect(en).toContain('tile.openstreetmap.org');
-    expect(new URL(PLACES_URL).hostname).toBe('places.googleapis.com');
     for (const name of ['Supabase', 'Vercel', 'Anthropic', 'Google', 'Apple', 'OpenStreetMap']) { expect(en).toContain(name); expect(ar).toContain(name); }
     const dependencies = Object.keys({ ...JSON.parse(read('package.json')).dependencies });
     expect(dependencies).toContain('@supabase/supabase-js');
@@ -74,8 +72,8 @@ describe('the privacy policy matches what the code does', () => {
 
   it('quotes the button names exactly as the app shows them, in both languages', () => {
     const quoted = {
-      en: [placesCopy.en.locate, placesCopy.en.search, agentCopy.en.ask, placesCopy.en.googleShow, placesCopy.en.directions, accountCopy.en.deleteStart.replace('…', ''), peopleCopy.en.report, peopleCopy.en.reasons['private-info']],
-      ar: [placesCopy.ar.locate, placesCopy.ar.search, agentCopy.ar.ask, placesCopy.ar.googleShow, placesCopy.ar.directions, accountCopy.ar.deleteStart.replace('…', ''), peopleCopy.ar.report, peopleCopy.ar.reasons['private-info']],
+      en: [placesCopy.en.locate, placesCopy.en.search, agentCopy.en.ask, placesCopy.en.directions, accountCopy.en.deleteStart.replace('…', ''), peopleCopy.en.report, peopleCopy.en.reasons['private-info']],
+      ar: [placesCopy.ar.locate, placesCopy.ar.search, agentCopy.ar.ask, placesCopy.ar.directions, accountCopy.ar.deleteStart.replace('…', ''), peopleCopy.ar.report, peopleCopy.ar.reasons['private-info']],
     };
     const all = { en: LEGAL_DOCUMENTS.map(doc => textOf(doc, 'en')).join('\n'), ar: LEGAL_DOCUMENTS.map(doc => textOf(doc, 'ar')).join('\n') };
     for (const label of quoted.en) expect(all.en).toContain(label);

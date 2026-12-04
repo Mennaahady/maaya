@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { OPTIONS as agentOptions, POST as agentPost } from '@/app/api/agent/route';
-import { OPTIONS as ratingOptions, POST as ratingPost } from '@/app/api/place-rating/route';
 import { apiUrl, parseApiBase } from './api-base';
 import { allowedOrigins, corsHeaders, preflight, withCors } from './cors';
 
@@ -52,14 +51,12 @@ describe('cors', () => {
   });
 });
 
-describe('the two server routes', () => {
+describe('the server route the apps call', () => {
   const call = (path: string, body: unknown, origin?: string) => new Request(`https://maaya.example${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...(origin ? { origin } : {}) }, body: JSON.stringify(body) });
 
   it('answer the app’s preflight, and refuse other origins', () => {
-    for (const handler of [agentOptions, ratingOptions]) {
-      expect(handler(new Request('https://maaya.example/x', { method: 'OPTIONS', headers: { origin: 'capacitor://localhost' } })).status).toBe(204);
-      expect(handler(new Request('https://maaya.example/x', { method: 'OPTIONS', headers: { origin: 'https://evil.example' } })).status).toBe(403);
-    }
+    expect(agentOptions(new Request('https://maaya.example/x', { method: 'OPTIONS', headers: { origin: 'capacitor://localhost' } })).status).toBe(204);
+    expect(agentOptions(new Request('https://maaya.example/x', { method: 'OPTIONS', headers: { origin: 'https://evil.example' } })).status).toBe(403);
   });
 
   it('tell an app caller it may read the reply, and give a website caller no cors headers', async () => {
@@ -68,9 +65,5 @@ describe('the two server routes', () => {
     expect((await fromApp.json()).kind).toMatch(/sources-only|answer/);
     const fromSite = await agentPost(call('/api/agent', { question: 'remote power of attorney', language: 'en' }));
     expect(fromSite.headers.get('Access-Control-Allow-Origin')).toBeNull();
-
-    const rating = await ratingPost(call('/api/place-rating', { name: 'Carrefour', lat: 30.04, lng: 31.23 }, 'https://localhost'));
-    expect(rating.headers.get('Access-Control-Allow-Origin')).toBe('https://localhost');
-    expect(await rating.json()).toEqual({ kind: 'unavailable' });
   });
 });

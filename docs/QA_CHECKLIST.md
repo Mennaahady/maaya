@@ -28,7 +28,6 @@ Tick each box. Write down anything wrong with the device, version and steps.
 - [ ] Press Use my location: the phone's own prompt appears. Refuse: the message is clear and the map still works by moving it. Allow: the map centres.
 - [ ] Find places here lists places closest first with directions. Directions open the maps app.
 - [ ] Turn the connection off and press Find places here: a clear error, not a blank screen.
-- [ ] Show Google rating works, says it is from Google and not checked by us, or says it is off.
 
 **Accounts**
 - [ ] Email link: request it, open the link on the same phone. The app opens and you are signed in.

@@ -1,4 +1,4 @@
-/** One person's star rating of one place. Ratings from people are never blended with licensed ratings. */
+/** One person's star rating of one place. */
 export type PlaceRatingReport = { accountId: string; placeId: string; stars: number; at: string };
 
 export type RatingOptions = { minReports: number; windowDays: number };
@@ -32,6 +32,22 @@ export function summarizeRatings(reports: PlaceRatingReport[], placeId: string, 
   for (const report of counted) distribution[report.stars as 1 | 2 | 3 | 4 | 5] += 1;
   const mean = counted.reduce((sum, report) => sum + report.stars, 0) / counted.length;
   return { status: 'ok', count: counted.length, mean: Math.round(mean * 10) / 10, distribution };
+}
+
+export type Verdict = 'good' | 'okay' | 'poor' | 'mixed';
+
+/**
+ * What the ratings of one place add up to, in a word. A side is named only when two thirds or more of the
+ * people are on it (4 or 5 stars is good, 3 is okay, 1 or 2 is poor); otherwise the ratings are mixed.
+ * Null until enough people have rated.
+ */
+export function verdictOf(summary: RatingSummary): Verdict | null {
+  if (summary.status !== 'ok') return null;
+  const { distribution: stars, count } = summary;
+  const most = (people: number) => people * 3 >= count * 2;
+  if (most(stars[4] + stars[5])) return 'good';
+  if (most(stars[1] + stars[2])) return 'poor';
+  return most(stars[3]) ? 'okay' : 'mixed';
 }
 
 export type RankMode = 'closest' | 'rated';

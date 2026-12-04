@@ -42,7 +42,7 @@ The map's directory of 23,000 places in Greater Cairo is a snapshot of open data
 
 ## What is hosted
 
-Ma’aya is the Android and iPhone apps. The hosted site keeps only what they and the stores need: the two server routes (AI answers and Google ratings), `/privacy`, `/terms`, `/support`, `/delete-account`, the moderation page `/moderate`, and the files that let links open the apps. Its home page only points to the stores: set `GOOGLE_PLAY_URL` and `APP_STORE_URL` once the listings exist. The app screens appear in a browser only on a developer’s machine (`npm run dev`), or on a test deployment with `WEB_APP=1`.
+Ma’aya is the Android and iPhone apps. The hosted site keeps only what they and the stores need: the server route for AI answers, `/privacy`, `/terms`, `/support`, `/delete-account`, the moderation page `/moderate`, and the files that let links open the apps. Its home page only points to the stores: set `GOOGLE_PLAY_URL` and `APP_STORE_URL` once the listings exist. The app screens appear in a browser only on a developer’s machine (`npm run dev`), or on a test deployment with `WEB_APP=1`.
 
 Moderators sign in on `/moderate` itself. Add `https://your-domain/moderate` to the Redirect URLs in Supabase (Authentication, URL configuration).
 
@@ -57,13 +57,12 @@ Set on the host (Vercel: Settings, Environment Variables), then redeploy or wait
 | Setting | Value | Effect |
 |---|---|---|
 | `AI_SUMMARY_ENABLED` | `false` | The AI summary stops. People see the reviewed passages as written. Works in the website and the store apps |
-| `PLACE_RATINGS_ENABLED` | `false` | "Show Google rating" says ratings are not switched on |
 
 Use the first at once if the AI says something wrong or harmful, or the model bill spikes.
 
 ## Money and quotas
 
-- Set a monthly spend limit in the Anthropic console, and a quota cap on the Places API in Google Cloud. The routes also limit each caller (10 AI questions and 20 rating lookups a minute). With Supabase set up the limit is shared across servers (`/api/health` shows `sharedRateLimit`), and a daily cap stops the whole service at `AI_DAILY_LIMIT` questions (default 2000) and `RATINGS_DAILY_LIMIT` lookups (default 2000) a day. Set `RATE_LIMIT_SECRET` to a long random string so callers cannot be guessed. The daily cap is a safety net, not a budget: keep the spend limits too.
+- Set a monthly spend limit in the Anthropic console. The AI route also limits each caller (10 questions a minute). With Supabase set up the limit is shared across servers (`/api/health` shows `sharedRateLimit`), and a daily cap stops the whole service at `AI_DAILY_LIMIT` questions (default 2000) a day. Set `RATE_LIMIT_SECRET` to a long random string so callers cannot be guessed. The daily cap is a safety net, not a budget: keep the spend limit too.
 - Watch the model bill the first weeks. Each summary is short, at low effort.
 
 ## Backups and restore
@@ -79,7 +78,7 @@ Use the first at once if the AI says something wrong or harmful, or the model bi
 
 ## Secrets
 
-- `ANTHROPIC_API_KEY`, `GOOGLE_PLACES_API_KEY` and the Supabase service role key stay on the host only. The Supabase anon key and URL are public by design.
+- `ANTHROPIC_API_KEY` and the Supabase service role key stay on the host only. The Supabase anon key and URL are public by design.
 - Rotate a key at once if it appears anywhere public. The store apps hold none of the private keys, so no app update is needed.
 - The Android upload key and the Apple signing certificate: keep copies in a password manager. Losing the Android upload key means asking Google to reset it.
 

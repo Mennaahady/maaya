@@ -1,5 +1,6 @@
 import type { Language } from '@/lib/i18n/direction';
 import type { PlaceGroup, PlaceKind } from '@/lib/places/types';
+import type { Verdict } from '@/lib/reviews/ratings';
 
 export type PlacesCopy = {
   title: string;
@@ -50,12 +51,9 @@ export type PlacesCopy = {
   sortRated: string;
   noPeopleRatings: string;
   peopleRating: string;
-  googleShow: string;
-  googleLoading: string;
-  googleResult: string;
-  googleNone: string;
-  googleUnavailable: string;
-  googleNote: string;
+  overall: Record<Verdict, string>;
+  /** Names for 1 to 5 stars, in that order. */
+  starNames: [string, string, string, string, string];
   fromSharedPending: string;
   fromSharedConfirmed: string;
   confirm: string;
@@ -129,12 +127,8 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     sortRated: 'Best rated by people',
     noPeopleRatings: 'No ratings from people yet. They appear here once at least 5 different people have rated a place.',
     peopleRating: 'People rate it {mean} out of 5, from {count} people',
-    googleShow: 'Show Google rating',
-    googleLoading: 'Looking up…',
-    googleResult: 'Google rating: {rating} out of 5, from {count} ratings',
-    googleNone: 'No matching Google rating found.',
-    googleUnavailable: 'Google ratings are not switched on here.',
-    googleNote: 'From Google, not checked by us. Matched by name and position, so it could be a different place.',
+    overall: { good: 'Overall: mostly good', okay: 'Overall: mostly okay', poor: 'Overall: mostly poor', mixed: 'Overall: mixed' },
+    starNames: ['1 star', '2 stars', '3 stars', '4 stars', '5 stars'],
     fromSharedPending: 'Added by a person. Unconfirmed: {n} of 3 other people have confirmed it.',
     fromSharedConfirmed: 'Added by a person and confirmed by {n} people.',
     confirm: 'This place is real',
@@ -206,12 +200,8 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     sortRated: 'الأعلى تقييم من الناس',
     noPeopleRatings: 'مفيش تقييمات من الناس لسه. بتظهر هنا لما ٥ ناس مختلفين على الأقل يقيّموا المكان.',
     peopleRating: 'الناس بيقيّموه {mean} من ٥، من {count} شخص',
-    googleShow: 'اعرض تقييم جوجل',
-    googleLoading: 'بدوّر…',
-    googleResult: 'تقييم جوجل: {rating} من ٥، من {count} تقييم',
-    googleNone: 'مالقيناش تقييم جوجل مطابق.',
-    googleUnavailable: 'تقييمات جوجل مش شغالة هنا.',
-    googleNote: 'من جوجل، إحنا مراجعناهوش. اتطابق بالاسم والمكان، فممكن يكون مكان تاني.',
+    overall: { good: 'الإجمالي: أغلب الناس شايفينه كويس', okay: 'الإجمالي: أغلب الناس شايفينه عادي', poor: 'الإجمالي: أغلب الناس مش مبسوطين منه', mixed: 'الإجمالي: الآراء مختلفة' },
+    starNames: ['نجمة واحدة', 'نجمتين', '٣ نجوم', '٤ نجوم', '٥ نجوم'],
     fromSharedPending: 'ضافه شخص. لسه مش مأكّد: {n} من ٣ ناس تانيين أكّدوه.',
     fromSharedConfirmed: 'ضافه شخص وأكّده {n} ناس.',
     confirm: 'المكان ده حقيقي',

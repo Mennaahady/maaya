@@ -7,7 +7,7 @@ Written 1 December 2026. Decisions made: **Supabase** for the backend, a **Capac
 Built and tested (all in the repo, 242 tests):
 - Guidance from reviewed sources, with 36 procedures: power of attorney, e-Visa, help numbers, four from the Customs Authority, the residence permit appointment, and 26 read from the Digital Egypt portal on 1 December 2026 (seven ration card services, national ID replacement, birth, death, marriage and divorce certificates, criminal record, driving and vehicle licences, traffic fines, insurance number, travel declarations, notary appointment).
 - Audience choice (Egyptian, foreign resident, visitor) that changes what is shown.
-- Places map: a built-in directory of 23,000 places in Greater Cairo (22 kinds: schools, clinics, pharmacies, mechanics, plumbers and more, from Overture Maps open data, see `docs/PLACES_DATA.md`), live OpenStreetMap places elsewhere, directions and Google ratings on request. Tradespeople and kiosks are thin in any open data, so they depend on people adding places.
+- Places map: a built-in directory of 23,000 places in Greater Cairo (22 kinds: schools, clinics, pharmacies, mechanics, plumbers and more, from Overture Maps open data, see `docs/PLACES_DATA.md`), live OpenStreetMap places elsewhere, and directions. Tradespeople and kiosks are thin in any open data, so they depend on people adding places.
 - The AI summary, grounded in the reviewed sources only, with citations checked.
 - The logic for agreement, cost ranges, ratings and redaction, and the share and check-in forms.
 - Journey saved on the device. Ma’aya name and the decluttered look.
@@ -38,7 +38,7 @@ The longest waits are outside the code: store accounts, the lawyer, and Google's
 | Trademark agent | The name Ma’aya is not cleared. Re-branding after store listing is costly | Search done in Egypt, classes 9, 35, 42, 45, and Ma’aya plus phonetic matches |
 | Domain and email | Store listings need a support email and a privacy policy URL | Domain bought, support address working |
 | Two named people | Monthly source review and story moderation | Names written in `PRODUCT.md` |
-| API keys | `ANTHROPIC_API_KEY`, optionally `GOOGLE_PLACES_API_KEY` | Set on the host |
+| API keys | `ANTHROPIC_API_KEY` | Set on the host |
 
 ## Phase 1: backend foundation (code, built 1 December 2026, waiting on the Supabase project)
 
@@ -55,7 +55,7 @@ Done when: the SQL tests pass, a new account can sign in, save a check-in and de
 
 - Step check-ins and costs saved to the database, and read back through `computeConsensus` and `summarizeCosts`. "What people say" shows real agreement, split and "not enough yet", never "verified".
 - Stories: the share flow submits, the redaction rules hold or block, held stories wait for the moderator, published ones appear in Explore and under the procedure.
-- Place ratings: stars on a place, shown only when five different people in the last year have rated it, separate from Google ratings.
+- Place ratings: stars on a place, shown only when five different people in the last year have rated it.
 - Added places: a new pin is shown as unconfirmed to signed-in people only, so they can confirm it. It shows to everyone after 3 other people confirm it or a moderator approves it. A person cannot confirm their own pin, and one account can add at most 20 a day.
 - Report buttons on every story, rating and place, and on the AI summary.
 - Moderator page at `/moderate`: held stories, waiting places, reported content, take-down. Banning a person is not built: removing an account's content is done by hand in Supabase for now.
@@ -87,7 +87,7 @@ The customs pages say "residents" without saying who that includes. The resident
 
 ## Phase 5: store build (code built 1 December 2026; see docs/STORE_BUILD.md)
 
-- Capacitor project wrapping the Next app, pages bundled, calling the server for the AI summary, Google ratings and the database (CORS set for the app's origin).
+- Capacitor project wrapping the Next app, pages bundled, calling the server for the AI summary and the database (CORS set for the app's origin).
 - Native value, so Apple does not reject it as a repackaged website: offline reading of saved journeys and sources, native share, location through the native permission prompt, and reminders to come back. The reminders are local notifications scheduled on the phone (no push server), and the text never names the procedure.
 - Final icon, splash and wordmark. The wordmark is still typeset text.
 - Signing, TestFlight build, Play internal test build.
@@ -114,7 +114,7 @@ Still to do by hand, using `docs/QA_CHECKLIST.md`:
 
 Done in code and docs:
 - An uptime and source-expiry endpoint, `/api/health`, and a weekly alert workflow. Set the `HEALTH_URL` repository variable.
-- Switches to turn the AI summary and Google ratings off with no release: `AI_SUMMARY_ENABLED=false`, `PLACE_RATINGS_ENABLED=false`.
+- A switch to turn the AI summary off with no release: `AI_SUMMARY_ENABLED=false`.
 - A runbook for the weekly, monthly and incident tasks, including moderation and bans.
 
 Still to do:
