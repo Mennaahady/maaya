@@ -20,6 +20,18 @@ describe('visual palette', () => {
   });
 });
 
+describe('the home heading', () => {
+  it('sits beside the ask box only where both fit, so it is never squeezed', () => {
+    // What a wide screen takes from the hero: the side rail, the stage padding, the hero padding and a scrollbar.
+    const around = 296 + 80 + 80 + 17;
+    const twoColumns = /@media \(min-width: (\d+)px\) \{\s*\.hero \{[^}]*grid-template-columns: minmax\((\d+)px, 1fr\) minmax\((\d+)px, \d+px\); gap: (\d+)px/.exec(styles);
+    expect(twoColumns).not.toBeNull();
+    const [from, heading, ask, gap] = twoColumns!.slice(1).map(Number);
+    expect(heading).toBeGreaterThanOrEqual(300);
+    expect(from - around).toBeGreaterThanOrEqual(heading + gap + ask);
+  });
+});
+
 describe('the map', () => {
   it('keeps its layers to itself, so they cannot cover the bottom bar', () => {
     expect(styles).toMatch(/\.places-map-wrap \{[^}]*isolation: isolate/);
