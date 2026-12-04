@@ -53,6 +53,8 @@ export default function HomeScreen() {
   const [selected, setSelected] = useState<string>(catalog[0].id);
   const [answers, setAnswers] = useState<Answers>({});
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
+  // True after a suggestion was tapped: the help screen then starts with its answer, not with the ways to ask.
+  const [picked, setPicked] = useState(false);
   const [draft, setDraft] = useState<ShareDraft>(emptyDraft);
   const [shareStage, setShareStage] = useState<ShareStage>('write');
   const [shareProcedure, setShareProcedure] = useState<string | null>(null);
@@ -178,6 +180,7 @@ export default function HomeScreen() {
 
   function openView(next: View) {
     setAskedPlace(null);
+    setPicked(false);
     if (next === 'help') {
       const matches = matchProcedures(catalog, question, language);
       const place = placeIntent(question);
@@ -202,6 +205,7 @@ export default function HomeScreen() {
     setSelected(id);
     setAnswers({});
     setEvaluation(null);
+    setPicked(false);
   }
 
   function chooseTopic(id: CategoryId) {
@@ -210,9 +214,32 @@ export default function HomeScreen() {
     choose((items.find(fits) ?? items[0])?.id ?? OTHER);
   }
 
+  // A suggestion is a ready question: one tap opens its answer, or the places it asks for. Nothing is copied into
+  // the ask box and nothing is sent to the AI.
   function startWith(text: string) {
-    setQuestion(text);
-    document.getElementById('question')?.focus();
+    const matches = matchProcedures(catalog, text, language);
+    const match = matches.find(fits) ?? matches[0];
+    setQuestion('');
+    setAskNonce(0);
+    if (!match) {
+      setAskedPlace(placeIntent(text));
+      setEvaluation(null);
+      setView('places');
+      return;
+    }
+    setCategory(match.category);
+    choose(match.id);
+    setPicked(true);
+    // Steps wait only for what the person has to confirm. Someone the sources do not cover is told so at once.
+    if (match.questions.length === 0 || (audience && !match.audiences.includes(audience))) setEvaluation(evaluate(match, {}, new Date(), audience));
+    setView('help');
+  }
+
+  // Ticking the last thing to confirm shows the steps, with nothing more to press.
+  function confirmCondition(id: string, value: boolean) {
+    const next = { ...answers, [id]: value };
+    setAnswers(next);
+    if (selectedProcedure?.questions.every(q => next[q.id] === true)) setEvaluation(evaluate(selectedProcedure, next, new Date(), audience));
   }
 
   function saveJourney(procedureId: string, stepCount: number) {
@@ -260,12 +287,31 @@ export default function HomeScreen() {
           <input type="radio" name="procedure" checked={selected === OTHER} onChange={() => choose(OTHER)} />{t.otherType}
         </label>
       </div>
-      {selectedProcedure?.questions.map(q => (
+      {/* While a tapped suggestion is asking these above, they are not asked twice. */}
+      {!(picked && !evaluation) && (
+        <>
+          {selectedProcedure?.questions.map(q => (
+            <label className="check-line" key={q.id}>
+              <input type="checkbox" checked={answers[q.id] === true} onChange={e => setAnswers(current => ({ ...current, [q.id]: e.target.checked }))} />{q.label[language]}
+            </label>
+          ))}
+          <button type="button" className="btn on-dark" onClick={() => setEvaluation(evaluate(selectedProcedure, answers, new Date(), audience))}>{t.continue}<Icon name="arrow" mirror /></button>
+        </>
+      )}
+    </section>
+  );
+
+  // What a tapped suggestion still needs from the person before its steps can be shown.
+  const confirmPanel = selectedProcedure && (
+    <section className="source" aria-labelledby="source-title">
+      <h3 id="source-title">{selectedProcedure.title[language]}</h3>
+      <p className="muted">{t.confirmFirst}</p>
+      {selectedProcedure.questions.map(q => (
         <label className="check-line" key={q.id}>
-          <input type="checkbox" checked={answers[q.id] === true} onChange={e => setAnswers(current => ({ ...current, [q.id]: e.target.checked }))} />{q.label[language]}
+          <input type="checkbox" checked={answers[q.id] === true} onChange={e => confirmCondition(q.id, e.target.checked)} />{q.label[language]}
         </label>
       ))}
-      <button type="button" className="btn on-dark" onClick={() => setEvaluation(evaluate(selectedProcedure, answers, new Date(), audience))}>{t.continue}<Icon name="arrow" mirror /></button>
+      <button type="button" className="btn" onClick={() => setEvaluation(evaluate(selectedProcedure, answers, new Date(), audience))}>{t.continue}<Icon name="arrow" mirror /></button>
     </section>
   );
 
@@ -336,32 +382,36 @@ export default function HomeScreen() {
 
   const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) };
 
-  const helpStops: Stop[] = [
+  const answerStops: Stop[] = evaluation
+    ? [
+        { key: 'source', state: 'here', content: (<>{dot}{sourcePanel(evaluation)}</>) },
+        {
+          key: 'people',
+          state: 'todo',
+          content: (
+            <>
+              {dot}
+              <PeoplePanel
+                language={language}
+                procedure={evaluation.status === 'not-covered' ? null : evaluation.procedure}
+                backend={backend}
+                signedIn={Boolean(session)}
+                onSignIn={() => openView('account')}
+                legacy={{ title: t.whatPeopleSay, empty: t.empty, noCosts: t.noCosts }}
+              />
+            </>
+          ),
+        },
+      ]
+    : [];
+  const askStops: Stop[] = [
     agentStop,
     { key: 'ask', state: evaluation ? 'done' : 'todo', content: (<>{dot}{assistant}</>) },
-    ...(evaluation
-      ? [
-          { key: 'source', state: 'here' as const, content: (<>{dot}{sourcePanel(evaluation)}</>) },
-          {
-            key: 'people',
-            state: 'todo' as const,
-            content: (
-              <>
-                {dot}
-                <PeoplePanel
-                  language={language}
-                  procedure={evaluation.status === 'not-covered' ? null : evaluation.procedure}
-                  backend={backend}
-                  signedIn={Boolean(session)}
-                  onSignIn={() => openView('account')}
-                  legacy={{ title: t.whatPeopleSay, empty: t.empty, noCosts: t.noCosts }}
-                />
-              </>
-            ),
-          },
-        ]
-      : [{ key: 'next', state: 'todo' as const, content: (<>{dot}<p className="stop-text muted">{t.helpNext}</p></>) }]),
   ];
+  // A tapped suggestion already says what is wanted, so its answer comes first. Otherwise asking comes first.
+  const helpStops: Stop[] = picked
+    ? [...(evaluation ? answerStops : [{ key: 'confirm', state: 'here' as const, content: (<>{dot}{confirmPanel}</>) }]), ...askStops]
+    : [...askStops, ...(evaluation ? answerStops : [{ key: 'next', state: 'todo' as const, content: (<>{dot}<p className="stop-text muted">{t.helpNext}</p></>) }])];
 
   return (
     <main className="app" lang={language} dir={dir}>
