@@ -32,18 +32,19 @@ describe('the home heading', () => {
   });
 });
 
-describe('the bottom bar on iPhone', () => {
-  // The iPhone keyboard covers the page without moving a fixed bar, which then floats over the middle of it.
-  const rule = /@supports \(-webkit-touch-callout: none\) \{\s*@media \(max-width: 959px\) \{\s*(\.app:has\([^{]+) \.tabbar \{ display: none; \}/.exec(styles);
+describe('the bottom bar on phones', () => {
+  // A bar fixed over a scrolling page moves on iPhone: with the browser's toolbar, with the keyboard, and when
+  // the page changes height. So the page does not scroll. The screen between the header and the bar does.
+  const phone = /@media \(max-width: 959px\) \{\n([\s\S]*?)\n\}/.exec(styles.replace(/\r\n/g, '\n'))?.[1] ?? '';
 
-  it('is put away while someone types, on iPhone only and only where it is a bottom bar', () => {
-    expect(rule).not.toBeNull();
-    expect(rule![1]).toContain('textarea:focus');
+  it('has a screen of its own height, with only the middle scrolling', () => {
+    expect(phone).toMatch(/\.app \{[^}]*flex-direction: column;[^}]*height: 100dvh;[^}]*overflow: hidden/);
+    expect(phone).toMatch(/\.stage \{[^}]*overflow-y: auto/);
+    expect(phone).toMatch(/\.tabbar \{[^}]*position: relative/);
   });
 
-  it('stays for taps on boxes and choices, which open no keyboard', () => {
-    for (const type of ['checkbox', 'radio']) expect(rule![1]).toContain(`[type="${type}"]`);
-    expect(rule![1]).toMatch(/input:not\([^)]*\):focus/);
+  it('is not hidden and shown again around typing, which moved it under the finger', () => {
+    expect(styles).not.toMatch(/\.tabbar \{ display: none/);
   });
 });
 

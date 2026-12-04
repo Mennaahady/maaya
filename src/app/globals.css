@@ -85,16 +85,30 @@ h1:focus, h2:focus { outline: none; }
 .tab.is-agent { color: var(--on-ink); }
 .tab.is-agent[aria-current="page"] .tab-icon { box-shadow: 0 0 0 3px var(--sun); }
 .agent-mark { width: 88%; height: auto; display: block; }
-/* The iPhone keyboard covers the page without moving a fixed bar, which then floats over the middle of it. So the
-   bar is put away while someone types, as the keyboard covers an iPhone app's own tab bar. Android moves it fine. */
-@supports (-webkit-touch-callout: none) {
-  @media (max-width: 959px) {
-    .app:has(textarea:focus, input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"]):focus) .tabbar { display: none; }
-  }
-}
 
 /* ---------- stage and views ---------- */
 .stage { padding-block-end: calc(130px + env(safe-area-inset-bottom)); }
+/* On a phone the page itself does not scroll: the screen between the header and the bar does. A bar fixed over a
+   scrolling page moves on iPhone, with the browser's toolbar, with the keyboard and when the page changes height. */
+@media (max-width: 959px) {
+  .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+  .chrome { display: contents; }
+  .topbar { flex: none; }
+  .stage { position: relative; order: 1; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-block-end: 56px; }
+  .tabbar { order: 2; position: relative; flex: none; }
+}
+/* An iPhone shows no scrollbar until a finger moves, so what is further down is pointed at, just above the bar. */
+.more-below { order: 1; position: relative; z-index: 20; height: 0; }
+.more-below button {
+  position: absolute; inset-block-end: 28px; inset-inline-end: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
+  border: 2px solid var(--cream); border-radius: 22px; background: var(--coral-deep); color: var(--cream); font-size: 14px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(55, 17, 68, .28);
+}
+.more-below .icon { transform: rotate(90deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .more-below .icon { animation: nudge 1.4s ease-in-out infinite; }
+}
+@keyframes nudge { 0%, 100% { transform: rotate(90deg) translateX(-2px); } 50% { transform: rotate(90deg) translateX(3px); } }
 .view { display: grid; gap: 44px; }
 .view:not(.home) { padding: 24px 20px 0; gap: 22px; }
 .home > :not(.hero) { margin-inline: 20px; }
@@ -291,6 +305,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   .hero { padding: 40px 40px 36px; border-radius: 56px 56px 12px 12px; }
   .hero-copy { min-width: 0; }
   .site-footer { margin-inline: 0; }
+  .more-below { display: none; }
 }
 /* The heading and the ask box sit side by side only where both fit beside the rail. */
 @media (min-width: 1160px) {

@@ -22,6 +22,7 @@ import { placesCopy } from './places-copy';
 import { AccountPanel } from './account-panel';
 import { PeoplePanel } from './people-panel';
 import { OfflineNotice } from './offline-notice';
+import { MoreBelow } from './more-below';
 import { listenForBack, listenForLinks } from '@/lib/native/app-links';
 import { useViewHistory } from './use-view-history';
 import { closeExternal } from '@/lib/native/browser';
@@ -42,6 +43,13 @@ type View = (typeof VIEWS)[number];
 const OTHER = 'other';
 /** Everyday things people look for nearby. Shown in place of partner offers until there are partners: nothing here is paid for. */
 const LOCAL_FINDS = ['pharmacy', 'supermarket', 'bakery', 'plumber', 'electrician', 'mechanic'] as const;
+
+/** Every screen starts at its top. On a phone the stage is what scrolls, on a wide screen the page does. */
+function toTop() {
+  const stage = document.getElementById('content');
+  if (stage) stage.scrollTop = 0;
+  document.documentElement.scrollTop = 0;
+}
 
 export default function HomeScreen() {
   const [language, setLanguage] = useState<Language>('en');
@@ -175,10 +183,13 @@ export default function HomeScreen() {
   // Move focus to the new view's heading so keyboard and screen-reader users land on it.
   useEffect(() => {
     if (firstRender.current) { firstRender.current = false; return; }
-    document.getElementById('view-title')?.focus();
+    toTop();
+    document.getElementById('view-title')?.focus({ preventScroll: true });
   }, [view]);
 
   function openView(next: View) {
+    // The screen already showing: back to its top, since what it holds may be about to change.
+    if (next === view) toTop();
     setAskedPlace(null);
     setPicked(false);
     if (next === 'help') {
@@ -205,7 +216,6 @@ export default function HomeScreen() {
     setSelected(id);
     setAnswers({});
     setEvaluation(null);
-    setPicked(false);
   }
 
   function chooseTopic(id: CategoryId) {
@@ -287,17 +297,12 @@ export default function HomeScreen() {
           <input type="radio" name="procedure" checked={selected === OTHER} onChange={() => choose(OTHER)} />{t.otherType}
         </label>
       </div>
-      {/* While a tapped suggestion is asking these above, they are not asked twice. */}
-      {!(picked && !evaluation) && (
-        <>
-          {selectedProcedure?.questions.map(q => (
-            <label className="check-line" key={q.id}>
-              <input type="checkbox" checked={answers[q.id] === true} onChange={e => setAnswers(current => ({ ...current, [q.id]: e.target.checked }))} />{q.label[language]}
-            </label>
-          ))}
-          <button type="button" className="btn on-dark" onClick={() => setEvaluation(evaluate(selectedProcedure, answers, new Date(), audience))}>{t.continue}<Icon name="arrow" mirror /></button>
-        </>
-      )}
+      {selectedProcedure?.questions.map(q => (
+        <label className="check-line" key={q.id}>
+          <input type="checkbox" checked={answers[q.id] === true} onChange={e => setAnswers(current => ({ ...current, [q.id]: e.target.checked }))} />{q.label[language]}
+        </label>
+      ))}
+      <button type="button" className="btn on-dark" onClick={() => setEvaluation(evaluate(selectedProcedure, answers, new Date(), audience))}>{t.continue}<Icon name="arrow" mirror /></button>
     </section>
   );
 
@@ -408,9 +413,10 @@ export default function HomeScreen() {
     agentStop,
     { key: 'ask', state: evaluation ? 'done' : 'todo', content: (<>{dot}{assistant}</>) },
   ];
-  // A tapped suggestion already says what is wanted, so its answer comes first. Otherwise asking comes first.
+  // A tapped suggestion already says what is wanted, so only its answer shows. The ways to ask are one press away,
+  // and nothing around the answer can be tapped by mistake or move it.
   const helpStops: Stop[] = picked
-    ? [...(evaluation ? answerStops : [{ key: 'confirm', state: 'here' as const, content: (<>{dot}{confirmPanel}</>) }]), ...askStops]
+    ? (evaluation ? answerStops : [{ key: 'confirm', state: 'here', content: (<>{dot}{confirmPanel}</>) }])
     : [...askStops, ...(evaluation ? answerStops : [{ key: 'next', state: 'todo' as const, content: (<>{dot}<p className="stop-text muted">{t.helpNext}</p></>) }])];
 
   return (
@@ -532,6 +538,7 @@ export default function HomeScreen() {
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.resultTitle}</h2>
             {question && <p className="you"><span>{t.youAsked}</span>{question}</p>}
             <Road stops={helpStops} label={t.resultTitle} animate={Boolean(evaluation)} />
+            {picked && <button type="button" className="btn ghost" onClick={() => openView('help')}>{t.askElse}</button>}
           </div>
         )}
 
@@ -638,6 +645,7 @@ export default function HomeScreen() {
           </nav>
         </footer>
       </div>
+      <MoreBelow target="content" label={t.moreBelow} />
     </main>
   );
 }

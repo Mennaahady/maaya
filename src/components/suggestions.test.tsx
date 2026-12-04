@@ -27,17 +27,18 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); window.localStorage
 const answer = () => document.getElementById('source-title');
 const steps = (id: string) => findProcedure(id)!.steps.map(step => step.text.en);
 const tap = (user: ReturnType<typeof userEvent.setup>, name: string) => user.click(screen.getByRole('button', { name }));
-const before = (first: Element, second: Element) => Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 describe('Tapping a suggestion on the home page', () => {
-  it('shows the steps at once, above everything else, with nothing more to press and nothing sent to the AI', async () => {
+  it('shows the steps at once, on their own, with nothing more to press and nothing sent to the AI', async () => {
     giveAiConsent(window.localStorage);
     const mock = stub();
     const user = userEvent.setup();
     render(<HomeScreen />);
     await tap(user, 'Emergency and help numbers');
     expect(screen.getByText(steps('help-numbers')[0])).toBeInTheDocument();
-    expect(before(answer()!, screen.getByText(agentCopy.en.title))).toBe(true);
+    // Nothing else that could be tapped by mistake, or that would move the answer when it was.
+    expect(screen.queryByText(agentCopy.en.title)).not.toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     expect(mock).not.toHaveBeenCalled();
   });
 
@@ -47,8 +48,7 @@ describe('Tapping a suggestion on the home page', () => {
     render(<HomeScreen />);
     const procedure = findProcedure('residence-permit-appointment')!;
     await tap(user, 'Book a residence permit appointment');
-    const condition = screen.getAllByRole('checkbox', { name: procedure.questions[0].label.en })[0];
-    expect(before(condition, screen.getByText(agentCopy.en.title))).toBe(true);
+    const condition = screen.getByRole('checkbox', { name: procedure.questions[0].label.en });
     expect(screen.queryByText(steps(procedure.id)[0])).not.toBeInTheDocument();
     await user.click(condition);
     expect(screen.getByText(steps(procedure.id)[0])).toBeInTheDocument();
@@ -60,7 +60,7 @@ describe('Tapping a suggestion on the home page', () => {
     render(<HomeScreen />);
     const procedure = findProcedure('residence-permit-appointment')!;
     await tap(user, 'Book a residence permit appointment');
-    await user.click(screen.getAllByRole('button', { name: copy.en.continue })[0]);
+    await user.click(screen.getByRole('button', { name: copy.en.continue }));
     expect(answer()).toHaveTextContent(copy.en.verifiable);
     expect(screen.queryByText(steps(procedure.id)[0])).not.toBeInTheDocument();
   });
@@ -82,12 +82,34 @@ describe('Tapping a suggestion on the home page', () => {
     expect(await screen.findByText('Nile Pharmacy')).toBeInTheDocument();
   });
 
-  it('goes back to the usual order once the person asks something else', async () => {
+  it('opens the ways to ask, at the top, only when the person asks something else', async () => {
     stub();
     const user = userEvent.setup();
     render(<HomeScreen />);
     await tap(user, 'Emergency and help numbers');
-    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    const stage = document.getElementById('content')!;
+    let top = 600;
+    Object.defineProperty(stage, 'scrollTop', { configurable: true, get: () => top, set: value => { top = value; } });
+    await tap(user, copy.en.askElse);
     expect(answer()).toBeNull();
+    expect(screen.getByText(agentCopy.en.title)).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup')).toBeInTheDocument();
+    expect(top).toBe(0);
+  });
+});
+
+describe('Moving between screens', () => {
+  it('starts every screen at its top, and moves focus to the heading without scrolling to it', async () => {
+    stub();
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    const stage = document.getElementById('content')!;
+    let top = 600;
+    Object.defineProperty(stage, 'scrollTop', { configurable: true, get: () => top, set: value => { top = value; } });
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    await user.click(screen.getByRole('button', { name: /^my journeys$/i }));
+    expect(top).toBe(0);
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    focus.mockRestore();
   });
 });

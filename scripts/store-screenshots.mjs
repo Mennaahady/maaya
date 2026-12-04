@@ -59,7 +59,7 @@ const until = async (expression, what) => {
 const setValue = (selector, value, event) => `(() => { const el = document.querySelector(${JSON.stringify(selector)});
   Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, ${JSON.stringify(value)});
   el.dispatchEvent(new Event(${JSON.stringify(event)}, { bubbles: true })); })()`;
-const show = view => `(() => { history.pushState(null, '', ${JSON.stringify(view)}); dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); })()`;
+const show = view => `(() => { history.pushState(null, '', ${JSON.stringify(view)}); dispatchEvent(new PopStateEvent('popstate')); const stage = document.getElementById('content'); if (stage) stage.scrollTop = 0; })()`;
 
 const DEVICES = [{ name: 'play', width: 360, height: 640 }, { name: 'iphone-69', width: 440, height: 956 }];
 const PLACE_ASK = { en: 'pharmacy near me', ar: 'صيدلية قريبة مني' };
@@ -95,7 +95,7 @@ try {
 
       await run(show('#help'));
       await until("!!document.querySelector('#browse .btn.on-dark')", 'the help screen');
-      await run("window.scrollTo(0, document.querySelector('#browse').getBoundingClientRect().top + scrollY - 12)");
+      await run("document.querySelector('#browse').scrollIntoView(); document.getElementById('content').scrollTop -= 12");
       await shoot(file('2-topics'));
 
       await run("document.querySelectorAll('#browse .check-line input').forEach(box => box.click())");
@@ -103,7 +103,7 @@ try {
       await run("document.querySelector('#browse .btn.on-dark').click()");
       await until("document.querySelectorAll('section.source ol li').length > 1", 'the sourced steps');
       await sleep(800);
-      await run("window.scrollTo(0, document.querySelector('section.source').getBoundingClientRect().top + scrollY - 12)");
+      await run("document.querySelector('section.source').scrollIntoView(); document.getElementById('content').scrollTop -= 12");
       await shoot(file('3-steps'));
 
       await open(language);
@@ -111,7 +111,7 @@ try {
       await run("document.querySelector('main textarea').closest('form').requestSubmit()");
       await until("document.querySelectorAll('li.place').length > 3", 'the places list');
       await until("document.querySelectorAll('.leaflet-tile-loaded').length > 3", 'the map');
-      await run("window.scrollTo(0, document.querySelector('.places-map-wrap').getBoundingClientRect().top + scrollY - 90)");
+      await run("document.querySelector('.places-map-wrap').scrollIntoView(); document.getElementById('content').scrollTop -= 14");
       await sleep(1500);
       await shoot(file('4-map'));
     }
