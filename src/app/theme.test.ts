@@ -32,6 +32,21 @@ describe('the home heading', () => {
   });
 });
 
+describe('the bottom bar on iPhone', () => {
+  // The iPhone keyboard covers the page without moving a fixed bar, which then floats over the middle of it.
+  const rule = /@supports \(-webkit-touch-callout: none\) \{\s*@media \(max-width: 959px\) \{\s*(\.app:has\([^{]+) \.tabbar \{ display: none; \}/.exec(styles);
+
+  it('is put away while someone types, on iPhone only and only where it is a bottom bar', () => {
+    expect(rule).not.toBeNull();
+    expect(rule![1]).toContain('textarea:focus');
+  });
+
+  it('stays for taps on boxes and choices, which open no keyboard', () => {
+    for (const type of ['checkbox', 'radio']) expect(rule![1]).toContain(`[type="${type}"]`);
+    expect(rule![1]).toMatch(/input:not\([^)]*\):focus/);
+  });
+});
+
 describe('the star counts on a place', () => {
   it('never break between a number of stars and its count on a narrow phone', () => {
     expect(styles).toMatch(/\.star-counts span \{[^}]*white-space: nowrap/);

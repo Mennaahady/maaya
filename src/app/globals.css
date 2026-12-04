@@ -85,6 +85,13 @@ h1:focus, h2:focus { outline: none; }
 .tab.is-agent { color: var(--on-ink); }
 .tab.is-agent[aria-current="page"] .tab-icon { box-shadow: 0 0 0 3px var(--sun); }
 .agent-mark { width: 88%; height: auto; display: block; }
+/* The iPhone keyboard covers the page without moving a fixed bar, which then floats over the middle of it. So the
+   bar is put away while someone types, as the keyboard covers an iPhone app's own tab bar. Android moves it fine. */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 959px) {
+    .app:has(textarea:focus, input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"]):focus) .tabbar { display: none; }
+  }
+}
 
 /* ---------- stage and views ---------- */
 .stage { padding-block-end: calc(130px + env(safe-area-inset-bottom)); }
