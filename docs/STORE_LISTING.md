@@ -68,7 +68,7 @@ FROM PEOPLE
 WORKS WITHOUT A CONNECTION
 The guidance and your saved journey stay on your phone. Search for places online, the AI summary and sign-in need a connection.
 
-No tracking. A business we list is marked “Partner” and kept apart from the guidance. You do not need an account to read.
+No tracking. A business that pays to be listed is marked “Paid partner” and kept apart from the guidance. You do not need an account to read.
 
 OFFICIAL SOURCES INCLUDE
 • Digital Egypt: https://digital.gov.eg
@@ -151,7 +151,7 @@ Support: support@maayaapp.com
 شغال من غير نت
 الإرشادات ومشوارك المحفوظ بيفضلوا على موبايلك. البحث عن الأماكن أونلاين والملخص وتسجيل الدخول محتاجين نت.
 
-مفيش تتبع. وأي نشاط إحنا عارضينه مكتوب عليه «شريك» ومنفصل عن الخطوات. ومش محتاج حساب عشان تقرا.
+مفيش تتبع. والنشاط اللي بيدفع عشان يتعرض مكتوب عليه «شراكة مدفوعة» ومنفصل عن الخطوات. ومش محتاج حساب عشان تقرا.
 
 من المصادر الرسمية
 • مصر الرقمية: https://digital.gov.eg
@@ -184,7 +184,8 @@ Support: support@maayaapp.com
 | Marketing URL | `https://maayaapp.com` |
 | Contact email | `support@maayaapp.com` |
 | Developer name | `MJOAT` |
-| Contains ads | Yes: the Partner listing behind the Partners button. Check Google’s current definition before answering. |
+| Contains ads | Yes: the Paid partner listing behind the Partners button. Google’s help page, read 5 December 2026, counts native ads, and says the label is not meant to cover paid product placement. A paid listing card is closest to a native ad, so declare it |
+| App Store age rating: Advertising | Yes. Apple’s definition, read 5 December 2026, is paid promotion of products or services in the app, native formats included. Apple lists it from the 4+ rating up |
 
 ## Notes for the reviewer
 

@@ -5,8 +5,9 @@ The Partners screen shows the list in `public/partners/list.json`. The website s
 ## Before listing a business
 
 - It has agreed to be listed, and to the use of its logo.
-- Ask for its licence where the trade needs one, and note what was seen in `docs/LEGAL_REVIEW.md`.
-- If it pays or gives anything for the listing, settle how that is shown before it goes up.
+- It pays for the listing. **Every card says “Paid partner”**, so a free or trial listing would make the label untrue: give it its own label in the app first.
+- Check its licence where the trade needs one, and note the number and the date seen in `docs/LEGAL_REVIEW.md`. The app still claims no licence.
+- Invoice it as the accountant advised.
 - Write the offer from what the business told us. Claim no licence or quality without proof.
 
 ## Add or change one

@@ -73,10 +73,11 @@ describe('The partner listing', () => {
     expect(view.querySelector('.lede')).toBeNull();
   });
 
-  it('says it is a partner and what it offers, with no line about our friendship', async () => {
+  // The lines that explained a listing are gone, so the label has to say on its own that it is paid for.
+  it('says it is a paid partner and what it offers, with no line about our friendship', async () => {
     await openPartners();
     const box = card()!;
-    expect(within(box).getByText('Partner')).toHaveClass('paid-flag');
+    expect(within(box).getByText('Paid partner')).toHaveClass('paid-flag');
     expect(box).toHaveTextContent(/private tours/i);
     expect(box).not.toHaveTextContent(/friend of ours|we have not checked/i);
     // Nothing the business has not shown us is claimed for it.
@@ -118,7 +119,7 @@ describe('The partner listing', () => {
     await user.selectOptions(screen.getByRole('combobox', { name: /language/i }), 'ar');
     await user.click(screen.getByRole('button', { name: 'شركاء' }));
     const box = card()!;
-    expect(within(box).getByText('شريك')).toHaveClass('paid-flag');
+    expect(within(box).getByText('شراكة مدفوعة')).toHaveClass('paid-flag');
     expect(box).toHaveTextContent('جولات خاصة');
     expect(document.querySelector('.view.partners')).not.toHaveTextContent(/كريم صاحبنا|مافحصناش|مش ترشيح/);
     expect(within(box).getByText('+20 15 54461157')).toHaveAttribute('dir', 'ltr');
@@ -162,13 +163,21 @@ describe('The partner listing', () => {
 
   it('is owned up to in the policies and the store notes', () => {
     const textOf = (doc: typeof privacy) => doc.sections.flatMap(section => [...(section.paragraphs ?? []), ...(section.items ?? [])]).map(text => text.en).join('\n');
-    expect(textOf(privacy)).toMatch(/marked “Partner”/);
+    expect(textOf(privacy)).toMatch(/marked “Paid partner”/);
     expect(textOf(privacy)).toMatch(/press its logo[\s\S]*its own website/i);
     expect(textOf(privacy)).toMatch(/no advertising networks or tracking tools/);
     expect(textOf(privacy)).toContain('Opening the Partners screen asks our own website for the current list');
-    expect(textOf(terms)).toMatch(/marked “Partner”[\s\S]*we have not checked/i);
+    expect(textOf(terms)).toMatch(/marked “Paid partner”[\s\S]*pays to be listed[\s\S]*not a recommendation/i);
     const listing = read('docs/STORE_LISTING.md');
     expect(listing).not.toContain('No adverts and no tracking');
-    expect(listing).toMatch(/\| Contains ads \| Yes: the Partner listing behind the Partners button/);
+    expect(listing).toMatch(/\| Contains ads \| Yes: the Paid partner listing behind the Partners button/);
+    expect(listing).toMatch(/\| App Store age rating: Advertising \| Yes/);
+    expect(listing).toContain('marked “Paid partner”');
+    expect(listing).toContain('مكتوب عليه «شراكة مدفوعة»');
+    const answers = read('docs/STORE_PRIVACY_ANSWERS.md');
+    // A paid listing is advertising, so the notes may no longer say there is none. No ad network and no ad id still holds.
+    expect(answers).not.toMatch(/^No advertising,/m);
+    expect(answers).toContain('No advertising network');
+    expect(answers).toMatch(/\| Advertising ID \| No/);
   });
 });

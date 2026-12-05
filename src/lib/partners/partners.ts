@@ -4,8 +4,8 @@ import type { KeyValueStore } from '@/lib/journey/storage';
 import type { Localized } from '@/lib/procedures/types';
 
 /**
- * Businesses listed as partners. A listing is not guidance and not a recommendation: it is shown apart, under a
- * “Partner” flag, and never changes the checked steps, the places or what people wrote. Say only what the business
+ * Businesses that pay to be listed as partners. A listing is not guidance and not a recommendation: it is shown
+ * apart, under a “Paid partner” flag, and never changes the checked steps, the places or what people wrote. Say only what the business
  * has told us, in our own words. No licence or quality is claimed without proof.
  *
  * The list is public/partners/list.json. The website serves it and the apps carry a copy as built, so a partner

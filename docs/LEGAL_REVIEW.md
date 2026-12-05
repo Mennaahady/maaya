@@ -13,7 +13,7 @@ The drafts to review are in `src/lib/legal/content.ts` (privacy policy, terms, s
 - **Reports of an AI answer** send the question and the answer text to us, with a notice first.
 - **Deletion**: one action deletes the account and everything written by it, including published stories. Copies in the database provider's backups go when the backups expire.
 
-Third parties: Supabase (database, sign-in), Vercel (hosting), Anthropic (AI), Google (Maps directions, Google sign-in), Apple (Apple sign-in), OpenStreetMap servers (places, map tiles). No advertising, analytics or tracking tools.
+Third parties: Supabase (database, sign-in), Vercel (hosting), Anthropic (AI), Google (Maps directions, Google sign-in), Apple (Apple sign-in), OpenStreetMap servers (places, map tiles). No advertising networks, analytics or tracking tools. The only advertising is the paid partner listing (question 14).
 
 ## Questions to settle
 
@@ -31,7 +31,9 @@ Third parties: Supabase (database, sign-in), Vercel (hosting), Anthropic (AI), G
 12. **Retention**: how long backups may keep deleted data, and how long a reported item or a held story is kept after rejection (today: until the account is deleted).
 13. **Trademark**: the name Ma’aya has not been searched in Egypt (classes 9, 35, 42, 45). Separate engagement with a trademark agent.
 
-14. **Partner listing** (added 5 December 2026): Ankhora, private tours, run by a friend of the team, shown to everyone behind a Partners button, with a “Partner” flag, a phone number, its logo (copied from its website) and a link to that website. His consent to the logo’s use is not yet confirmed. Neither the card nor its screen says he is a friend, that the business is unchecked or that a listing is not a recommendation (those lines were removed on 5 December 2026): only the “Partner” flag shows there, and the terms say we have not checked it. Its tourism company licence and any guide licence have not been seen. May we list it without them, what must the listing disclose, and does it count as an advert for the stores and under consumer law?
+14. **Partner listing** (added 5 December 2026): Ankhora, private tours, run by a friend of the team, shown to everyone behind a Partners button, with a “Paid partner” flag, a phone number, its logo (copied from its website) and a link to that website. His consent to the logo’s use is not yet confirmed. Neither the card nor its screen says he is a friend, that the business is unchecked or that a listing is not a recommendation (those lines were removed on 5 December 2026): only the “Paid partner” flag shows there. The terms say a paid partner pays to be listed, that it is advertising and not a recommendation, and that we do not check or guarantee its service or prices. Store answers: Play “Contains ads” yes, Apple age rating “Advertising” yes.
+
+    **Reported by the user on 5 December 2026:** Ankhora pays for the listing, each partner’s licence was checked, and a lawyer and an accountant confirmed the advertising rules, invoicing and tax for MJOAT. No licence, written advice or invoice terms are in this repository, and the app claims no licence. Still to put on file: the licence numbers and the date they were seen, and the written advice. The card label and the terms wording were changed the same day, so confirm that the advice covers them as they now read.
 
 ## What we will not claim until this is signed off
 

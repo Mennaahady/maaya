@@ -1,9 +1,9 @@
 import { logoSrc, type Partner } from '@/lib/partners/partners';
 
 type Language = 'en' | 'ar';
-const words = { en: { flag: 'Partner', call: 'Call' }, ar: { flag: 'شريك', call: 'اتصل' } };
+const words = { en: { flag: 'Paid partner', call: 'Call' }, ar: { flag: 'شراكة مدفوعة', call: 'اتصل' } };
 
-/** A partner’s own surface: dashed and flagged, so it cannot be mistaken for guidance. Its logo, which spells its name, opens its website. */
+/** A partner’s own surface: dashed and flagged as paid, so it cannot be mistaken for guidance. Its logo, which spells its name, opens its website. */
 export function PartnerCard({ partner, language }: { partner: Partner; language: Language }) {
   const titleId = `partner-${partner.id}`;
   return (

@@ -20,7 +20,7 @@ Written 1 December 2026 from what the code does today. **Check each answer again
 | Exact location | Stays on the device | Centre the map, only when the person presses the button | Never leaves the device | Not kept |
 | Journey, AI agreement | The device only | Remember progress and permission | Never leaves the device | Cleared when the account is deleted in the app, or when the app is removed |
 
-No advertising, no analytics, no crash-report service, no tracking across other apps or sites.
+No advertising network, no analytics, no crash-report service, no tracking across other apps or sites. The only advertising is the Paid partner listing: everyone sees the same list, and it uses nothing about them. Declare it under Play’s “Contains ads” and in Apple’s age rating (docs/STORE_LISTING.md).
 
 ## Apple: App Privacy ("nutrition label")
 
@@ -56,7 +56,7 @@ Other Apple points
 | Approximate location | Sent to OpenStreetMap servers for finding places, not stored by us. Declare as shared with a third party unless the lawyer treats the provider as a service provider |
 | Precise location | Not collected (stays on the device) |
 | Messages, photos, files, contacts, health, financial info, web browsing | Not collected |
-| Advertising ID or advertising | No |
+| Advertising ID | No: there is no ad software, and the partner listing reads no identifier |
 | Independent security review | No |
 
 Other Google points
