@@ -11,56 +11,114 @@ import { privacy, terms } from '@/lib/legal/content';
 vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
 vi.mock('./places-map', () => ({ default: () => <div data-testid="map" /> }));
 
-afterEach(() => { window.localStorage.clear(); });
+afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); });
 
 const card = () => screen.queryByRole('complementary', { name: /ankhora/i });
+const button = () => screen.getByRole('button', { name: copy.en.partners });
 const read = (file: string) => readFileSync(resolve(process.cwd(), file), 'utf8');
 
+async function openPartners() {
+  const user = userEvent.setup();
+  render(<HomeScreen />);
+  await user.click(button());
+  return user;
+}
+
 describe('The partner listing', () => {
-  it('is shown to visitors only', async () => {
+  it('has a Partners button on every screen, and the listing nowhere else', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
+    expect(copy.en.partners).toBe('Partners');
+    expect(button()).toBeInTheDocument();
     expect(card()).toBeNull();
-    for (const label of [copy.en.audienceLabels.egyptian, copy.en.audienceLabels.expat]) {
-      await user.click(screen.getByRole('radio', { name: label }));
+    for (const name of [copy.en.share, copy.en.explore, copy.en.journeys]) {
+      await user.click(screen.getByRole('button', { name }));
+      expect(button()).toBeInTheDocument();
       expect(card()).toBeNull();
     }
-    await user.click(screen.getByRole('radio', { name: copy.en.audienceLabels.tourist }));
-    expect(card()).toBeInTheDocument();
   });
 
-  it('says it is a partner, who it is to us, and that we have not checked it', async () => {
+  it('opens from that button for everyone, whatever they said about themselves', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
-    await user.click(screen.getByRole('radio', { name: copy.en.audienceLabels.tourist }));
+    await user.click(button());
+    expect(card()).toBeInTheDocument();
+    expect(button()).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('heading', { level: 2, name: copy.en.partners })).toBeInTheDocument();
+    for (const label of Object.values(copy.en.audienceLabels)) {
+      await user.click(screen.getByRole('button', { name: copy.en.home }));
+      await user.click(screen.getByRole('radio', { name: label }));
+      await user.click(button());
+      expect(card()).toBeInTheDocument();
+    }
+  });
+
+  it('keeps the top bar inside a narrow phone with the button in it', () => {
+    const narrow = /@media \(max-width: 419px\) \{([\s\S]*?)\n\}/.exec(read('src/app/globals.css'))![1];
+    expect(narrow).toMatch(/\.topbar \{[^}]*flex-wrap: wrap/);
+    expect(narrow).toMatch(/\.partners-button \{[^}]*padding: 0 8px/);
+  });
+
+  // The user took both lines off on 5 December 2026: the one under the heading and the one on the card.
+  it('has no line under its heading about what a listing is', async () => {
+    await openPartners();
+    const view = document.querySelector('.view.partners') as HTMLElement;
+    expect(view).not.toHaveTextContent(/listed apart|not a recommendation/i);
+    expect(view.querySelector('.lede')).toBeNull();
+  });
+
+  it('says it is a partner and what it offers, with no line about our friendship', async () => {
+    await openPartners();
     const box = card()!;
     expect(within(box).getByText('Partner')).toHaveClass('paid-flag');
     expect(box).toHaveTextContent(/private tours/i);
-    expect(box).toHaveTextContent(/Karim is a friend of ours/);
-    expect(box).toHaveTextContent(/we have not checked/i);
+    expect(box).not.toHaveTextContent(/friend of ours|we have not checked/i);
     // Nothing the business has not shown us is claimed for it.
     expect(box).not.toHaveTextContent(/licen[sc]ed|verified|official|recommended|best/i);
   });
 
-  it('offers a call and no way out to a website', async () => {
-    const user = userEvent.setup();
-    render(<HomeScreen />);
-    await user.click(screen.getByRole('radio', { name: copy.en.audienceLabels.tourist }));
+  it('opens the business’s own website from its logo, apart from the app, and offers a call', async () => {
+    await openPartners();
     const links = within(card()!).getAllByRole('link');
-    expect(links.map(link => link.getAttribute('href'))).toEqual(['tel:+201554461157']);
-    expect(links[0]).toHaveTextContent('+20 15 54461157');
-    expect(card()!).not.toHaveTextContent(/ankhoraegypt\.com|http/i);
+    expect(links.map(link => link.getAttribute('href'))).toEqual(['https://ankhoraegypt.com/', 'tel:+201554461157']);
+    expect(links[0]).toHaveAccessibleName('Ankhora');
+    expect(within(card()!).getByRole('heading', { level: 3, name: /ankhora/i })).toContainElement(links[0]);
+    expect(links[0]).toHaveAttribute('target', '_blank');
+    expect(links[0]).toHaveAttribute('rel', 'noreferrer');
+    expect(links[1]).toHaveTextContent('+20 15 54461157');
+  });
+
+  it('shows the business’s own logo as its name, from a file inside the app', async () => {
+    await openPartners();
+    const logo = within(card()!).getByRole('img', { name: 'Ankhora' });
+    expect(within(card()!).getAllByRole('link')[0]).toContainElement(logo);
+    // A file of our own: opening the screen asks nothing of the business’s server.
+    expect(logo).toHaveAttribute('src', '/partners/ankhora.svg');
+    expect(logo).toHaveAttribute('width', '348');
+    expect(logo).toHaveAttribute('height', '94');
+    // The logo spells the name, so it is not typed beside it a second time.
+    expect(within(card()!).getByRole('heading', { level: 3 })).toHaveTextContent('');
+  });
+
+  it('keeps the logo file to plain shapes', () => {
+    const svg = read('public/partners/ankhora.svg');
+    expect(svg).toContain('viewBox="0 0 348 94"');
+    expect(svg).not.toMatch(/<script|<foreignObject|<image|<style|\son\w+=|href=|url\(/i);
   });
 
   it('reads in Arabic, with the number left to right', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.selectOptions(screen.getByRole('combobox', { name: /language/i }), 'ar');
-    await user.click(screen.getByRole('radio', { name: copy.ar.audienceLabels.tourist }));
+    await user.click(screen.getByRole('button', { name: 'شركاء' }));
     const box = card()!;
     expect(within(box).getByText('شريك')).toHaveClass('paid-flag');
-    expect(box).toHaveTextContent('مافحصناش');
+    expect(box).toHaveTextContent('جولات خاصة');
+    expect(document.querySelector('.view.partners')).not.toHaveTextContent(/كريم صاحبنا|مافحصناش|مش ترشيح/);
     expect(within(box).getByText('+20 15 54461157')).toHaveAttribute('dir', 'ltr');
+    // The logo stays on the Arabic side of the card with everything else.
+    expect(within(box).getByRole('heading', { level: 3 })).not.toHaveAttribute('dir');
+    expect(within(box).getByRole('img', { name: 'Ankhora' })).toBeInTheDocument();
   });
 
   it('no longer sits beside a line saying there are no partners', () => {
@@ -72,10 +130,11 @@ describe('The partner listing', () => {
   it('is owned up to in the policies and the store notes', () => {
     const textOf = (doc: typeof privacy) => doc.sections.flatMap(section => [...(section.paragraphs ?? []), ...(section.items ?? [])]).map(text => text.en).join('\n');
     expect(textOf(privacy)).toMatch(/marked “Partner”/);
+    expect(textOf(privacy)).toMatch(/press its logo[\s\S]*its own website/i);
     expect(textOf(privacy)).toMatch(/no advertising networks or tracking tools/);
     expect(textOf(terms)).toMatch(/marked “Partner”[\s\S]*we have not checked/i);
     const listing = read('docs/STORE_LISTING.md');
     expect(listing).not.toContain('No adverts and no tracking');
-    expect(listing).toMatch(/\| Contains ads \| Yes/);
+    expect(listing).toMatch(/\| Contains ads \| Yes: the Partner listing behind the Partners button/);
   });
 });

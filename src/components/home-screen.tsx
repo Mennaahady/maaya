@@ -24,7 +24,7 @@ import { PeoplePanel } from './people-panel';
 import { OfflineNotice } from './offline-notice';
 import { MoreBelow } from './more-below';
 import { PartnerCard } from './partner-card';
-import { partnersFor } from '@/lib/partners/partners';
+import { PARTNERS } from '@/lib/partners/partners';
 import { listenForBack, listenForLinks } from '@/lib/native/app-links';
 import { useViewHistory } from './use-view-history';
 import { closeExternal } from '@/lib/native/browser';
@@ -40,7 +40,7 @@ import { AUDIENCES, loadAudience, saveAudience, type Audience } from '@/lib/audi
 import { deviceStore, loadJourney, saveJourney as storeJourney, type Journey } from '@/lib/journey/storage';
 import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
 
-const VIEWS = ['home', 'help', 'share', 'explore', 'journeys', 'places', 'account'] as const;
+const VIEWS = ['home', 'help', 'share', 'explore', 'journeys', 'places', 'account', 'partners'] as const;
 type View = (typeof VIEWS)[number];
 const OTHER = 'other';
 /** Everyday things people look for nearby. Not a partner surface: nothing in this list is paid for. */
@@ -435,6 +435,7 @@ export default function HomeScreen() {
             </span>
           </a>
           <div className="topbar-actions">
+            <button type="button" className="partners-button" aria-current={view === 'partners' ? 'page' : undefined} onClick={() => openView('partners')}>{t.partners}</button>
             {backend && (
               <button type="button" className="account-button" aria-label={accountCopy[language].entry} aria-current={view === 'account' ? 'page' : undefined} onClick={() => openView('account')}>
                 <Icon name="account" />
@@ -532,8 +533,6 @@ export default function HomeScreen() {
                 ))}
               </ul>
             </aside>
-
-            {partnersFor(audience).map(partner => <PartnerCard key={partner.id} partner={partner} language={language} />)}
           </div>
         )}
 
@@ -570,6 +569,13 @@ export default function HomeScreen() {
               <p>{t.howBody}</p>
               <div className="how-demo" aria-hidden="true"><span>{t.reactSame}</span><span>{t.reactDiff}</span></div>
             </div>
+          </div>
+        )}
+
+        {view === 'partners' && (
+          <div className="view partners">
+            <h2 id="view-title" tabIndex={-1} className="view-title">{t.partners}</h2>
+            {PARTNERS.map(partner => <PartnerCard key={partner.id} partner={partner} language={language} />)}
           </div>
         )}
 
@@ -641,6 +647,7 @@ export default function HomeScreen() {
         <footer className="site-footer">
           <span>{t.footer}</span>
           <span>{t.privacyLabel}</span>
+          <span className="maker">{t.maker}</span>
           <nav className="legal-links" aria-label={accountCopy[language].privacy}>
             <Link href="/privacy">{accountCopy[language].privacy}</Link>
             <Link href="/terms">{accountCopy[language].terms}</Link>

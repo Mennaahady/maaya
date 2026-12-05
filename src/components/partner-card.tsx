@@ -3,15 +3,20 @@ import type { Partner } from '@/lib/partners/partners';
 type Language = 'en' | 'ar';
 const words = { en: { flag: 'Partner', call: 'Call' }, ar: { flag: 'شريك', call: 'اتصل' } };
 
-/** A partner’s own surface: dashed and flagged, so it cannot be mistaken for guidance. A call is the only way on. */
+/** A partner’s own surface: dashed and flagged, so it cannot be mistaken for guidance. Its logo, which spells its name, opens its website. */
 export function PartnerCard({ partner, language }: { partner: Partner; language: Language }) {
   const titleId = `partner-${partner.id}`;
   return (
     <aside className="finds partner" aria-labelledby={titleId}>
       <p><span className="paid-flag">{words[language].flag}</span></p>
-      <h2 id={titleId} dir="ltr">{partner.name}</h2>
+      <h3 id={titleId}>
+        <a href={partner.website} target="_blank" rel="noreferrer">
+          {/* A plain image: next/image writes a style attribute, which the Content-Security-Policy forbids. This file is small and local. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="partner-logo" src={partner.logo.src} alt={partner.name} width={partner.logo.width} height={partner.logo.height} />
+        </a>
+      </h3>
       <p>{partner.offer[language]}</p>
-      <p>{partner.disclosure[language]}</p>
       <a className="btn ghost" href={`tel:${partner.phone.replace(/[^+\d]/g, '')}`}>{words[language].call} <span dir="ltr">{partner.phone}</span></a>
     </aside>
   );

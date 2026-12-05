@@ -184,7 +184,7 @@ Support: support@maayaapp.com
 | Marketing URL | `https://maayaapp.com` |
 | Contact email | `support@maayaapp.com` |
 | Developer name | `MJOAT` |
-| Contains ads | Yes: the Partner listing shown to visitors. Check Google’s current definition before answering. |
+| Contains ads | Yes: the Partner listing behind the Partners button. Check Google’s current definition before answering. |
 
 ## Notes for the reviewer
 

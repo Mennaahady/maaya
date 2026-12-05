@@ -87,7 +87,7 @@ export const privacy: LegalDocument = {
         p('Google: only if you press “Directions”, or sign in with Google.', 'Google: لو دست «الاتجاهات» أو دخلت بحساب Google بس.'),
         p('Apple: only if you sign in with Apple.', 'Apple: لو دخلت بحساب Apple بس.'),
         p('OpenStreetMap servers: for the map and nearby places, as described above.', 'سيرفرات OpenStreetMap: للخريطة والأماكن القريبة زي ما اتشرح فوق.'),
-        p('We do not sell your data, and there are no advertising networks or tracking tools in the app. A business listed by us is marked “Partner”. Showing it sends that business nothing about you. If you call it, it sees your call, as with any phone call.', 'مابنبيعش بياناتك، ومفيش شبكات إعلانات ولا أدوات تتبّع في التطبيق. أي نشاط إحنا عارضينه مكتوب عليه «شريك». عرضه مابيبعتلوش أي حاجة عنك. ولو اتصلت بيه هيشوف مكالمتك زي أي مكالمة.'),
+        p('We do not sell your data, and there are no advertising networks or tracking tools in the app. A business listed by us is marked “Partner”. Showing it sends that business nothing about you. If you press its logo, its own website opens and sees your visit, under its own privacy rules. If you call it, it sees your call, as with any phone call.', 'مابنبيعش بياناتك، ومفيش شبكات إعلانات ولا أدوات تتبّع في التطبيق. أي نشاط إحنا عارضينه مكتوب عليه «شريك». عرضه مابيبعتلوش أي حاجة عنك. ولو دست على شعاره هيفتح موقعه وهيشوف زيارتك، بقواعد الخصوصية بتاعته. ولو اتصلت بيه هيشوف مكالمتك زي أي مكالمة.'),
       ],
     },
     {
