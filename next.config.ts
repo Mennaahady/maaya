@@ -26,6 +26,8 @@ const nextConfig: NextConfig = nativeBuild
               { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
             ],
           },
+          // The partner list is public, and the store apps read it from their own origin.
+          { source: '/partners/list.json', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
         ];
       },
     };

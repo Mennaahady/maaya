@@ -24,7 +24,7 @@ npx cap sync           →  android/ and ios/ get a fresh copy of out/ and the p
    ```powershell
    npx @capacitor/assets generate --android --ios --iconBackgroundColor '#371144' --splashBackgroundColor '#FEF9EF'
    ```
-4. **Server address.** The app calls the AI summary on the deployed site. Set `NEXT_PUBLIC_API_BASE` to it, and `CORS_EXTRA_ORIGINS` on the site only for a staging address. The site already allows `capacitor://localhost` (iPhone) and `https://localhost` (Android).
+4. **Server address.** The app calls the AI summary on the deployed site, and reads the partner list from it (docs/PARTNERS.md). Set `NEXT_PUBLIC_API_BASE` to it, and `CORS_EXTRA_ORIGINS` on the site only for a staging address. The site already allows `capacitor://localhost` (iPhone) and `https://localhost` (Android).
 
 ## Build environment
 

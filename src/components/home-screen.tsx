@@ -24,7 +24,7 @@ import { PeoplePanel } from './people-panel';
 import { OfflineNotice } from './offline-notice';
 import { MoreBelow } from './more-below';
 import { PartnerCard } from './partner-card';
-import { PARTNERS } from '@/lib/partners/partners';
+import { usePartners } from './use-partners';
 import { listenForBack, listenForLinks } from '@/lib/native/app-links';
 import { useViewHistory } from './use-view-history';
 import { closeExternal } from '@/lib/native/browser';
@@ -76,6 +76,7 @@ export default function HomeScreen() {
   const deviceLoaded = useRef(false);
   const [backend] = useState(() => getBackend());
   const [session, setSession] = useState<Session | null>(null);
+  const partners = usePartners(view === 'partners');
   const firstRender = useRef(true);
   const t = copy[language];
   const dir = getDirection(language);
@@ -575,7 +576,8 @@ export default function HomeScreen() {
         {view === 'partners' && (
           <div className="view partners">
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.partners}</h2>
-            {PARTNERS.map(partner => <PartnerCard key={partner.id} partner={partner} language={language} />)}
+            {partners.length === 0 && <p className="muted">{t.partnersNone}</p>}
+            {partners.map(partner => <PartnerCard key={partner.id} partner={partner} language={language} />)}
           </div>
         )}
 

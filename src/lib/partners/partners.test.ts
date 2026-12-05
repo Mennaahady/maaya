@@ -1,0 +1,110 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import nextConfig from '../../../next.config';
+import { PARTNERS, PARTNERS_PATH, fetchPartners, logoSrc, parsePartners, savePartners, savedPartners, type Partner } from './partners';
+
+const file = (path: string) => resolve(process.cwd(), path);
+const served = () => JSON.parse(readFileSync(file('public/partners/list.json'), 'utf8')) as { version: number; partners: Record<string, unknown>[] };
+
+const good = {
+  id: 'second', name: 'Second Business', offer: { en: 'Something.', ar: 'حاجة.' },
+  phone: '+20 10 00000000', website: 'https://example.com/', logo: { src: '/partners/second.svg', width: 200, height: 60 },
+};
+const list = (...partners: unknown[]) => ({ version: 1, partners });
+
+function fakeStore(initial: Record<string, string> = {}) {
+  const data = { ...initial };
+  return { data, getItem: (key: string) => data[key] ?? null, setItem: (key: string, value: string) => { data[key] = value; }, removeItem: (key: string) => { delete data[key]; } };
+}
+
+describe('The partner list the website serves', () => {
+  // This is the file edited to add a partner, so a mistake in it must fail here and not vanish quietly in the app.
+  it('has no entry the app would drop, and every logo is there and made of plain shapes', () => {
+    const raw = served();
+    expect(PARTNERS_PATH).toBe('/partners/list.json');
+    expect(parsePartners(raw)).toHaveLength(raw.partners.length);
+    for (const partner of parsePartners(raw)!) {
+      expect(existsSync(file(`public${partner.logo.src}`))).toBe(true);
+      if (partner.logo.src.endsWith('.svg')) expect(readFileSync(file(`public${partner.logo.src}`), 'utf8')).not.toMatch(/<script|<foreignObject|\son\w+=/i);
+    }
+  });
+
+  it('is also the copy built into the app', () => {
+    expect(PARTNERS).toEqual(parsePartners(served()));
+    expect(PARTNERS.map(partner => partner.id)).toContain('ankhora');
+  });
+
+  it('may be read by the apps, which are another origin', async () => {
+    const rules = await nextConfig.headers!();
+    const rule = rules.find(item => item.source === PARTNERS_PATH);
+    expect(rule?.headers).toContainEqual({ key: 'Access-Control-Allow-Origin', value: '*' });
+  });
+});
+
+describe('Reading a partner list', () => {
+  it('drops an entry that is not safe or not complete, and keeps the rest', () => {
+    const bad = [
+      { ...good, id: 'a', website: 'http://example.com/' },
+      { ...good, id: 'b', website: 'javascript:alert(1)' },
+      { ...good, id: 'c', website: 'https://user:pass@example.com/' },
+      { ...good, id: 'd', logo: { ...good.logo, src: 'https://example.com/logo.svg' } },
+      { ...good, id: 'e', logo: { ...good.logo, src: '/partners/../secret.svg' } },
+      { ...good, id: 'f', logo: { ...good.logo, width: 0 } },
+      { ...good, id: 'g', phone: '+20 10; drop' },
+      { ...good, id: 'h', offer: { en: 'Only English.' } },
+      { ...good, id: 'i', name: 'x'.repeat(61) },
+      { ...good, id: 'Not A Slug' },
+      null, 'text',
+    ];
+    expect(parsePartners(list(good, ...bad))).toEqual([good]);
+  });
+
+  it('keeps one entry for each id', () => {
+    expect(parsePartners(list(good, { ...good, name: 'Again' }))).toEqual([good]);
+  });
+
+  it('accepts an empty list, so the last partner can be taken down', () => {
+    expect(parsePartners(list())).toEqual([]);
+  });
+
+  it('refuses what is not a list it understands', () => {
+    for (const value of [null, 'x', [], { partners: [good] }, { version: 2, partners: [good] }, { version: 1 }, list({ ...good, phone: '' })]) {
+      expect(parsePartners(value)).toBeNull();
+    }
+  });
+});
+
+describe('Fetching the partner list', () => {
+  const answer = (body: unknown, ok = true) => vi.fn().mockResolvedValue({ ok, json: async () => body });
+
+  it('asks our own website, sending nothing about the person', async () => {
+    const fetcher = answer(list(good));
+    expect(await fetchPartners('https://maayaapp.com', fetcher)).toEqual([good]);
+    expect(fetcher).toHaveBeenCalledWith('https://maayaapp.com/partners/list.json', expect.objectContaining({ credentials: 'omit', cache: 'no-cache' }));
+  });
+
+  it('gives nothing when the website cannot be read', async () => {
+    expect(await fetchPartners('', answer(list(good), false))).toBeNull();
+    expect(await fetchPartners('', vi.fn().mockRejectedValue(new Error('offline')))).toBeNull();
+    expect(await fetchPartners('', vi.fn().mockResolvedValue({ ok: true, json: async () => { throw new Error('not json'); } }))).toBeNull();
+    expect(await fetchPartners('', answer('<html>'))).toBeNull();
+  });
+
+  it('keeps the last list on the device, and ignores a damaged one', () => {
+    const store = fakeStore();
+    expect(savedPartners(store)).toBeNull();
+    savePartners(store, [good]);
+    expect(savedPartners(store)).toEqual([good]);
+    savePartners(store, []);
+    expect(savedPartners(store)).toEqual([]);
+    expect(savedPartners(fakeStore({ 'maaya.partners.v1': '{' }))).toBeNull();
+    expect(savedPartners(undefined)).toBeNull();
+  });
+
+  it('takes a logo the app carries from the app, and a new one from the website', () => {
+    expect(logoSrc(PARTNERS[0] as Partner, 'https://maayaapp.com')).toBe(PARTNERS[0].logo.src);
+    expect(logoSrc(good, 'https://maayaapp.com')).toBe('https://maayaapp.com/partners/second.svg');
+    expect(logoSrc(good, '')).toBe('/partners/second.svg');
+  });
+});

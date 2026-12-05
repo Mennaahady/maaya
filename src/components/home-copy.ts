@@ -16,7 +16,7 @@ export type Copy = {
   startsTitle: string; startsTitleVisit: string; placesEntry: string; placesEntryHint: string; starts: Record<Audience, string[]>; audienceTitle: string; audienceHint: string; audienceLabels: Record<Audience, string>; audienceNames: Record<Audience, string>; otherAudience: string; roadTitle: string; roadEmpty: string; roadHere: string; roadStart: string; youAsked: string; helpNext: string;
   notCovered: string; stale: string; notConfirmed: string; noMatch: string;
   checkinTitle: string; checkinSame: string; checkinDiff: string; checkinNote: string; checkinHint: string; checkinSaved: string; checkinCounted: string; checkinSignIn: string;
-  partners: string; maker: string;
+  partners: string; partnersNone: string; maker: string;
   feesTitle: string; feeNone: string; noCosts: string; costCheckin: string; costCheckinHint: string; costInvalid: string;
 };
 
@@ -25,7 +25,7 @@ export const copy: Record<Language, Copy> = {
     tagline: 'A little less figuring it out alone.', title: 'What do you need to get done today?',
     intro: 'Ration card, ID, car licence, residency, a plumber nearby. Get your next step, and see what happened to people who did it before you.',
     ask: 'Start with what’s on your mind', placeholder: 'Tell us what you’re trying to do…', privacy: 'Leave out ID numbers and private details.', go: 'Find my next step',
-    partners: 'Partners', maker: 'A product of MJOAT',
+    partners: 'Partners', partnersNone: 'No partners are listed right now.', maker: 'A product of MJOAT',
     get: 'Get help', share: 'Share my experience', explore: 'Explore experiences', journeys: 'My journeys', categories: 'A few places to start', procedures: 'Everyday procedures', legal: 'Legal & paperwork',
     home: 'Home', people: 'From people, for people', today: 'A clearer next step', action: 'Choose your path', otherType: 'Something else', chooseTopic: 'Pick a topic', showOnMap: 'Show {place} on the map', continue: 'Show me what’s known',
     official: 'Steps', fromSources: 'Steps', whatPeopleSay: 'What people say', completed: 'Done', checklist: 'Your small checklist', savedHere: 'Prototype only: progress is saved on this device, not in an account. Clearing your browser data removes it.', clearJourney: 'Clear my journey from this device', shareSteps: 'Share these steps', shareFailed: 'Could not open sharing. Try again.', reminderSet: 'Remind me in 2 days', reminderOn: 'We will remind you on {date}. The reminder does not say which procedure it is.', reminderCancel: 'Cancel the reminder', reminderDenied: 'Notifications are off for Ma’aya. Turn them on in your phone settings to get a reminder.', reminderFailed: 'The reminder could not be set. Try again.',
@@ -65,7 +65,7 @@ export const copy: Record<Language, Copy> = {
     tagline: 'مش لازم تفهم كل حاجة لوحدك.', title: 'محتاج تخلّص إيه النهارده؟',
     intro: 'بطاقة التموين، البطاقة، رخصة العربية، الإقامة، سباك قريب. اعرف خطوتك الجاية، وشوف اللي حصل مع ناس عدّت قبلك.',
     ask: 'ابدأ من اللي في بالك', placeholder: 'احكيلنا بتحاول تعمل إيه…', privacy: 'من غير أرقام هوية أو تفاصيل خاصة.', go: 'اعرف خطوتك الجاية',
-    partners: 'شركاء', maker: 'منتج من MJOAT',
+    partners: 'شركاء', partnersNone: 'مفيش شركاء معروضين دلوقتي.', maker: 'منتج من MJOAT',
     get: 'محتاج مساعدة', share: 'احكيلنا حصل معاك إيه', explore: 'شوف تجارب الناس', journeys: 'مشاويري', categories: 'نبدأ منين؟', procedures: 'إجراءات يومية', legal: 'ورق وحاجات قانونية',
     home: 'الرئيسية', people: 'من الناس للناس', today: 'خطوة أوضح', action: 'اختار طريقك', otherType: 'نوع تاني', chooseTopic: 'اختار الموضوع', showOnMap: 'اعرض {place} على الخريطة', continue: 'ورّيني المتاح',
     official: 'الخطوات', fromSources: 'الخطوات', whatPeopleSay: 'اللي الناس بتقوله', completed: 'تم', checklist: 'قائمة خطواتك', savedHere: 'نسخة تجريبية: التقدم محفوظ على جهازك ده مش في حساب. لو مسحت بيانات المتصفح بيتمسح.', clearJourney: 'امسح مشواري من الجهاز ده', shareSteps: 'شارك الخطوات دي', shareFailed: 'ماقدرناش نفتح المشاركة. جرّب تاني.', reminderSet: 'فكّرني بعد يومين', reminderOn: 'هنفكّرك يوم {date}. التذكير مابيقولش الإجراء إيه.', reminderCancel: 'الغي التذكير', reminderDenied: 'الإشعارات مقفولة لمعايا. افتحها من إعدادات موبايلك عشان توصلك تذكيرات.', reminderFailed: 'ماقدرناش نظبط التذكير. جرّب تاني.',

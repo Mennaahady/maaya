@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "partners": [
+    {
+      "id": "ankhora",
+      "name": "Ankhora",
+      "offer": {
+        "en": "Private tours in Giza, Cairo, Luxor, Aswan, Alexandria, and Hurghada and the Red Sea, arranged by Karim. Ask what is included and the price before you agree.",
+        "ar": "جولات خاصة في الجيزة والقاهرة والأقصر وأسوان وإسكندرية والغردقة والبحر الأحمر، بيرتّبها كريم. اسأل عن اللي داخل فيها وعن السعر قبل ما توافق."
+      },
+      "phone": "+20 15 54461157",
+      "website": "https://ankhoraegypt.com/",
+      "logo": { "src": "/partners/ankhora.svg", "width": 348, "height": 94 }
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HomeScreen from './home-screen';
 import { copy } from './home-copy';
 import { PARTNERS } from '@/lib/partners/partners';
@@ -11,7 +11,13 @@ import { privacy, terms } from '@/lib/legal/content';
 vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
 vi.mock('./places-map', () => ({ default: () => <div data-testid="map" /> }));
 
-afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); });
+const served = (body: unknown, ok = true) => vi.fn().mockResolvedValue({ ok, status: ok ? 200 : 404, json: async () => body });
+const second = { id: 'second', name: 'Second Business', offer: { en: 'Something new.', ar: 'حاجة جديدة.' }, phone: '+20 10 00000000', website: 'https://example.com/', logo: { src: '/partners/second.svg', width: 200, height: 60 } };
+const asked = (fetcher: ReturnType<typeof served>) => fetcher.mock.calls.filter(call => String(call[0]).includes('partners/list.json')).length;
+
+// Unless a test says otherwise the website cannot be read, so what is built into the app shows.
+beforeEach(() => { vi.stubGlobal('fetch', served(null, false)); });
+afterEach(() => { vi.unstubAllGlobals(); window.localStorage.clear(); window.history.replaceState(null, '', '/'); });
 
 const card = () => screen.queryByRole('complementary', { name: /ankhora/i });
 const button = () => screen.getByRole('button', { name: copy.en.partners });
@@ -124,7 +130,34 @@ describe('The partner listing', () => {
   it('no longer sits beside a line saying there are no partners', () => {
     expect(copy.en.findsHint).not.toMatch(/no partners/i);
     expect(copy.ar.findsHint).not.toContain('معندناش شركاء');
-    expect(PARTNERS).toHaveLength(1);
+    expect(PARTNERS.length).toBeGreaterThan(0);
+  });
+
+  it('asks the website for the list only once the screen is opened, and shows what it says', async () => {
+    const fetcher = served({ version: 1, partners: [...PARTNERS, second] });
+    vi.stubGlobal('fetch', fetcher);
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    expect(asked(fetcher)).toBe(0);
+    await user.click(button());
+    const added = await screen.findByRole('complementary', { name: 'Second Business' });
+    expect(added).toHaveTextContent('Something new.');
+    expect(card()).toBeInTheDocument();
+    expect(asked(fetcher)).toBe(1);
+  });
+
+  it('takes down a partner the website no longer lists, and says there are none', async () => {
+    vi.stubGlobal('fetch', served({ version: 1, partners: [] }));
+    await openPartners();
+    expect(await screen.findByText(copy.en.partnersNone)).toBeInTheDocument();
+    expect(card()).toBeNull();
+  });
+
+  it('shows the last list it read when the website cannot be reached', async () => {
+    window.localStorage.setItem('maaya.partners.v1', JSON.stringify({ version: 1, partners: [second] }));
+    await openPartners();
+    expect(await screen.findByRole('complementary', { name: 'Second Business' })).toBeInTheDocument();
+    expect(card()).toBeNull();
   });
 
   it('is owned up to in the policies and the store notes', () => {
@@ -132,6 +165,7 @@ describe('The partner listing', () => {
     expect(textOf(privacy)).toMatch(/marked “Partner”/);
     expect(textOf(privacy)).toMatch(/press its logo[\s\S]*its own website/i);
     expect(textOf(privacy)).toMatch(/no advertising networks or tracking tools/);
+    expect(textOf(privacy)).toContain('Opening the Partners screen asks our own website for the current list');
     expect(textOf(terms)).toMatch(/marked “Partner”[\s\S]*we have not checked/i);
     const listing = read('docs/STORE_LISTING.md');
     expect(listing).not.toContain('No adverts and no tracking');

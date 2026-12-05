@@ -1,5 +1,5 @@
 /** The date the legal texts were last written. Change it whenever a text changes. */
-export const LEGAL_UPDATED = '2026-12-01';
+export const LEGAL_UPDATED = '2026-12-05';
 
 /** True until a lawyer has signed off the texts. While true every legal page shows a draft notice. */
 export const LEGAL_IS_DRAFT = true;
