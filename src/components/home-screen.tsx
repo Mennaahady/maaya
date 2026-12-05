@@ -23,6 +23,8 @@ import { AccountPanel } from './account-panel';
 import { PeoplePanel } from './people-panel';
 import { OfflineNotice } from './offline-notice';
 import { MoreBelow } from './more-below';
+import { PartnerCard } from './partner-card';
+import { partnersFor } from '@/lib/partners/partners';
 import { listenForBack, listenForLinks } from '@/lib/native/app-links';
 import { useViewHistory } from './use-view-history';
 import { closeExternal } from '@/lib/native/browser';
@@ -41,7 +43,7 @@ import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
 const VIEWS = ['home', 'help', 'share', 'explore', 'journeys', 'places', 'account'] as const;
 type View = (typeof VIEWS)[number];
 const OTHER = 'other';
-/** Everyday things people look for nearby. Shown in place of partner offers until there are partners: nothing here is paid for. */
+/** Everyday things people look for nearby. Not a partner surface: nothing in this list is paid for. */
 const LOCAL_FINDS = ['pharmacy', 'supermarket', 'bakery', 'plumber', 'electrician', 'mechanic'] as const;
 
 /** Every screen starts at its top. On a phone the stage is what scrolls, on a wide screen the page does. */
@@ -424,11 +426,11 @@ export default function HomeScreen() {
       <div className="chrome">
         <header className="topbar">
           <a className="brand" href="#content" onClick={e => { e.preventDefault(); openView('home'); }} aria-label={t.mainAction}>
-            {/* Temporary text lockup: the approved M mark plus a typeset wordmark, until the final wordmark is drawn. */}
+            {/* Temporary text lockup: the approved m mark plus a typeset wordmark, until the final wordmark is drawn. */}
             <span className="lockup" aria-hidden="true">
               {/* A plain image: next/image writes a style attribute, which the Content-Security-Policy forbids. This file is small and local. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="lockup-mark" src="/maaya-mark.svg" alt="" width={225} height={175} fetchPriority="high" />
+              <img className="lockup-mark" src="/maaya-mark.svg" alt="" width={360} height={360} fetchPriority="high" />
               <span className="lockup-text"><b>ma’aya<i>.</i></b><span lang="ar">معايا</span></span>
             </span>
           </a>
@@ -452,7 +454,7 @@ export default function HomeScreen() {
               <span className="tab-icon">
                 {item.id === 'help'
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img className="agent-mark" src="/maaya-mark.svg" alt="" width={225} height={175} />
+                  ? <img className="agent-mark" src="/maaya-mark.svg" alt="" width={360} height={360} />
                   : <Icon name={item.icon} mirror={item.id === 'explore' || item.id === 'share' || item.id === 'journeys'} />}
               </span>
               <span className="tab-label" aria-hidden="true">{item.label}</span>
@@ -530,6 +532,8 @@ export default function HomeScreen() {
                 ))}
               </ul>
             </aside>
+
+            {partnersFor(audience).map(partner => <PartnerCard key={partner.id} partner={partner} language={language} />)}
           </div>
         )}
 

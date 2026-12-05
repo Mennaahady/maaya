@@ -118,7 +118,7 @@ components:
     textColor: "{colors.on-ink}"
     rounded: "24px 24px 0 0"
   tab-agent:
-    backgroundColor: "{colors.cream}"
+    backgroundColor: "{colors.ink}"
     rounded: "{rounded.arch-md}"
     width: "68px"
     height: "70px"
@@ -134,7 +134,7 @@ components:
 
 **Creative North Star: "The Ahwa Road"**
 
-Ma’aya is a road, not a feed. Each screen is a field of colour with a winding road and stops on it. The only container shape is the arch from the logo's M humps: large top corners, small bottom corners. A committed plum and ink shell (hero field, tab bar, side rail, the assistant's voice) frames a cream working ground. Sun yellow means "you are here". The material is a neighbourhood café: dashed paths between tables.
+Ma’aya is a road, not a feed. Each screen is a field of colour with a winding road and stops on it. The only container shape is the arch from the logo's m humps: large top corners, small bottom corners. A committed plum and ink shell (hero field, tab bar, side rail, the assistant's voice) frames a cream working ground. Sun yellow means "you are here". The material is a neighbourhood café: dashed paths between tables.
 
 Density is calm and phone-first. Controls are standard (rectangular buttons, native inputs, ruled rows) and reshaped by the system, not replaced by custom widgets. Arabic RTL and English LTR are equal: all geometry uses logical properties and the road and sparks mirror.
 
@@ -156,14 +156,14 @@ A logo-sampled palette: deep plum-ink structure, warm sunset accents, cream grou
 - **Ink Aubergine** (#371144): body text, tab bar, side rail, assistant block, all 2px rules and outlines.
 
 ### Secondary
-- **Sun Yellow** (#FDC763): the "you are here" stop (with a 45% halo), current tab, on-dark button, text selection, focus ring on dark surfaces.
+- **Sun Yellow** (#FDC763): besides the sun in the logo, the "you are here" stop (with a 45% halo), current tab, on-dark button, text selection, focus ring on dark surfaces.
 - **Deep Coral** (#B94029): the only fill for primary buttons and the colour of text-bearing links and step numbers. Chosen for text contrast.
 
 ### Tertiary
 - **Coral** (#F36C51) and **Orange** (#FD9C5F): decoration only (AI dot gradient). Never behind text.
 
 ### Neutral
-- **Cream** (#FEF9EF): page ground, ask panel, agent button face.
+- **Cream** (#FEF9EF): page ground, ask panel, the agent button's row on the wide rail.
 - **Paper White** (#FFFFFF): source panel and writing field only.
 - **Peach** (#FBD7C3): people's panel.
 - **Warm Wash** (#FDEBDD), **Lilac Notice** (#F1E2F1), **Sun Tint** (#FFEFC4): note tag, notice strip, hover wash.
@@ -214,7 +214,7 @@ Flat. Surfaces separate by colour field (plum, ink, cream, peach, white) and by 
 
 ## Shapes
 
-The arch is the one silhouette: large top corners, small bottom corners, taken from the logo's M humps. Scale: hero 44px (56px desktop) top, assistant 36px, ask panel 28px, tab bar 24px, brand plate 36px (desktop), agent button 36px with 4px ink border. Bottom corners stay 4 to 12px. People's panel inverts it into a speech bubble (30px with a 4px tail corner at bottom-start). Source panel is nearly square (4px) with a 2px ink border, like a document. Buttons are rectangles (10px); fields and selects 4 to 8px. Pills and circles appear only as road stops (22px circle, 3px ink border) and the AI dot.
+The arch is the one silhouette: large top corners, small bottom corners, taken from the logo's m humps. Scale: hero 44px (56px desktop) top, assistant 36px, ask panel 28px, tab bar 24px, brand plate 36px (desktop), agent button 36px. Bottom corners stay 4 to 12px. People's panel inverts it into a speech bubble (30px with a 4px tail corner at bottom-start). Source panel is nearly square (4px) with a 2px ink border, like a document. Buttons are rectangles (10px); fields and selects 4 to 8px. Pills and circles appear only as road stops (22px circle, 3px ink border) and the AI dot.
 
 The tile band and the sunrise were removed on 1 December 2026: together with the road, the dashes and the arches they made each screen too crowded with pattern. The road and the arches carry the identity; do not add a repeating border or a hero illustration back without removing something else.
 
@@ -234,7 +234,7 @@ Ruled list: 2px ink top rule, 1.5px ink 28% separators, 60px rows, 18px 700 text
 Cream arch (28px top) inside the hero. Textarea has no box: transparent with a 2px ink bottom rule, 18px text. Note tag (warm wash, 4px radius, 12px 800) sits at the end of the voice line.
 
 ### Navigation
-Mobile: ink tab bar, 24px arched top, five equal columns, 12px 700 labels, current tab in sun. The middle item is the Ma’aya agent: a cream arch (68 by 70px, 4px ink border) raised 34px above the bar carrying the logo mark. Desktop: same five items in a 296px ink rail, current item filled sun with ink text; agent item is a cream arch row. Language select: 2px ink outline, 8px radius, 44px tall.
+Mobile: ink tab bar, 24px arched top, five equal columns, 12px 700 labels, current tab in sun. The middle item is the Ma’aya agent: an ink arch (68 by 70px, no border) raised 34px above the bar. Its face is the ink of the bar and of the logo mark, so it reads as one hump carrying the mark. Desktop: same five items in a 296px ink rail, current item filled sun with ink text; agent item is a cream arch row. Language select: 2px ink outline, 8px radius, 44px tall.
 
 ### Assistant block
 Ink arch (36px top, 10px bottom), cream text, spoken line in Baloo 22px, options as 2px cream-45% outlined rows that fill cream when selected. Carries the AI dot with sun sparks. Motion: sparks ping on `data-state="thinking"` only, and only when motion is allowed.
@@ -245,8 +245,8 @@ White, 4px radius, 2px ink border. Title, numbered steps (Arabic-Indic numerals 
 ### People panel
 Peach bubble, 30px radius with a 4px tail corner. Quotes in Aref Ruqaa. A dated "you" strip is separated by a 2px ink top rule. Notices inside use the lilac strip (6px radius).
 
-### Partner (paid) surface
-Transparent with a 2px dashed ink border and a sun "paid" flag, so it cannot be mistaken for guidance.
+### Partner surface
+Transparent with a 2px dashed ink border and a sun "Partner" flag, so it cannot be mistaken for guidance. It sits last on the home screen, names how the business is connected to us, and offers a call, never a website.
 
 ### The Road (signature)
 An ordered list of stops. Each stop is a 22px circle with a 3px ink border; the path to the next stop is a 6px round-cap dashed curve (dash 1, gap 13) in hairline sand, alternating left and right so it winds. States: done = plum dot, solid plum path, struck-through muted text; here = sun dot with halo, ink dashed path; todo = cream dot. Checkable stops are native checkboxes restyled as the dot, with a drawn cream tick. Used for the help result (ask, source, people), journeys, and the home starting road. On first appearance the road lays down stop by stop (700ms ease-out, 160ms stagger), disabled under reduced motion.

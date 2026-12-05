@@ -8,7 +8,7 @@ export function GetTheApp({ googlePlay, appStore }: Props) {
     <main className="get-app">
       {/* A plain image: next/image writes a style attribute, which the Content-Security-Policy forbids. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="get-app-mark" src="/maaya-mark.svg" alt="" width={225} height={175} />
+      <img className="get-app-mark" src="/maaya-mark.svg" alt="" width={360} height={360} />
       <h1>ma’aya<i>.</i> <span lang="ar">معايا</span></h1>
       <section lang="en" dir="ltr">
         <h2>Real life in Egypt, figured out together</h2>

@@ -1,18 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 225 175" width="225" height="175" role="img" aria-label="Ma’aya">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#782679"/>
-      <stop offset="0.55" stop-color="#F36C51"/>
-      <stop offset="1" stop-color="#FD9C5F"/>
-    </linearGradient>
-    <clipPath id="m">
-      <path d="M42 156C30 156 24 150 25 140L35 52C37 28 52 12 72 12C88 12 100 26 112.5 70C125 26 137 12 153 12C173 12 188 28 190 52L200 140C201 150 195 156 183 156Z"/>
-    </clipPath>
-  </defs>
-  <g clip-path="url(#m)">
-    <rect width="225" height="175" fill="url(#sky)"/>
-    <circle cx="112.5" cy="108" r="32" fill="#FFD36B"/>
-    <path d="M-5 122C40 112 80 116 112.5 120C145 116 185 112 230 122V175H-5Z" fill="#371144"/>
-    <path d="M108 121H115C118 130 140 132 144 144C148 156 164 166 174 178H70C84 170 96 164 94 152C92 140 105 134 108 121Z" fill="#FEF9EF"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360" role="img" aria-label="Ma’aya">
+  <rect id="ground" width="360" height="360" rx="80" fill="#371144"/>
+  <path d="M62 292V206C62 140 158 140 158 206V292M158 206C158 140 254 140 254 206V292" fill="none" stroke="#FEF9EF" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M62 292V206C62 140 158 140 158 206C158 160 196 144 226 152C240 156 248 164 252 176" fill="none" stroke="#F36C51" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="62" cy="292" r="17" fill="#F36C51"/>
+  <path transform="translate(298 76) scale(0.98) translate(-296 -96)" d="M296 62C316 62 330 76 330 97C330 126 309 150 280 164C270 168 263 156 273 149C287 139 295 130 297 129C277 130 262 115 262 96C262 76 277 62 296 62Z" fill="#FDC763"/>
 </svg>

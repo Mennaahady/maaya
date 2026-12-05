@@ -78,9 +78,10 @@ h1:focus, h2:focus { outline: none; }
 }
 .tab .icon { width: 24px; height: 24px; }
 .tab[aria-current="page"] { color: var(--sun); }
+/* The face is the ink of both the mark and the bar: one solid hump, with no outline to get lost against the page. */
 .tab.is-agent .tab-icon {
-  display: grid; place-items: center; width: 68px; height: 70px; margin-top: -34px; background: var(--cream);
-  border: 4px solid var(--ink); border-radius: 36px 36px 10px 10px;
+  display: grid; place-items: center; width: 68px; height: 70px; margin-top: -34px; background: var(--ink);
+  border: 0; border-radius: 36px 36px 10px 10px; overflow: hidden;
 }
 .tab.is-agent { color: var(--on-ink); }
 .tab.is-agent[aria-current="page"] .tab-icon { box-shadow: 0 0 0 3px var(--sun); }
@@ -276,6 +277,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .finds button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-weight: 800; font-size: 15px; line-height: 1.35; text-align: start; cursor: pointer; }
 .finds button:hover { background: var(--sun-tint); }
 .finds .chip-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.partner > p:first-child { margin: 0; }
+.partner .btn { justify-self: start; text-decoration: none; }
 .paid-flag { padding: 2px 12px; border-radius: 4px; background: var(--sun); color: var(--ink); font-size: 12px; font-weight: 800; }
 .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin: 40px 20px 0; padding-top: 14px; border-top: 2px solid var(--ink); color: var(--muted); font-size: 13px; }
 
@@ -299,6 +302,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   .tab.is-agent[aria-current="page"] { background: var(--sun); }
   .tab.is-agent .tab-icon { width: 44px; height: 36px; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   .tab.is-agent[aria-current="page"] .tab-icon { box-shadow: none; }
+  .tab.is-agent .agent-mark { width: 36px; }
   .stage { padding: 36px 40px 56px; max-width: 980px; width: 100%; }
   .view:not(.home) { padding: 8px 0 0; }
   .home > :not(.hero) { margin-inline: 0; }

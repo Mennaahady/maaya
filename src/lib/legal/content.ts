@@ -87,7 +87,7 @@ export const privacy: LegalDocument = {
         p('Google: only if you press “Directions”, or sign in with Google.', 'Google: لو دست «الاتجاهات» أو دخلت بحساب Google بس.'),
         p('Apple: only if you sign in with Apple.', 'Apple: لو دخلت بحساب Apple بس.'),
         p('OpenStreetMap servers: for the map and nearby places, as described above.', 'سيرفرات OpenStreetMap: للخريطة والأماكن القريبة زي ما اتشرح فوق.'),
-        p('We do not sell your data, and there are no adverts or tracking tools in the app.', 'مابنبيعش بياناتك، ومفيش إعلانات أو أدوات تتبّع في التطبيق.'),
+        p('We do not sell your data, and there are no advertising networks or tracking tools in the app. A business listed by us is marked “Partner”. Showing it sends that business nothing about you. If you call it, it sees your call, as with any phone call.', 'مابنبيعش بياناتك، ومفيش شبكات إعلانات ولا أدوات تتبّع في التطبيق. أي نشاط إحنا عارضينه مكتوب عليه «شريك». عرضه مابيبعتلوش أي حاجة عنك. ولو اتصلت بيه هيشوف مكالمتك زي أي مكالمة.'),
       ],
     },
     {
@@ -162,6 +162,7 @@ export const terms: LegalDocument = {
       heading: p('Using the app', 'استخدام التطبيق'),
       items: [
         p('Places on the map come from OpenStreetMap, which anyone can edit, and from people. We do not check them. Hours and details change.', 'الأماكن على الخريطة جاية من OpenStreetMap، اللي أي حد يقدر يعدّل فيها، ومن الناس. مابنراجعهاش. المواعيد والتفاصيل بتتغيّر.'),
+        p('A listing marked “Partner” is another business. We have not checked it. What you agree with it, and anything you pay it, is between you and that business.', 'أي حاجة مكتوب عليها «شريك» هي نشاط تاني. مافحصناهوش. اللي تتفق معاه عليه، وأي فلوس تدفعها له، بينك وبينه.'),
         p('Do not try to break, overload or copy the service, or use it to collect other people’s data.', 'ماتحاولش تكسر الخدمة أو تحمّل عليها أو تنسخها أو تستخدمها عشان تجمع بيانات حد تاني.'),
         p('You can delete your account at any time. We may change or stop Ma’aya, and we will tell you in the app before a change that matters.', 'تقدر تمسح حسابك في أي وقت. ممكن نغيّر معايا أو نوقفها، وهنقولك في التطبيق قبل أي تغيير مهم.'),
       ],

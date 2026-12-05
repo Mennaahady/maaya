@@ -68,7 +68,7 @@ FROM PEOPLE
 WORKS WITHOUT A CONNECTION
 The guidance and your saved journey stay on your phone. Search for places online, the AI summary and sign-in need a connection.
 
-No adverts and no tracking. You do not need an account to read.
+No tracking. A business we list is marked “Partner” and kept apart from the guidance. You do not need an account to read.
 
 OFFICIAL SOURCES INCLUDE
 • Digital Egypt: https://digital.gov.eg
@@ -151,7 +151,7 @@ Support: support@maayaapp.com
 شغال من غير نت
 الإرشادات ومشوارك المحفوظ بيفضلوا على موبايلك. البحث عن الأماكن أونلاين والملخص وتسجيل الدخول محتاجين نت.
 
-مفيش إعلانات ولا تتبع. ومش محتاج حساب عشان تقرا.
+مفيش تتبع. وأي نشاط إحنا عارضينه مكتوب عليه «شريك» ومنفصل عن الخطوات. ومش محتاج حساب عشان تقرا.
 
 من المصادر الرسمية
 • مصر الرقمية: https://digital.gov.eg
@@ -184,7 +184,7 @@ Support: support@maayaapp.com
 | Marketing URL | `https://maayaapp.com` |
 | Contact email | `support@maayaapp.com` |
 | Developer name | `MJOAT` |
-| Contains ads | No |
+| Contains ads | Yes: the Partner listing shown to visitors. Check Google’s current definition before answering. |
 
 ## Notes for the reviewer
 

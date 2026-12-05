@@ -20,9 +20,9 @@ npx cap sync           →  android/ and ios/ get a fresh copy of out/ and the p
    1. Set `APP_ID`, `ANDROID_SHA256_FINGERPRINTS` (from the Play signing key, Play Console, App integrity) and `APPLE_TEAM_ID` on the host. The website then serves `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association` (both answer 404 until set).
    2. Add an `https` intent filter with `android:autoVerify="true"` for `/auth/*` to `AndroidManifest.xml`, and the `applinks:your-domain` entry to the iOS Associated Domains capability.
    3. Add a page at `/auth/callback` on the website, and make the app listen for that address and use it as the sign-in return. List it under Redirect URLs in Supabase. Test on a real device, then remove `maaya://auth`.
-3. **Icon master.** `resources/` is drawn from the mark in `public/maaya-mark.svg` (a sun over a winding road inside the M). If the mark changes, run `node scripts/make-icons.mjs` to redraw `icon-only.png`, `icon-foreground.png` and the splash images, then:
+3. **Icon master.** `resources/` is drawn from the mark in `public/maaya-mark.svg` (a lowercase m with a route inside it, under an apostrophe for a sun, on ink). If the mark changes, run `node scripts/make-icons.mjs` to redraw `icon-only.png`, `icon-foreground.png` and the splash images, then:
    ```powershell
-   npx @capacitor/assets generate --android --ios --iconBackgroundColor '#FEF9EF' --splashBackgroundColor '#FEF9EF'
+   npx @capacitor/assets generate --android --ios --iconBackgroundColor '#371144' --splashBackgroundColor '#FEF9EF'
    ```
 4. **Server address.** The app calls the AI summary on the deployed site. Set `NEXT_PUBLIC_API_BASE` to it, and `CORS_EXTRA_ORIGINS` on the site only for a staging address. The site already allows `capacitor://localhost` (iPhone) and `https://localhost` (Android).
 

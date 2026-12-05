@@ -15,7 +15,7 @@ describe('home navigator shell', () => {
     render(<Home />);
 
     expect(screen.getAllByRole('button', { name: /explore experiences/i }).length).toBeGreaterThan(0);
-    expect(screen.getByText(/nothing here is paid for or recommended by us/i)).toBeInTheDocument();
+    expect(screen.getByText(/nothing in this list is paid for or recommended by us/i)).toBeInTheDocument();
   });
 
   it('offers a language selector and a natural problem prompt', () => {

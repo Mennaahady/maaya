@@ -75,12 +75,12 @@ describe('The back button', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('offers everyday local needs instead of an empty partner box, none of them paid, each opening the map on it', async () => {
+  it('offers everyday local needs, none of them paid, each opening the map on it', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404, json: async () => ({}) }));
     const user = userEvent.setup();
     render(<HomeScreen />);
     const box = screen.getByRole('complementary', { name: /good local finds/i });
-    expect(box).toHaveTextContent(/nothing here is paid for/i);
+    expect(box).toHaveTextContent(/nothing in this list is paid for/i);
     expect(box).not.toHaveTextContent(/paid partner/i);
     expect(within(box).getAllByRole('button')).toHaveLength(6);
     await user.click(within(box).getByRole('button', { name: /pharmacies/i }));

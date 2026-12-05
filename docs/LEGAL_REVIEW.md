@@ -31,6 +31,8 @@ Third parties: Supabase (database, sign-in), Vercel (hosting), Anthropic (AI), G
 12. **Retention**: how long backups may keep deleted data, and how long a reported item or a held story is kept after rejection (today: until the account is deleted).
 13. **Trademark**: the name Ma’aya has not been searched in Egypt (classes 9, 35, 42, 45). Separate engagement with a trademark agent.
 
+14. **Partner listing** (added 5 December 2026): Ankhora, private tours, run by a friend of the team, shown to visitors with a “Partner” flag and a phone number. Its tourism company licence and any guide licence have not been seen. May we list it without them, what must the listing disclose, and does it count as an advert for the stores and under consumer law?
+
 ## What we will not claim until this is signed off
 
 That the app complies with any law. The pages describe what the app does and give people their choices; they do not say it is compliant.

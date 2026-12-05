@@ -67,7 +67,7 @@ describe('the privacy policy matches what the code does', () => {
   it('is true that there are no trackers or ad libraries', () => {
     const dependencies = Object.keys({ ...JSON.parse(read('package.json')).dependencies, ...JSON.parse(read('package.json')).devDependencies }).join(' ');
     expect(dependencies).not.toMatch(/analytics|gtag|mixpanel|segment|amplitude|hotjar|sentry|posthog|adsense|facebook|pixel/i);
-    expect(en).toMatch(/no adverts or tracking tools/);
+    expect(en).toMatch(/no advertising networks or tracking tools/);
   });
 
   it('quotes the button names exactly as the app shows them, in both languages', () => {
