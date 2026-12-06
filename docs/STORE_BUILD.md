@@ -58,12 +58,18 @@ cd android
 For the store, make a signing key once and keep it (and its passwords) somewhere safe: **if you lose it you cannot update the app.** Prefer Play App Signing, so Google holds the final key and you only keep the upload key.
 
 ```powershell
-keytool -genkeypair -v -keystore "$env:USERPROFILEmaaya-upload.jks" -alias maaya -keyalg RSA -keysize 2048 -validity 10000
+& "$env:USERPROFILE\jdk21\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\maaya-upload.jks" -alias maaya -keyalg RSA -keysize 2048 -validity 10000
 ```
 
+Keytool asks for the passwords itself. Use a new key for each app: do not reuse another app's keystore. Copy the `.jks` file and write the passwords down in two separate safe places.
+
+To build the signed bundle, run this from the repository folder. It asks for the passwords, builds the app, signs the bundle and checks the signature:
+
 ```powershell
-./gradlew bundleRelease        # android/app/build/outputs/bundle/release/app-release.aab
+./scripts/build-android-release.ps1
 ```
+
+The bundle is `android/app/build/outputs/bundle/release/app-release.aab`. By hand, with the four variables below set, `./gradlew bundleRelease` does the last step.
 
 `android/app/build.gradle` signs the release bundle when these four are set in the shell, and builds it unsigned when none are:
 
@@ -80,7 +86,17 @@ Raise `versionCode` in `android/app/build.gradle` for every upload.
 
 ## iPhone and iPad
 
-This needs a Mac with Xcode and an Apple Developer account. It cannot be done from Windows.
+This needs a Mac with Xcode and an Apple Developer account. It cannot be done from Windows, so the build runs on Codemagic's Macs from `codemagic.yaml` (not run yet). One-time setup, all in the user's own accounts:
+
+1. In App Store Connect, register the bundle id `com.maayaapp.app` and create the app record. Note its Apple ID (a number under App Information).
+2. In App Store Connect, Users and Access, Integrations, make an App Store Connect API key (Admin or App Manager access). In Codemagic, Team settings, Integrations, add it under the name `maaya_app_store_connect`.
+3. In Codemagic, add this repository (it is private, so connect the GitHub account that owns it) and choose the workflow `ios-testflight`.
+4. In the app's settings in Codemagic, add the variable `APP_STORE_APPLE_ID` with that number.
+5. Start a build. It builds the pages, makes the signing files, raises the build number and sends the app to TestFlight. Sending it from TestFlight to review stays a click in App Store Connect.
+
+If accounts are switched on later, add the Supabase values as Codemagic variables and the **Sign in with Apple** capability to the app id.
+
+The steps below are the by-hand route on a Mac.
 
 1. `npm run build:native`, `npx cap sync`, then `npx cap open ios`.
 2. In Xcode: select the App target, Signing and Capabilities: choose your team and set the bundle id. Add the **Sign in with Apple** capability (required, because Google sign-in is offered too).

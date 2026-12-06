@@ -367,7 +367,6 @@ export default function HomeScreen() {
         {result.status === 'supported' && canShare && <button type="button" className="btn ghost" onClick={() => share(procedure)}>{t.shareSteps}</button>}
         {nativeNote && <p className="error" role="alert">{nativeNote}</p>}
         {result.status === 'supported' && journey?.procedureId === procedure.id && <p className="notice" role="status">{t.saved}</p>}
-        <p className="notice">{t.concept}</p>
       </section>
     );
   };
@@ -648,7 +647,6 @@ export default function HomeScreen() {
 
         <footer className="site-footer">
           <span>{t.footer}</span>
-          <span>{t.privacyLabel}</span>
           <span className="maker">{t.maker}</span>
           <nav className="legal-links" aria-label={accountCopy[language].privacy}>
             <Link href="/privacy">{accountCopy[language].privacy}</Link>

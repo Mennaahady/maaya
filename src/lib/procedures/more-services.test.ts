@@ -34,8 +34,10 @@ describe('services added on 3 December', () => {
     for (const id of [...PORTAL_ADDED, ...MINISTRY]) {
       for (const source of get(id).sources) {
         expect(isTrustedUrl(source.url), source.url).toBe(true);
-        expect(source.checkedAt).toBe('2026-12-03');
-        expect(source.reviewBy).toBe('2027-01-02');
+        // The ten portal pages were read again on 6 December 2026. The ministry pages were last read on 3 December.
+        const portal = PORTAL_ADDED.includes(id);
+        expect(source.checkedAt).toBe(portal ? '2026-12-06' : '2026-12-03');
+        expect(source.reviewBy).toBe(portal ? '2027-01-05' : '2027-01-02');
         expect(source.publishedDate).toBeNull();
       }
     }
@@ -59,7 +61,8 @@ describe('services added on 3 December', () => {
       const procedure = get(id);
       const answers = Object.fromEntries(procedure.questions.map(question => [question.id, true]));
       expect(evaluate(procedure, answers, FRESH, procedure.audiences[0]).status, id).toBe('supported');
-      expect(evaluate(procedure, answers, new Date('2027-01-03T00:00:00Z'), procedure.audiences[0]).status, id).toBe('stale');
+      const staleFrom = PORTAL_ADDED.includes(id) ? '2027-01-06T00:00:00Z' : '2027-01-03T00:00:00Z';
+      expect(evaluate(procedure, answers, new Date(staleFrom), procedure.audiences[0]).status, id).toBe('stale');
     }
   });
 

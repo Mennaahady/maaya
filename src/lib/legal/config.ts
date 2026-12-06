@@ -1,8 +1,8 @@
 /** The date the legal texts were last written. Change it whenever a text changes. */
 export const LEGAL_UPDATED = '2026-12-05';
 
-/** True until a lawyer has signed off the texts. While true every legal page shows a draft notice. */
-export const LEGAL_IS_DRAFT = true;
+/** True until a lawyer has signed off the texts. While true every legal page shows a draft notice. The user reported the sign-off on 6 December 2026. */
+export const LEGAL_IS_DRAFT = false;
 
 /** Bump when a change to the AI permission text means people must agree again. */
 export const AI_CONSENT_VERSION = 1;

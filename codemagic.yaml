@@ -1,0 +1,49 @@
+# Builds the iPhone app on Codemagic's Macs and sends it to TestFlight. See docs/STORE_BUILD.md, "iPhone and iPad".
+# Not run yet: it needs the App Store Connect key, the app record and APP_STORE_APPLE_ID first.
+workflows:
+  ios-testflight:
+    name: Ma’aya iPhone build
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      # The name given to the App Store Connect API key in Codemagic (Team settings, Integrations).
+      app_store_connect: maaya_app_store_connect
+    environment:
+      node: 24.19.0
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.maayaapp.app
+      vars:
+        # Same public values as the website. Baked into the pages at build time (docs/STORE_BUILD.md).
+        NEXT_PUBLIC_API_BASE: https://maayaapp.com
+        NEXT_PUBLIC_OPERATOR_NAME: MJOAT
+        NEXT_PUBLIC_SUPPORT_EMAIL: support@maayaapp.com
+        # The number under the app's name in App Store Connect (App Information, Apple ID).
+        # Set it in the Codemagic app settings, not here, once the app record exists:
+        # APP_STORE_APPLE_ID
+    scripts:
+      - name: Install packages
+        script: npm ci
+      - name: Build the app pages
+        script: npm run build:native
+      - name: Copy them into the iPhone project
+        script: npx cap sync ios
+      - name: Use the signing files Codemagic made
+        script: xcode-project use-profiles
+      - name: Raise the build number above the last one on TestFlight
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || true)
+          NEXT=$(( ${LATEST:-0} + 1 ))
+          echo "Build number: $NEXT"
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $NEXT;/" ios/App/App.xcodeproj/project.pbxproj
+      - name: Build the .ipa
+        script: xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        # TestFlight only. Sending the app to review stays a person's click in App Store Connect.
+        submit_to_testflight: true

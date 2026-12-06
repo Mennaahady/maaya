@@ -1,6 +1,15 @@
 # Reading the Digital Egypt pages again
 
-The 36 procedures in `src/lib/procedures/digital-egypt.ts` come from one page each on the Digital Egypt portal (digital.gov.eg). 26 were read on 1 December 2026 (review by 31 December 2026) and 10 on 3 December 2026 (review by 2 January 2027). The pages are drawn by script, so a plain download shows nothing: they have to be read in a browser.
+The 36 procedures in `src/lib/procedures/digital-egypt.ts` come from one page each on the Digital Egypt portal (digital.gov.eg). 26 were first read on 1 December 2026 and 10 on 3 December 2026. The pages are drawn by script, so a plain download shows nothing: they have to be read in a browser.
+
+## Read again on 6 December 2026
+
+All 36 pages, and the three more portal pages in `src/lib/procedures/catalog.ts` (replace and activate a ration card, the emergency numbers box), were opened in a browser and compared with the steps. They are now dated 6 December 2026, review by 5 January 2027.
+
+- The comparison was a script plus a person’s reading: each page still exists and is not marked coming soon; every required document in the app is on the page; the number of terms, and every number in them (72 hours, three working days, 2030 CC, age 21, April 1962, law 2 of 2018), match. The terms of the 7 pages flagged by the script and of 29 more were read in full against the steps.
+- One page differs from the app’s record: “Pay vehicle fines, get a clearance certificate or appeal” (`vehicle-fines-pay`) was recorded with no terms. On 6 December it showed the same three delivery terms as the driving-licence fines page and a box to accept them. The procedure now says so.
+- The terms of a few pages are longer than the app’s steps (the citizen data form lists 11 terms, the app keeps the ones that affect what a person does). That was already so.
+- **Not yet read again, and still due:** by **31 December 2026** the e-visa portal (visa2egypt.gov.eg), the two customs pages (customs.gov.eg) and the residence explore page (eres.moi.gov.eg); by **2 January 2027** the MCIT news page, `ministries.ts` and `other-sites.ts`. A procedure past its review date is hidden, and the pages are inside the app, so a changed date reaches people only in a new app release.
 
 ## What the portal has
 

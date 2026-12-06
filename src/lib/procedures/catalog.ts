@@ -153,7 +153,7 @@ export const egyptEVisa: Procedure = {
 };
 
 /**
- * Read on 2026-12-01 from the service's own page on the Digital Egypt portal (digital.gov.eg). The page
+ * Read on 2026-12-01, and again on 2026-12-06, from the service's own page on the Digital Egypt portal (digital.gov.eg). The page
  * has a description, terms and a list of required documents. It shows no date, fee, processing time or
  * delivery information, and does not say what the exclusion rules are, so none of that appears here.
  */
@@ -166,13 +166,13 @@ export const rationCardReplacement: Procedure = {
   questions: [{ id: 'holder', label: { en: 'I’m the ration card holder (head of the family)', ar: 'أنا صاحب/ة البطاقة التموينية (رب/ربة الأسرة)' } }],
   sources: [
     {
-      id: 'digital-egypt-ration-replace-2026-12-01',
+      id: 'digital-egypt-ration-replace-2026-12-06',
       title: { en: 'Digital Egypt: replace a damaged or lost ration card', ar: 'مصر الرقمية: إصدار بدل تالف أو فاقد لبطاقة تموين' },
       publisher: { en: 'Digital Egypt portal', ar: 'بوابة مصر الرقمية' },
       url: 'https://digital.gov.eg/categories/terms/%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%A8%D8%AF%D9%84-%D8%AA%D8%A7%D9%84%D9%81-%D8%A3%D9%88-%D9%81%D8%A7%D9%82%D8%AF-%D9%84%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%AA%D9%85%D9%88%D9%8A%D9%86',
       publishedDate: null,
-      checkedAt: '2026-12-01',
-      reviewBy: '2026-12-31',
+      checkedAt: '2026-12-06',
+      reviewBy: '2027-01-05',
       owner: 'Ma’aya founder (reviewer to be assigned)',
       scope: {
         en: 'Egyptians who hold a ration card, using the Digital Egypt service. It does not establish the fee, what the exclusion rules are, how long it takes, or how the new card reaches you.',
@@ -183,7 +183,7 @@ export const rationCardReplacement: Procedure = {
   steps: [
     {
       id: 'check-eligibility',
-      sourceId: 'digital-egypt-ration-replace-2026-12-01',
+      sourceId: 'digital-egypt-ration-replace-2026-12-06',
       text: {
         en: 'Check you can use it: only the card holder (head of the family) can ask, and the exclusion rules for ration support must not apply to you.',
         ar: 'اتأكد إنك تقدر تستخدمها: صاحب البطاقة بس (رب الأسرة) هو اللي يطلب، ولازم شروط الاستبعاد من التموين ماتنطبقش عليك.',
@@ -191,7 +191,7 @@ export const rationCardReplacement: Procedure = {
     },
     {
       id: 'open-service',
-      sourceId: 'digital-egypt-ration-replace-2026-12-01',
+      sourceId: 'digital-egypt-ration-replace-2026-12-06',
       text: {
         en: 'Open the service “Issue a replacement for a damaged or lost ration card” on the Digital Egypt portal.',
         ar: 'افتح خدمة «إصدار بدل تالف أو فاقد لبطاقة تموين» على بوابة مصر الرقمية.',
@@ -199,7 +199,7 @@ export const rationCardReplacement: Procedure = {
     },
     {
       id: 'accept-and-sign-in',
-      sourceId: 'digital-egypt-ration-replace-2026-12-01',
+      sourceId: 'digital-egypt-ration-replace-2026-12-06',
       text: {
         en: 'Accept the terms and conditions, then sign in.',
         ar: 'وافق على الشروط والأحكام وبعدين سجّل الدخول.',
@@ -207,7 +207,7 @@ export const rationCardReplacement: Procedure = {
     },
     {
       id: 'documents',
-      sourceId: 'digital-egypt-ration-replace-2026-12-01',
+      sourceId: 'digital-egypt-ration-replace-2026-12-06',
       text: {
         en: 'No required documents are listed for this service.',
         ar: 'مفيش مستندات مطلوبة مكتوبة للخدمة دي.',
@@ -224,7 +224,7 @@ export const rationCardReplacement: Procedure = {
   ],
 };
 
-/** Read on 2026-12-01 from the service's own page on the Digital Egypt portal. Same limits as the replacement page. */
+/** Read on 2026-12-01, and again on 2026-12-06, from the service's own page on the Digital Egypt portal. Same limits as the replacement page. */
 export const rationCardActivation: Procedure = {
   id: 'ration-card-activation',
   category: 'benefits',
@@ -234,13 +234,13 @@ export const rationCardActivation: Procedure = {
   questions: [{ id: 'holder', label: { en: 'I’m the ration card holder (head of the family)', ar: 'أنا صاحب/ة البطاقة التموينية (رب/ربة الأسرة)' } }],
   sources: [
     {
-      id: 'digital-egypt-ration-activate-2026-12-01',
+      id: 'digital-egypt-ration-activate-2026-12-06',
       title: { en: 'Digital Egypt: activate a ration card', ar: 'مصر الرقمية: تفعيل بطاقة تموين' },
       publisher: { en: 'Digital Egypt portal', ar: 'بوابة مصر الرقمية' },
       url: 'https://digital.gov.eg/categories/terms/%D8%AA%D9%81%D8%B9%D9%8A%D9%84-%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%AA%D9%85%D9%88%D9%8A%D9%86',
       publishedDate: null,
-      checkedAt: '2026-12-01',
-      reviewBy: '2026-12-31',
+      checkedAt: '2026-12-06',
+      reviewBy: '2027-01-05',
       owner: 'Ma’aya founder (reviewer to be assigned)',
       scope: {
         en: 'Egyptians who hold a ration card that has been handed to them, using the Digital Egypt service. It does not establish the fee or how long it takes.',
@@ -251,7 +251,7 @@ export const rationCardActivation: Procedure = {
   steps: [
     {
       id: 'check-eligibility',
-      sourceId: 'digital-egypt-ration-activate-2026-12-01',
+      sourceId: 'digital-egypt-ration-activate-2026-12-06',
       text: {
         en: 'Check you can use it: only the card holder (head of the family) can ask, and the card must already have been handed to you.',
         ar: 'اتأكد إنك تقدر تستخدمها: صاحب البطاقة بس (رب الأسرة) هو اللي يطلب، ولازم البطاقة تكون اتسلّمت لك.',
@@ -259,7 +259,7 @@ export const rationCardActivation: Procedure = {
     },
     {
       id: 'open-service',
-      sourceId: 'digital-egypt-ration-activate-2026-12-01',
+      sourceId: 'digital-egypt-ration-activate-2026-12-06',
       text: {
         en: 'Open the service “Activate a ration card” on the Digital Egypt portal.',
         ar: 'افتح خدمة «تفعيل بطاقة تموين» على بوابة مصر الرقمية.',
@@ -267,7 +267,7 @@ export const rationCardActivation: Procedure = {
     },
     {
       id: 'accept-and-sign-in',
-      sourceId: 'digital-egypt-ration-activate-2026-12-01',
+      sourceId: 'digital-egypt-ration-activate-2026-12-06',
       text: {
         en: 'Accept the terms and conditions, then sign in.',
         ar: 'وافق على الشروط والأحكام وبعدين سجّل الدخول.',
@@ -275,7 +275,7 @@ export const rationCardActivation: Procedure = {
     },
     {
       id: 'documents',
-      sourceId: 'digital-egypt-ration-activate-2026-12-01',
+      sourceId: 'digital-egypt-ration-activate-2026-12-06',
       text: {
         en: 'No required documents are listed for this service.',
         ar: 'مفيش مستندات مطلوبة مكتوبة للخدمة دي.',
@@ -290,7 +290,7 @@ export const rationCardActivation: Procedure = {
 };
 
 /**
- * Read on 2026-12-01 from a page of the Digital Egypt portal, which shows these numbers in a box on the
+ * Read on 2026-12-01, and again on 2026-12-06, from a page of the Digital Egypt portal, which shows these numbers in a box on the
  * page. They are the only numbers listed there. The page does not say what each line is for beyond its
  * label, whether they work from a foreign SIM, or when they are staffed.
  */
@@ -303,13 +303,13 @@ export const helpNumbers: Procedure = {
   questions: [],
   sources: [
     {
-      id: 'digital-egypt-numbers-2026-12-01',
+      id: 'digital-egypt-numbers-2026-12-06',
       title: { en: 'Digital Egypt: emergency numbers box', ar: 'مصر الرقمية: أرقام الطوارئ' },
       publisher: { en: 'Digital Egypt portal', ar: 'بوابة مصر الرقمية' },
       url: 'https://digital.gov.eg/gov-services/%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%AF%D9%86%D9%8A%D8%A9/06',
       publishedDate: null,
-      checkedAt: '2026-12-01',
-      reviewBy: '2026-12-31',
+      checkedAt: '2026-12-06',
+      reviewBy: '2027-01-05',
       owner: 'Ma’aya founder (reviewer to be assigned)',
       scope: {
         en: 'The numbers shown on the Digital Egypt portal, with the labels it gives them. It does not establish other emergency numbers such as the fire brigade or tourist police, opening hours, or whether the numbers work from a foreign SIM.',
@@ -320,22 +320,22 @@ export const helpNumbers: Procedure = {
   steps: [
     {
       id: 'police',
-      sourceId: 'digital-egypt-numbers-2026-12-01',
+      sourceId: 'digital-egypt-numbers-2026-12-06',
       text: { en: '122 is listed as “النجدة” (emergency police).', ar: '١٢٢ مكتوب إنه «النجدة».' },
     },
     {
       id: 'ambulance',
-      sourceId: 'digital-egypt-numbers-2026-12-01',
+      sourceId: 'digital-egypt-numbers-2026-12-06',
       text: { en: '123 is listed as “الإسعاف” (ambulance).', ar: '١٢٣ مكتوب إنه «الإسعاف».' },
     },
     {
       id: 'electricity',
-      sourceId: 'digital-egypt-numbers-2026-12-01',
+      sourceId: 'digital-egypt-numbers-2026-12-06',
       text: { en: '121 is listed as “استعلامات الكهرباء” (electricity enquiries).', ar: '١٢١ مكتوب إنه «استعلامات الكهرباء».' },
     },
     {
       id: 'portal-support',
-      sourceId: 'digital-egypt-numbers-2026-12-01',
+      sourceId: 'digital-egypt-numbers-2026-12-06',
       text: { en: '15999 is listed for Digital Egypt support (“الدعم والمساعدة”).', ar: '١٥٩٩٩ مكتوب للدعم والمساعدة على مصر الرقمية.' },
     },
   ],

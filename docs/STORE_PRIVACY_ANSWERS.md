@@ -2,7 +2,7 @@
 
 Written 1 December 2026 from what the code does today. **Check each answer against the exact wording of Apple's App Privacy questions and Google's Data safety form on the day you fill them in**: both change, and both need the lawyer's sign-off. If the code changes, these answers must change with it. The matching claims in `docs/` and in the privacy policy are guarded by `src/lib/legal/legal.test.ts`.
 
-## What the app collects, in one table
+## What the app collects, in one table (a build with accounts)
 
 | Data | Where it goes | Why | Linked to the person? | Kept until |
 |---|---|---|---|---|
@@ -21,6 +21,35 @@ Written 1 December 2026 from what the code does today. **Check each answer again
 | Journey, AI agreement | The device only | Remember progress and permission | Never leaves the device | Cleared when the account is deleted in the app, or when the app is removed |
 
 No advertising network, no analytics, no crash-report service, no tracking across other apps or sites. The only advertising is the Paid partner listing: everyone sees the same list, and it uses nothing about them. Declare it under Play’s “Contains ads” and in Apple’s age rating (docs/STORE_LISTING.md).
+
+## First release: a build without accounts (the Supabase values are not set)
+
+The build made on 5 December 2026 has no Supabase values, so nothing is sent for an account, a story, a rating, a check-in or a place added. Use this section for that build. If you ship a build with the Supabase values, use the sections after this one instead.
+
+What still leaves the phone in that build:
+- The map area (a box about 3 km wide) goes to OpenStreetMap servers when places are searched. A person's exact location stays on the device.
+- The question typed for an AI summary goes to our server and on to Anthropic, only after the person agrees, and only once `ANTHROPIC_API_KEY` is set. We do not store it.
+- Opening the Partners screen asks our website for the list, so the website sees an internet address.
+
+Google and Apple were read on 6 December 2026. Google counts data sent off the device as collected, whoever receives it. Apple counts it only when you or a partner can access it for longer than the request needs, and its page does not say how to treat a service provider such as Anthropic, so the question text is for the lawyer.
+
+| Google Data safety question | Proposed answer |
+|---|---|
+| Collects or shares any required data type? | Yes |
+| Encrypted in transit? | Yes |
+| Can people ask for their data to be deleted? | Yes, by writing to support@maayaapp.com. We keep nothing about a person, but the form asks the question, so the lawyer should confirm the wording |
+| Location: approximate | Collected and shared (the map area goes to OpenStreetMap). Optional (only when places are searched). Purpose: app functionality. Not processed ephemerally by OpenStreetMap, so do not claim that |
+| App activity: the AI question | Only if the AI summary is on. Collected, processed ephemerally by us, shared with Anthropic as a service provider only if the lawyer agrees it is one. Optional. Purpose: app functionality |
+| Personal info, user ids, messages, photos, files, contacts, health, financial info | Not collected |
+| Device or other ids, including advertising id | Not collected |
+| Account creation and the deletion URL | Not needed: the app has no accounts in this build |
+
+| Apple data type | Proposed answer |
+|---|---|
+| Coarse location (the map area) | Sent to OpenStreetMap, a service we call directly, not an SDK. Disclose it unless the lawyer agrees it is discarded in real time. Not linked to identity, not used for tracking, purpose App Functionality |
+| Other user content or Search history (the AI question) | Only if the AI summary is on. Sent to our server and Anthropic, not stored by us. Lawyer decides |
+| Contact info, identifiers, usage data, diagnostics, purchases | No |
+| Used for tracking | No |
 
 ## Apple: App Privacy ("nutrition label")
 

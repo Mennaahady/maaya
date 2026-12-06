@@ -66,6 +66,8 @@ const PLACE_ASK = { en: 'pharmacy near me', ar: 'صيدلية قريبة مني'
 
 async function shoot(file) {
   await run('document.fonts.ready.then(() => true)');
+  // The "More below" cue floats over the content and hid buttons in the pictures.
+  await run("document.querySelectorAll('.more-below').forEach(el => { el.style.display = 'none'; })");
   await sleep(700);
   const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 92 });
   writeFileSync(file, Buffer.from(data, 'base64'));

@@ -5,7 +5,7 @@ import type { Localized, Procedure, Question } from './types';
 /**
  * Services from the Digital Egypt portal (digital.gov.eg), the government's own service portal.
  *
- * Read on 2026-12-01 (services marked `readOn: ADDED` on 2026-12-03), one page per service, as the page shows to a visitor who is not signed in. Each page has
+ * Read on 2026-12-01 (services marked `readOn: ADDED` on 2026-12-03) and all 36 read again on 2026-12-06, one page per service, as the page shows to a visitor who is not signed in. Each page has
  * a description, terms and a list of required documents, and nothing else: no fee, processing time or delivery
  * information unless the page says so. So none appears here unless the page states it. Where a page's own text
  * looks copied from another service, the procedure says so instead of repeating it.
@@ -13,9 +13,9 @@ import type { Localized, Procedure, Question } from './types';
  * Every procedure is built by `service()` from the same shape, so a step is the page's own claim and nothing is
  * added from memory. The English is a translation of the Arabic page.
  */
-const CHECKED = '2026-12-01';
-const REVIEW_BY = '2026-12-31';
-const ADDED = { checkedAt: '2026-12-03', reviewBy: '2027-01-02' };
+const CHECKED = '2026-12-06';
+const REVIEW_BY = '2027-01-05';
+const ADDED = { checkedAt: '2026-12-06', reviewBy: '2027-01-05' };
 const OWNER = 'Ma’aya founder (reviewer to be assigned)';
 const PORTAL = 'https://digital.gov.eg/categories/terms/';
 
@@ -453,8 +453,9 @@ export const vehicleFinesPay = service({
   title: L('Pay vehicle fines, get a clearance certificate or appeal', 'خدمة سداد مخالفات'),
   keywords: { en: ['pay vehicle fines', 'appeal traffic fine', 'appeal fine', 'dispute traffic fine'], ar: ['سداد مخالفات مركبة', 'تظلم على مخالفة', 'التظلم من مخالفة'] },
   does: L('Lets you pay fines and get a fines clearance certificate, or appeal.', 'بتخليك تسدد المخالفات وتطلع شهادة براءة الذمة أو تتظلم.'),
-  hasTerms: false,
-  notEstablished: [L('How to appeal, and what the conditions are (none are published)', 'إزاي تتظلم وإيه الشروط (مفيش حاجة معلنة)')],
+  // On 2026-12-06 the page showed the same three delivery terms as the driving-licence fines page, and a box to accept them.
+  conditions: finesDelivery,
+  notEstablished: [L('How to appeal', 'إزاي تتظلم')],
 });
 
 // ——— Other everyday services ———

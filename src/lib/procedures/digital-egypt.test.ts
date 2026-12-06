@@ -3,7 +3,7 @@ import { buildKnowledge } from '@/lib/sources/knowledge';
 import { isTrustedUrl } from '@/lib/sources/allowlist';
 import { retrieve } from '@/lib/sources/retrieve';
 import { catalog } from './catalog';
-import { digitalEgyptProcedures, criminalRecord, vehicleLicenceRenew, nationalIdLost } from './digital-egypt';
+import { digitalEgyptProcedures, criminalRecord, vehicleLicenceRenew, nationalIdLost, vehicleFinesPay } from './digital-egypt';
 import { evaluate, validateCatalog } from './evaluate';
 
 const FRESH = new Date('2026-12-05T10:00:00Z');
@@ -23,7 +23,9 @@ describe('procedures read from the Digital Egypt portal', () => {
       const [source] = procedure.sources;
       expect(isTrustedUrl(source.url)).toBe(true);
       expect(source.url).toMatch(/^https:\/\/digital\.gov\.eg\/categories\/terms\/%/);
-      expect(['2026-12-01', '2026-12-03']).toContain(source.checkedAt);
+      // All 36 pages were read again on 6 December 2026 (docs/SOURCE_READING.md).
+      expect(source.checkedAt).toBe('2026-12-06');
+      expect(source.reviewBy).toBe('2027-01-05');
       expect(source.publishedDate).toBeNull();
       expect(procedure.steps.every(step => step.sourceId === source.id)).toBe(true);
     }
@@ -55,13 +57,20 @@ describe('procedures read from the Digital Egypt portal', () => {
     }
   });
 
+  it('give the vehicle fines page the terms it now shows: a terms box to accept, and delivery within three working days', () => {
+    // On 1 December this page was recorded as having no terms. On 6 December it showed three delivery terms and an accept box.
+    expect(text(vehicleFinesPay, 'en')).toContain('Accept the terms and conditions');
+    expect(text(vehicleFinesPay, 'en')).toContain('within three working days');
+    expect(vehicleFinesPay.notEstablished.map(item => item.en).join(' ')).not.toMatch(/none are published/);
+  });
+
   it('keep the vehicle licence limits the page sets', () => {
     expect(text(vehicleLicenceRenew, 'en')).toMatch(/private car or a motorcycle, under 2030 CC/);
     expect(vehicleLicenceRenew.questions.map(question => question.id)).toEqual(['type', 'cc']);
   });
 
   it('are withheld once their sources pass the review-by day', () => {
-    expect(evaluate(criminalRecord, { 'in-egypt': true, fingerprints: true }, new Date('2027-01-02T00:00:00Z'), 'egyptian').status).toBe('stale');
+    expect(evaluate(criminalRecord, { 'in-egypt': true, fingerprints: true }, new Date('2027-01-06T00:00:00Z'), 'egyptian').status).toBe('stale');
   });
 
   it('use no search keyword that another procedure already uses (the older customs and ration pages share some on purpose)', () => {

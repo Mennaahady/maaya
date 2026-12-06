@@ -6,10 +6,10 @@ import { LegalPage } from './legal-page';
 const config = { operator: 'Test Operator', supportEmail: 'help@example.com' };
 
 describe('LegalPage', () => {
-  it('shows the draft notice in both languages while the texts are drafts', () => {
+  it('shows no draft notice now that a lawyer has signed the texts off', () => {
     render(<LegalPage doc={privacy} config={config} />);
-    expect(screen.getByRole('note')).toHaveTextContent(/a lawyer is still reviewing this text/i);
-    expect(screen.getByRole('note')).toHaveTextContent('مسودة');
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/lawyer is still reviewing/i);
   });
 
   it('shows the document in English left to right and in Arabic right to left on one page', () => {
