@@ -8,13 +8,15 @@ describe('home navigator shell', () => {
     render(<Home />);
 
     expect(screen.getByRole('heading', { name: /what do you need to get done today/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /good local finds/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /start here/i })).toBeInTheDocument();
   });
 
-  it('keeps helpful information in the background of lived experience', () => {
+  it('keeps helpful information in the background of lived experience', async () => {
+    const user = userEvent.setup();
     render(<Home />);
 
     expect(screen.getAllByRole('button', { name: /explore experiences/i }).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('button', { name: /explore experiences/i }));
     expect(screen.getByText(/nothing in this list is paid for or recommended by us/i)).toBeInTheDocument();
   });
 

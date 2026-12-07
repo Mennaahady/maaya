@@ -73,6 +73,7 @@ describe('accessibility: no automatic violations on any screen', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ elements: [{ type: 'node', id: 1, lat: 30.045, lon: 31.236, tags: { shop: 'supermarket', name: 'Carrefour' } }] }) }));
     vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue(signedInSession) }));
     const { container } = render(<HomeScreen />);
+    await user.click(screen.getByRole('button', { name: /explore experiences/i }));
     await user.click(screen.getByRole('button', { name: /find a place near me/i }));
     await expectNoViolations(container);
     await user.click(screen.getByRole('button', { name: /find places here/i }));

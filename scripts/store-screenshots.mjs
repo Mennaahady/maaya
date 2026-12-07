@@ -97,7 +97,7 @@ try {
 
       await run(show('#help'));
       await until("!!document.querySelector('#browse .btn.on-dark')", 'the help screen');
-      await run("document.querySelector('#browse').scrollIntoView(); document.getElementById('content').scrollTop -= 12");
+      await run("document.querySelector('#browse').scrollIntoView(); document.getElementById('app').scrollTop -= 12");
       await shoot(file('2-topics'));
 
       await run("document.querySelectorAll('#browse .check-line input').forEach(box => box.click())");
@@ -105,7 +105,7 @@ try {
       await run("document.querySelector('#browse .btn.on-dark').click()");
       await until("document.querySelectorAll('section.source ol li').length > 1", 'the sourced steps');
       await sleep(800);
-      await run("document.querySelector('section.source').scrollIntoView(); document.getElementById('content').scrollTop -= 12");
+      await run("document.querySelector('section.source').scrollIntoView(); document.getElementById('app').scrollTop -= 12");
       await shoot(file('3-steps'));
 
       await open(language);
@@ -113,7 +113,7 @@ try {
       await run("document.querySelector('main textarea').closest('form').requestSubmit()");
       await until("document.querySelectorAll('li.place').length > 3", 'the places list');
       await until("document.querySelectorAll('.leaflet-tile-loaded').length > 3", 'the map');
-      await run("document.querySelector('.places-map-wrap').scrollIntoView(); document.getElementById('content').scrollTop -= 14");
+      await run("document.querySelector('.places-map-wrap').scrollIntoView(); document.getElementById('app').scrollTop -= 14");
       await sleep(1500);
       await shoot(file('4-map'));
     }

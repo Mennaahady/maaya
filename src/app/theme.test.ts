@@ -37,10 +37,9 @@ describe('the bottom bar on phones', () => {
   // the page changes height. So the page does not scroll. The screen between the header and the bar does.
   const phone = /@media \(max-width: 959px\) \{\n([\s\S]*?)\n\}/.exec(styles.replace(/\r\n/g, '\n'))?.[1] ?? '';
 
-  it('has a screen of its own height, with only the middle scrolling', () => {
-    expect(phone).toMatch(/\.app \{[^}]*flex-direction: column;[^}]*height: 100dvh;[^}]*overflow: hidden/);
-    expect(phone).toMatch(/\.stage \{[^}]*overflow-y: auto/);
-    expect(phone).toMatch(/\.tabbar \{[^}]*position: relative/);
+  it('has a screen of its own height, scrolling inside itself with the bar held at the bottom', () => {
+    expect(phone).toMatch(/\.app \{[^}]*flex-direction: column;[^}]*height: 100dvh;[^}]*overflow-y: auto/);
+    expect(phone).toMatch(/\.tabbar \{[^}]*position: sticky/);
   });
 
   it('is not hidden and shown again around typing, which moved it under the finger', () => {

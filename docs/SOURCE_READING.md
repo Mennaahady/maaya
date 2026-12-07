@@ -11,6 +11,15 @@ All 36 pages, and the three more portal pages in `src/lib/procedures/catalog.ts`
 - The terms of a few pages are longer than the app’s steps (the citizen data form lists 11 terms, the app keeps the ones that affect what a person does). That was already so.
 - **Not yet read again, and still due:** by **31 December 2026** the e-visa portal (visa2egypt.gov.eg), the two customs pages (customs.gov.eg) and the residence explore page (eres.moi.gov.eg); by **2 January 2027** the MCIT news page, `ministries.ts` and `other-sites.ts`. A procedure past its review date is hidden, and the pages are inside the app, so a changed date reaches people only in a new app release.
 
+## Lost documents, read on 7 December 2026
+
+A tester said a lost passport, ID or driving licence must be reported at a police station. For Egyptians the ministry says otherwise, and the app had missed it:
+
+- Passport lost in Egypt: report it at the passports section; a police station report is not asked for (the “lost passport” section of moi.gov.eg/passports/home/getpassport/1).
+- Driving and vehicle licence applied for online: agreeing to the replacement takes the place of the police report (the lost-licence terms on traffic.moi.gov.eg). Lost number plates are reported to the police or traffic.
+- National ID: no readable official page says either way, so the app says nothing about a report.
+- Foreigners: nothing in the app covers a lost foreign passport or licence. No approved source was read.
+
 ## What the portal has
 
 The portal lists about 190 services in 60 groups (ration card, civil status, vehicles and licences, notary, commercial register, social insurance, courts, electricity, health insurance, agriculture and more). Only the everyday personal ones are in the app so far. The rest (commercial register, agriculture licences, court services, charity and mosque services) are left out on purpose: they are for businesses or specialists, and every one added is one more page to re-read every month.

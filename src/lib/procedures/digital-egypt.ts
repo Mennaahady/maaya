@@ -1,6 +1,6 @@
 import type { Audience } from '@/lib/audience/audience';
 import type { CategoryId } from './categories';
-import type { Localized, Procedure, Question } from './types';
+import type { Localized, Procedure, Question, Source } from './types';
 
 /**
  * Services from the Digital Egypt portal (digital.gov.eg), the government's own service portal.
@@ -50,7 +50,32 @@ type Service = {
   statesTime?: boolean;
   /** When this page was read, if not on the first reading day. */
   readOn?: { checkedAt: string; reviewBy: string };
+  /** What another official page says about the same service, each claim under that page as its own source. */
+  also?: Also[];
 };
+
+type Also = { source: Source; claims: Localized[] };
+
+/** The Ministry of Interior's traffic portal, read on 2026-12-07. */
+const traffic = (id: string, title: Localized, path: string, claims: Localized[]): Also => ({
+  source: {
+    id: `traffic-${id}-2026-12-07`,
+    title,
+    publisher: L('Ministry of Interior, Egypt traffic portal', 'وزارة الداخلية، بوابة مرور مصر'),
+    url: `https://traffic.moi.gov.eg/Arabic/${path}`,
+    publishedDate: null,
+    checkedAt: '2026-12-07',
+    reviewBy: REVIEW_BY,
+    owner: OWNER,
+    scope: L('What the traffic portal says about replacing this lost licence. It does not establish the fee or the time.', 'اللي بوابة المرور بتقوله عن بدل الفاقد للرخصة دي. المعلومات دي مش بتحدد الرسوم ولا المدة.'),
+  },
+  claims,
+});
+
+const noPoliceReport = L(
+  'When you apply online, agreeing to the replacement counts as your official declaration of loss. It takes the place of the police station report.',
+  'لما تقدم أونلاين، موافقتك على إصدار البدل بتعتبر إقرار رسمي بالفقد، وبتقوم مقام محضر الفقد في قسم الشرطة.',
+);
 
 function service(s: Service): Procedure {
   const readOn = s.readOn ?? { checkedAt: CHECKED, reviewBy: REVIEW_BY };
@@ -69,14 +94,14 @@ function service(s: Service): Procedure {
     s.hasTerms === false
       ? { id: 'sign-in', text: L('Sign in.', 'سجّل الدخول.') }
       : { id: 'accept-and-sign-in', text: L('Accept the terms and conditions, then sign in.', 'وافق على الشروط والأحكام وبعدين سجّل الدخول.') },
-    {
-      id: 'documents',
-      text: documents.length > 0
-        ? L(`Have ready: ${joinEn(documents)}.`, `جهّز: ${joinAr(documents)}.`)
-        : L('No required documents are listed for this service.', 'مفيش مستندات مطلوبة مكتوبة للخدمة دي.'),
-    },
+    // Where another page does list what to bring, the portal's empty list is not repeated against it.
+    ...(documents.length > 0
+      ? [{ id: 'documents', text: L(`Have ready: ${joinEn(documents)}.`, `جهّز: ${joinAr(documents)}.`) }]
+      : s.also ? [] : [{ id: 'documents', text: L('No required documents are listed for this service.', 'مفيش مستندات مطلوبة مكتوبة للخدمة دي.') }]),
     ...(s.extra ?? []).map((text, index) => ({ id: `note-${index + 1}`, text })),
   ].map(step => ({ ...step, sourceId }));
+  const also = s.also ?? [];
+  const alsoSteps = also.flatMap(({ source, claims }) => claims.map((text, index) => ({ id: `${source.id}-${index + 1}`, text, sourceId: source.id })));
 
   return {
     id: s.id,
@@ -98,8 +123,8 @@ function service(s: Service): Procedure {
         `Egyptians using this Digital Egypt service. It does not establish: ${joinEn(notEstablished).toLowerCase()}.`,
         `المصريين اللي بيستخدموا الخدمة دي على مصر الرقمية. المعلومات دي مش بتحدد: ${joinAr(notEstablished)}.`,
       ),
-    }],
-    steps,
+    }, ...also.map(entry => entry.source)],
+    steps: [...steps, ...alsoSteps],
     fees: [],
     notEstablished,
   };
@@ -339,6 +364,7 @@ export const drivingLicenceLost = service({
   ],
   documents: [L('a copy of your valid national ID, with the original to be seen', 'صورة بطاقة الرقم القومي سارية والاطلاع على الأصل'), L('the fines clearance certificate', 'شهادة براءة الذمة (شهادة المخالفات)')],
   questions: [clearance, { id: 'licence-valid', label: L('My licence is valid and is a licence, not a permit', 'رخصتي سارية وهي رخصة مش تصريح') }],
+  also: [traffic('driving-lost', L('Traffic portal: replace a lost driving licence', 'بوابة المرور: بدل فاقد رخصة القيادة'), 'Pages/terms-drivinglicense-replacement-of-lost.aspx', [noPoliceReport])],
 });
 
 export const drivingLicenceDamaged = service({
@@ -391,7 +417,16 @@ export const vehicleLicenceLost = service({
   keywords: { en: ['lost car licence', 'lost vehicle licence', 'lost car license', 'lost car registration'], ar: ['بدل فاقد رخصة مركبة', 'رخصة عربية ضايعة', 'رخصة السيارة فاقد'] },
   does: L('Lets you apply for a replacement for your lost vehicle licence from where you are.', 'بتخليك تقدم على بدل فاقد لرخصة مركبتك من مكانك.'),
   hasTerms: false,
-  notEstablished: [L('Which conditions or documents apply (none are published)', 'إيه الشروط أو المستندات (مفيش حاجة معلنة)')],
+  also: [
+    traffic('vehicle-lost', L('Traffic portal: replace a lost vehicle licence', 'بوابة المرور: بدل فاقد رخصة المركبة'), 'Pages/terms-vehicleslicense-replacement-of-lost.aspx', [
+      noPoliceReport,
+      L('You need a fines clearance certificate, and the licence must be valid and not a permit.', 'لازم يكون معاك شهادة براءة الذمة، والرخصة تكون سارية ومش تصريح.'),
+      L('Have ready: a copy of your valid national ID, with the original to be seen, and the fines clearance certificate.', 'جهّز: صورة بطاقة الرقم القومي سارية والاطلاع على الأصل، وشهادة براءة الذمة.'),
+    ]),
+    traffic('vehicle-plates', L('Traffic portal: lost or damaged vehicle licences', 'بوابة المرور: بدل فاقد أو تالف لرخص التسيير'), 'OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=6', [
+      L('If the number plates are lost too, report it to the nearest police or traffic station, then ask your traffic department for replacement plates.', 'لو اللوحات المعدنية ضاعت كمان، بلّغ أقرب قسم شرطة أو مرور، وبعدين اطلب بدل فاقد للوحات من المرور المختص.'),
+    ]),
+  ],
 });
 
 export const vehicleLicenceDamaged = service({

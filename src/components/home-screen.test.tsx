@@ -290,9 +290,10 @@ describe('Ma’aya core experience', () => {
 });
 
 describe('Places entry', () => {
-  it('opens the places view from Home and goes back', async () => {
+  it('opens the places view from Explore and goes back', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
+    await user.click(screen.getByRole('button', { name: /explore experiences/i }));
     await user.click(screen.getByRole('button', { name: /find a place near me/i }));
     expect(screen.getByRole('heading', { name: /find a place nearby/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /back to home/i }));
@@ -333,6 +334,7 @@ describe('Audience choice', () => {
     expect(screen.getByRole('group', { name: /who is this for/i })).toBeInTheDocument();
     expect(screen.getAllByRole('radio', { name: /i live here|i am visiting/i })).toHaveLength(3);
     expect(screen.getByRole('radio', { name: /i am visiting/i })).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: /show more/i }));
     expect(screen.getByRole('button', { name: /sort out my residency papers/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
@@ -386,6 +388,7 @@ describe('Audience choice', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
+    await user.click(screen.getByRole('button', { name: /explore experiences/i }));
     await user.click(screen.getByRole('button', { name: /find a place near me/i }));
     expect(dropdown(/what are you looking for/i)).toHaveTextContent('Everyday essentials');
     expect(screen.getByText('Banks and ATMs, Supermarkets and groceries, Pharmacies, Hospitals')).toBeInTheDocument();

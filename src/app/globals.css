@@ -89,17 +89,20 @@ h1:focus, h2:focus { outline: none; }
 
 /* ---------- stage and views ---------- */
 .stage { padding-block-end: calc(130px + env(safe-area-inset-bottom)); }
-/* On a phone the page itself does not scroll: the screen between the header and the bar does. A bar fixed over a
-   scrolling page moves on iPhone, with the browser's toolbar, with the keyboard and when the page changes height. */
+/* On a phone the page itself does not scroll: the app inside it does. The header goes up with the screen and the bar
+   stays. A bar fixed over a scrolling page moves on iPhone, with the browser's toolbar, with the keyboard and when the
+   page changes height. */
 @media (max-width: 959px) {
-  .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+  .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }
   .chrome { display: contents; }
   .topbar { flex: none; }
-  .stage { position: relative; order: 1; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-block-end: 56px; }
-  .tabbar { order: 2; position: relative; flex: none; }
+  .stage { position: relative; order: 1; flex: 1 0 auto; padding-block-end: 56px; }
+  .tabbar { order: 2; position: sticky; inset-block-end: 0; flex: none; }
+  .more-below { position: sticky; inset-block-end: calc(66px + env(safe-area-inset-bottom)); flex: none; }
 }
 /* An iPhone shows no scrollbar until a finger moves, so what is further down is pointed at, just above the bar. */
-.more-below { order: 1; position: relative; z-index: 20; height: 0; }
+.more-below { order: 1; z-index: 20; height: 0; }
+@media (min-width: 960px) { .more-below { position: relative; } }
 .more-below button {
   position: absolute; inset-block-end: 28px; inset-inline-end: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
   border: 2px solid var(--cream); border-radius: 22px; background: var(--coral-deep); color: var(--cream); font-size: 14px; font-weight: 800; cursor: pointer;
@@ -153,6 +156,7 @@ textarea::placeholder { color: #7F6A86; }
 
 /* starting points: ruled rows, tap to prefill */
 .starts h2 { margin-bottom: 14px; }
+.starts > .btn { margin-top: 14px; }
 .starts ul { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
 .start-row {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 12px 6px; border: 0;
@@ -162,7 +166,6 @@ textarea::placeholder { color: #7F6A86; }
 .start-row .icon { color: var(--plum); }
 
 /* the road: signature move */
-.road-section { display: grid; gap: 18px; justify-items: start; }
 .road { width: 100%; margin: 0; padding: 0; list-style: none; }
 .road-stop { position: relative; min-height: 62px; padding-block-end: 26px; padding-inline-start: 64px; }
 .road-stop:last-child { padding-block-end: 0; min-height: 0; }
@@ -184,9 +187,6 @@ input.stop-dot:checked {
 }
 .road-body { min-width: 0; }
 .stop-text { font-weight: 600; font-size: 17px; }
-.road-section .stop-text { font-size: 19px; }
-.road-section .road-stop { min-height: 88px; }
-.road-section .road-stop:last-child { min-height: 0; }
 .step { display: block; cursor: pointer; }
 .step b { color: var(--coral-deep); }
 .is-done .stop-text { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }

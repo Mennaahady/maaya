@@ -23,10 +23,10 @@ async function submit(user: ReturnType<typeof userEvent.setup>, text = 'remote p
 }
 
 describe('AgentPanel', () => {
-  it('labels itself as not official and says what pressing the button sends', () => {
+  it('labels itself as not official and says where the question goes before the person agrees', () => {
     render(<AgentPanel language="en" audience={null} initialQuestion="" />);
     expect(screen.getByText(/not an official source/i)).toBeInTheDocument();
-    expect(screen.getByText(/sends your question to our server and to the ai provider/i)).toBeInTheDocument();
+    expect(screen.getByText(/my question is sent to ma’aya’s server and to anthropic, the ai provider/i)).toBeInTheDocument();
   });
 
   it('sends nothing until the button is pressed, and not at all for an empty question', async () => {

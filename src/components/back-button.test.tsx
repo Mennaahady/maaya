@@ -79,6 +79,7 @@ describe('The back button', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404, json: async () => ({}) }));
     const user = userEvent.setup();
     render(<HomeScreen />);
+    await user.click(screen.getByRole('button', { name: /explore experiences/i }));
     const box = screen.getByRole('complementary', { name: /good local finds/i });
     expect(box).toHaveTextContent(/nothing in this list is paid for/i);
     expect(box).not.toHaveTextContent(/paid partner/i);
@@ -93,9 +94,10 @@ describe('The back button', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404, json: async () => ({}) }));
     const user = userEvent.setup();
     render(<HomeScreen />);
+    await user.click(screen.getByRole('button', { name: /explore experiences/i }));
     await user.click(screen.getByRole('button', { name: /find a place near me/i }));
     expect(window.location.hash).toBe('#places');
     back();
-    await waitFor(() => expect(screen.getByLabelText(/start with what.s on your mind/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('button', { name: /find a place near me/i })).toBeInTheDocument());
   });
 });

@@ -17,17 +17,18 @@ describe('procedures read from the Digital Egypt portal', () => {
     expect(digitalEgyptProcedures.length).toBeGreaterThanOrEqual(25);
   });
 
-  it('each name one source: the portal page for that service, on a trusted host, dated and owned', () => {
+  it('each name the portal page for that service, on a trusted host, dated and owned', () => {
     for (const procedure of digitalEgyptProcedures) {
-      expect(procedure.sources).toHaveLength(1);
-      const [source] = procedure.sources;
+      // Two lost licences also quote the traffic portal (lost-documents.test.ts).
+      const [source, ...more] = procedure.sources;
+      if (!['driving-licence-lost', 'vehicle-licence-lost'].includes(procedure.id)) expect(more, procedure.id).toEqual([]);
       expect(isTrustedUrl(source.url)).toBe(true);
       expect(source.url).toMatch(/^https:\/\/digital\.gov\.eg\/categories\/terms\/%/);
       // All 36 pages were read again on 6 December 2026 (docs/SOURCE_READING.md).
       expect(source.checkedAt).toBe('2026-12-06');
       expect(source.reviewBy).toBe('2027-01-05');
       expect(source.publishedDate).toBeNull();
-      expect(procedure.steps.every(step => step.sourceId === source.id)).toBe(true);
+      expect(procedure.steps.every(step => [source, ...more].some(cited => cited.id === step.sourceId))).toBe(true);
     }
   });
 

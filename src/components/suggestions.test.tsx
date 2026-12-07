@@ -70,6 +70,7 @@ describe('Tapping a suggestion on the home page', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.click(screen.getByRole('radio', { name: copy.en.audienceLabels.egyptian }));
+    await tap(user, copy.en.moreStarts);
     await tap(user, 'What can I bring back through customs?');
     expect(screen.queryByText(copy.en.otherAudience.replace('{audience}', copy.en.audienceNames.egyptian))).not.toBeInTheDocument();
   });
@@ -78,6 +79,7 @@ describe('Tapping a suggestion on the home page', () => {
     stub();
     const user = userEvent.setup();
     render(<HomeScreen />);
+    await tap(user, copy.en.moreStarts);
     await tap(user, 'Pharmacy near me');
     expect(await screen.findByText('Nile Pharmacy')).toBeInTheDocument();
   });
@@ -87,7 +89,7 @@ describe('Tapping a suggestion on the home page', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await tap(user, 'Emergency and help numbers');
-    const stage = document.getElementById('content')!;
+    const stage = document.getElementById('app')!;
     let top = 600;
     Object.defineProperty(stage, 'scrollTop', { configurable: true, get: () => top, set: value => { top = value; } });
     await tap(user, copy.en.askElse);
@@ -103,7 +105,7 @@ describe('Moving between screens', () => {
     stub();
     const user = userEvent.setup();
     render(<HomeScreen />);
-    const stage = document.getElementById('content')!;
+    const stage = document.getElementById('app')!;
     let top = 600;
     Object.defineProperty(stage, 'scrollTop', { configurable: true, get: () => top, set: value => { top = value; } });
     const focus = vi.spyOn(HTMLElement.prototype, 'focus');

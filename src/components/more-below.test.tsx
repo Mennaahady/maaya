@@ -69,7 +69,7 @@ describe('The pointer to what is further down', () => {
 
   it('is on the app screen, in the reader’s language', async () => {
     render(<HomeScreen />);
-    const element = document.getElementById('content')!;
+    const element = document.getElementById('app')!;
     sized(element, { full: 3000, shown: 600 });
     fireEvent.scroll(element);
     expect(screen.getByRole('button', { name: copy.en.moreBelow })).toBeInTheDocument();

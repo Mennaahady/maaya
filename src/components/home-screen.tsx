@@ -43,13 +43,15 @@ import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
 const VIEWS = ['home', 'help', 'share', 'explore', 'journeys', 'places', 'account', 'partners'] as const;
 type View = (typeof VIEWS)[number];
 const OTHER = 'other';
+/** How many starting points the home screen shows before “Show more”. */
+const FIRST_STARTS = 4;
 /** Everyday things people look for nearby. Not a partner surface: nothing in this list is paid for. */
 const LOCAL_FINDS = ['pharmacy', 'supermarket', 'bakery', 'plumber', 'electrician', 'mechanic'] as const;
 
-/** Every screen starts at its top. On a phone the stage is what scrolls, on a wide screen the page does. */
+/** Every screen starts at its top. On a phone the app is what scrolls, on a wide screen the page does. */
 function toTop() {
-  const stage = document.getElementById('content');
-  if (stage) stage.scrollTop = 0;
+  const app = document.getElementById('app');
+  if (app) app.scrollTop = 0;
   document.documentElement.scrollTop = 0;
 }
 
@@ -73,6 +75,7 @@ export default function HomeScreen() {
   const [category, setCategory] = useState<CategoryId>(catalog[0].category);
   // The place the person asked for in the ask box, if that is why the map is opening.
   const [askedPlace, setAskedPlace] = useState<PlaceChoice | null>(null);
+  const [allStarts, setAllStarts] = useState(false);
   const deviceLoaded = useRef(false);
   const [backend] = useState(() => getBackend());
   const [session, setSession] = useState<Session | null>(null);
@@ -422,7 +425,7 @@ export default function HomeScreen() {
     : [...askStops, ...(evaluation ? answerStops : [{ key: 'next', state: 'todo' as const, content: (<>{dot}<p className="stop-text muted">{t.helpNext}</p></>) }])];
 
   return (
-    <main className="app" lang={language} dir={dir}>
+    <main className="app" id="app" lang={language} dir={dir}>
       <div className="chrome">
         <header className="topbar">
           <a className="brand" href="#content" onClick={e => { e.preventDefault(); openView('home'); }} aria-label={t.mainAction}>
@@ -471,7 +474,6 @@ export default function HomeScreen() {
             <section className="hero">
               <div className="hero-copy">
                 <h1 id="view-title" tabIndex={-1}>{t.title}</h1>
-                <p className="lede">{t.intro}</p>
               </div>
               <form className="ask" onSubmit={e => { e.preventDefault(); openView('help'); }}>
                 <div className="voice"><AiDot /><b>{t.assistant}</b><span className="note-tag">{t.aiTag}</span></div>
@@ -499,40 +501,14 @@ export default function HomeScreen() {
             <section className="starts" aria-labelledby="starts-title">
               <h2 id="starts-title">{audience === 'tourist' ? t.startsTitleVisit : t.startsTitle}</h2>
               <ul>
-                {t.starts[audience ?? 'expat'].map(text => (
+                {t.starts[audience ?? 'expat'].slice(0, allStarts ? undefined : FIRST_STARTS).map(text => (
                   <li key={text}><button type="button" className="start-row" onClick={() => startWith(text)}><span>{text}</span><Icon name="arrow" mirror /></button></li>
                 ))}
               </ul>
+              {t.starts[audience ?? 'expat'].length > FIRST_STARTS && (
+                <button type="button" className="btn ghost" aria-expanded={allStarts} onClick={() => setAllStarts(value => !value)}>{allStarts ? t.fewerStarts : t.moreStarts}</button>
+              )}
             </section>
-
-            <section className="places-entry" aria-labelledby="places-entry-title">
-              <h2 id="places-entry-title">{t.placesEntry}</h2>
-              <p className="muted">{t.placesEntryHint}</p>
-              <button type="button" className="btn ghost" onClick={() => openView('places')}>{t.placesEntry}<Icon name="arrow" mirror /></button>
-            </section>
-
-            <section className="road-section" aria-labelledby="road-title">
-              <h2 id="road-title">{t.roadTitle}</h2>
-              <Road stops={roadStops} label={t.roadTitle} />
-              {saved && <button type="button" className="btn ghost" onClick={() => openView('journeys')}>{t.pickUp}<Icon name="arrow" mirror /></button>}
-            </section>
-
-            <aside className="people" aria-labelledby="home-people-title">
-              <h2 id="home-people-title">{t.whatPeopleSay}</h2>
-              <p className="gap">{t.empty}</p>
-            </aside>
-
-            <aside className="finds" aria-labelledby="finds-title">
-              <h2 id="finds-title">{t.finds}</h2>
-              <p>{t.findsHint}</p>
-              <ul>
-                {LOCAL_FINDS.map(kind => (
-                  <li key={kind} className={`group-${groupOf(kind)}`}>
-                    <button type="button" onClick={() => { setAskedPlace(kind); setView('places'); }}><span className="chip-dot" aria-hidden="true" />{placesCopy[language].kinds[kind]}</button>
-                  </li>
-                ))}
-              </ul>
-            </aside>
           </div>
         )}
 
@@ -556,6 +532,23 @@ export default function HomeScreen() {
         {view === 'explore' && (
           <div className="view explore">
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.learnTitle}</h2>
+            <section className="places-entry" aria-labelledby="places-entry-title">
+              <h2 id="places-entry-title">{t.placesEntry}</h2>
+              <p className="muted">{t.placesEntryHint}</p>
+              <button type="button" className="btn ghost" onClick={() => openView('places')}>{t.placesEntry}<Icon name="arrow" mirror /></button>
+            </section>
+
+            <aside className="finds" aria-labelledby="finds-title">
+              <h2 id="finds-title">{t.finds}</h2>
+              <p>{t.findsHint}</p>
+              <ul>
+                {LOCAL_FINDS.map(kind => (
+                  <li key={kind} className={`group-${groupOf(kind)}`}>
+                    <button type="button" onClick={() => { setAskedPlace(kind); setView('places'); }}><span className="chip-dot" aria-hidden="true" />{placesCopy[language].kinds[kind]}</button>
+                  </li>
+                ))}
+              </ul>
+            </aside>
             <PeoplePanel
               className="community-block"
               language={language}
@@ -656,7 +649,7 @@ export default function HomeScreen() {
           </nav>
         </footer>
       </div>
-      <MoreBelow target="content" label={t.moreBelow} />
+      <MoreBelow target="app" label={t.moreBelow} />
     </main>
   );
 }

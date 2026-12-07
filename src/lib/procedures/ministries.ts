@@ -45,6 +45,13 @@ const passportFees = page('moi-passport-fees', interior,
   'https://moi.gov.eg/passports/home/getpassport/1',
   L('Where to apply and the fees. The amounts are published without a date, so confirm them at the passports office.', 'مكان التقديم والرسوم. المبالغ منشورة من غير تاريخ، فاتأكد منها في مكتب الجوازات.'));
 
+// The “lost passport” section of the same address as the fees, read on 2026-12-07.
+const passportLoss: Source = { ...page('moi-passport-loss', interior,
+  L('Ministry of Interior: a lost passport', 'وزارة الداخلية: فقد جواز السفر'),
+  'https://moi.gov.eg/passports/home/getpassport/1',
+  L('What to do when an Egyptian passport is lost, inside Egypt or abroad. It does not establish how long a replacement takes.', 'تعمل إيه لو جواز السفر المصري ضاع، جوه مصر أو بره. المعلومات دي مش بتحدد مدة استخراج البدل.')),
+  id: 'moi-passport-loss-2026-12-07', checkedAt: '2026-12-07' };
+
 const passportWhere: [string, string, string][] = [
   ['where', 'Inside Egypt, apply at the passports administration or its branch for your area. Abroad, apply at an Egyptian consulate.', 'جوه مصر قدّم في الإدارة العامة للجوازات أو فرعها حسب محل إقامتك. وبره مصر في القنصلية المصرية.'],
   ['form', 'Form 29 (machine-readable passport) is free from the administration or a branch. Fill in its first page yourself.', 'نموذج 29 جوازات مميكن بيتصرف مجانًا من الإدارة أو فروعها، وتملا الصفحة الأولى بنفسك.'],
@@ -84,13 +91,20 @@ export const passportReplacement = procedure({
   title: L('Replace a lost or damaged passport', 'جواز سفر بدل فاقد أو تالف'),
   keywords: { en: ['lost passport', 'damaged passport', 'replace passport'], ar: ['بدل فاقد جواز', 'جواز ضايع', 'بدل تالف جواز'] },
   audiences: ['egyptian'],
-  sources: [passportFees],
-  steps: steps(passportFees, [
-    ...passportWhere,
-    ['fee', 'A replacement for a lost or damaged passport has its own fee, shown below.', 'جواز بدل الفاقد أو التالف له رسم خاص موضح تحت.'],
-  ]),
+  sources: [passportLoss, passportFees],
+  steps: [
+    ...steps(passportLoss, [
+      ['loss-inside', 'Lost inside Egypt: go to your passports section right away, report the loss and fill in its form, so nobody else can use the passport. Then take a replacement if you want one.', 'لو ضاع جوه مصر: روح فورًا قسم الجوازات المختص وبلّغ بالفقد واملا النموذج، عشان محدش تاني يستعمله. وبعدها قدّم على بدل فاقد لو حابب.'],
+      ['loss-no-report', 'You are not asked for a police station report of the loss.', 'مش مطلوب منك محضر فقد من قسم الشرطة.'],
+      ['loss-abroad', 'Lost abroad: apply for the replacement at the consulates section of the passports administration, with a copy of your ID, of your arrival card and of the lost passport.', 'لو ضاع بره مصر: قدّم على البدل في قسم القنصليات بالإدارة العامة للجوازات، ومعاك صورة البطاقة وصورة كارت الوصول وصورة الجواز المفقود.'],
+    ]),
+    ...steps(passportFees, [
+      ...passportWhere,
+      ['fee', 'A replacement for a lost or damaged passport has its own fee, shown below.', 'جواز بدل الفاقد أو التالف له رسم خاص موضح تحت.'],
+    ]),
+  ],
   fees: [{ id: 'replacement', label: L('Replacement for a lost or damaged passport', 'جواز بدل فاقد أو تالف'), amountEgp: 1155, sourceId: passportFees.id }],
-  notEstablished: [L('Extra documents or reports needed for a loss (they are not published)', 'المستندات أو المحاضر الإضافية في حالة الفقد (مش معلنة)'), L('How long it takes', 'المدة')],
+  notEstablished: [L('How long it takes', 'المدة')],
 });
 
 const minors = page('moi-minor-travel', interior,
