@@ -523,7 +523,7 @@ export default function HomeScreen() {
                 <RoadScene pauseLabel={t.pauseRoad} />
               </div>
               <form className="ask" onSubmit={e => { e.preventDefault(); openView('help'); }}>
-                <div className="voice"><AiDot /><b>{t.assistant}</b><span className="note-tag">{t.aiTag}</span></div>
+                <div className="voice"><span className="note-tag">{t.aiTag}</span></div>
                 <label htmlFor="question">{t.ask}</label>
                 {ideas.length > 0 && (
                   <div className="ideas" role="group" aria-label={t.ideas} aria-live="off">

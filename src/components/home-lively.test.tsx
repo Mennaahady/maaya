@@ -83,3 +83,13 @@ describe('suggestions under the ask box', () => {
     }
   });
 });
+
+describe('the ask card on the home screen', () => {
+  it('has no dot or name of its own, and still says it is not an official source', () => {
+    render(<HomeScreen />);
+    const card = screen.getByLabelText(copy.en.ask).closest('form')!;
+    expect(card.querySelector('.ai-dot')).toBeNull();
+    expect(card.querySelector('b')).toBeNull();
+    expect(card).toHaveTextContent(copy.en.aiTag);
+  });
+});
