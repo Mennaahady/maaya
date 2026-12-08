@@ -13,6 +13,9 @@ vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
 
 type User = ReturnType<typeof userEvent.setup>;
 
+// Stories can be written only where there are accounts to send them with.
+const withAccounts = () => vi.mocked(getBackend).mockReturnValue(fakeBackend());
+
 async function openShare(user: User) {
   await user.click(screen.getAllByRole('button', { name: /share my experience/i })[0]);
 }
@@ -26,7 +29,7 @@ async function fillStory(user: User, steps = 'I went with the documents on the l
   await user.selectOptions(screen.getByLabelText(/how did it end/i), 'done');
 }
 
-afterEach(() => { vi.useRealTimers(); window.localStorage.clear(); });
+afterEach(() => { vi.useRealTimers(); window.localStorage.clear(); vi.mocked(getBackend).mockReturnValue(null); });
 
 async function openJourney(user: User) {
   await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
@@ -56,6 +59,7 @@ describe('Ma’aya core experience', () => {
   });
 
   it('asks for the six core answers before a story can be reviewed', async () => {
+    withAccounts();
     const user = userEvent.setup();
     render(<HomeScreen />);
     await openShare(user);
@@ -65,7 +69,8 @@ describe('Ma’aya core experience', () => {
     expect(screen.getByLabelText(/what were you trying to get done/i)).toHaveFocus();
   });
 
-  it('previews the story, then marks submission as a non-published prototype', async () => {
+  it('previews the story before it is sent', async () => {
+    withAccounts();
     const user = userEvent.setup();
     render(<HomeScreen />);
     await openShare(user);
@@ -73,12 +78,10 @@ describe('Ma’aya core experience', () => {
     await user.click(screen.getByRole('button', { name: /review my story/i }));
     expect(screen.getByRole('heading', { name: /check your story before it goes anywhere/i })).toBeInTheDocument();
     expect(screen.getByText(/one more copy/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('checkbox'));
-    await user.click(screen.getByRole('button', { name: /submit for moderation/i }));
-    expect(screen.getByRole('status')).toHaveTextContent(/not sent or published/i);
   });
 
   it('blocks submission while the story contains a phone number', async () => {
+    withAccounts();
     const user = userEvent.setup();
     render(<HomeScreen />);
     await openShare(user);
@@ -91,6 +94,7 @@ describe('Ma’aya core experience', () => {
   });
 
   it('lets an allegation through but tells the user a moderator will read it first', async () => {
+    withAccounts();
     const user = userEvent.setup();
     render(<HomeScreen />);
     await openShare(user);
@@ -109,7 +113,8 @@ describe('Ma’aya core experience', () => {
     await user.click(screen.getByRole('button', { name: /my journeys \+/i }));
     await user.click(screen.getAllByRole('button', { name: /my journeys/i })[0]);
     expect(screen.getByText(/sign in to egypt digital/i)).toBeInTheDocument();
-    expect(screen.getByText(/progress is saved on this device/i)).toBeInTheDocument();
+    // No line about where progress is kept: the privacy policy says it.
+    expect(screen.queryByText(/progress is saved on this device/i)).toBeNull();
   });
 
   it('does not assume the user is a citizen: unconfirmed means no steps', async () => {
@@ -137,6 +142,7 @@ describe('Ma’aya core experience', () => {
   });
 
   it('abstains for something we have not checked, and invites a story instead', async () => {
+    withAccounts();
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
@@ -187,6 +193,7 @@ describe('Ma’aya core experience', () => {
   });
 
   it('shows the share form in Arabic and keeps what was typed when the language changes', async () => {
+    withAccounts();
     const user = userEvent.setup();
     render(<HomeScreen />);
     await openShare(user);
@@ -255,6 +262,7 @@ describe('Ma’aya core experience', () => {
   });
 
   it('rejects an invalid cost in the share form and shows a valid one in the preview', async () => {
+    withAccounts();
     const user = userEvent.setup();
     render(<HomeScreen />);
     await openShare(user);
@@ -568,6 +576,7 @@ describe('Sharing a story with a backend', () => {
     expect(submitStory).toHaveBeenCalledOnce();
     expect(submitStory.mock.calls[0][0]).toMatchObject({ goal: 'Put the electricity in my name', area: 'Maadi' });
     expect(await screen.findByText(/a person checks every story before anyone else can see it/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /sent for review/i })).toBeInTheDocument();
   });
 
   it('files the story under the procedure the person picked, and under none by default', async () => {
@@ -583,14 +592,6 @@ describe('Sharing a story with a backend', () => {
     await vi.waitFor(() => expect(screen.getByRole('button', { name: /submit for moderation/i })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: /submit for moderation/i }));
     expect(submitStory).toHaveBeenCalledWith(expect.objectContaining({ goal: 'Put the electricity in my name' }), 'egypt-e-visa');
-  });
-
-  it('does not offer the procedure choice while the backend is off', async () => {
-    vi.mocked(getBackend).mockReturnValue(null);
-    const user = userEvent.setup();
-    render(<HomeScreen />);
-    await openShare(user);
-    expect(screen.queryByLabelText(/is this about one of these/i)).not.toBeInTheDocument();
   });
 
   it('asks a visitor to sign in and keeps the draft', async () => {

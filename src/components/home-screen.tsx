@@ -45,6 +45,8 @@ type View = (typeof VIEWS)[number];
 const OTHER = 'other';
 /** How many starting points the home screen shows before “Show more”. */
 const FIRST_STARTS = 4;
+/** Whether the wide screen's side bar is left collapsed. */
+const RAIL_KEY = 'maaya.rail.v1';
 /** Everyday things people look for nearby. Not a partner surface: nothing in this list is paid for. */
 const LOCAL_FINDS = ['pharmacy', 'supermarket', 'bakery', 'plumber', 'electrician', 'mechanic'] as const;
 
@@ -76,6 +78,18 @@ export default function HomeScreen() {
   // The place the person asked for in the ask box, if that is why the map is opening.
   const [askedPlace, setAskedPlace] = useState<PlaceChoice | null>(null);
   const [allStarts, setAllStarts] = useState(false);
+  const [railClosed, setRailClosed] = useState(false);
+  // Read after the first render, so the server and the browser draw the same page.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (deviceStore()?.getItem(RAIL_KEY) === 'closed') setRailClosed(true);
+  }, []);
+  // The map measures itself only when the window changes size, and the bar changes its width too.
+  useEffect(() => { window.dispatchEvent(new Event('resize')); }, [railClosed]);
+  const toggleRail = () => {
+    deviceStore()?.setItem(RAIL_KEY, railClosed ? 'open' : 'closed');
+    setRailClosed(!railClosed);
+  };
   const deviceLoaded = useRef(false);
   const [backend] = useState(() => getBackend());
   const [session, setSession] = useState<Session | null>(null);
@@ -331,8 +345,8 @@ export default function HomeScreen() {
       return (
         <section className="source" aria-labelledby="source-title">
           <h3 id="source-title">{t.verifiable}</h3>
-          <p>{t.notCovered}</p>
-          <button type="button" className="btn ghost" onClick={() => openView('share')}>{t.share}<Icon name="arrow" mirror /></button>
+          <p>{backend ? `${t.notCovered} ${t.notCoveredInvite}` : t.notCovered}</p>
+          {backend && <button type="button" className="btn ghost" onClick={() => openView('share')}>{t.share}<Icon name="arrow" mirror /></button>}
         </section>
       );
     }
@@ -425,7 +439,7 @@ export default function HomeScreen() {
     : [...askStops, ...(evaluation ? answerStops : [{ key: 'next', state: 'todo' as const, content: (<>{dot}<p className="stop-text muted">{t.helpNext}</p></>) }])];
 
   return (
-    <main className="app" id="app" lang={language} dir={dir}>
+    <main className={railClosed ? 'app rail-closed' : 'app'} id="app" lang={language} dir={dir}>
       <div className="chrome">
         <header className="topbar">
           <a className="brand" href="#content" onClick={e => { e.preventDefault(); openView('home'); }} aria-label={t.mainAction}>
@@ -452,9 +466,12 @@ export default function HomeScreen() {
             </label>
           </div>
         </header>
+        <button type="button" className="rail-toggle" aria-label={railClosed ? t.expandBar : t.collapseBar} title={railClosed ? t.expandBar : t.collapseBar} aria-expanded={!railClosed} onClick={toggleRail}>
+          <span><Icon name="arrow" mirror /></span>
+        </button>
         <nav className="tabbar" aria-label={t.navLabel}>
           {nav.map(item => (
-            <button key={item.id} type="button" className={item.id === 'help' ? 'tab is-agent' : 'tab'} aria-label={item.name} aria-current={view === item.id ? 'page' : undefined} onClick={() => openView(item.id)}>
+            <button key={item.id} type="button" className={item.id === 'help' ? 'tab is-agent' : 'tab'} aria-label={item.name} title={railClosed ? item.name : undefined} aria-current={view === item.id ? 'page' : undefined} onClick={() => openView(item.id)}>
               <span className="tab-icon">
                 {item.id === 'help'
                   // eslint-disable-next-line @next/next/no-img-element
@@ -495,7 +512,6 @@ export default function HomeScreen() {
                   </label>
                 ))}
               </div>
-              <p className="hint">{t.audienceHint}</p>
             </fieldset>
 
             <section className="starts" aria-labelledby="starts-title">
@@ -524,8 +540,12 @@ export default function HomeScreen() {
         {view === 'share' && (
           <div className="view share">
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.share}</h2>
-            <p className="lede dark">{t.sharePrompt}</p>
-            <ShareFlow language={language} t={t} draft={draft} onDraft={setDraft} stage={shareStage} onStage={setShareStage} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} procedureId={shareProcedure} onProcedure={setShareProcedure} procedures={CATEGORIES.flatMap(topic => catalog.filter(procedure => procedure.category === topic.id).map(procedure => ({ id: procedure.id, title: procedure.title[language], group: topic.label[language] })))} />
+            {backend ? (
+              <>
+                <p className="lede dark">{t.sharePrompt}</p>
+                <ShareFlow language={language} t={t} draft={draft} onDraft={setDraft} stage={shareStage} onStage={setShareStage} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} procedureId={shareProcedure} onProcedure={setShareProcedure} procedures={CATEGORIES.flatMap(topic => catalog.filter(procedure => procedure.category === topic.id).map(procedure => ({ id: procedure.id, title: procedure.title[language], group: topic.label[language] })))} />
+              </>
+            ) : <p className="lede dark">{t.shareClosed}</p>}
           </div>
         )}
 
@@ -588,7 +608,6 @@ export default function HomeScreen() {
         {view === 'journeys' && (
           <div className="view journeys">
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.checklist}</h2>
-            <p className="notice">{t.savedHere}</p>
             {saved && <button type="button" className="btn ghost" onClick={() => { setJourney(null); void cancelJourneyReminder(); setReminderAt(null); }}>{t.clearJourney}</button>}
             {saved && canRemind && (reminderAt
               ? (

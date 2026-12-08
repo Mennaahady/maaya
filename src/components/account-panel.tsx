@@ -19,6 +19,16 @@ type Props = {
 
 type Step = 'idle' | 'working';
 
+type Method = 'email' | 'apple' | 'google';
+const METHODS: Method[] = ['email', 'apple', 'google'];
+
+/** NEXT_PUBLIC_SIGN_IN_METHODS names the ways that are set up, so none that would fail is offered. Unset means all. */
+function offeredMethods(): Method[] {
+  const named = (process.env.NEXT_PUBLIC_SIGN_IN_METHODS ?? '').split(',').map(value => value.trim());
+  const chosen = METHODS.filter(method => named.includes(method));
+  return chosen.length > 0 ? chosen : METHODS;
+}
+
 export function AccountPanel({ language, backend, session, onBack, onDeleted }: Props) {
   const t = accountCopy[language];
   const [email, setEmail] = useState('');
@@ -28,6 +38,8 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted }: 
   const [confirming, setConfirming] = useState(false);
 
   const redirect = authRedirect();
+  const methods = offeredMethods();
+  const byEmail = methods.includes('email');
 
   async function sendLink(event: React.FormEvent) {
     event.preventDefault();
@@ -68,18 +80,20 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted }: 
       {!session ? (
         <section className="account-signin" aria-labelledby="signin-title">
           <h3 id="signin-title">{t.signInTitle}</h3>
-          <form onSubmit={sendLink} noValidate>
-            <div className="field">
-              <label htmlFor="account-email">{t.email}</label>
-              <input id="account-email" type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={emailError} />
-              {emailError && <span className="error" role="alert">{t.invalidEmail}</span>}
-            </div>
-            <button type="submit" className="btn" disabled={step === 'working'}>{step === 'working' ? t.sending : t.sendLink}</button>
-          </form>
-          <p className="hint">{t.or}</p>
+          {byEmail && (
+            <form onSubmit={sendLink} noValidate>
+              <div className="field">
+                <label htmlFor="account-email">{t.email}</label>
+                <input id="account-email" type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={emailError} />
+                {emailError && <span className="error" role="alert">{t.invalidEmail}</span>}
+              </div>
+              <button type="submit" className="btn" disabled={step === 'working'}>{step === 'working' ? t.sending : t.sendLink}</button>
+            </form>
+          )}
+          {byEmail && methods.length > 1 && <p className="hint">{t.or}</p>}
           <div className="actions">
-            <button type="button" className="btn ghost" onClick={() => provider('apple')}>{t.apple}</button>
-            <button type="button" className="btn ghost" onClick={() => provider('google')}>{t.google}</button>
+            {methods.includes('apple') && <button type="button" className="btn ghost" onClick={() => provider('apple')}>{t.apple}</button>}
+            {methods.includes('google') && <button type="button" className="btn ghost" onClick={() => provider('google')}>{t.google}</button>}
           </div>
           <p className="hint">{t.collects}</p>
         </section>

@@ -21,6 +21,7 @@ export type ShareCopy = {
   review: string;
   previewTitle: string;
   previewIntro: string;
+  sentTitle: string;
   fixBefore: string;
   holdNote: string;
   issue: Record<IssueKind, string>;
@@ -64,7 +65,8 @@ export const shareCopy: Record<Language, ShareCopy> = {
     errorSummary: 'Some answers are missing or need fixing.',
     review: 'Review my story',
     previewTitle: 'Check your story before it goes anywhere',
-    previewIntro: 'This is how it would read. Nothing is sent or published from this demo.',
+    previewIntro: 'This is how it would read.',
+    sentTitle: 'Sent for review',
     fixBefore: 'Fix these before you continue',
     holdNote: 'A moderator will read these first',
     issue: {
@@ -110,7 +112,8 @@ export const shareCopy: Record<Language, ShareCopy> = {
     errorSummary: 'فيه إجابات ناقصة أو محتاجة تصليح.',
     review: 'راجع حكايتي',
     previewTitle: 'راجع حكايتك قبل ما تروح لأي مكان',
-    previewIntro: 'كده هتتقرا. مفيش حاجة بتتبعت أو بتتنشر من النسخة التجريبية دي.',
+    previewIntro: 'كده هتتقرا.',
+    sentTitle: 'اتبعتت للمراجعة',
     fixBefore: 'صلّح دول قبل ما تكمّل',
     holdNote: 'مراجع هيقرا دول الأول',
     issue: {

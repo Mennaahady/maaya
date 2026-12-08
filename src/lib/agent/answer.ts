@@ -31,6 +31,7 @@ export function buildPrompt(question: string, language: Language, passages: Pass
     `Every sentence of your answer must end with the id of the source it comes from, in square brackets, for example [${passages[0]?.sourceId ?? 'source-id'}]. Use only the source ids given.`,
     `If the passages do not answer the question, reply with exactly ${NOT_COVERED_MARK} and nothing else.`,
     'If a passage says something is not established, say that plainly instead of filling it in.',
+    'Write short plain sentences only: no headings, no lists and no bold or other markdown. Put the source id before the full stop of each sentence.',
     'The person sees only your words, with the bracketed ids removed. Never mention a source or a page, and never tell them to open or read one.',
     `Write in ${language === 'ar' ? 'Egyptian Arabic' : 'plain English'}. Be short. Do not give legal advice and do not invent fees, dates, offices or documents.`,
   ].join('\n');
@@ -51,7 +52,12 @@ export function checkAnswer(text: string, allowedSourceIds: string[]): { ok: tru
   if (!trimmed) return { ok: false };
   const marks = [...trimmed.matchAll(/\[([^\[\]\s]+)\]/g)].map(match => match[1]);
   if (marks.length === 0 || marks.some(id => !allowedSourceIds.includes(id))) return { ok: false };
-  const sentences = trimmed.split(/(?<=[.!?؟۔])\s+|\n+/).map(sentence => sentence.trim()).filter(Boolean);
+  // Read it the way it was meant: a list number is not a sentence, and a mark just after the full stop belongs to
+  // the sentence before it. Only this copy is rearranged. What is shown is what the model wrote.
+  const read = trimmed
+    .replace(/^[ \t]*(?:\d+[.)]|[-*•])[ \t]+/gm, '')
+    .replace(/([.!?؟۔])["'”’»)]*((?:[ \t]*\[[^\[\]\s]+\])+)/g, ' $2$1');
+  const sentences = read.split(/(?<=[.!?؟۔])\s+|\n+/).map(sentence => sentence.trim()).filter(Boolean);
   if (sentences.some(sentence => !/\[[^\[\]\s]+\][.!?؟۔]*$/.test(sentence))) return { ok: false };
   return { ok: true, text: trimmed, cited: [...new Set(marks)] };
 }

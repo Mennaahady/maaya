@@ -11,6 +11,7 @@ export type AgentCopy = {
   empty: string;
   sourcesOnly: string;
   notCovered: string;
+  notCoveredInvite: string;
   otherAudience: string;
   tooLong: string;
   personal: string;
@@ -42,7 +43,8 @@ export const agentCopy: Record<Language, AgentCopy> = {
     sourcesOnly: 'No AI is connected here, so this is the checked information as written.',
     openService: 'Review the steps for this service',
     consentFirst: 'To answer, Ma’aya sends your question to an AI provider. Tick the box below, then press Ask.',
-    notCovered: 'We have no checked information on this yet. Nothing is made up. You can share what happened to you.',
+    notCovered: 'We have no checked information on this yet. Nothing is made up.',
+    notCoveredInvite: 'You can share what happened to you.',
     otherAudience: 'What we have checked on this covers other people, not your choice at the top of the screen. Nothing for you yet.',
     tooLong: 'That question is too long. Keep it under 500 characters.',
     personal: 'Your question has what looks like an ID, phone number or email. Take it out and try again.',
@@ -70,7 +72,8 @@ export const agentCopy: Record<Language, AgentCopy> = {
     sourcesOnly: 'مفيش ذكاء اصطناعي متوصّل هنا، فدي المعلومات المتراجعة زي ما هي.',
     openService: 'راجع خطوات الخدمة دي',
     consentFirst: 'عشان نجاوبك، معايا بيبعت سؤالك لمزوّد ذكاء اصطناعي. علّم على المربع تحت وبعدين دوس اسأل.',
-    notCovered: 'لسه معندناش معلومات متراجعة في ده. مفيش حاجة بتتألف. ممكن تحكي اللي حصل معاك.',
+    notCovered: 'لسه معندناش معلومات متراجعة في ده. مفيش حاجة بتتألف.',
+    notCoveredInvite: 'ممكن تحكي اللي حصل معاك.',
     otherAudience: 'المعلومات المتراجعة للموضوع ده بتغطي ناس تانيين مش اختيارك اللي فوق. مفيش حاجة ليك لسه.',
     tooLong: 'السؤال طويل. خليه أقل من ٥٠٠ حرف.',
     personal: 'في سؤالك حاجة شبه رقم بطاقة أو موبايل أو إيميل. شيلها وجرّب تاني.',

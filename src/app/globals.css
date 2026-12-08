@@ -285,26 +285,48 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin: 40px 20px 0; padding-top: 14px; border-top: 2px solid var(--ink); color: var(--muted); font-size: 13px; }
 
 /* ---------- desktop: ink rail, wide column ---------- */
+/* Collapsing is for the side bar. A phone has the bar at the bottom instead. */
+.rail-toggle { display: none; }
 @media (min-width: 960px) {
   .app { display: grid; grid-template-columns: 296px minmax(0, 1fr); min-height: 100dvh; }
-  .chrome { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 28px; padding: 24px 18px; background: var(--ink); overflow-y: auto; }
-  .topbar { flex-wrap: wrap; padding: 0; gap: 14px; }
-  .brand { padding: 10px 14px; background: var(--cream); border-radius: 36px 36px 8px 8px; }
+  .chrome { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 32px; padding: 28px 16px 20px; background: var(--ink); overflow-y: auto; }
+  /* The header's two parts take their own places on the bar: the logo at the top, partners and language at the foot. */
+  .topbar { display: contents; }
+  .brand { order: 1; align-self: flex-start; padding-inline: 16px; }
   .lockup-mark { height: 44px; }
-  .lockup-text b { font-size: 30px; }
-  .lockup-text span { font-size: 17px; }
+  .lockup-text b { font-size: 30px; color: var(--cream); }
+  .lockup-text span { font-size: 17px; color: var(--cream); }
+  .topbar-actions { order: 3; width: 100%; margin: auto 0 0; gap: 8px; }
+  .topbar-actions .partners-button { flex: 1; }
   .language-picker select { background: transparent; color: var(--cream); border-color: var(--cream); }
   .language-picker select option { color: var(--ink); }
-  .tabbar { position: static; display: grid; grid-template-columns: 1fr; gap: 4px; padding: 0; background: none; border-radius: 0; }
-  .tab { display: flex; flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 52px; padding: 10px 16px; border-radius: 8px; font-size: 16px; }
+  .tabbar { order: 2; position: static; display: grid; grid-template-columns: 1fr; gap: 4px; padding: 0; background: none; border-radius: 0; }
+  .tab { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; min-height: 52px; padding: 8px 12px; border-radius: 10px; font-size: 16px; }
+  .tab .tab-icon { display: grid; place-items: center; width: 36px; }
   .tab:hover { background: rgba(254, 249, 239, .1); }
   .tab[aria-current="page"] { background: var(--sun); color: var(--ink); }
-  .tab.is-agent { margin-block: 10px; background: var(--cream); color: var(--ink); border-radius: 30px 30px 8px 8px; }
-  .tab.is-agent:hover { background: var(--sun-tint); }
-  .tab.is-agent[aria-current="page"] { background: var(--sun); }
-  .tab.is-agent .tab-icon { width: 44px; height: 36px; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .tab.is-agent .tab-icon { width: 36px; height: 36px; margin: 0; border: 0; border-radius: 8px; background: var(--ink); box-shadow: none; }
+  .tab.is-agent[aria-current="page"] { color: var(--ink); }
   .tab.is-agent[aria-current="page"] .tab-icon { box-shadow: none; }
   .tab.is-agent .agent-mark { width: 36px; }
+  .rail-toggle { display: grid; place-items: center; position: absolute; inset-block-start: 30px; inset-inline-end: 12px; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--cream); cursor: pointer; }
+  .rail-toggle:hover { background: rgba(254, 249, 239, .1); }
+  .rail-toggle > span { display: grid; transform: rotate(180deg); }
+  /* Collapsed: the mark and the icons. Names stay as tooltips and for screen readers. */
+  .app.rail-closed { grid-template-columns: 84px minmax(0, 1fr); }
+  /* The room it gives up is shared between both sides of the screen. */
+  .rail-closed .stage { margin-inline: auto; }
+  .rail-closed .chrome { padding-inline: 10px; gap: 20px; }
+  .rail-closed .brand { align-self: center; padding: 0; }
+  .rail-closed .rail-toggle { order: 1; position: static; align-self: center; }
+  .rail-closed .rail-toggle > span { transform: none; }
+  .rail-closed .tab { justify-content: center; padding: 8px 0; }
+  .rail-closed .tab-label, .rail-closed .lockup-text { display: none; }
+  .rail-closed .topbar-actions { flex-direction: column; gap: 8px; }
+  .rail-closed .topbar-actions > * { width: 100%; }
+  .rail-closed .topbar-actions .partners-button { flex: none; padding: 0; font-size: 12px; }
+  .rail-closed .language-picker select { width: 100%; padding: 0 4px; }
+  .rail-closed .account-button { align-self: center; width: 44px; }
   .stage { padding: 36px 40px 56px; max-width: 980px; width: 100%; }
   .view:not(.home) { padding: 8px 0 0; }
   .home > :not(.hero) { margin-inline: 0; }

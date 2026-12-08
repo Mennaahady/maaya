@@ -115,7 +115,8 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
   const services = [...new Set((answer?.kind === 'answer' || answer?.kind === 'sources-only' ? answer.passages : []).map(passage => passage.procedureId))].map(id => findProcedure(id)).filter((procedure): procedure is NonNullable<typeof procedure> => procedure !== null);
   const message =
     state.status === 'error' ? (state.rateLimited ? t.rateLimited : t.error)
-    : answer?.kind === 'not-covered' ? t.notCovered
+    // A story is asked for only where one can be sent.
+    : answer?.kind === 'not-covered' ? (backend ? `${t.notCovered} ${t.notCoveredInvite}` : t.notCovered)
     : answer?.kind === 'other-audience' ? t.otherAudience
     : answer?.kind === 'rejected' ? { empty: t.empty, 'too-long': t.tooLong, 'personal-details': t.personal, 'bad-answer': t.badAnswer, refused: t.refused }[answer.reason]
     : null;

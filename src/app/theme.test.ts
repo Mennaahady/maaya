@@ -58,3 +58,21 @@ describe('the map', () => {
     expect(styles).toMatch(/\.places-map-wrap \{[^}]*isolation: isolate/);
   });
 });
+
+describe('the side bar on wide screens', () => {
+  const wide = /@media \(min-width: 960px\) \{\n {2}\.app \{([\s\S]*?)\n\}/.exec(styles.replace(/\r\n/g, '\n'))?.[1] ?? '';
+
+  it('lines each icon up with its name', () => {
+    expect(wide).toMatch(/\.tab \{[^}]*align-items: center/);
+    expect(wide).toMatch(/\.tab \.tab-icon \{[^}]*width: 36px/);
+  });
+
+  it('puts the logo straight on the bar, with no cream shape behind the logo or the assistant', () => {
+    expect(wide).not.toMatch(/\.brand \{[^}]*background/);
+    expect(wide).not.toMatch(/\.tab\.is-agent \{[^}]*background: var\(--cream\)/);
+  });
+
+  it('keeps partners and language at the foot of the bar', () => {
+    expect(wide).toMatch(/\.topbar-actions \{[^}]*order: 3;[^}]*margin: auto 0 0/);
+  });
+});

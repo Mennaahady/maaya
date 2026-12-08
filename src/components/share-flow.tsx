@@ -18,12 +18,12 @@ type Props = {
   onDraft: (next: ShareDraft) => void;
   stage: ShareStage;
   onStage: (next: ShareStage) => void;
-  /** With a backend, a story is sent to the server and held for a moderator. Without one it stays a draft. */
-  backend?: Backend | null;
+  /** A story is sent to the server and held for a moderator. Without a backend there is no form at all. */
+  backend: Backend;
   signedIn?: boolean;
   onSignIn?: () => void;
   procedureId?: string | null;
-  /** The reviewed procedures a story can be filed under. Shown only with a backend. */
+  /** The reviewed procedures a story can be filed under. */
   procedures?: { id: string; title: string; group?: string }[];
   onProcedure?: (id: string | null) => void;
 };
@@ -48,7 +48,7 @@ function Field({ id, label, hint, optional, message, issueText, optionalText, ch
   );
 }
 
-export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend = null, signedIn = false, onSignIn, procedureId = null, procedures = [], onProcedure }: Props) {
+export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend, signedIn = false, onSignIn, procedureId = null, procedures = [], onProcedure }: Props) {
   const s = shareCopy[language];
   const uid = useId();
   const [attempted, setAttempted] = useState(false);
@@ -90,7 +90,6 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (blocked) return;
-    if (!backend) { onStage('submitted'); return; }
     if (!signedIn) { setSendState('signin'); return; }
     setSendState('sending');
     const result = await backend.submitStory(draft, procedureId);
@@ -110,7 +109,7 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend
     return (
       <form className="write" onSubmit={review} noValidate>
         {missing && <p className="error summary" role="alert">{s.errorSummary}</p>}
-        {backend && onProcedure && procedures.length > 0 && (
+        {onProcedure && procedures.length > 0 && (
           <div className="field">
             <label htmlFor={`${uid}-about`}>{s.aboutLabel} <span className="opt">{s.optional}</span></label>
             <p className="hint" id={`${uid}-about-hint`}>{s.aboutHint}</p>
@@ -175,8 +174,8 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend
   if (stage === 'submitted') {
     return (
       <div className="share-review">
-        <h3 ref={headingRef} tabIndex={-1} className="review-title">{t.pending.split(':')[0]}</h3>
-        <p className="notice" role="status">{backend ? s.sentToReview : t.pending}</p>
+        <h3 ref={headingRef} tabIndex={-1} className="review-title">{s.sentTitle}</h3>
+        <p className="notice" role="status">{s.sentToReview}</p>
         {summary}
         <button type="button" className="btn ghost" onClick={() => onStage('write')}>{t.edit}</button>
       </div>

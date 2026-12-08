@@ -43,7 +43,15 @@ describe('accessibility: no automatic violations on any screen', () => {
     await expectNoViolations(container);
   });
 
+  it('share: closed while there are no accounts', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<HomeScreen />);
+    await user.click(click(/share my experience/i));
+    await expectNoViolations(container);
+  });
+
   it('share: the form, then the review', async () => {
+    vi.mocked(getBackend).mockReturnValue(fakeBackend());
     const user = userEvent.setup();
     const { container } = render(<HomeScreen />);
     await user.click(click(/share my experience/i));
