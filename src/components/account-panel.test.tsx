@@ -106,7 +106,7 @@ describe('AccountPanel signed in', () => {
 
   it('renders in Arabic', () => {
     render(<AccountPanel language="ar" backend={fakeBackend()} session={null} onBack={() => {}} onDeleted={() => {}} />);
-    expect(screen.getByRole('heading', { name: 'حسابك' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'انضم لمعايا' })).toBeInTheDocument();
     expect(screen.getByLabelText('إيميلك')).toBeInTheDocument();
   });
 });

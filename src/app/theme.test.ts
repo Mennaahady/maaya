@@ -64,12 +64,23 @@ describe('the side bar on wide screens', () => {
 
   it('lines each icon up with its name', () => {
     expect(wide).toMatch(/\.tab \{[^}]*align-items: center/);
-    expect(wide).toMatch(/\.tab \.tab-icon \{[^}]*width: 36px/);
+    expect(wide).toMatch(/\.tab \.tab-icon \{[^}]*width: 40px/);
   });
 
   it('puts the logo straight on the bar, with no cream shape behind the logo or the assistant', () => {
     expect(wide).not.toMatch(/\.brand \{[^}]*background/);
     expect(wide).not.toMatch(/\.tab\.is-agent \{[^}]*background: var\(--cream\)/);
+  });
+
+  it('is built like the rest of the app: a flat plum arch with no gradient and no blurred shadow', () => {
+    expect(wide).toMatch(/\.chrome \{[^}]*background: var\(--plum\);[^}]*border-radius: 56px 56px 12px 12px/);
+    expect(wide).not.toMatch(/gradient/);
+    for (const [, shadows] of wide.matchAll(/box-shadow: ([^;}]+)/g)) {
+      for (const shadow of shadows.split(/,(?![^(]*\))/)) {
+        const blur = shadow.replace(/rgba?\([^)]*\)|var\([^)]*\)|inset/g, '').trim().split(/\s+/)[2] ?? '0';
+        expect(parseFloat(blur), shadows).toBe(0);
+      }
+    }
   });
 
   it('keeps partners and language at the foot of the bar', () => {

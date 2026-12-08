@@ -41,7 +41,7 @@ describe('the side bar on wide screens', () => {
   it('is a wide-screen control only, and narrows the bar', () => {
     const styles = readFileSync(resolve(process.cwd(), 'src/app/globals.css'), 'utf8').replace(/\r\n/g, '\n');
     expect(styles).toContain('.rail-toggle { display: none; }');
-    expect(styles).toMatch(/\.app\.rail-closed \{ grid-template-columns: 84px minmax\(0, 1fr\); \}/);
+    expect(styles).toMatch(/\.app\.rail-closed \{ grid-template-columns: 96px minmax\(0, 1fr\); \}/);
     expect(styles).toMatch(/\.rail-closed \.tab-label[^{]*\{ display: none; \}/);
   });
 });

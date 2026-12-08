@@ -6,7 +6,8 @@ import { createSupabasePeople, type People, type Result } from './people';
 
 export type { Result } from './people';
 
-export type Session = { userId: string; email: string | null };
+/** firstName is what the sign-in provider calls this person. It greets them, and can sign a story if they choose. */
+export type Session = { userId: string; email: string | null; firstName?: string };
 
 export type Provider = 'apple' | 'google';
 
@@ -33,7 +34,16 @@ export type Backend = Auth & People & Moderation;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const isEmail = (value: string) => value.length <= 254 && EMAIL.test(value.trim());
 
-const toSession = (user: { id: string; email?: string | null } | null | undefined): Session | null => (user ? { userId: user.id, email: user.email ?? null } : null);
+type User = { id: string; email?: string | null; user_metadata?: Record<string, unknown> };
+const firstNameOf = (user: User) => {
+  const given = [user.user_metadata?.given_name, user.user_metadata?.full_name, user.user_metadata?.name].find(value => typeof value === 'string' && value.trim() !== '');
+  return typeof given === 'string' ? given.trim().split(/\s+/)[0].slice(0, 30) : undefined;
+};
+const toSession = (user: User | null | undefined): Session | null => {
+  if (!user) return null;
+  const firstName = firstNameOf(user);
+  return { userId: user.id, email: user.email ?? null, ...(firstName ? { firstName } : {}) };
+};
 const ok = (): Result => ({ ok: true, value: undefined });
 const failed = (): Result<never> => ({ ok: false, reason: 'failed' });
 

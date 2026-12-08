@@ -34,7 +34,7 @@ describe('isEmail', () => {
 });
 
 type Fake = ReturnType<typeof fakeClient>;
-function fakeClient(over: { session?: { user: { id: string; email?: string } } | null; authError?: boolean; rpcError?: boolean; profile?: { audience: unknown } | null; dbError?: boolean } = {}) {
+function fakeClient(over: { session?: { user: { id: string; email?: string; user_metadata?: Record<string, unknown> } } | null; authError?: boolean; rpcError?: boolean; profile?: { audience: unknown } | null; dbError?: boolean } = {}) {
   const session = over.session === undefined ? { user: { id: 'u1', email: 'a@example.com' } } : over.session;
   const upsert = vi.fn().mockResolvedValue({ error: over.dbError ? new Error('db') : null });
   const unsubscribe = vi.fn();
@@ -54,6 +54,13 @@ function fakeClient(over: { session?: { user: { id: string; email?: string } } |
 
 describe('createSupabaseBackend', () => {
   const make = (over?: Parameters<typeof fakeClient>[0]): [ReturnType<typeof createSupabaseBackend>, Fake] => { const f = fakeClient(over); return [createSupabaseBackend(f.client), f]; };
+
+  it('takes the first name the sign-in provider gave, when there is one', async () => {
+    const full = await make({ session: { user: { id: 'u1', email: 'a@example.com', user_metadata: { full_name: 'Nour Hassan Ali' } } } })[0].getSession();
+    expect(full).toEqual({ userId: 'u1', email: 'a@example.com', firstName: 'Nour' });
+    const blank = await make({ session: { user: { id: 'u1', email: 'a@example.com', user_metadata: { full_name: '   ' } } } })[0].getSession();
+    expect(blank).toEqual({ userId: 'u1', email: 'a@example.com' });
+  });
 
   it('reads the session, and reports none when signed out', async () => {
     expect(await make()[0].getSession()).toEqual({ userId: 'u1', email: 'a@example.com' });

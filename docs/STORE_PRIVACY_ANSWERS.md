@@ -6,6 +6,7 @@ Written 1 December 2026 from what the code does today. **Check each answer again
 
 | Data | Where it goes | Why | Linked to the person? | Kept until |
 |---|---|---|---|---|
+| Name, as the sign-in provider gives it | Supabase | Greeting, and the operator's list of accounts | Yes | Account deleted |
 | Email address | Supabase | Sign-in and account | Yes | Account deleted |
 | Sign-in provider id (email link, Apple, Google) | Supabase | Sign-in | Yes | Account deleted |
 | User id (random) | Supabase | Links a person to their rows | Yes | Account deleted |
@@ -57,6 +58,7 @@ Proposed answers. Apple counts data sent to a third-party partner as collected.
 
 | Apple data type | Collected? | Linked to identity | Used for tracking | Purpose |
 |---|---|---|---|---|
+| Contact info: Name | Yes | Yes | No | App functionality |
 | Contact info: Email address | Yes | Yes | No | App functionality |
 | Identifiers: User ID | Yes | Yes | No | App functionality |
 | User content: Other user content (stories, notes, ratings, places) | Yes | Yes | No | App functionality |
@@ -79,6 +81,7 @@ Other Apple points
 | Does the app collect or share user data? | Yes |
 | Is all data encrypted in transit? | Yes (HTTPS to our servers, Supabase and the providers) |
 | Can people ask for their data to be deleted? | Yes: in the app and at the delete-account page (`/delete-account`) |
+| Personal info: name | Collected, required for an account, account management and app functionality, not shared except with our database provider as a processor |
 | Personal info: email address | Collected, required for an account, account management and app functionality, not shared except with our database provider as a processor |
 | Personal info: user ids | Collected, app functionality |
 | App activity / user-generated content (stories, ratings, places) | Collected, app functionality. Published stories are shown to other people without the account |

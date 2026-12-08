@@ -72,6 +72,18 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     addedBy: 'Ma’aya founder',
     reviewedAt: '2026-12-03',
   },
+  {
+    host: 'labour.gov.eg',
+    publisher: { en: 'Ministry of Labour', ar: 'وزارة العمل' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-08',
+  },
+  {
+    host: 'nosi.gov.eg',
+    publisher: { en: 'National Organization for Social Insurance', ar: 'الهيئة القومية للتأمين الاجتماعي' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-08',
+  },
 ];
 
 /** True when the URL is https and its host is a trusted host or a subdomain of one. */

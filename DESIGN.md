@@ -134,7 +134,7 @@ components:
 
 **Creative North Star: "The Ahwa Road"**
 
-Ma’aya is a road, not a feed. Each screen is a field of colour with a winding road and stops on it. The only container shape is the arch from the logo's m humps: large top corners, small bottom corners. A committed plum and ink shell (hero field, tab bar, side rail, the assistant's voice) frames a cream working ground. Sun yellow means "you are here". The material is a neighbourhood café: dashed paths between tables.
+Ma’aya is a road, not a feed. Each screen is a field of colour with a winding road and stops on it. The only container shape is the arch from the logo's m humps: large top corners, small bottom corners. A committed plum and ink shell (hero field, side rail, tab bar, the assistant's voice) frames a cream working ground. Sun yellow means "you are here". The material is a neighbourhood café: dashed paths between tables.
 
 Density is calm and phone-first. Controls are standard (rectangular buttons, native inputs, ruled rows) and reshaped by the system, not replaced by custom widgets. Arabic RTL and English LTR are equal: all geometry uses logical properties and the road and sparks mirror.
 
@@ -153,7 +153,7 @@ A logo-sampled palette: deep plum-ink structure, warm sunset accents, cream grou
 
 ### Primary
 - **Plum** (#782679): hero field, completed road stops and path, focus ring on cream, caret, checkbox accent.
-- **Ink Aubergine** (#371144): body text, tab bar, side rail, assistant block, all 2px rules and outlines.
+- **Ink Aubergine** (#371144): body text, tab bar, side rail rows, assistant block, all 2px rules and outlines.
 
 ### Secondary
 - **Sun Yellow** (#FDC763): besides the sun in the logo, the "you are here" stop (with a 45% halo), current tab, on-dark button, text selection, focus ring on dark surfaces.
@@ -201,7 +201,7 @@ A logo-sampled palette: deep plum-ink structure, warm sunset accents, cream grou
 
 Phone-first single column. Home hero runs full-bleed; every other home block and all non-home views sit in 20px side gutters, 44px between home blocks, 22px between sections on other views. Stage reserves 130px at the bottom for the tab bar.
 
-At 960px and up the chrome becomes a 296px sticky ink side rail with the same five items; content is a column capped at 980px with 40px side padding. The hero becomes two columns (headline, ask panel, min 340px to 440px). Content uses logical properties throughout (`inset-inline`, `padding-inline-start`) and the road path mirrors under `[dir="rtl"]`. Touch targets are 44px minimum (selects), 52px for buttons and tabs, 60px for list rows.
+At 960px and up the chrome becomes a sticky plum side rail in the hero's arch shape (296px column, 12px inset), with the same five items; content is a column capped at 980px with 40px side padding. The hero becomes two columns (headline, ask panel, min 340px to 440px). Content uses logical properties throughout (`inset-inline`, `padding-inline-start`) and the road path mirrors under `[dir="rtl"]`. Touch targets are 44px minimum (selects), 52px for buttons and tabs, 60px for list rows.
 
 Spacing in use: 8, 10, 14, 18, 20, 22, 28, 44px. No strict base unit is enforced in the build.
 
@@ -217,6 +217,8 @@ Flat. Surfaces separate by colour field (plum, ink, cream, peach, white) and by 
 The arch is the one silhouette: large top corners, small bottom corners, taken from the logo's m humps. Scale: hero 44px (56px desktop) top, assistant 36px, ask panel 28px, tab bar 24px, brand plate 36px (desktop), agent button 36px. Bottom corners stay 4 to 12px. People's panel inverts it into a speech bubble (30px with a 4px tail corner at bottom-start). Source panel is nearly square (4px) with a 2px ink border, like a document. Buttons are rectangles (10px); fields and selects 4 to 8px. Pills and circles appear only as road stops (22px circle, 3px ink border) and the AI dot.
 
 The tile band and the sunrise were removed on 1 December 2026: together with the road, the dashes and the arches they made each screen too crowded with pattern. The road and the arches carry the identity; do not add a repeating border or a hero illustration back without removing something else.
+
+On 8 December 2026 the user asked for a home screen that is less static and picked a moving road: the mark's sun rising, a coral road with a moving lane and a cream microbus, in the hero only. It is the one authored moment. The headline arrives word by word, and up to three suggestions sit under the ask box. The picture stops on tap, while someone is typing, when it is off screen, and entirely under reduced motion.
 
 ## Components
 
@@ -234,7 +236,7 @@ Ruled list: 2px ink top rule, 1.5px ink 28% separators, 60px rows, 18px 700 text
 Cream arch (28px top) inside the hero. Textarea has no box: transparent with a 2px ink bottom rule, 18px text. Note tag (warm wash, 4px radius, 12px 800) sits at the end of the voice line.
 
 ### Navigation
-Mobile: ink tab bar, 24px arched top, five equal columns, 12px 700 labels, current tab in sun. The middle item is the Ma’aya agent: an ink arch (68 by 70px, no border) raised 34px above the bar. Its face is the ink of the bar and of the logo mark, so it reads as one hump carrying the mark. Desktop: same five items in a 296px ink rail, current item filled sun with ink text; agent item is a cream arch row. Language select: 2px ink outline, 8px radius, 44px tall.
+Mobile: ink tab bar, 24px arched top, five equal columns, 12px 700 labels, current tab in sun. The middle item is the Ma’aya agent: an ink arch (68 by 70px, no border) raised 34px above the bar. Its face is the ink of the bar and of the logo mark, so it reads as one hump carrying the mark. Desktop: same five items as ink arch rows on the plum rail, each with a hard unblurred edge; the current row is sun with ink text over a coral edge, and the agent row looks like the others. Language select: 2px ink outline, 8px radius, 44px tall.
 
 ### Assistant block
 Ink arch (36px top, 10px bottom), cream text, spoken line in Baloo 22px, options as 2px cream-45% outlined rows that fill cream when selected. Carries the AI dot with sun sparks. Motion: sparks ping on `data-state="thinking"` only, and only when motion is allowed.

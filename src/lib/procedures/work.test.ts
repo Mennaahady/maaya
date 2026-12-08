@@ -1,0 +1,32 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+import { catalog, findProcedure } from './catalog';
+import { evaluate, matchProcedures, validateCatalog } from './evaluate';
+
+const ids = (question: string, language: 'en' | 'ar') => matchProcedures(catalog, question, language).map(procedure => procedure.id);
+
+describe('papers for a new job', () => {
+  it('adds the work registration certificate and form 6 with sources that pass the catalog checks', () => {
+    expect(validateCatalog(catalog)).toEqual([]);
+    for (const id of ['employment-registration', 'social-insurance-end-notice']) {
+      const procedure = findProcedure(id)!;
+      expect(procedure.category).toBe('work');
+      const answers = Object.fromEntries(procedure.questions.map(question => [question.id, true]));
+      expect(evaluate(procedure, answers, new Date('2026-12-08T00:00:00Z'), 'egyptian').status).toBe('supported');
+    }
+  });
+
+  it('answers the way people ask for them', () => {
+    expect(ids('أطلع كعب العمل', 'ar')).toContain('employment-registration');
+    expect(ids('استمارة 6 من الشغل القديم', 'ar')).toContain('social-insurance-end-notice');
+    for (const [question, language] of [['ورق التعيين', 'ar'], ['مسوغات التعيين', 'ar'], ['papers for a new job', 'en']] as const) {
+      expect(ids(question, language), question).toEqual(expect.arrayContaining(['employment-registration', 'social-insurance-end-notice', 'criminal-record-certificate']));
+    }
+  });
+
+  it('says nothing about the 111 medical form until a page that establishes it has been read', () => {
+    for (const id of ['employment-registration', 'social-insurance-end-notice']) {
+      expect(JSON.stringify(findProcedure(id)!.steps)).not.toMatch(/111/);
+    }
+  });
+});

@@ -2,6 +2,11 @@ import type { Language } from '@/lib/i18n/direction';
 
 export type AccountCopy = {
   title: string;
+  joinTitle: string;
+  sameButton: string;
+  skip: string;
+  hello: string;
+  providerRetry: string;
   lead: string;
   back: string;
   signInTitle: string;
@@ -44,6 +49,11 @@ export type AccountCopy = {
 export const accountCopy: Record<Language, AccountCopy> = {
   en: {
     title: 'Your account',
+    joinTitle: 'Join Ma’aya',
+    sameButton: 'New or coming back, it is the same button.',
+    skip: 'Look around first',
+    hello: 'Hi, {name}',
+    providerRetry: 'Sign-in did not start. Try again.',
     lead: 'An account lets you share what happened to you, check off steps for others, and rate places. You do not need one to read the guidance.',
     back: 'Back to home',
     signInTitle: 'Sign in or create an account',
@@ -57,7 +67,7 @@ export const accountCopy: Record<Language, AccountCopy> = {
     apple: 'Continue with Apple',
     google: 'Continue with Google',
     providerFailed: 'Sign-in did not start. Try again, or use the email link.',
-    collects: 'We keep your email, the audience you chose, and what you choose to share. Stories are checked by a person before anyone else sees them.',
+    collects: 'We keep your name, your email, the audience you chose, and what you choose to share. Stories are checked by a person before anyone else sees them.',
     signedInAs: 'Signed in as {email}',
     signedInNoEmail: 'You are signed in.',
     audienceNote: 'The audience you pick on the home page is saved to your account.',
@@ -84,6 +94,11 @@ export const accountCopy: Record<Language, AccountCopy> = {
   },
   ar: {
     title: 'حسابك',
+    joinTitle: 'انضم لمعايا',
+    sameButton: 'جديد أو راجع، نفس الزرار.',
+    skip: 'اتفرج الأول',
+    hello: 'أهلاً يا {name}',
+    providerRetry: 'الدخول ماابتداش. جرّب تاني.',
     lead: 'الحساب بيخليك تحكي اللي حصل معاك، وتأكّد خطوات للناس، وتقيّم أماكن. مش محتاج حساب عشان تقرا الإرشادات.',
     back: 'ارجع للرئيسية',
     signInTitle: 'سجّل الدخول أو اعمل حساب',
@@ -97,7 +112,7 @@ export const accountCopy: Record<Language, AccountCopy> = {
     apple: 'كمّل بحساب Apple',
     google: 'كمّل بحساب Google',
     providerFailed: 'الدخول ماابتداش. جرّب تاني أو استخدم لينك الإيميل.',
-    collects: 'بنحتفظ بإيميلك والفئة اللي اخترتها واللي بتختار تشاركه. الحكايات بيراجعها شخص قبل ما حد تاني يشوفها.',
+    collects: 'بنحتفظ باسمك وإيميلك والفئة اللي اخترتها واللي بتختار تشاركه. الحكايات بيراجعها شخص قبل ما حد تاني يشوفها.',
     signedInAs: 'داخل بحساب {email}',
     signedInNoEmail: 'إنت داخل بحسابك.',
     audienceNote: 'الفئة اللي بتختارها في الصفحة الرئيسية بتتحفظ في حسابك.',

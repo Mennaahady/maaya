@@ -16,7 +16,7 @@ const FAKE_SUPABASE = `
   create role anon nologin;
   create role authenticated nologin;
   create schema auth;
-  create table auth.users (id uuid primary key, created_at timestamptz not null default now(), email_confirmed_at timestamptz);
+  create table auth.users (id uuid primary key, created_at timestamptz not null default now(), email_confirmed_at timestamptz, email text, raw_user_meta_data jsonb);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth to anon, authenticated;
   grant usage on schema public to anon, authenticated;
@@ -699,5 +699,24 @@ describe('blocking a person', () => {
     await block(viewer, 'story', await publishedStory(author, 'Cascade block'));
     await as(viewer, () => db.query('select public.delete_my_account()'));
     expect(await rows('select 1 from public.blocked_accounts where blocker_id = $1', [viewer])).toHaveLength(0);
+  });
+});
+
+describe('the list of people who signed up', () => {
+  const list = (person: string | null) => as(person, () => rows<{ name: string | null; email: string | null; total: string | number }>('select * from public.list_accounts()'));
+
+  it('gives a moderator names, emails and the full count', async () => {
+    const mod = await makeModerator();
+    const person = await newUser();
+    await db.query(`update auth.users set email = 'nour@example.com', raw_user_meta_data = '{"full_name":"Nour Hassan"}' where id = $1`, [person]);
+    const found = await list(mod);
+    expect(found).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'Nour Hassan', email: 'nour@example.com' })]));
+    const everyone = await rows('select 1 from auth.users');
+    expect(Number(found[0].total)).toBe(everyone.length);
+  });
+
+  it('gives anyone else nothing, and visitors may not even ask', async () => {
+    expect(await list(await newUser())).toEqual([]);
+    expect(await fails(() => list(null))).toMatch(/permission denied/i);
   });
 });

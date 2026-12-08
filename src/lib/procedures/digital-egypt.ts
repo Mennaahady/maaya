@@ -159,7 +159,7 @@ export const rationUpdateData = service({
     L('those residents’ qualifications', 'مؤهلات المقيمين'),
     L('the Integrated Services Card number, if you add a person with a disability', 'رقم بطاقة كارت الخدمات المتكاملة في حالة إضافة فردٍ ذي إعاقة'),
     L('the head of the family’s qualification', 'المؤهل الدراسي لرب الاسرة'),
-    L('the details of private vehicles (chassis and engine number)', 'بيانات المركبات الخاصة (رقم الشاسيه – رقم الماتور)'),
+    L('the details of private vehicles (chassis and engine number)', 'بيانات المركبات الخاصة (رقم الشاسيه ورقم الماتور)'),
   ],
   notEstablished: [L('Which authority holds the data, or what happens to your ration card', 'مين الجهة اللي عندها البيانات، أو إيه اللي بيحصل في بطاقة التموين')],
 });
@@ -330,7 +330,7 @@ export const criminalRecord = service({
   category: 'papers',
   slug: 'إصدار-صحيفة-حالة-جنائية-مميكنة',
   title: L('Criminal record certificate (computerised)', 'طلب إصدار صحيفة حالة جنائية مميكنة'),
-  keywords: { en: ['criminal record', 'criminal record certificate', 'police clearance', 'good conduct certificate', 'fish and tashbih'], ar: ['صحيفة حالة جنائية', 'فيش وتشبيه', 'فيش جنائي', 'صحيفة جنائية'] },
+  keywords: { en: ['criminal record', 'criminal record certificate', 'police clearance', 'good conduct certificate', 'fish and tashbih', 'criminal record papers for a new job'], ar: ['صحيفة حالة جنائية', 'فيش وتشبيه', 'فيش جنائي', 'صحيفة جنائية', 'فيش ضمن ورق التعيين', 'فيش ضمن مسوغات التعيين'] },
   does: L('Lets you ask for a computerised criminal record certificate from where you are.', 'بتخليك تطلب صحيفة حالة جنائية مميكنة من مكانك.'),
   conditions: [
     L('You apply yourself and for yourself, using the data on your national ID card.', 'بتقدم بنفسك ولنفسك، من بيانات بطاقة الرقم القومي.'),

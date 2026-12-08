@@ -8,6 +8,10 @@ export type HeldStory = PublicStory & { status: 'held' | 'published' | 'rejected
 export type PendingPlace = { id: string; kind: PlaceKind; name: string | null; lat: number; lng: number; createdAt: string };
 export type OpenReport = { id: string; targetType: ReportTarget; targetId: string; reason: ReportReason; detail: string; createdAt: string };
 
+export type Account = { id: string; name: string | null; email: string | null; joinedAt: string };
+/** The newest people first, and how many there are in all. */
+export type Accounts = { total: number; accounts: Account[] };
+
 export type BannedAccount = { accountId: string; reason: string; bannedAt: string };
 
 /** The moderator's tools. The database lets only accounts in the moderators table use them. */
@@ -23,6 +27,7 @@ export type Moderation = {
   /** Ban whoever wrote a story or added a place. With removeContent, everything they wrote is rejected too. */
   banAuthor(targetType: 'story' | 'place', targetId: string, reason: string, removeContent: boolean): Promise<Result>;
   listBanned(): Promise<Result<BannedAccount[]>>;
+  listAccounts(): Promise<Result<Accounts>>;
   unban(accountId: string): Promise<Result>;
 };
 
@@ -64,8 +69,20 @@ export function mapBanned(rows: Row[]): BannedAccount[] {
   return rows.flatMap(row => (text(row.account_id) ? [{ accountId: text(row.account_id), reason: text(row.reason), bannedAt: text(row.banned_at) }] : []));
 }
 
+export function mapAccounts(rows: Row[]): Accounts {
+  const accounts = rows.flatMap(row => (text(row.account_id) ? [{ id: text(row.account_id), name: text(row.name) || null, email: text(row.email) || null, joinedAt: text(row.joined_at) }] : []));
+  return { total: Number(rows[0]?.total) || accounts.length, accounts };
+}
+
 export function createSupabaseModeration(client: SupabaseClient, getUserId: () => Promise<string | null>): Moderation {
   return {
+    async listAccounts() {
+      try {
+        const { data, error } = await client.rpc('list_accounts');
+        return error ? failed() : { ok: true, value: mapAccounts((data ?? []) as Row[]) };
+      } catch { return failed(); }
+    },
+
     async isModerator() {
       try {
         if (!(await getUserId())) return { ok: false, reason: 'signed-out' };

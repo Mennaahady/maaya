@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import HomeScreen from './home-screen';
 import { getBackend } from '@/lib/backend';
@@ -29,6 +29,8 @@ async function fillStory(user: User, steps = 'I went with the documents on the l
   await user.selectOptions(screen.getByLabelText(/how did it end/i), 'done');
 }
 
+// These are about the app itself, so the visitor has already passed the sign-up page (welcome.test.tsx).
+beforeEach(() => window.localStorage.setItem('maaya.welcome.v1', 'seen'));
 afterEach(() => { vi.useRealTimers(); window.localStorage.clear(); vi.mocked(getBackend).mockReturnValue(null); });
 
 async function openJourney(user: User) {
@@ -523,8 +525,8 @@ describe('Accounts', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.click(screen.getByRole('button', { name: /^account$/i }));
-    expect(screen.getByRole('heading', { name: /your account/i })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /back to home/i }));
+    expect(screen.getByRole('heading', { name: /join ma’aya/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /look around first/i }));
     expect(screen.getByRole('heading', { name: /what do you need to get done today/i })).toBeInTheDocument();
   });
 

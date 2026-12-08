@@ -6,6 +6,8 @@ import { isEmail } from '@/lib/backend/backend';
 import type { Language } from '@/lib/i18n/direction';
 import { authRedirect } from '@/lib/native/platform';
 import { accountCopy } from './account-copy';
+import { RoadScene } from './ahwa/road-scene';
+import { copy } from './home-copy';
 import { BlockedList } from './blocked-list';
 
 type Props = {
@@ -15,6 +17,8 @@ type Props = {
   onBack: () => void;
   /** Called after the account is deleted, so the screen can drop what it kept on this device. */
   onDeleted: () => void;
+  /** The sign-up page has no app bars around it, so it carries the language choice itself. */
+  onLanguage?: (language: Language) => void;
 };
 
 type Step = 'idle' | 'working';
@@ -29,7 +33,8 @@ function offeredMethods(): Method[] {
   return chosen.length > 0 ? chosen : METHODS;
 }
 
-export function AccountPanel({ language, backend, session, onBack, onDeleted }: Props) {
+/** Signed out, this is the sign-up and sign-in page. Signed in, it is the account. */
+export function AccountPanel({ language, backend, session, onBack, onDeleted, onLanguage }: Props) {
   const t = accountCopy[language];
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState(false);
@@ -53,7 +58,7 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted }: 
 
   async function provider(name: 'apple' | 'google') {
     const result = await backend.signInWithProvider(name, redirect);
-    if (!result.ok) setNote({ kind: 'error', text: t.providerFailed });
+    if (!result.ok) setNote({ kind: 'error', text: byEmail ? t.providerFailed : t.providerRetry });
   }
 
   async function signOut() {
@@ -69,15 +74,43 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted }: 
     else setNote({ kind: 'error', text: t.deleteFailed });
   }
 
-  return (
-    <div className="view account">
-      <button type="button" className="btn ghost back" onClick={onBack}>{t.back}</button>
-      <h2 id="view-title" tabIndex={-1} className="view-title">{t.title}</h2>
-      <p className="lede dark">{t.lead}</p>
+  const notice = note && <p className={note.kind === 'error' ? 'notice fix' : 'notice'} role={note.kind === 'error' ? 'alert' : 'status'}>{note.text}</p>;
+  const legal = (
+    <nav className="legal-links" aria-label={`${t.privacy}, ${t.terms}, ${t.support}`}>
+      <a href="/privacy">{t.privacy}</a>
+      <a href="/terms">{t.terms}</a>
+      <a href="/support">{t.support}</a>
+    </nav>
+  );
 
-      {note && <p className={note.kind === 'error' ? 'notice fix' : 'notice'} role={note.kind === 'error' ? 'alert' : 'status'}>{note.text}</p>}
+  if (!session) {
+    return (
+      <div className="view account join">
+        <header className="join-top">
+          <span className="lockup" aria-hidden="true">
+            {/* A plain image: next/image writes a style attribute, which the Content-Security-Policy forbids. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="lockup-mark" src="/maaya-mark.svg" alt="" width={360} height={360} />
+            <span className="lockup-text"><b>ma’aya<i>.</i></b><span lang="ar">معايا</span></span>
+          </span>
+          {onLanguage && (
+            <label className="language-picker">
+              <span className="sr-only">{copy[language].language}</span>
+              <select aria-label={copy[language].language} value={language} onChange={e => onLanguage(e.target.value as Language)}>
+                <option value="en">EN</option><option value="ar">عربي</option>
+              </select>
+            </label>
+          )}
+        </header>
 
-      {!session ? (
+        <div className="join-field">
+          <h2 id="view-title" tabIndex={-1}>{t.joinTitle}</h2>
+          <p>{t.lead}</p>
+          <RoadScene pauseLabel={copy[language].pauseRoad} />
+        </div>
+
+        {notice}
+
         <section className="account-signin" aria-labelledby="signin-title">
           <h3 id="signin-title">{t.signInTitle}</h3>
           {byEmail && (
@@ -91,13 +124,28 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted }: 
             </form>
           )}
           {byEmail && methods.length > 1 && <p className="hint">{t.or}</p>}
-          <div className="actions">
-            {methods.includes('apple') && <button type="button" className="btn ghost" onClick={() => provider('apple')}>{t.apple}</button>}
-            {methods.includes('google') && <button type="button" className="btn ghost" onClick={() => provider('google')}>{t.google}</button>}
+          <div className="join-ways">
+            {methods.includes('apple') && <button type="button" className="btn" onClick={() => provider('apple')}>{t.apple}</button>}
+            {methods.includes('google') && <button type="button" className="btn" onClick={() => provider('google')}>{t.google}</button>}
           </div>
+          {!byEmail && <p className="hint">{t.sameButton}</p>}
+          <button type="button" className="btn ghost join-skip" onClick={onBack}>{t.skip}</button>
           <p className="hint">{t.collects}</p>
         </section>
-      ) : (
+
+        {legal}
+      </div>
+    );
+  }
+
+  return (
+    <div className="view account">
+      <button type="button" className="btn ghost back" onClick={onBack}>{t.back}</button>
+      <h2 id="view-title" tabIndex={-1} className="view-title">{t.title}</h2>
+      <p className="lede dark">{t.lead}</p>
+
+      {notice}
+
         <section className="account-session" aria-labelledby="session-title">
           <h3 id="session-title">{session.email ? t.signedInAs.replace('{email}', session.email) : t.signedInNoEmail}</h3>
           <p className="hint">{t.audienceNote}</p>
@@ -120,13 +168,8 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted }: 
             )}
           </div>
         </section>
-      )}
 
-      <nav className="legal-links" aria-label={`${t.privacy}, ${t.terms}, ${t.support}`}>
-        <a href="/privacy">{t.privacy}</a>
-        <a href="/terms">{t.terms}</a>
-        <a href="/support">{t.support}</a>
-      </nav>
+      {legal}
     </div>
   );
 }

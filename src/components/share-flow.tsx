@@ -22,6 +22,8 @@ type Props = {
   backend: Backend;
   signedIn?: boolean;
   onSignIn?: () => void;
+  /** Offered as the first name when someone chooses to sign their story. Stories are anonymous until they do. */
+  accountName?: string;
   procedureId?: string | null;
   /** The reviewed procedures a story can be filed under. */
   procedures?: { id: string; title: string; group?: string }[];
@@ -48,7 +50,7 @@ function Field({ id, label, hint, optional, message, issueText, optionalText, ch
   );
 }
 
-export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend, signedIn = false, onSignIn, procedureId = null, procedures = [], onProcedure }: Props) {
+export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend, signedIn = false, onSignIn, accountName = '', procedureId = null, procedures = [], onProcedure }: Props) {
   const s = shareCopy[language];
   const uid = useId();
   const [attempted, setAttempted] = useState(false);
@@ -202,7 +204,7 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend
       <fieldset className="display-choice">
         <legend>{s.displayTitle}</legend>
         <label className="check-line"><input type="radio" name={`${uid}-display`} checked={draft.display === 'anonymous'} onChange={() => set('display', 'anonymous')} />{s.anonymous}</label>
-        <label className="check-line"><input type="radio" name={`${uid}-display`} checked={draft.display === 'first-name'} onChange={() => set('display', 'first-name')} />{s.firstName}</label>
+        <label className="check-line"><input type="radio" name={`${uid}-display`} checked={draft.display === 'first-name'} onChange={() => onDraft({ ...draft, display: 'first-name', firstName: draft.firstName || accountName })} />{s.firstName}</label>
         {draft.display === 'first-name' && (
           <div className="field">
             <label htmlFor={`${uid}-firstName`}>{s.firstNameLabel}</label>

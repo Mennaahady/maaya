@@ -47,7 +47,7 @@ export const messages: Record<Language, MessageSet> = {
     workingName: 'Ma’aya',
   },
   ar: {
-    home: 'الصفحة الرئيسية — معايا',
+    home: 'الصفحة الرئيسية، معايا',
     language: 'اللغة',
     eyebrow: 'الحياة اليومية نفهمها سوا',
     title: 'الحياة اليومية في مصر؟ نفهمها سوا.',

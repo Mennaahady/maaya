@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { getBackend } from '@/lib/backend';
 import { deleteAccount, privacy, support, terms } from '@/lib/legal/content';
 import { expectNoViolations } from '@/test/a11y';
@@ -13,6 +13,8 @@ vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
 // Leaflet needs a real browser layout, so the map is a stand-in. Everything around it is checked.
 vi.mock('./places-map', () => ({ default: () => <div role="application" aria-label="Map of places" /> }));
 
+// These are about the app itself, so the visitor has already passed the sign-up page (welcome.test.tsx).
+beforeEach(() => window.localStorage.setItem('maaya.welcome.v1', 'seen'));
 afterEach(() => { window.localStorage.clear(); vi.mocked(getBackend).mockReturnValue(null); vi.unstubAllGlobals(); });
 
 const click = (name: RegExp | string, index = 0) => screen.getAllByRole('button', { name })[index];
@@ -97,6 +99,8 @@ describe('accessibility: no automatic violations on any screen', () => {
     await user.click(screen.getByRole('button', { name: /^account$/i }));
     await expectNoViolations(first.container);
     first.unmount();
+    // The signed-out screen is a page of its own at #account, with no person icon. Start the second visit at home.
+    window.history.replaceState(null, '', '/');
 
     vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue(signedInSession) }));
     const second = render(<HomeScreen />);

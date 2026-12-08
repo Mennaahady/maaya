@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { getDirection, type Language } from '@/lib/i18n/direction';
 import { catalog, findProcedure } from '@/lib/procedures/catalog';
@@ -11,6 +11,7 @@ import { copy } from './home-copy';
 import { AiDot } from './ahwa/ai-dot';
 import { Icon, type IconName } from './ahwa/icons';
 import { Road, type Stop } from './ahwa/road';
+import { RoadScene } from './ahwa/road-scene';
 import { ShareFlow, type ShareStage } from './share-flow';
 import { StepCheckIn } from './step-checkin';
 import { PlacesView } from './places-view';
@@ -45,6 +46,10 @@ type View = (typeof VIEWS)[number];
 const OTHER = 'other';
 /** How many starting points the home screen shows before “Show more”. */
 const FIRST_STARTS = 4;
+/** How many suggestions sit under the ask box. */
+const IDEAS = 3;
+/** Set once a visitor has passed the sign-up page, so it is not put in front of them again. */
+const WELCOME_KEY = 'maaya.welcome.v1';
 /** Whether the wide screen's side bar is left collapsed. */
 const RAIL_KEY = 'maaya.rail.v1';
 /** Everyday things people look for nearby. Not a partner surface: nothing in this list is paid for. */
@@ -93,6 +98,16 @@ export default function HomeScreen() {
   const deviceLoaded = useRef(false);
   const [backend] = useState(() => getBackend());
   const [session, setSession] = useState<Session | null>(null);
+  const [sessionKnown, setSessionKnown] = useState(false);
+  // Starts as passed, so the server and a returning visitor draw the app straight away.
+  const [welcomed, setWelcomed] = useState(true);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (deviceStore()?.getItem(WELCOME_KEY) !== 'seen') setWelcomed(false);
+  }, []);
+  const passWelcome = () => { deviceStore()?.setItem(WELCOME_KEY, 'seen'); setWelcomed(true); };
+  // The sign-up page stands alone: first thing for a new visitor, and wherever the account is asked for while signed out.
+  const joining = Boolean(backend) && !session && (view === 'account' || (view === 'home' && !welcomed && sessionKnown));
   const partners = usePartners(view === 'partners');
   const firstRender = useRef(true);
   const t = copy[language];
@@ -136,7 +151,7 @@ export default function HomeScreen() {
   useEffect(() => {
     if (!backend) return;
     let alive = true;
-    backend.getSession().then(current => { if (alive) setSession(current); });
+    backend.getSession().then(current => { if (alive) { setSession(current); setSessionKnown(true); } });
     const stop = backend.onSessionChange(next => { if (alive) setSession(next); });
     return () => { alive = false; stop(); };
   }, [backend]);
@@ -249,14 +264,17 @@ export default function HomeScreen() {
   function startWith(text: string) {
     const matches = matchProcedures(catalog, text, language);
     const match = matches.find(fits) ?? matches[0];
+    if (match) return openAnswer(match);
     setQuestion('');
     setAskNonce(0);
-    if (!match) {
-      setAskedPlace(placeIntent(text));
-      setEvaluation(null);
-      setView('places');
-      return;
-    }
+    setAskedPlace(placeIntent(text));
+    setEvaluation(null);
+    setView('places');
+  }
+
+  function openAnswer(match: Procedure) {
+    setQuestion('');
+    setAskNonce(0);
     setCategory(match.category);
     choose(match.id);
     setPicked(true);
@@ -276,10 +294,16 @@ export default function HomeScreen() {
     setJourney(current => (current?.procedureId === procedureId ? current : { procedureId, checked: Array(stepCount).fill(false), checkIns: {} }));
   }
 
+  // Under the ask box. Before anything is typed: a few ready questions that the list further down is not already
+  // showing. While typing: what we have that fits, so one tap gets there. Both come from our own list, not from the AI.
+  const ideas: { label: string; open: () => void }[] = question.trim()
+    ? matchProcedures(catalog, question, language).sort((a, b) => Number(!fits(a)) - Number(!fits(b))).slice(0, IDEAS).map(procedure => ({ label: procedure.title[language], open: () => openAnswer(procedure) }))
+    : allStarts ? [] : t.starts[audience ?? 'expat'].slice(FIRST_STARTS, FIRST_STARTS + IDEAS).map(text => ({ label: text, open: () => startWith(text) }));
+
   const nav: { id: View; icon: IconName; label: string; name: string }[] = [
     { id: 'home', icon: 'home', label: t.home, name: t.home },
     { id: 'explore', icon: 'explore', label: t.navExplore, name: t.explore },
-    { id: 'help', icon: 'home', label: t.assistant, name: `${t.assistant} — ${t.get}` },
+    { id: 'help', icon: 'ask', label: t.navAsk, name: `${t.navAsk}: ${t.get}` },
     { id: 'share', icon: 'share', label: t.navShare, name: t.share },
     { id: 'journeys', icon: 'journeys', label: t.journeys, name: t.journeys },
   ];
@@ -439,8 +463,8 @@ export default function HomeScreen() {
     : [...askStops, ...(evaluation ? answerStops : [{ key: 'next', state: 'todo' as const, content: (<>{dot}<p className="stop-text muted">{t.helpNext}</p></>) }])];
 
   return (
-    <main className={railClosed ? 'app rail-closed' : 'app'} id="app" lang={language} dir={dir}>
-      <div className="chrome">
+    <main className={joining ? 'app joining' : railClosed ? 'app rail-closed' : 'app'} id="app" lang={language} dir={dir}>
+      {!joining && <div className="chrome">
         <header className="topbar">
           <a className="brand" href="#content" onClick={e => { e.preventDefault(); openView('home'); }} aria-label={t.mainAction}>
             {/* Temporary text lockup: the approved m mark plus a typeset wordmark, until the final wordmark is drawn. */}
@@ -473,28 +497,39 @@ export default function HomeScreen() {
           {nav.map(item => (
             <button key={item.id} type="button" className={item.id === 'help' ? 'tab is-agent' : 'tab'} aria-label={item.name} title={railClosed ? item.name : undefined} aria-current={view === item.id ? 'page' : undefined} onClick={() => openView(item.id)}>
               <span className="tab-icon">
-                {item.id === 'help'
+                {/* The phone bar raises the mark as its middle button. The side bar already carries it at the top, so shows the plain icon. */}
+                {item.id === 'help' && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img className="agent-mark" src="/maaya-mark.svg" alt="" width={360} height={360} />
-                  : <Icon name={item.icon} mirror={item.id === 'explore' || item.id === 'share' || item.id === 'journeys'} />}
+                  <img className="agent-mark" src="/maaya-mark.svg" alt="" width={360} height={360} />
+                )}
+                <Icon name={item.icon} mirror={item.id === 'explore' || item.id === 'share' || item.id === 'journeys'} />
               </span>
               <span className="tab-label" aria-hidden="true">{item.label}</span>
             </button>
           ))}
         </nav>
-      </div>
+      </div>}
 
       <div className="stage" id="content">
         <OfflineNotice language={language} />
-        {view === 'home' && (
+        {view === 'home' && !joining && (
           <div className="view home" aria-live="polite">
             <section className="hero">
               <div className="hero-copy">
-                <h1 id="view-title" tabIndex={-1}>{t.title}</h1>
+                {session?.firstName && <p className="hello" dir="auto">{accountCopy[language].hello.replace('{name}', session.firstName)}</p>}
+                <h1 id="view-title" tabIndex={-1}>
+                  {t.title.split(' ').map((word, index) => <Fragment key={`${language}-${index}`}>{index > 0 && ' '}<span className="pop">{word}</span></Fragment>)}
+                </h1>
+                <RoadScene pauseLabel={t.pauseRoad} />
               </div>
               <form className="ask" onSubmit={e => { e.preventDefault(); openView('help'); }}>
                 <div className="voice"><AiDot /><b>{t.assistant}</b><span className="note-tag">{t.aiTag}</span></div>
                 <label htmlFor="question">{t.ask}</label>
+                {ideas.length > 0 && (
+                  <div className="ideas" role="group" aria-label={t.ideas} aria-live="off">
+                    {ideas.map(idea => <button key={idea.label} type="button" className="idea" onClick={idea.open}>{idea.label}</button>)}
+                  </div>
+                )}
                 <textarea id="question" rows={2} maxLength={500} value={question} onChange={e => setQuestion(e.target.value)} placeholder={t.placeholder} />
                 <div className="ask-foot">
                   <span className="privacy">{t.privacy}</span>
@@ -543,7 +578,7 @@ export default function HomeScreen() {
             {backend ? (
               <>
                 <p className="lede dark">{t.sharePrompt}</p>
-                <ShareFlow language={language} t={t} draft={draft} onDraft={setDraft} stage={shareStage} onStage={setShareStage} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} procedureId={shareProcedure} onProcedure={setShareProcedure} procedures={CATEGORIES.flatMap(topic => catalog.filter(procedure => procedure.category === topic.id).map(procedure => ({ id: procedure.id, title: procedure.title[language], group: topic.label[language] })))} />
+                <ShareFlow language={language} t={t} draft={draft} onDraft={setDraft} stage={shareStage} onStage={setShareStage} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} accountName={session?.firstName} procedureId={shareProcedure} onProcedure={setShareProcedure} procedures={CATEGORIES.flatMap(topic => catalog.filter(procedure => procedure.category === topic.id).map(procedure => ({ id: procedure.id, title: procedure.title[language], group: topic.label[language] })))} />
               </>
             ) : <p className="lede dark">{t.shareClosed}</p>}
           </div>
@@ -593,12 +628,13 @@ export default function HomeScreen() {
           </div>
         )}
 
-        {view === 'account' && backend && (
+        {(view === 'account' || joining) && backend && (
           <AccountPanel
             language={language}
             backend={backend}
             session={session}
-            onBack={() => openView('home')}
+            onLanguage={setLanguage}
+            onBack={() => { if (!session) passWelcome(); if (view !== 'home') openView('home'); }}
             onDeleted={() => { setJourney(null); setAudience(null); withdrawAiConsent(deviceStore()); }}
           />
         )}
@@ -657,7 +693,7 @@ export default function HomeScreen() {
           </div>
         )}
 
-        <footer className="site-footer">
+        {!joining && <footer className="site-footer">
           <span>{t.footer}</span>
           <span className="maker">{t.maker}</span>
           <nav className="legal-links" aria-label={accountCopy[language].privacy}>
@@ -666,9 +702,9 @@ export default function HomeScreen() {
             <Link href="/support">{accountCopy[language].support}</Link>
             <Link href="/delete-account">{accountCopy[language].deleteTitle}</Link>
           </nav>
-        </footer>
+        </footer>}
       </div>
-      <MoreBelow target="app" label={t.moreBelow} />
+      {!joining && <MoreBelow target="app" label={t.moreBelow} />}
     </main>
   );
 }

@@ -9,7 +9,7 @@ export type Copy = {
   shareTitle: string; sharePrompt: string; review: string; shareClosed: string; learnTitle: string; empty: string;
   finds: string; findsHint: string; footer: string; fromSources: string; whatPeopleSay: string; demo: string; selectType: string; confirmFirst: string; askElse: string; moreBelow: string;
   resultTitle: string; saved: string; journeyEmpty: string;
-  navShare: string; navExplore: string; aiTag: string; assistant: string; shortcuts: string[];
+  navShare: string; navExplore: string; aiTag: string; assistant: string; navAsk: string; shortcuts: string[];
   howTitle: string; howBody: string; reactSame: string; reactDiff: string; draftTitle: string; edit: string;
   nothingYet: string; verifiable: string; checked: string; navLabel: string; language: string;
   mainAction: string; consent: string;
@@ -17,7 +17,7 @@ export type Copy = {
   notCovered: string; notCoveredInvite: string; stale: string; notConfirmed: string; noMatch: string;
   checkinTitle: string; checkinSame: string; checkinDiff: string; checkinNote: string; checkinHint: string; checkinSaved: string; checkinCounted: string; checkinSignIn: string;
   partners: string; partnersNone: string; maker: string;
-  collapseBar: string; expandBar: string;
+  collapseBar: string; expandBar: string; ideas: string; pauseRoad: string;
   feesTitle: string; feeNone: string; noCosts: string; costCheckin: string; costCheckinHint: string; costInvalid: string;
 };
 
@@ -25,13 +25,14 @@ export const copy: Record<Language, Copy> = {
   en: {
     tagline: 'A little less figuring it out alone.', title: 'What do you need to get done today?',
     ask: 'Start with what’s on your mind', placeholder: 'Tell us what you’re trying to do…', privacy: 'Leave out ID numbers and private details.', go: 'Find my next step',
+    ideas: 'Suggestions', pauseRoad: 'Pause the moving picture',
     partners: 'Partners', partnersNone: 'No partners are listed right now.', maker: 'A product of MJOAT',
     get: 'Get help', share: 'Share my experience', explore: 'Explore experiences', journeys: 'My journeys', categories: 'A few places to start', procedures: 'Everyday procedures', legal: 'Legal & paperwork',
     home: 'Home', people: 'From people, for people', today: 'A clearer next step', action: 'Choose your path', otherType: 'Something else', chooseTopic: 'Pick a topic', showOnMap: 'Show {place} on the map', continue: 'Show me what’s known',
     official: 'Steps', fromSources: 'Steps', whatPeopleSay: 'What people say', completed: 'Done', checklist: 'Your small checklist', clearJourney: 'Clear my journey from this device', shareSteps: 'Share these steps', shareFailed: 'Could not open sharing. Try again.', reminderSet: 'Remind me in 2 days', reminderOn: 'We will remind you on {date}. The reminder does not say which procedure it is.', reminderCancel: 'Cancel the reminder', reminderDenied: 'Notifications are off for Ma’aya. Turn them on in your phone settings to get a reminder.', reminderFailed: 'The reminder could not be set. Try again.',
     shareTitle: 'What happened when you tried it?', sharePrompt: 'Your experience can help someone take their next step.', review: 'Review my story', shareClosed: 'Sharing stories is not open yet.',
     learnTitle: 'Real people. Real context.', empty: 'No community stories here yet. We won’t fill this with made-up experiences.', finds: 'Good local finds', findsHint: 'What do you need nearby? Each one opens the map. Nothing in this list is paid for or recommended by us.', footer: 'Made for getting through the everyday, together.', demo: 'A first look at Ma’aya', selectType: 'What kind of paperwork?', confirmFirst: 'Tick what is true for you to see the steps.', askElse: 'Ask something else', moreBelow: 'More below', resultTitle: 'Your next steps', saved: 'Added to My Journeys on this device.', journeyEmpty: 'No journeys yet. Start from Get Help and add the steps to your list.',
-    navShare: 'Share', navExplore: 'Explore', aiTag: 'Not an official source', assistant: 'Ma’aya',
+    navShare: 'Share', navExplore: 'Explore', aiTag: 'Not an official source', assistant: 'Ma’aya', navAsk: 'Ask',
     shortcuts: ['Everyday procedures', 'Legal & paperwork', 'Home & housing', 'Everyday life'],
     howTitle: 'When stories arrive', howBody: 'You will be able to mark “I experienced this too” or “My experience was different”. Counts show how many people matched, not whether something is correct.',
     reactSame: 'I experienced this too', reactDiff: 'My experience was different', draftTitle: 'Your draft', edit: 'Edit',
@@ -66,18 +67,19 @@ export const copy: Record<Language, Copy> = {
   ar: {
     tagline: 'مش لازم تفهم كل حاجة لوحدك.', title: 'محتاج تخلّص إيه النهارده؟',
     ask: 'ابدأ من اللي في بالك', placeholder: 'احكيلنا بتحاول تعمل إيه…', privacy: 'من غير أرقام هوية أو تفاصيل خاصة.', go: 'اعرف خطوتك الجاية',
+    ideas: 'اقتراحات', pauseRoad: 'وقّف الصورة المتحركة',
     partners: 'شركاء', partnersNone: 'مفيش شركاء معروضين دلوقتي.', maker: 'منتج من MJOAT',
     get: 'محتاج مساعدة', share: 'احكيلنا حصل معاك إيه', explore: 'شوف تجارب الناس', journeys: 'مشاويري', categories: 'نبدأ منين؟', procedures: 'إجراءات يومية', legal: 'ورق وحاجات قانونية',
     home: 'الرئيسية', people: 'من الناس للناس', today: 'خطوة أوضح', action: 'اختار طريقك', otherType: 'نوع تاني', chooseTopic: 'اختار الموضوع', showOnMap: 'اعرض {place} على الخريطة', continue: 'ورّيني المتاح',
     official: 'الخطوات', fromSources: 'الخطوات', whatPeopleSay: 'اللي الناس بتقوله', completed: 'تم', checklist: 'قائمة خطواتك', clearJourney: 'امسح مشواري من الجهاز ده', shareSteps: 'شارك الخطوات دي', shareFailed: 'ماقدرناش نفتح المشاركة. جرّب تاني.', reminderSet: 'فكّرني بعد يومين', reminderOn: 'هنفكّرك يوم {date}. التذكير مابيقولش الإجراء إيه.', reminderCancel: 'الغي التذكير', reminderDenied: 'الإشعارات مقفولة لمعايا. افتحها من إعدادات موبايلك عشان توصلك تذكيرات.', reminderFailed: 'ماقدرناش نظبط التذكير. جرّب تاني.',
     shareTitle: 'حصل إيه لما جرّبت؟', sharePrompt: 'تجربتك ممكن تساعد حد يعرف خطوته الجاية.', review: 'راجع حكايتي', shareClosed: 'مشاركة الحكايات لسه مش مفتوحة.',
     learnTitle: 'ناس حقيقية. تفاصيل تفرق.', empty: 'لسه مافيش حكايات من المجتمع هنا. مش هنخترع تجارب.', finds: 'أماكن حلوة قريبة', findsHint: 'محتاج إيه قريب منك؟ كل واحدة بتفتح الخريطة. مفيش حاجة في القايمة دي مدفوعة ولا بنرشحها.', footer: 'الحياة أسهل لما نعدّيها سوا.', demo: 'تجربة أولية لمشاوير', selectType: 'نوع الورق إيه؟', confirmFirst: 'علّم على اللي ينطبق عليك علشان تشوف الخطوات.', askElse: 'اسأل عن حاجة تانية', moreBelow: 'فيه كمان تحت', resultTitle: 'خطواتك الجاية', saved: 'اتضافت لمشاويري على جهازك ده.', journeyEmpty: 'لسه مافيش مشوار. ابدأ من «محتاج مساعدة» وضيف الخطوات لقائمتك.',
-    navShare: 'احكي', navExplore: 'تجارب', aiTag: 'مش مصدر رسمي', assistant: 'معايا',
+    navShare: 'احكي', navExplore: 'تجارب', aiTag: 'مش مصدر رسمي', assistant: 'معايا', navAsk: 'اسأل',
     shortcuts: ['إجراءات يومية', 'ورق وحاجات قانونية', 'البيت والسكن', 'الحياة اليومية'],
     howTitle: 'لما الحكايات توصل', howBody: 'هتقدر تختار «حصل معايا برضه» أو «حصل معايا غير كده». الأرقام بتقول كام واحد حصل معاه زيك، مش إن المعلومة صح.',
     reactSame: 'حصل معايا برضه', reactDiff: 'حصل معايا غير كده', draftTitle: 'مسودتك', edit: 'عدّل',
     nothingYet: 'لسه مافيش حاجة هنا', verifiable: 'اللي نقدر نقوله', checked: 'تاريخ المراجعة', navLabel: 'القائمة الرئيسية', language: 'اللغة',
-    mainAction: 'معايا — الرئيسية', consent: 'راجعت الحكاية وعايز/ة أبعتها للمراجعة.',
+    mainAction: 'معايا، الرئيسية', consent: 'راجعت الحكاية وعايز/ة أبعتها للمراجعة.',
     startsTitle: 'لسه منتقل؟ ابدأ من هنا', startsTitleVisit: 'زائر؟ ابدأ من هنا', moreStarts: 'اعرض المزيد', fewerStarts: 'اعرض أقل',
     placesEntry: 'دوّر على مكان قريب', placesEntryHint: 'مدارس وعيادات وصيدليات وميكانيكية وبنوك ومحلات على الخريطة.',
     starts: {

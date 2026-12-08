@@ -37,6 +37,7 @@ export function fakeBackend(over: Partial<Backend> = {}): Backend {
     listOpenReports: vi.fn().mockResolvedValue({ ok: true, value: [] }),
     resolveReport: vi.fn().mockResolvedValue(ok),
     banAuthor: vi.fn().mockResolvedValue(ok),
+    listAccounts: vi.fn().mockResolvedValue({ ok: true, value: { total: 0, accounts: [] } }),
     listBanned: vi.fn().mockResolvedValue({ ok: true, value: [] }),
     unban: vi.fn().mockResolvedValue(ok),
     ...over,

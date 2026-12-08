@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { Backend, Session } from '@/lib/backend/backend';
-import type { BannedAccount, HeldStory, OpenReport, PendingPlace } from '@/lib/backend/moderation';
+import type { Accounts, BannedAccount, HeldStory, OpenReport, PendingPlace } from '@/lib/backend/moderation';
 import { findIssues } from '@/lib/share/redaction';
 import { ModeratorSignIn } from './moderator-sign-in';
 
@@ -25,6 +25,8 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
   const [queue, setQueue] = useState<Queue>({ stories: [], places: [], reports: [], reported: {}, banned: [] });
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
+  // Read apart from the queue: a missing list must not stop anyone moderating.
+  const [people, setPeople] = useState<Accounts | 'failed' | null>(null);
 
   const load = useCallback(async () => {
     if (!backend) return;
@@ -37,6 +39,8 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
     }));
     setQueue({ stories: stories.value, places: places.value, reports: reports.value, reported, banned: banned.value });
     setGate('ready');
+    const listed = await backend.listAccounts();
+    setPeople(listed.ok ? listed.value : 'failed');
   }, [backend]);
 
   const check = useCallback(async (session: Session | null) => {
@@ -163,6 +167,23 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
             );
           })}
         </ul>
+      </section>
+
+      <section aria-labelledby="mod-people">
+        <h2 id="mod-people">People signed up{people && people !== 'failed' ? ` (${people.total})` : ''}</h2>
+        {people === 'failed' && <p className="hint">Could not read the list of people. Reload to try again.</p>}
+        {people && people !== 'failed' && (people.accounts.length === 0
+          ? <p className="hint">No one yet.</p>
+          : (
+            <ul>
+              {people.accounts.map(account => (
+                <li key={account.id} className="story-card">
+                  <p dir="auto"><b>{account.name ?? '(no name)'}</b></p>
+                  <p className="hint">{account.email ?? 'no email'} · joined {dateOf(account.joinedAt)}</p>
+                </li>
+              ))}
+            </ul>
+          ))}
       </section>
 
       <section aria-labelledby="mod-banned">

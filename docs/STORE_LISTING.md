@@ -82,6 +82,8 @@ OFFICIAL SOURCES INCLUDE
 • Ministry of Defence conscription department: https://tagned.mod.gov.eg
 • Holding Company for Water and Wastewater: https://www.hcww.com.eg
 • Supreme Council of Universities, equivalence: https://equ.scu.eg
+• Ministry of Labour: https://www.labour.gov.eg
+• Social insurance organisation: https://www.nosi.gov.eg
 
 OTHER SOURCES
 • Telecom Egypt, a company: https://te.eg
@@ -165,6 +167,8 @@ Support: support@maayaapp.com
 • وزارة الدفاع، إدارة التجنيد: https://tagned.mod.gov.eg
 • القابضة لمياه الشرب والصرف الصحي: https://www.hcww.com.eg
 • المجلس الأعلى للجامعات، المعادلات: https://equ.scu.eg
+• وزارة العمل: https://www.labour.gov.eg
+• الهيئة القومية للتأمين الاجتماعي: https://www.nosi.gov.eg
 
 مصادر تانية
 • المصرية للاتصالات، شركة: https://te.eg

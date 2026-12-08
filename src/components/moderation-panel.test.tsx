@@ -183,3 +183,19 @@ describe('reports of listings nobody here wrote', () => {
     expect(await screen.findByText(/correct it on openstreetmap\.org/i)).toBeInTheDocument();
   });
 });
+
+describe('ModerationPanel: people who signed up', () => {
+  it('lists them with the full count', async () => {
+    const listAccounts = vi.fn().mockResolvedValue({ ok: true, value: { total: 37, accounts: [{ id: 'a1', name: 'Nour Hassan', email: 'nour@example.com', joinedAt: '2026-12-08T10:00:00Z' }] } });
+    render(<ModerationPanel backend={moderator({ listAccounts })} />);
+    expect(await screen.findByRole('heading', { name: 'People signed up (37)' })).toBeInTheDocument();
+    expect(screen.getByText('Nour Hassan')).toBeInTheDocument();
+    expect(screen.getByText(/nour@example\.com/)).toBeInTheDocument();
+  });
+
+  it('keeps the rest of the page working when the list cannot be read', async () => {
+    render(<ModerationPanel backend={moderator({ listAccounts: vi.fn().mockResolvedValue({ ok: false, reason: 'failed' }) })} />);
+    expect(await screen.findByRole('heading', { name: /stories waiting/i })).toBeInTheDocument();
+    expect(screen.getByText(/could not read the list of people/i)).toBeInTheDocument();
+  });
+});

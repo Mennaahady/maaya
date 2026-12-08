@@ -39,8 +39,8 @@ describe('The Ma’aya mark', () => {
     expect(styles).toMatch(/\.tab\.is-agent \.tab-icon \{[^}]*background: var\(--ink\);[^}]*border: 0;/);
     // The mark's square has less rounded corners than the arch, so unclipped it pokes out of the shoulder as a bump.
     expect(styles).toMatch(/\.tab\.is-agent \.tab-icon \{[^}]*overflow: hidden;/);
-    // On the wide screen's rail the button's row is cream, and the whole square fits in its icon place.
-    expect(styles).toMatch(/\.tab\.is-agent \.agent-mark \{ width: 36px; \}/);
+    // The wide screen's side bar already carries the mark at the top, so this row shows a plain icon (asked 2026-12-08).
+    expect(styles).toMatch(/\.tab\.is-agent \.agent-mark \{ display: none; \}/);
   });
 
   it('is given a square place wherever the app shows it', () => {

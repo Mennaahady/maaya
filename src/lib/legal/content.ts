@@ -39,7 +39,7 @@ export const privacy: LegalDocument = {
       id: 'account-data',
       heading: p('What we keep when you have an account', 'اللي بنحتفظ بيه لما يبقى عندك حساب'),
       items: [
-        p('Your email address, and the sign-in provider (email link, Apple or Google). We never see a password: there are none.', 'إيميلك، ووسيلة الدخول (لينك على الإيميل أو Apple أو Google). مابنشوفش أي كلمة سر لأن مفيش كلمات سر.'),
+        p('Your name as your sign-in provider gives it, your email address, and the provider (email link, Apple or Google). We never see a password: there are none. The person who runs Ma’aya can see who has an account.', 'اسمك زي ما وسيلة الدخول بتبعته، وإيميلك، ووسيلة الدخول (لينك على الإيميل أو Apple أو Google). مابنشوفش أي كلمة سر لأن مفيش كلمات سر. واللي بيشغّل معايا يقدر يشوف مين عنده حساب.'),
         p('The audience you chose (live here and Egyptian, live here and not Egyptian, or visiting).', 'الفئة اللي اخترتها (ساكن هنا ومصري، ساكن هنا ومش مصري، أو زائر).'),
         p('Step check-ins: whether a step went as listed, what you paid if you said, and a note if you wrote one. The note is private: it is never shown to anyone.', 'تأكيدات الخطوات: هل الخطوة مشيت زي المكتوب، وكام دفعت لو قلت، وملاحظة لو كتبت واحدة. الملاحظة خاصة: مابتظهرش لحد أبدًا.'),
         p('Stories you send: what you wrote, the place and month, what it cost, and a first name only if you choose to show one.', 'الحكايات اللي بتبعتها: اللي كتبته، والمكان والشهر، وكلّفت كام، والاسم الأول لو اخترت تظهره بس.'),
