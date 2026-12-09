@@ -50,7 +50,10 @@ export async function routeQuestion(input: RouteInput): Promise<string[]> {
     const reply = await input.route(buildRoutePrompt(input.question, entries));
     if (reply.refused) return [];
     return parseRoute(reply.text, entries.map(entry => entry.id));
-  } catch {
+  } catch (error) {
+    // Only the kind of failure is logged, never the question or the error text, which could repeat it.
+    const status = typeof (error as { status?: unknown })?.status === 'number' ? (error as { status: number }).status : 'none';
+    console.error(`[agent] router failed (status ${status})`);
     return [];
   }
 }

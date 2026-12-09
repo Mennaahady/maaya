@@ -71,6 +71,28 @@ describe('routeQuestion', () => {
   });
 });
 
+describe('routeQuestion failures are logged without the question', () => {
+  it('logs that the router failed and its status, never the question or the error text', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const failure = Object.assign(new Error('Your question was: my secret words'), { status: 404 });
+    await routeQuestion({ question: 'my secret words', knowledge, catalog, route: async () => { throw failure; } });
+    expect(log).toHaveBeenCalledOnce();
+    const line = String(log.mock.calls[0][0]);
+    expect(line).toContain('[agent] router failed');
+    expect(line).toContain('404');
+    expect(JSON.stringify(log.mock.calls)).not.toContain('secret');
+    log.mockRestore();
+  });
+
+  it('stays quiet when the router answered, even with nothing picked', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await routeQuestion({ question: 'anything', knowledge, catalog, route: reply('[]') });
+    await routeQuestion({ question: 'anything', knowledge, catalog, route: reply('', true) });
+    expect(log).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+});
+
 describe('answerQuestion with a route', () => {
   const base = { language: 'en' as const, audience: null, knowledge, catalog, question: odd };
   const sourceOf = (procedureId: string) => knowledge.passages.find(passage => passage.procedureId === procedureId)!.sourceId;
