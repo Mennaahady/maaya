@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanText, compareToSaved, lineChanges, MIN_READABLE, renderReport, type PageResult, type Saved } from './snapshot';
+import { cleanText, commonLines, compareToSaved, lineChanges, MIN_READABLE, renderReport, type PageResult, type Saved } from './snapshot';
 
 const body = (n: string) => `${n} `.repeat(120).trim();
 
@@ -22,8 +22,18 @@ describe('cleanText', () => {
     expect(cleanText(text)).toBe('Real rule');
   });
 
+  it('drops the captions of a rotating banner, which alternate on their own', () => {
+    expect(cleanText(['Rule', 'كلمة الوزير', 'كلمة رئيس الهيئة'].join(String.fromCharCode(10)))).toBe('Rule');
+  });
+
   it('keeps each line once, in order', () => {
     expect(cleanText('a\nb\na')).toBe('a\nb');
+  });
+});
+
+describe('commonLines', () => {
+  it('keeps the lines both readings have, in the first reading’s order, so a line that comes and goes cannot raise an alarm', () => {
+    expect(commonLines(['a', 'flaky', 'b'].join(String.fromCharCode(10)), ['b', 'a', 'other'].join(String.fromCharCode(10)))).toBe(['a', 'b'].join(String.fromCharCode(10)));
   });
 });
 
@@ -63,6 +73,16 @@ describe('compareToSaved', () => {
   it('never calls an empty shell fine, even when it equals an empty save', () => {
     expect(MIN_READABLE).toBeGreaterThan(33);
     expect(compareToSaved(saved('short'), read('short')).status).toBe('unreadable');
+  });
+
+  it('never calls a bot check page a read page, even when it is long enough', () => {
+    const challenge = ['UNHCR, the UN Refugee Agency', 'Sorry for the short interruption. We need to quickly check that you are not a robot. This is a routine security check and will be done shortly. Thank you for your patience.'].join('\n');
+    expect(challenge.length).toBeGreaterThan(MIN_READABLE);
+    for (const text of [challenge, ['Just a moment...', body('x')].join('\n'), ['Attention Required! | Cloudflare', body('x')].join('\n'), `Checking your browser before accessing the site ${body('y')}`]) {
+      const result = compareToSaved(undefined, read(text));
+      expect(result.status).toBe('unreadable');
+      expect(result.reason).toBe('blocked by a bot check');
+    }
   });
 
   it('marks a change against an unreviewed baseline so the reader knows', () => {

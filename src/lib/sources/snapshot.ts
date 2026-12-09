@@ -23,7 +23,7 @@ export type Comparison = {
 };
 
 /** Lines that change on their own and say nothing about the rules: a bare number, a clock, a visitor counter. */
-const VOLATILE = [/^[\d\s.,:/+\-٠-٩]+$/, /^\d{1,2}:\d{2}/, /عدد الزوار|visitors/i];
+const VOLATILE = [/^[\d\s.,:/+\-٠-٩]+$/, /^\d{1,2}:\d{2}/, /عدد الزوار|visitors/i, /^كلمة (الوزير|رئيس الهيئة)$/];
 
 /** Everything from this line on is a list of other pages, which grows without the page itself changing. */
 const CUT_FROM = ['خدمات مشابهة'];
@@ -43,16 +43,26 @@ export function cleanText(raw: string): string {
   return lines.join('\n');
 }
 
+/** The lines two readings of the same page both have. A line that appears on one visit and not the next says nothing about the page. */
+export function commonLines(first: string, second: string): string {
+  const both = new Set(second.split(String.fromCharCode(10)));
+  return first.split(String.fromCharCode(10)).filter(line => both.has(line)).join(String.fromCharCode(10));
+}
+
 export function lineChanges(before: string, after: string): { added: string[]; removed: string[] } {
   const was = new Set(before.split('\n'));
   const now = new Set(after.split('\n'));
   return { added: [...now].filter(line => !was.has(line)), removed: [...was].filter(line => !now.has(line)) };
 }
 
+/** The page a site shows to a program it does not trust. Its text is not the page we meant to read. */
+const BOT_CHECK = /just a moment|not a robot|checking your browser|attention required|verify you are human|access denied/i;
+
 export function compareToSaved(saved: Saved | undefined, result: PageResult): Comparison {
   const none = { added: [], removed: [] };
   if (!result.ok) return { url: result.url, status: 'unreadable', ...none, reason: result.error };
   if (result.text.length < MIN_READABLE) return { url: result.url, status: 'unreadable', ...none, reason: 'empty page' };
+  if (result.text.length < 2000 && BOT_CHECK.test(result.text.slice(0, 600))) return { url: result.url, status: 'unreadable', ...none, reason: 'blocked by a bot check' };
   if (!saved) return { url: result.url, status: 'new', ...none };
   if (saved.text === result.text) return { url: result.url, status: 'same', ...none };
   return { url: result.url, status: 'changed', ...lineChanges(saved.text, result.text), againstBaseline: saved.baseline };
