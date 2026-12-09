@@ -98,7 +98,11 @@ h1:focus, h2:focus { outline: none; }
   .chrome { display: contents; }
   .topbar { flex: none; }
   .stage { position: relative; order: 1; flex: 1 0 auto; padding-block-end: 56px; }
-  .tabbar { order: 2; position: sticky; inset-block-end: 0; flex: none; }
+  .tabbar { order: 2; position: sticky; inset-block-end: 0; flex: none; padding-inline: 16px; }
+  /* "My journeys" is the longest label, so in an equal column it ran nearer its edge than "Home" ran to the other. The two
+     end tabs sit against the bar's padding instead, which leaves the same room on both sides; the three in the middle stay centred. */
+  .tab:first-child { justify-self: start; }
+  .tab:last-child { justify-self: end; }
   .more-below { position: sticky; inset-block-end: calc(66px + env(safe-area-inset-bottom)); flex: none; }
 }
 /* An iPhone shows no scrollbar until a finger moves, so what is further down is pointed at, just above the bar. */
@@ -292,7 +296,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   width: 100%; min-height: 48px; padding: 11px 14px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); font-size: 17px; line-height: 1.6;
 }
 .field input { text-overflow: ellipsis; }
-.field textarea { resize: vertical; min-height: 96px; }
+/* A long answer scrolls inside the box. The box itself keeps its size, so a corner handle cannot push the form around. */
+.field textarea { resize: none; overflow-y: auto; min-height: 96px; }
 .field [aria-invalid="true"] { border-color: var(--coral-deep); background: #FFF1EC; }
 .error { color: var(--coral-deep); font-weight: 800; font-size: 14px; }
 .error.summary { padding: 10px 14px; border: 2px solid var(--coral-deep); border-radius: 4px; }

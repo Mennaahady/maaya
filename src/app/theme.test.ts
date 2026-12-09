@@ -45,6 +45,19 @@ describe('the bottom bar on phones', () => {
   it('is not hidden and shown again around typing, which moved it under the finger', () => {
     expect(styles).not.toMatch(/\.tabbar \{ display: none/);
   });
+
+  // "My journeys" is longer than "Home", so in equal columns it ran nearer its edge. The end tabs sit against the padding.
+  it('leaves the first and last tab the same room from the two edges', () => {
+    expect(phone).toMatch(/\.tabbar \{[^}]*padding-inline: 16px/);
+    expect(phone).toMatch(/\.tab:first-child \{ justify-self: start; \}/);
+    expect(phone).toMatch(/\.tab:last-child \{ justify-self: end; \}/);
+  });
+});
+
+describe('the text boxes in the sharing form', () => {
+  it('scroll inside themselves and cannot be dragged to a new size', () => {
+    expect(styles).toMatch(/\.field textarea \{[^}]*resize: none;[^}]*overflow-y: auto/);
+  });
 });
 
 describe('the star counts on a place', () => {
