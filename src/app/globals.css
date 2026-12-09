@@ -102,8 +102,11 @@ h1:focus, h2:focus { outline: none; }
   /* "My journeys" is the longest label, so in an equal column it ran nearer its edge than "Home" ran to the other. The two
      end tabs sit against the bar's padding instead, which leaves the same room on both sides; the three in the middle stay centred. */
   .tab { white-space: nowrap; }
-  .tab:first-child { justify-self: start; }
-  .tab:last-child { justify-self: end; }
+  .tab:first-child { justify-self: start; margin-inline-start: -8px; }
+  .tab:last-child { justify-self: end; margin-inline-end: -8px; }
+  /* Shrunk to its label, the end tab was only 35px wide to press. The padding makes the target 44px or more, and the
+     matching negative margin keeps the label where it was. */
+  .tab:first-child, .tab:last-child { padding-inline: 10px; }
   .more-below { position: sticky; inset-block-end: calc(66px + env(safe-area-inset-bottom)); flex: none; }
 }
 /* On the narrowest phones "Share" and "My journeys" would touch, so the bar gives up some of its side room. */
