@@ -46,6 +46,7 @@ export const privacy: LegalDocument = {
         p('Place ratings, places you add, confirmations of other people’s places, and reports you make.', 'تقييمات الأماكن، والأماكن اللي بتضيفها، وتأكيداتك لأماكن غيرك، والبلاغات اللي بتعملها.'),
         p('Who you blocked, with the line that was on your screen when you did. Only you see your list, and the person is not told.', 'اللي حجبتهم، ومعاه السطر اللي كان قدامك ساعتها. قايمتك ماحدش بيشوفها غيرك، والشخص مابيتقالوش.'),
         p('If you buy Plus: which pass, the amount, the date and when your Plus ends. A payment record is kept after you delete your account, without your account attached, because it is a record of a sale.', 'لو اشتريت Plus: أنهي باقة، والمبلغ، والتاريخ، وإمتى Plus بتاعك بيخلص. سجل الدفع بيفضل بعد ما تمسح حسابك، من غير ما يبقى مربوط بحسابك، لأنه سجل بيع.'),
+        p('If a person publishes a story you shared: the extra AI questions you have earned, and a record of which story paid out and when, without what it says. The balance is deleted with your account, and removed if your account is banned for abuse.', 'لو شخص نشر حكاية شاركتها: أسئلة الذكاء الاصطناعي الزيادة اللي كسبتها، وسجل بأنهي حكاية اتدفع عنها وإمتى، من غير اللي مكتوب فيها. الرصيد بيتمسح مع حسابك، وبيتشال لو حسابك اتوقف بسبب إساءة.'),
       ],
     },
     {
@@ -181,6 +182,14 @@ export const terms: LegalDocument = {
       ],
     },
     {
+      id: 'extra-questions',
+      heading: p('Extra AI questions from stories', 'أسئلة ذكاء اصطناعي زيادة من الحكايات'),
+      items: [
+        p('A person at Ma’aya decides which stories are published. When one of yours is published, you earn extra free AI questions. There is a limit on how many you can keep and on how many stories earn them each week, and each story earns them once. They are used after your free question of the day.', 'شخص من معايا هو اللي بيقرر أنهي حكايات تتنشر. لما حكاية من حكاياتك تتنشر، بتكسب أسئلة ذكاء اصطناعي مجانية زيادة. فيه حد للي تقدر تحتفظ بيه وللعدد اللي بيتكسب من الحكايات كل أسبوع، والحكاية الواحدة بتكسب مرة واحدة. بتتستخدم بعد سؤالك المجاني بتاع اليوم.'),
+        p('Extra questions have no cash value. They cannot be moved to another account or sold, and they may be removed if they were earned through abuse. We may change how many a story earns.', 'الأسئلة الزيادة مالهاش قيمة نقدية. مايتنقلوش لحساب تاني ولا يتباعوا، وممكن يتشالوا لو اتكسبوا بإساءة. ممكن نغيّر عدد اللي بتكسبه الحكاية.'),
+      ],
+    },
+    {
       id: 'liability',
       heading: p('Responsibility and law', 'المسؤولية والقانون'),
       paragraphs: [
@@ -245,6 +254,7 @@ export const deleteAccount: LegalDocument = {
         p('Your account, your email and your profile.', 'حسابك وإيميلك وملفك.'),
         p('Your check-ins, ratings, confirmations, places you added, reports, and blocked list.', 'تأكيداتك وتقييماتك وتأكيداتك لأماكن غيرك والأماكن اللي ضفتها وبلاغاتك وقايمة الحجب.'),
         p('Your stories, including stories already published and stories still waiting for review.', 'حكاياتك، حتى اللي اتنشرت واللي لسه مستنية المراجعة.'),
+        p('Your balance of extra AI questions, and the record of which stories paid out.', 'رصيدك من أسئلة الذكاء الاصطناعي الزيادة، وسجل الحكايات اللي اتدفع عنها.'),
         p('Copies in our database provider’s backups are removed when those backups expire. Deleting cannot be undone.', 'النسخ في النسخ الاحتياطية عند مزوّد قاعدة البيانات بتتشال لما النسخ دي تنتهي. المسح مالوش رجوع.'),
       ],
     },

@@ -2,7 +2,7 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { handleAgentRequest } from '@/lib/agent/handler';
-import { createModelAccess, freePerDay } from './access';
+import { accessFromAnswer, createModelAccess, freePerDay } from './access';
 import { handleCheckout } from './checkout';
 import { createSession, kashierConfig, pickSessionUrl, signatureText, verifySignature } from './kashier';
 import { isPass, priceLabel, priceText } from './passes';
@@ -232,6 +232,16 @@ describe('who may use the AI model', () => {
     expect(await access(req('used'))).toBe('limit');
     expect(anonymous).not.toHaveBeenCalled();
   });
+  it('passes on a story credit that was spent, without asking the signed-out allowance', async () => {
+    const anonymous = vi.fn(async () => true);
+    const access = createModelAccess({ account: async () => 'credit', anonymous });
+    expect(await access(req('earned'))).toBe('credit');
+    expect(anonymous).not.toHaveBeenCalled();
+  });
+  it('reads the database answer: the four known words pass, anything else counts as a free question', () => {
+    for (const word of ['plus', 'free', 'credit', 'limit']) expect(accessFromAnswer(word)).toBe(word);
+    for (const odd of [null, undefined, 'Credit', 'unlimited', 3, {}]) expect(accessFromAnswer(odd)).toBe('free');
+  });
   it('treats a bad token like a signed-out caller, who gets the shared-address allowance', async () => {
     const access = createModelAccess({ account: async () => null, anonymous: async caller => caller === '9.9.9.9' });
     expect(await access(req('forged'))).toBe('free');
@@ -257,8 +267,8 @@ describe('the AI endpoint with the daily limit', () => {
     expect(body.passages.length).toBeGreaterThan(0);
     expect(complete).not.toHaveBeenCalled();
   });
-  it('calls the model for Plus and for a free question', async () => {
-    for (const access of ['plus', 'free'] as const) {
+  it('calls the model for Plus, for a free question and for a story credit', async () => {
+    for (const access of ['plus', 'free', 'credit'] as const) {
       const complete = vi.fn(async () => ({ text: 'x', refused: false }));
       await handleAgentRequest(post.clone(), { allow: () => true, complete, access: async () => access });
       expect(complete).toHaveBeenCalledTimes(1);

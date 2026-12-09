@@ -28,7 +28,7 @@ export type HandlerDeps = {
   enabled?: boolean;
   allow: (key: string) => boolean | Promise<boolean>;
   /** Asked only when the model is about to be called. 'limit' means today's free AI question is used: the checked passages are shown instead. */
-  access?: (request: Request) => Promise<'plus' | 'free' | 'limit'>;
+  access?: (request: Request) => Promise<'plus' | 'free' | 'credit' | 'limit'>;
   catalog?: Procedure[];
   now?: () => Date;
 };

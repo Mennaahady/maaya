@@ -128,6 +128,45 @@ describe('the terms and support pages', () => {
   });
 });
 
+describe('story credits are disclosed', () => {
+  const migration = read('supabase/migrations/20261210000000_story_credits.sql');
+  const bothLanguages = ['en', 'ar'] as const;
+
+  it('says in the privacy text what is kept, that no story text is in it, and when it goes', () => {
+    const en = textOf(privacy, 'en');
+    expect(en).toMatch(/extra AI questions you have earned/i);
+    expect(en).toMatch(/which story paid out and when, without what it says/i);
+    expect(en).toMatch(/balance is deleted with your account/i);
+    expect(en).toMatch(/removed if your account is banned/i);
+    expect(textOf(privacy, 'ar')).toMatch(/أسئلة/);
+  });
+
+  it('keeps that disclosure true to the migration: a count, and a payout record with no story text', () => {
+    expect(migration).toMatch(/create table public\.ai_credits[\s\S]*balance integer/);
+    const payout = /create table public\.story_rewards \(([\s\S]*?)\n\);/.exec(migration)?.[1] ?? '';
+    expect(payout).toMatch(/story_id/);
+    expect(payout).not.toMatch(/goal|steps|advice|institution|note|text/i);
+    expect(migration).toMatch(/create trigger banned_clears_credits/);
+    expect(migration).toMatch(/account_id uuid primary key references auth\.users \(id\) on delete cascade/);
+  });
+
+  it('says in the terms who decides, that credit has no cash value, cannot be moved, and may be removed', () => {
+    const en = textOf(terms, 'en');
+    expect(en).toMatch(/a person at Ma’aya decides which stories are published/i);
+    expect(en).toMatch(/no cash value/i);
+    expect(en).toMatch(/cannot be moved to another account or sold/i);
+    expect(en).toMatch(/removed .* abuse/i);
+    expect(en).toMatch(/Nothing that keeps you safe or tells you what to do is behind Plus/);
+  });
+
+  it('lists the balance among what is deleted with the account, and never says verified', () => {
+    expect(textOf(deleteAccount, 'en')).toMatch(/extra AI questions/i);
+    for (const language of bothLanguages) {
+      for (const doc of [privacy, terms, deleteAccount]) expect(textOf(doc, language)).not.toMatch(/verified|موثّق/i);
+    }
+  });
+});
+
 describe('parseLegalConfig', () => {
   it('accepts a real email and operator, and falls back visibly otherwise', () => {
     expect(parseLegalConfig(' Menna Co ', ' help@example.com ')).toEqual({ operator: 'Menna Co', supportEmail: 'help@example.com' });

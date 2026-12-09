@@ -9,6 +9,7 @@ import { accountCopy } from './account-copy';
 import { RoadScene } from './ahwa/road-scene';
 import { copy } from './home-copy';
 import { BlockedList } from './blocked-list';
+import { CreditsPanel } from './credits-panel';
 import { PlusPanel } from './plus-panel';
 
 type Props = {
@@ -161,6 +162,8 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
       </section>
 
       <div className="account-cards">
+        <CreditsPanel language={language} backend={backend} />
+
         <PlusPanel language={language} backend={backend} />
 
         <BlockedList language={language} backend={backend} />

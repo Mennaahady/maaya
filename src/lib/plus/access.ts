@@ -5,8 +5,16 @@ import { bucketName, rateLimitSecret } from '@/lib/http/rate-limit';
 
 type Env = Record<string, string | undefined>;
 
-/** plus: no limit. free: one of today's free AI questions was used. limit: today's are used up. */
-export type ModelAccess = 'plus' | 'free' | 'limit';
+/**
+ * plus: no limit. free: one of today's free AI questions was used. credit: today's free ones are used up,
+ * so one question banked from a published story was spent. limit: nothing is left.
+ */
+export type ModelAccess = 'plus' | 'free' | 'credit' | 'limit';
+
+/** What the database said, as an access. Anything unexpected lets the question through, as other trouble does. */
+export function accessFromAnswer(data: unknown): ModelAccess {
+  return data === 'plus' || data === 'free' || data === 'credit' || data === 'limit' ? data : 'free';
+}
 
 export type AccessDeps = {
   /** Asks about the signed-in person. Null means the sign-in token was not valid, so the caller counts as signed out. */
@@ -55,7 +63,7 @@ export function modelAccessFromEnv(env: Env = process.env): (request: Request) =
         if (error && (status === 401 || error.code === '28000' || String(error.code).startsWith('PGRST30'))) return null;
         // Any other trouble reaching the database lets the question through, as the other limits do.
         if (error) return 'free';
-        return data === 'plus' || data === 'free' || data === 'limit' ? data : 'free';
+        return accessFromAnswer(data);
       } catch { return 'free'; }
     },
     async anonymous(caller) {

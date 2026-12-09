@@ -7,6 +7,8 @@ export type PlusApi = {
   accessToken(): Promise<string | null>;
   /** When this person's Plus ends, or null if they have none. */
   plusUntil(): Promise<Result<string | null>>;
+  /** How many extra AI questions this person has banked from stories a moderator published. */
+  aiCredits(): Promise<Result<number>>;
 };
 
 export function createSupabasePlus(client: SupabaseClient): PlusApi {
@@ -22,6 +24,13 @@ export function createSupabasePlus(client: SupabaseClient): PlusApi {
         const { data, error } = await client.rpc('plus_until');
         if (error) return { ok: false, reason: 'failed' };
         return { ok: true, value: typeof data === 'string' ? data : null };
+      } catch { return { ok: false, reason: 'failed' }; }
+    },
+    async aiCredits() {
+      try {
+        const { data, error } = await client.rpc('my_ai_credits');
+        if (error || typeof data !== 'number' || !Number.isInteger(data) || data < 0) return { ok: false, reason: 'failed' };
+        return { ok: true, value: data };
       } catch { return { ok: false, reason: 'failed' }; }
     },
   };

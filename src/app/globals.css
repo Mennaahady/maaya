@@ -652,7 +652,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .btn.ghost.profile-signout:hover { background: rgba(255, 255, 255, .14); }
 .profile-note { grid-column: 1 / -1; margin: 6px 0 0; color: var(--on-ink); font-size: 14px; }
 .account-cards { display: grid; gap: 16px; }
-.account-plus, .account-blocked, .account-delete { display: grid; gap: 10px; padding: 18px; border: 2px solid var(--ink); border-radius: 20px 20px 10px 10px; background: var(--card); box-shadow: 0 4px 0 rgba(55, 17, 68, .22); }
+.account-plus, .account-credits, .account-blocked, .account-delete { display: grid; gap: 10px; padding: 18px; border: 2px solid var(--ink); border-radius: 20px 20px 10px 10px; background: var(--card); box-shadow: 0 4px 0 rgba(55, 17, 68, .22); }
 .account-plus .btn, .account-blocked .btn, .account-delete .btn { justify-self: start; }
 .account-plus .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .account-plus .actions .btn { flex: 1 1 100%; justify-content: center; justify-self: stretch; }

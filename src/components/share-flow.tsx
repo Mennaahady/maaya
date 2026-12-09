@@ -111,6 +111,7 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend
     return (
       <form className="write" onSubmit={review} noValidate>
         {missing && <p className="error summary" role="alert">{s.errorSummary}</p>}
+        <p className="hint">{s.creditsNote}</p>
         {onProcedure && procedures.length > 0 && (
           <div className="field">
             <label htmlFor={`${uid}-about`}>{s.aboutLabel} <span className="opt">{s.optional}</span></label>

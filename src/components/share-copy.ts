@@ -35,6 +35,8 @@ export type ShareCopy = {
   sendSignInButton: string;
   sendFailed: string;
   sentToReview: string;
+  /** Said once, at the top of the form. Never a promise: a person decides what is published. */
+  creditsNote: string;
   back: string;
   areas: string[];
   cost: { label: string; hint: string };
@@ -87,6 +89,7 @@ export const shareCopy: Record<Language, ShareCopy> = {
     sendSignInButton: 'Go to sign in',
     sendFailed: 'The story did not send, and nothing was saved. Try again in a minute.',
     sentToReview: 'Sent. A person checks every story before anyone else can see it, and may ask you to change or remove details. You can delete it any time by deleting your account.',
+    creditsNote: 'If a person at Ma’aya reads your story and publishes it, you get extra free AI questions as a thank-you.',
     back: 'Back to my answers',
     areas: ['Maadi', 'Zamalek', 'New Cairo', 'Nasr City', 'Heliopolis', 'Dokki', 'Mohandessin', 'Sheikh Zayed', '6th of October', 'Haram'],
   },
@@ -134,6 +137,7 @@ export const shareCopy: Record<Language, ShareCopy> = {
     sendSignInButton: 'روح لتسجيل الدخول',
     sendFailed: 'الحكاية ماتبعتتش ومفيش حاجة اتحفظت. جرّب تاني بعد دقيقة.',
     sentToReview: 'اتبعتت. شخص بيراجع كل حكاية قبل ما حد تاني يشوفها، وممكن يطلب منك تغيّر أو تشيل تفاصيل. تقدر تمسحها في أي وقت بمسح حسابك.',
+    creditsNote: 'لو شخص من معايا قرا حكايتك ونشرها، بتاخد أسئلة ذكاء اصطناعي مجانية زيادة شكرًا ليك.',
     back: 'ارجع لإجاباتي',
     areas: ['المعادي', 'الزمالك', 'القاهرة الجديدة', 'مدينة نصر', 'مصر الجديدة', 'الدقي', 'المهندسين', 'الشيخ زايد', '٦ أكتوبر', 'الهرم'],
   },

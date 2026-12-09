@@ -74,7 +74,7 @@ describe('AccountPanel signed in', () => {
   it('keeps the avatar out of the reading order and groups Plus, blocked people and deleting as separate sections', () => {
     setup(fakeBackend(), signedIn);
     expect(document.querySelector('.avatar')).toHaveAttribute('aria-hidden', 'true');
-    for (const name of ['Ma’aya Plus', 'Blocked people', 'Delete my account']) expect(screen.getByRole('region', { name })).toBeInTheDocument();
+    for (const name of ['Extra AI questions', 'Ma’aya Plus', 'Blocked people', 'Delete my account']) expect(screen.getByRole('region', { name })).toBeInTheDocument();
   });
 
   it('shows the Plus status in the card: free, or on', async () => {

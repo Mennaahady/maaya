@@ -9,6 +9,7 @@ export function fakeBackend(over: Partial<Backend> = {}): Backend {
     getSession: vi.fn().mockResolvedValue(null),
     accessToken: vi.fn().mockResolvedValue(null),
     plusUntil: vi.fn().mockResolvedValue({ ok: true, value: null }),
+    aiCredits: vi.fn().mockResolvedValue({ ok: true, value: 0 }),
     onSessionChange: vi.fn(() => () => {}),
     signInWithEmail: vi.fn().mockResolvedValue(ok),
     signInWithProvider: vi.fn().mockResolvedValue(ok),
