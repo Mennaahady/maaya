@@ -48,9 +48,14 @@ describe('the bottom bar on phones', () => {
 
   // "My journeys" is longer than "Home", so in equal columns it ran nearer its edge. The end tabs sit against the padding.
   it('leaves the first and last tab the same room from the two edges', () => {
-    expect(phone).toMatch(/\.tabbar \{[^}]*padding-inline: 16px/);
+    expect(phone).toMatch(/\.tabbar \{[^}]*padding-inline: 24px/);
     expect(phone).toMatch(/\.tab:first-child \{ justify-self: start; \}/);
     expect(phone).toMatch(/\.tab:last-child \{ justify-self: end; \}/);
+  });
+
+  it('keeps every label on one line, and gives up side room on the narrowest phones so two labels never touch', () => {
+    expect(phone).toMatch(/\.tab \{ white-space: nowrap; \}/);
+    expect(styles).toMatch(/@media \(max-width: 339px\) \{ \.tabbar \{ padding-inline: 12px; \} \}/);
   });
 });
 
