@@ -496,6 +496,10 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .partners-button { min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 8px; background: transparent; color: var(--ink); font-weight: 800; font-size: 14px; white-space: nowrap; cursor: pointer; }
 .partners-button:hover { background: var(--sun-tint); }
 .partners-button[aria-current="page"] { background: var(--sun); }
+.credits-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 8px; background: var(--sun-tint); color: var(--ink); font-weight: 800; font-size: 13px; white-space: nowrap; cursor: pointer; }
+.credits-chip b { font-size: 16px; }
+.credits-chip:hover { background: var(--sun); }
+@media (max-width: 599px) { .credits-chip span { display: none; } }
 /* Four things share the top bar. On a narrow phone they close up, and on the narrowest the buttons take a line of their own. */
 @media (max-width: 419px) {
   .topbar { flex-wrap: wrap; gap: 8px; padding-inline: 10px; }
@@ -524,6 +528,11 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   .partners-button { border-color: var(--cream); color: var(--cream); }
   .partners-button:hover { background: rgba(255, 255, 255, .12); }
   .partners-button[aria-current="page"] { background: var(--sun); border-color: var(--sun); color: var(--ink); }
+  /* In the side bar the chip has a row of its own above partners, the account and the language. */
+  .topbar-actions { flex-wrap: wrap; }
+  .credits-chip { order: -1; flex: 1 1 100%; background: var(--sun); border-color: var(--sun); box-shadow: 0 3px 0 rgba(0, 0, 0, .22); }
+  .credits-chip span { display: inline; }
+  .rail-closed .credits-chip span { display: none; }
 }
 
 /* people */

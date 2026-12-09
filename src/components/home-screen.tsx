@@ -13,6 +13,8 @@ import { Icon, type IconName } from './ahwa/icons';
 import { Road, type Stop } from './ahwa/road';
 import { RoadScene } from './ahwa/road-scene';
 import { ShareFlow, type ShareStage } from './share-flow';
+import { CreditsChip } from './credits-chip';
+import { useAiCredits } from './use-ai-credits';
 import { StepCheckIn } from './step-checkin';
 import { PlacesView } from './places-view';
 import { AgentPanel } from './agent-panel';
@@ -158,6 +160,7 @@ export default function HomeScreen() {
   }, [backend]);
 
   useCheckInSync(backend, Boolean(session), journey);
+  const credits = useAiCredits(backend, Boolean(session), view);
 
   // Android's back button walks the same history as the browser's.
   useEffect(() => {
@@ -478,6 +481,7 @@ export default function HomeScreen() {
           </a>
           <div className="topbar-actions">
             <button type="button" className="partners-button" aria-current={view === 'partners' ? 'page' : undefined} onClick={() => openView('partners')}>{t.partners}</button>
+            {backend && <CreditsChip language={language} count={credits} onClick={() => openView('share')} />}
             {backend && (
               <button type="button" className="account-button" aria-label={accountCopy[language].entry} aria-current={view === 'account' ? 'page' : undefined} onClick={() => openView('account')}>
                 <Icon name="account" />
