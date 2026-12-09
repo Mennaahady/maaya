@@ -42,7 +42,10 @@ export function PlusPanel({ language, backend }: Props) {
 
   return (
     <section className="account-plus" aria-labelledby="plus-title">
-      <h3 id="plus-title">{t.title}</h3>
+      <div className="card-head">
+        <h3 id="plus-title">{t.title}</h3>
+        {until.state === 'ready' && <span className={active ? 'pill on' : 'pill'}>{active ? t.statusOn : t.statusFree}</span>}
+      </div>
       {until.state === 'failed' && <p className="notice fix" role="alert">{t.loadFailed}</p>}
       {active && <p className="notice" role="status">{t.active.replace('{date}', dateText(active, language))}</p>}
       {!active && <p>{t.lead}</p>}

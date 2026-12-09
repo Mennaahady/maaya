@@ -7,7 +7,7 @@ import { AccountPanel } from './account-panel';
 
 const bad: Result = { ok: false, reason: 'failed' };
 
-const signedIn = { userId: 'u1', email: 'menna@example.com' };
+const signedIn: { userId: string; email: string; firstName?: string } = { userId: 'u1', email: 'menna@example.com' };
 const setup = (backend: Backend, session: typeof signedIn | null = null, onDeleted = () => {}) =>
   render(<AccountPanel language="en" backend={backend} session={session} onBack={() => {}} onDeleted={onDeleted} />);
 
@@ -61,6 +61,27 @@ describe('AccountPanel signed out', () => {
 });
 
 describe('AccountPanel signed in', () => {
+  it('greets by first name with an initial, and falls back to the start of the email', () => {
+    const { unmount } = render(<AccountPanel language="en" backend={fakeBackend()} session={{ ...signedIn, firstName: 'Nour' }} onBack={() => {}} onDeleted={() => {}} />);
+    expect(screen.getByRole('heading', { name: 'Nour' })).toBeInTheDocument();
+    expect(document.querySelector('.avatar')).toHaveTextContent('N');
+    unmount();
+    setup(fakeBackend(), signedIn);
+    expect(screen.getByRole('heading', { name: 'menna' })).toBeInTheDocument();
+    expect(document.querySelector('.avatar')).toHaveTextContent('M');
+  });
+
+  it('keeps the avatar out of the reading order and groups Plus, blocked people and deleting as separate sections', () => {
+    setup(fakeBackend(), signedIn);
+    expect(document.querySelector('.avatar')).toHaveAttribute('aria-hidden', 'true');
+    for (const name of ['Ma’aya Plus', 'Blocked people', 'Delete my account']) expect(screen.getByRole('region', { name })).toBeInTheDocument();
+  });
+
+  it('shows the Plus status in the card: free, or on', async () => {
+    setup(fakeBackend(), signedIn);
+    expect(await screen.findByText('Free plan')).toBeInTheDocument();
+  });
+
   it('shows who is signed in and signs out', async () => {
     const backend = fakeBackend();
     const user = userEvent.setup();

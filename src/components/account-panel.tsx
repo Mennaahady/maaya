@@ -139,27 +139,34 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
     );
   }
 
+  // Who the screen greets: the first name from sign-in, else the part of the email before the @.
+  const displayName = session.firstName ?? (session.email ? session.email.split('@')[0] : t.signedInNoEmail);
+  const initial = (displayName.match(/[\p{L}\p{N}]/u)?.[0] ?? '·').toLocaleUpperCase();
+
   return (
-    <div className="view account">
+    <div className="view account profile">
       <button type="button" className="btn ghost back" onClick={onBack}>{t.back}</button>
       <h2 id="view-title" tabIndex={-1} className="view-title">{t.title}</h2>
-      <p className="lede dark">{t.lead}</p>
 
       {notice}
 
-        <section className="account-session" aria-labelledby="session-title">
-          <h3 id="session-title">{session.email ? t.signedInAs.replace('{email}', session.email) : t.signedInNoEmail}</h3>
-          <p className="hint">{t.audienceNote}</p>
-          <div className="actions">
-            <button type="button" className="btn ghost" onClick={signOut}>{t.signOut}</button>
-          </div>
+      <section className="profile-hero" aria-labelledby="session-title">
+        <span className="avatar" aria-hidden="true">{initial}</span>
+        <div className="profile-who">
+          <h3 id="session-title" dir="auto">{displayName}</h3>
+          {session.email && <p className="profile-email" dir="ltr">{t.signedInAs.replace('{email}', session.email)}</p>}
+        </div>
+        <button type="button" className="btn ghost profile-signout" onClick={signOut}>{t.signOut}</button>
+        <p className="profile-note">{t.audienceNote}</p>
+      </section>
 
-          <PlusPanel language={language} backend={backend} />
+      <div className="account-cards">
+        <PlusPanel language={language} backend={backend} />
 
-          <BlockedList language={language} backend={backend} />
+        <BlockedList language={language} backend={backend} />
 
-          <div className="account-delete">
-            <h3>{t.deleteTitle}</h3>
+        <section className="account-delete" aria-labelledby="delete-title">
+            <h3 id="delete-title">{t.deleteTitle}</h3>
             <p>{t.deleteBody}</p>
             {!confirming ? (
               <button type="button" className="btn ghost danger" onClick={() => setConfirming(true)}>{t.deleteStart}</button>
@@ -169,8 +176,8 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
                 <button type="button" className="btn ghost" onClick={() => setConfirming(false)} disabled={step === 'working'}>{t.deleteCancel}</button>
               </div>
             )}
-          </div>
         </section>
+      </div>
 
       {legal}
     </div>

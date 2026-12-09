@@ -1,7 +1,7 @@
 import type { Language } from '@/lib/i18n/direction';
 
 export type PlusCopy = {
-  title: string; lead: string; free: string;
+  title: string; lead: string; free: string; statusOn: string; statusFree: string;
   active: string; month: string; year: string; save: string;
   how: string; native: string; opening: string;
   needSignIn: string; unavailable: string; busy: string; loadFailed: string;
@@ -11,6 +11,8 @@ export type PlusCopy = {
 export const plusCopy: Record<Language, PlusCopy> = {
   en: {
     title: 'Ma’aya Plus',
+    statusOn: 'On',
+    statusFree: 'Free plan',
     lead: 'Ask the AI as many questions as you like, any day.',
     free: 'Checked steps, the map and places stay free for everyone, with one AI question a day.',
     active: 'Plus is on until {date}.',
@@ -31,6 +33,8 @@ export const plusCopy: Record<Language, PlusCopy> = {
   },
   ar: {
     title: 'معايا Plus',
+    statusOn: 'شغّال',
+    statusFree: 'الباقة المجانية',
     lead: 'اسأل الذكاء الاصطناعي براحتك، أي يوم.',
     free: 'الخطوات المتراجعة والخريطة والأماكن مجانية للكل، مع سؤال ذكاء اصطناعي في اليوم.',
     active: 'Plus شغّال لحد {date}.',

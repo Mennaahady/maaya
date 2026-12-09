@@ -29,7 +29,7 @@ export function BlockedList({ language, backend }: { language: Language; backend
 
   return (
     <section className="account-blocked" aria-labelledby="blocked-title">
-      <h3 id="blocked-title">{t.blockedTitle}</h3>
+      <div className="card-head"><h3 id="blocked-title">{t.blockedTitle}</h3>{state.status === 'ready' && state.items.length > 0 && <span className="pill">{state.items.length}</span>}</div>
       {state.status === 'failed' && <p className="error">{t.blockedFailed}</p>}
       {state.status === 'ready' && (state.items.length === 0 ? <p className="hint">{t.blockedNone}</p> : (
         <>
