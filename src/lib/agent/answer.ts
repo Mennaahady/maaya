@@ -2,7 +2,8 @@ import type { Audience } from '@/lib/audience/audience';
 import type { Procedure } from '@/lib/procedures/types';
 import { findIssues } from '@/lib/share/redaction';
 import type { Knowledge, KnowledgeSource, Passage } from '@/lib/sources/knowledge';
-import { retrieve } from '@/lib/sources/retrieve';
+import { retrieve, retrieveFor } from '@/lib/sources/retrieve';
+import { routeQuestion } from './route';
 
 export type Language = 'en' | 'ar';
 
@@ -70,6 +71,8 @@ export type AnswerInput = {
   catalog: Procedure[];
   /** Omit when no model is configured: the answer is then the passages alone. */
   complete?: Complete;
+  /** Omit to skip routing. Asked before the answer, to pick the services a question is about by meaning rather than by keywords. */
+  route?: Complete;
 };
 
 const cite = (source: KnowledgeSource): Citation => ({ id: source.id, title: source.title, publisher: source.publisher, url: source.url, checkedAt: source.checkedAt });
@@ -82,7 +85,14 @@ export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
   // Nothing with an ID, phone or email in it goes to a model.
   if (findIssues({ question }).some(issue => issue.severity === 'fix')) return { kind: 'rejected', reason: 'personal-details' };
 
-  const found = retrieve(input.knowledge, input.catalog, question, input.language, input.audience);
+  let found = retrieve(input.knowledge, input.catalog, question, input.language, input.audience);
+  // A small model may see what the question means better than keywords do. It only chooses among services that
+  // already have reviewed passages, and the answer is built and checked exactly as before. When it picks nothing,
+  // or fails, the keyword result stands.
+  if (input.route && input.complete) {
+    const picked = await routeQuestion({ question, knowledge: input.knowledge, catalog: input.catalog, route: input.route });
+    if (picked.length > 0) found = retrieveFor(input.knowledge, picked, input.audience);
+  }
   if (found.status === 'none') return { kind: 'not-covered' };
   if (found.status === 'other-audience') return { kind: 'other-audience' };
 

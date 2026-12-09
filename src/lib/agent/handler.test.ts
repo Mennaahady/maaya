@@ -46,6 +46,35 @@ describe('handleAgentRequest', () => {
   });
 });
 
+describe('handleAgentRequest routing', () => {
+  const odd = 'qqqq zzzz xxxx';
+  const pick = (id: string): Complete => async () => ({ text: JSON.stringify([id]), refused: false });
+  const entry = catalog.find(procedure => procedure.id === 'power-of-attorney-remote') ?? catalog[0];
+  const sourceId = entry.sources[0].id;
+  const answerWith = (text: string): Complete => async () => ({ text, refused: false });
+
+  it('routes a question the keyword search missed, then answers from the routed service', async () => {
+    const response = await handleAgentRequest(post({ question: odd, language: 'en', audience: null }), { ...open, complete: answerWith(`Do this [${sourceId}].`), route: pick(entry.id) });
+    expect(await response.json()).toMatchObject({ kind: 'answer' });
+  });
+
+  it('does not use up the free question on routing: access is asked once, for the answer, and a used-up day still shows the routed sources', async () => {
+    const access = vi.fn(async () => 'limit' as const);
+    const complete = vi.fn<Complete>();
+    const response = await handleAgentRequest(post({ question: odd, language: 'en', audience: null }), { ...open, complete, route: pick(entry.id), access });
+    expect(await response.json()).toMatchObject({ kind: 'sources-only', reason: 'free-limit' });
+    expect(access).toHaveBeenCalledTimes(1);
+    expect(complete).not.toHaveBeenCalled();
+  });
+
+  it('never routes when the AI summary is switched off or there is no answering model', async () => {
+    const route = vi.fn<Complete>().mockResolvedValue({ text: '[]', refused: false });
+    await handleAgentRequest(post({ question: odd, language: 'en' }), { ...open, complete: answerWith('x'), route, enabled: false });
+    await handleAgentRequest(post({ question: odd, language: 'en' }), { ...open, route });
+    expect(route).not.toHaveBeenCalled();
+  });
+});
+
 describe('createLimiter', () => {
   it('counts each caller separately and forgets old hits', () => {
     let t = 0;

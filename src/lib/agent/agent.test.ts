@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { catalog } from '@/lib/procedures/catalog';
 import { buildKnowledge } from '@/lib/sources/knowledge';
 import { answerQuestion, buildPrompt, checkAnswer, NOT_COVERED_MARK, type Complete } from './answer';
-import { createComplete, DEFAULT_MODEL } from './anthropic';
+import { createComplete, createRoute, DEFAULT_MODEL, DEFAULT_ROUTER_MODEL } from './anthropic';
 
 const knowledge = buildKnowledge(catalog, new Date('2026-11-25T10:00:00Z'));
 const SOURCE = catalog[0].sources[0].id;
@@ -134,5 +134,31 @@ describe('createComplete', () => {
   it('reports a refusal, and treats a cut-off reply as a failure', async () => {
     expect(await createComplete({}, fake({ stop_reason: 'refusal', content: [] }).client)!({ system: 'S', user: 'U' })).toEqual({ text: '', refused: true });
     await expect(createComplete({}, fake({ stop_reason: 'max_tokens', content: [{ type: 'text', text: 'cut' }] }).client)!({ system: 'S', user: 'U' })).rejects.toThrow(/cut off/);
+  });
+});
+
+describe('createRoute', () => {
+  const fake = (response: object) => {
+    const create = vi.fn().mockResolvedValue(response);
+    return { create, client: { messages: { create } } as unknown as Anthropic };
+  };
+
+  it('is undefined without a key, so routing is off', () => {
+    expect(createRoute({})).toBeUndefined();
+  });
+
+  it('asks the small model for a short reply, with no tools and no extras', async () => {
+    const { create, client } = fake({ stop_reason: 'end_turn', content: [{ type: 'text', text: '["a"]' }] });
+    expect(await createRoute({}, client)!({ system: 'S', user: 'U' })).toEqual({ text: '["a"]', refused: false });
+    const request = create.mock.calls[0][0];
+    expect(request).toMatchObject({ model: DEFAULT_ROUTER_MODEL, system: 'S', messages: [{ role: 'user', content: 'U' }] });
+    expect(request.max_tokens).toBeLessThanOrEqual(300);
+  });
+
+  it('honours MAAYA_ROUTER_MODEL and reports a refusal', async () => {
+    const { create, client } = fake({ stop_reason: 'end_turn', content: [{ type: 'text', text: '[]' }] });
+    await createRoute({ MAAYA_ROUTER_MODEL: 'claude-sonnet-5-5' }, client)!({ system: 'S', user: 'U' });
+    expect(create.mock.calls[0][0].model).toBe('claude-sonnet-5-5');
+    expect(await createRoute({}, fake({ stop_reason: 'refusal', content: [] }).client)!({ system: 'S', user: 'U' })).toEqual({ text: '', refused: true });
   });
 });

@@ -3,6 +3,8 @@ import type { Complete } from './answer';
 
 /** The model that writes the summary. Override with MAAYA_AGENT_MODEL. */
 export const DEFAULT_MODEL = 'claude-opus-5-5';
+/** The small model that picks which services a question is about. Override with MAAYA_ROUTER_MODEL. */
+export const DEFAULT_ROUTER_MODEL = 'claude-haiku-5-5';
 
 type Env = Record<string, string | undefined>;
 
@@ -30,6 +32,23 @@ export function createComplete(env: Env = process.env, client?: Anthropic): Comp
     if (response.stop_reason === 'refusal') return { text: '', refused: true };
     // A reply cut off at the limit may be missing its citations, so it is treated as a failure.
     if (response.stop_reason === 'max_tokens') throw new Error('The reply was cut off');
+    const text = response.content.flatMap(block => (block.type === 'text' ? [block.text] : [])).join('\n');
+    return { text, refused: false };
+  };
+}
+
+/**
+ * A `Complete` for the routing step: a small model asked for a short list of ids. Undefined without a key, so
+ * routing is simply off. A failure here is never shown: the question is handled as if routing did not exist.
+ */
+export function createRoute(env: Env = process.env, client?: Anthropic): Complete | undefined {
+  if (!env.ANTHROPIC_API_KEY && !client) return undefined;
+  const api = client ?? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  const model = env.MAAYA_ROUTER_MODEL || DEFAULT_ROUTER_MODEL;
+
+  return async ({ system, user }) => {
+    const response = await api.messages.create({ model, max_tokens: 200, system, messages: [{ role: 'user', content: user }] });
+    if (response.stop_reason === 'refusal') return { text: '', refused: true };
     const text = response.content.flatMap(block => (block.type === 'text' ? [block.text] : [])).join('\n');
     return { text, refused: false };
   };

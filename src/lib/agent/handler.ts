@@ -20,6 +20,8 @@ export function createLimiter(limit: number, windowMs: number, now: () => number
 
 export type HandlerDeps = {
   complete?: Complete;
+  /** A cheap model that picks which services a question is about, by meaning. It does not use up the free AI question: only the answer does. */
+  route?: Complete;
   /** False switches the AI summary off: the reviewed passages are shown as written and the model is never called. */
   enabled?: boolean;
   allow: (key: string) => boolean | Promise<boolean>;
@@ -63,6 +65,7 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
     knowledge: buildKnowledge(procedures, deps.now?.() ?? new Date(), money),
     catalog: procedures,
     complete,
+    route: complete && deps.route,
   });
   return json(limited && answer.kind === 'sources-only' ? { ...answer, reason: 'free-limit' } : answer);
 }

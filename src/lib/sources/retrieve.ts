@@ -48,7 +48,19 @@ export function retrieve(knowledge: Knowledge, catalog: Procedure[], question: s
   // Only services nearly as good as the best one: a looser neighbour would put unrelated steps in the answer.
   const all = searchProcedures(catalog, question, language);
   const hits = all.filter(hit => hit.score >= (all[0]?.score ?? 0) * CLOSE_TO_BEST);
-  const rank = new Map(hits.map((hit, index) => [hit.procedure.id, index]));
+  return passagesFor(knowledge, hits.map(hit => hit.procedure.id), audience);
+}
+
+/**
+ * The passages of named services, first service first, with the same audience rule as a search. Used when a model
+ * has picked the services: it can only name ids from the catalog, and the passages are still only reviewed ones.
+ */
+export function retrieveFor(knowledge: Knowledge, procedureIds: string[], audience: Audience | null): Retrieval {
+  return passagesFor(knowledge, procedureIds, audience);
+}
+
+function passagesFor(knowledge: Knowledge, procedureIds: string[], audience: Audience | null): Retrieval {
+  const rank = new Map(procedureIds.map((id, index) => [id, index]));
 
   const found = knowledge.passages
     .map((passage, order) => ({ passage, order, rank: rank.get(passage.procedureId) }))
