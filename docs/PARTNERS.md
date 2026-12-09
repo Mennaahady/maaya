@@ -5,7 +5,7 @@ The Partners screen shows the list in `public/partners/list.json`. The website s
 ## Before listing a business
 
 - It has agreed to be listed, and to the use of its logo.
-- It pays for the listing. **Every card says “Paid partner”**, so a free or trial listing would make the label untrue: give it its own label in the app first.
+- It pays for the listing, or it is a free trial. **A paying business’s card says “Paid partner”.** A free trial listing must set `"pilot": true` in its entry: the card then says “Pilot partner” (شريك تجريبي) and never “Paid”. When the trial ends, either remove the entry or delete `pilot` once the business pays. An entry whose `pilot` is neither `true` nor `false` is dropped.
 - Check its licence where the trade needs one, and note the number and the date seen in `docs/LEGAL_REVIEW.md`. The app still claims no licence.
 - Invoice it as the accountant advised.
 - Write the offer from what the business told us. Claim no licence or quality without proof.
@@ -24,6 +24,7 @@ The Partners screen shows the list in `public/partners/list.json`. The website s
    | `website` | starts with `https://` |
    | `logo.src` | `/partners/<file name>` |
    | `logo.width`, `logo.height` | the file's own size in whole numbers, up to 2000 |
+   | `pilot` | optional; `true` for a free trial listing, otherwise leave it out |
 
 3. Run `npm test`. It fails if an entry would be dropped or a logo is missing.
 4. Commit, and deploy the website.

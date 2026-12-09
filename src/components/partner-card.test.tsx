@@ -84,6 +84,23 @@ describe('The partner listing', () => {
     expect(box).not.toHaveTextContent(/licen[sc]ed|verified|official|recommended|best/i);
   });
 
+  // A free trial listing must not wear the paid label: that would be untrue (docs/PARTNERS.md).
+  it('flags a pilot listing as a pilot, never as paid, in both languages', async () => {
+    vi.stubGlobal('fetch', served({ version: 1, partners: [...PARTNERS, { ...second, pilot: true }] }));
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(button());
+    const trial = await screen.findByRole('complementary', { name: 'Second Business' });
+    expect(within(trial).getByText('Pilot partner')).toHaveClass('paid-flag');
+    expect(trial).not.toHaveTextContent(/paid/i);
+    expect(within(card()!).getByText('Paid partner')).toBeInTheDocument();
+    await user.selectOptions(screen.getByRole('combobox', { name: /language/i }), 'ar');
+    await user.click(screen.getByRole('button', { name: 'شركاء' }));
+    const arabic = await screen.findByRole('complementary', { name: 'Second Business' });
+    expect(within(arabic).getByText('شريك تجريبي')).toBeInTheDocument();
+    expect(arabic).not.toHaveTextContent('مدفوعة');
+  });
+
   it('opens the business’s own website from its logo, apart from the app, and offers a call', async () => {
     await openPartners();
     const links = within(card()!).getAllByRole('link');

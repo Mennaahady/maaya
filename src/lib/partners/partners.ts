@@ -21,6 +21,8 @@ export type Partner = {
   website: string;
   /** Their logo, a file of ours, so that showing it asks nothing of their server. */
   logo: { src: string; width: number; height: number };
+  /** True for a free trial listing. It is flagged "Pilot partner" and never "Paid partner", which would be untrue. Left out when not a pilot. */
+  pilot?: true;
 };
 
 export const PARTNERS_PATH = '/partners/list.json';
@@ -45,12 +47,14 @@ function isWebsite(value: unknown): value is string {
 
 function parsePartner(value: unknown): Partner | null {
   if (!isRecord(value)) return null;
-  const { id, name, offer, phone, website, logo } = value;
+  const { id, name, offer, phone, website, logo, pilot } = value;
   if (typeof id !== 'string' || !ID.test(id)) return null;
+  // Not plainly true or false: drop it, so a trial is never shown under the paid flag by mistake.
+  if (pilot !== undefined && typeof pilot !== 'boolean') return null;
   if (!isText(name, 60) || !isRecord(offer) || !isText(offer.en, 400) || !isText(offer.ar, 400)) return null;
   if (typeof phone !== 'string' || !PHONE.test(phone) || !isWebsite(website)) return null;
   if (!isRecord(logo) || typeof logo.src !== 'string' || !LOGO.test(logo.src) || !isSize(logo.width) || !isSize(logo.height)) return null;
-  return { id, name, offer: { en: offer.en, ar: offer.ar }, phone, website, logo: { src: logo.src, width: logo.width, height: logo.height } };
+  return { id, name, offer: { en: offer.en, ar: offer.ar }, phone, website, logo: { src: logo.src, width: logo.width, height: logo.height }, ...(pilot === true ? { pilot } : {}) };
 }
 
 /**

@@ -60,6 +60,18 @@ describe('Reading a partner list', () => {
     expect(parsePartners(list(good, ...bad))).toEqual([good]);
   });
 
+  it('keeps a pilot listing marked as one, and any other entry unmarked', () => {
+    const [pilot, paid] = parsePartners(list({ ...good, id: 'trial', pilot: true }, { ...good, id: 'paying', pilot: false }))!;
+    expect(pilot.pilot).toBe(true);
+    // A listing that is not a pilot carries no mark at all, so an old list reads exactly as before.
+    expect(paid).toEqual({ ...good, id: 'paying' });
+    expect('pilot' in paid).toBe(false);
+  });
+
+  it('drops an entry whose pilot mark is not plainly true or false, so a trial is never shown as paid by mistake', () => {
+    expect(parsePartners(list(good, { ...good, id: 'a', pilot: 'yes' }, { ...good, id: 'b', pilot: 1 }, { ...good, id: 'c', pilot: null }))).toEqual([good]);
+  });
+
   it('keeps one entry for each id', () => {
     expect(parsePartners(list(good, { ...good, name: 'Again' }))).toEqual([good]);
   });
