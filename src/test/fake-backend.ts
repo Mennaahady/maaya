@@ -7,6 +7,8 @@ const ok = { ok: true as const, value: undefined };
 export function fakeBackend(over: Partial<Backend> = {}): Backend {
   return {
     getSession: vi.fn().mockResolvedValue(null),
+    accessToken: vi.fn().mockResolvedValue(null),
+    plusUntil: vi.fn().mockResolvedValue({ ok: true, value: null }),
     onSessionChange: vi.fn(() => () => {}),
     signInWithEmail: vi.fn().mockResolvedValue(ok),
     signInWithProvider: vi.fn().mockResolvedValue(ok),
@@ -37,6 +39,7 @@ export function fakeBackend(over: Partial<Backend> = {}): Backend {
     listOpenReports: vi.fn().mockResolvedValue({ ok: true, value: [] }),
     resolveReport: vi.fn().mockResolvedValue(ok),
     banAuthor: vi.fn().mockResolvedValue(ok),
+    listPlusOrders: vi.fn().mockResolvedValue({ ok: true, value: { total: 0, activeNow: 0, revenueMinor: 0, orders: [] } }),
     listAccounts: vi.fn().mockResolvedValue({ ok: true, value: { total: 0, accounts: [] } }),
     listBanned: vi.fn().mockResolvedValue({ ok: true, value: [] }),
     unban: vi.fn().mockResolvedValue(ok),

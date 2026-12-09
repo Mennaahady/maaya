@@ -45,6 +45,7 @@ export const privacy: LegalDocument = {
         p('Stories you send: what you wrote, the place and month, what it cost, and a first name only if you choose to show one.', 'الحكايات اللي بتبعتها: اللي كتبته، والمكان والشهر، وكلّفت كام، والاسم الأول لو اخترت تظهره بس.'),
         p('Place ratings, places you add, confirmations of other people’s places, and reports you make.', 'تقييمات الأماكن، والأماكن اللي بتضيفها، وتأكيداتك لأماكن غيرك، والبلاغات اللي بتعملها.'),
         p('Who you blocked, with the line that was on your screen when you did. Only you see your list, and the person is not told.', 'اللي حجبتهم، ومعاه السطر اللي كان قدامك ساعتها. قايمتك ماحدش بيشوفها غيرك، والشخص مابيتقالوش.'),
+        p('If you buy Plus: which pass, the amount, the date and when your Plus ends. A payment record is kept after you delete your account, without your account attached, because it is a record of a sale.', 'لو اشتريت Plus: أنهي باقة، والمبلغ، والتاريخ، وإمتى Plus بتاعك بيخلص. سجل الدفع بيفضل بعد ما تمسح حسابك، من غير ما يبقى مربوط بحسابك، لأنه سجل بيع.'),
       ],
     },
     {
@@ -75,6 +76,7 @@ export const privacy: LegalDocument = {
         p('We do not log or store your question or the answer. Anthropic handles what it receives under its own terms and privacy policy, which we do not control. You can take your agreement back at any time in the Ask Ma’aya box.', 'مابنسجّلش ولا بنخزّن سؤالك ولا الإجابة. Anthropic بتتعامل مع اللي بيوصلها حسب شروطها وسياسة الخصوصية بتاعتها، واللي مش في إيدينا. تقدر ترجّع موافقتك في أي وقت من صندوق «اسأل معايا».'),
         p('The summary is not an official source and can be wrong. If you see a bad answer, use “Report” under it. A report of an AI answer sends your question and that answer with it, so a person can see what went wrong, and you are told this before you send.', 'الملخص مش مصدر رسمي وممكن يكون غلط. لو شفت إجابة وحشة استخدم «بلّغ» تحتها. البلاغ عن إجابة ذكاء اصطناعي بيبعت سؤالك والإجابة معاه عشان شخص يشوف إيه اللي غلط، وبنقولك كده قبل ما تبعت.'),
         p('To stop abuse, our servers keep a scrambled form of your internet address (it cannot be turned back into the address) for up to a day, to count how often the AI summary is used. It is not linked to your account.', 'عشان نمنع الإساءة، سيرفراتنا بتحتفظ بصيغة مشفّرة من عنوان الإنترنت بتاعك (مينفعش تتحوّل تاني للعنوان) لمدة يوم على الأكتر، عشان نعدّ استخدام الملخص بالذكاء الاصطناعي. مش مربوطة بحسابك.'),
+        p('Each day you get one free AI question. To count it, our servers keep how many you have used today: against your account if you are signed in, and against that scrambled form of your internet address if you are not. Plus, if you buy it, lifts that limit. The question and the answer are still not stored.', 'كل يوم ليك سؤال ذكاء اصطناعي مجاني واحد. عشان نعدّه، السيرفرات بتحتفظ بعدد اللي استخدمته النهارده: على حسابك لو مسجّل دخول، وعلى الشكل المشفّر لعنوان الإنترنت بتاعك لو مش مسجّل. و Plus، لو اشتريته، بيشيل الحد ده. السؤال والإجابة لسه مابيتحفظوش.'),
       ],
     },
     {
@@ -84,6 +86,7 @@ export const privacy: LegalDocument = {
         p('Supabase: our database and sign-in. It holds your account and what you share.', 'Supabase: قاعدة البيانات والدخول بتاعتنا. بتحتفظ بحسابك واللي بتشاركه.'),
         p('Vercel: hosts these web pages and the small server behind the AI summary. On our website, not in the phone apps, it also counts visits for us: the page opened, the site you came from, your rough location (country and city), your kind of device and browser, and the time. It uses no cookies, it is not linked to your account, and the code it uses to tell visitors apart is thrown away after 24 hours.', 'Vercel: بتستضيف صفحات الويب دي والسيرفر الصغير اللي ورا الملخص بالذكاء الاصطناعي. وعلى موقعنا بس، مش في تطبيقات الموبايل، بتعدّ لنا الزيارات: الصفحة اللي اتفتحت، والموقع اللي جيت منه، ومكانك بالتقريب (البلد والمدينة)، ونوع جهازك والمتصفح، والوقت. مابتستخدمش ملفات كوكيز، ومش مربوطة بحسابك، والكود اللي بتفرّق بيه بين الزوار بيترمي بعد ٢٤ ساعة.'),
         p('Anthropic: the AI model, only when you use the AI summary and have agreed.', 'Anthropic: نموذج الذكاء الاصطناعي، لما تستخدم الملخص وتكون وافقت بس.'),
+        p('Kashier: takes the card payment for Plus, only if you buy it. You type your card on Kashier’s own page. Ma’aya never sees or keeps your card number. Kashier handles it under its own terms and privacy policy, which we do not control.', 'Kashier: بتاخد دفع الكارت لـ Plus، لو اشتريته بس. بتكتب الكارت في صفحة Kashier نفسها. معايا مابيشوفش ولا بيحتفظ برقم كارتك. Kashier بتتعامل معاه حسب شروطها وسياسة خصوصيتها، واللي مش في إيدينا.'),
         p('Google: only if you press “Directions”, or sign in with Google.', 'Google: لو دست «الاتجاهات» أو دخلت بحساب Google بس.'),
         p('Apple: only if you sign in with Apple.', 'Apple: لو دخلت بحساب Apple بس.'),
         p('OpenStreetMap servers: for the map and nearby places, as described above.', 'سيرفرات OpenStreetMap: للخريطة والأماكن القريبة زي ما اتشرح فوق.'),
@@ -165,6 +168,16 @@ export const terms: LegalDocument = {
         p('A listing marked “Paid partner” is another business that pays to be listed. It is advertising, not a recommendation: we do not check or guarantee its service or prices. What you agree with it, and anything you pay it, is between you and that business.', 'أي حاجة مكتوب عليها «شراكة مدفوعة» هي نشاط تاني بيدفع عشان يتعرض. ده إعلان مش ترشيح: مابنفحصش خدمته ولا أسعاره ومابنضمنهاش. اللي تتفق معاه عليه، وأي فلوس تدفعها له، بينك وبينه.'),
         p('Do not try to break, overload or copy the service, or use it to collect other people’s data.', 'ماتحاولش تكسر الخدمة أو تحمّل عليها أو تنسخها أو تستخدمها عشان تجمع بيانات حد تاني.'),
         p('You can delete your account at any time. We may change or stop Ma’aya, and we will tell you in the app before a change that matters.', 'تقدر تمسح حسابك في أي وقت. ممكن نغيّر معايا أو نوقفها، وهنقولك في التطبيق قبل أي تغيير مهم.'),
+      ],
+    },
+    {
+      id: 'plus',
+      heading: p('Ma’aya Plus', 'معايا Plus'),
+      items: [
+        p('Everyone gets the checked steps, the map, places and one AI question a day free. Plus lifts the daily AI limit while it lasts. Nothing that keeps you safe or tells you what to do is behind Plus.', 'كل الناس بتاخد الخطوات المتراجعة والخريطة والأماكن وسؤال ذكاء اصطناعي في اليوم مجانًا. Plus بيشيل حد الأسئلة اليومي طول مدته. مفيش حاجة بتحميك أو بتقولك تعمل إيه ورا Plus.'),
+        p('Plus is a pass you pay for once, in Egyptian pounds, by card on Kashier’s page: 1 month for 250 EGP or 12 months for 1,950 EGP. A card from another country is charged in pounds and your bank converts it. It does not renew by itself and we do not keep your card. Buying again adds time to what you have left.', 'Plus باقة بتدفعها مرة واحدة، بالجنيه المصري، بالكارت في صفحة Kashier: شهر بـ ٢٥٠ جنيه أو ١٢ شهر بـ ١٬٩٥٠ جنيه. الكارت من بلد تانية بيتخصم بالجنيه وبنكك هو اللي بيحوّله. مابتتجدّدش لوحدها ومابنحتفظش بكارتك. لو اشتريت تاني، الوقت بيتضاف على اللي فاضل.'),
+        p('Plus starts when Kashier confirms your payment, usually within a minute. To ask for a refund or if a payment went through and Plus did not start, write to {email}. A refunded pass ends the time it gave.', 'Plus بيبدأ لما Kashier تأكّد الدفع، عادةً في أقل من دقيقة. لو عايز استرداد، أو الدفع تم وPlus ماشتغلش، اكتب لـ{email}. الباقة المستردة بتخلّص الوقت اللي كانت مدّته.'),
+        p('Plus works for the account you bought it with. It cannot be moved to another account. If you delete your account, you lose what is left of it.', 'Plus بيشتغل على الحساب اللي اشتريته بيه ومايتنقلش لحساب تاني. لو مسحت حسابك، اللي فاضل منه بيضيع.'),
       ],
     },
     {

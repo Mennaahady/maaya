@@ -65,6 +65,16 @@ Use the first at once if the AI says something wrong or harmful, or the model bi
 - Set a monthly spend limit in the Anthropic console. The AI route also limits each caller (10 questions a minute). With Supabase set up the limit is shared across servers (`/api/health` shows `sharedRateLimit`), and a daily cap stops the whole service at `AI_DAILY_LIMIT` questions (default 2000) a day. Set `RATE_LIMIT_SECRET` to a long random string so callers cannot be guessed. The daily cap is a safety net, not a budget: keep the spend limit too.
 - Watch the model bill the first weeks. Each summary is short, at low effort.
 
+## Ma'aya Plus (paid passes)
+
+- Passes: 1 month 250 EGP, 12 months 1,950 EGP, paid once by card on Kashier's page (the account takes pounds only; foreign cards are converted by their bank). Nothing renews and no card is kept. Prices live in `src/lib/plus/passes.ts`.
+- Needs `KASHIER_MERCHANT_ID`, `KASHIER_SECRET_KEY`, `KASHIER_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and `SITE_URL` in Vercel (all server-only), and the migration `20261209000000_plus.sql` run once in Supabase. `/api/health` shows `features.plus` when all are set. Without them the buttons say Plus cannot be bought and nothing is charged.
+- In Kashier's dashboard, point webhooks at `https://<site>/api/plus/webhook`. Start with `KASHIER_MODE` empty (test keys, test cards). Set it to `live` only with live keys, after one full test payment, refund and webhook replay.
+- Only the webhook starts Plus, and only for a signed message whose order, amount (EGP) and status match. A payment with the wrong amount is marked `review`: see it under "Plus subscriptions" on /moderate and check it with Kashier.
+- Free AI questions: `AI_FREE_PER_DAY` (default 1). The day turns over at midnight Cairo time. Signed-out callers share a limit per internet address, so a hostel on one connection shares one free question; signing in gives each person their own.
+- Refunds: refund in Kashier's dashboard. Its refund message takes the time back. A refund the dashboard does not send to the webhook must be undone by hand in Supabase (`select public.refund_plus('<order id>')` as the service role).
+- Not for the store apps: they show where to buy, never a buy button (Apple and Google require their own in-app purchase for digital goods).
+
 ## Backups and restore
 
 - Supabase takes backups on paid plans (and point-in-time recovery on higher ones). The free plan has none: **use a paid plan before launch**.

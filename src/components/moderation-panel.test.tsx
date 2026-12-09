@@ -184,6 +184,26 @@ describe('reports of listings nobody here wrote', () => {
   });
 });
 
+describe('ModerationPanel: Plus subscriptions', () => {
+  it('shows who paid, how many are active and the total taken', async () => {
+    const listPlusOrders = vi.fn().mockResolvedValue({ ok: true, value: { total: 2, activeNow: 1, revenueMinor: 195000, orders: [
+      { id: 'o1', name: 'Nour Hassan', email: 'nour@example.com', pass: 'year', amountMinor: 195000, status: 'paid', paidAt: '2026-12-09T10:00:00Z', endsAt: '2027-12-09T10:00:00Z' },
+      { id: 'o2', name: null, email: 'sam@example.com', pass: 'month', amountMinor: 25000, status: 'refunded', paidAt: '2026-12-01T10:00:00Z', endsAt: null },
+    ] } });
+    render(<ModerationPanel backend={moderator({ listPlusOrders })} />);
+    expect(await screen.findByRole('heading', { name: 'Plus subscriptions (1 active)' })).toBeInTheDocument();
+    expect(screen.getByText(/Taken so far: 1,950 EGP/)).toBeInTheDocument();
+    expect(screen.getByText(/12 months · 1,950 EGP · paid/)).toBeInTheDocument();
+    expect(screen.getByText(/1 month · 250 EGP · refunded/)).toBeInTheDocument();
+  });
+
+  it('keeps the page working when the Plus list cannot be read', async () => {
+    render(<ModerationPanel backend={moderator({ listPlusOrders: vi.fn().mockResolvedValue({ ok: false, reason: 'failed' }) })} />);
+    expect(await screen.findByRole('heading', { name: /stories waiting/i })).toBeInTheDocument();
+    expect(screen.getByText(/could not read the plus list/i)).toBeInTheDocument();
+  });
+});
+
 describe('ModerationPanel: people who signed up', () => {
   it('lists them with the full count', async () => {
     const listAccounts = vi.fn().mockResolvedValue({ ok: true, value: { total: 37, accounts: [{ id: 'a1', name: 'Nour Hassan', email: 'nour@example.com', joinedAt: '2026-12-08T10:00:00Z' }] } });

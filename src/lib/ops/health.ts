@@ -1,5 +1,6 @@
 import type { Procedure } from '@/lib/procedures/types';
 import { aiSummaryEnabled } from '@/lib/http/switches';
+import { plusEnabled } from '@/lib/plus/server';
 
 /** A source this close to its review-by day (or past it) needs a person to re-read the official page. */
 export const EXPIRY_WARNING_DAYS = 7;
@@ -12,7 +13,7 @@ export type Health = {
   time: string;
   sources: SourceHealth[];
   /** Which features are set up. Only yes or no: never a key, address or value. */
-  features: { accounts: boolean; aiSummary: boolean; aiSummaryOn: boolean; sharedRateLimit: boolean };
+  features: { accounts: boolean; aiSummary: boolean; aiSummaryOn: boolean; sharedRateLimit: boolean; plus: boolean };
 };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -37,6 +38,8 @@ export function buildHealth(catalog: Procedure[], env: Record<string, string | u
       aiSummaryOn: aiSummaryEnabled(env),
       // The limit shared across servers needs Supabase and a secret. Without both only each server's own limit applies.
       sharedRateLimit: Boolean(env.NEXT_PUBLIC_SUPABASE_URL && env.NEXT_PUBLIC_SUPABASE_ANON_KEY && (env.RATE_LIMIT_SECRET || env.ANTHROPIC_API_KEY)),
+      // Plus can be bought only when the payment keys, the database key and the website address are all set.
+      plus: plusEnabled(env),
     },
   };
 }

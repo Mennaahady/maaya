@@ -23,6 +23,8 @@ export type HandlerDeps = {
   /** False switches the AI summary off: the reviewed passages are shown as written and the model is never called. */
   enabled?: boolean;
   allow: (key: string) => boolean | Promise<boolean>;
+  /** Asked only when the model is about to be called. 'limit' means today's free AI question is used: the checked passages are shown instead. */
+  access?: (request: Request) => Promise<'plus' | 'free' | 'limit'>;
   catalog?: Procedure[];
   now?: () => Date;
 };
@@ -48,13 +50,19 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
   if (audience !== null && audience !== undefined && !isAudience(audience)) return json({ error: 'bad-request' }, 400);
 
   const procedures = deps.catalog ?? catalog;
+  // The free question for the day is used only if the model really is asked, not by a question that is refused first.
+  let limited = false;
+  const complete: Complete | undefined = deps.enabled === false || !deps.complete ? undefined : async prompt => {
+    if (deps.access && (await deps.access(request)) === 'limit') { limited = true; throw new Error('free AI question used'); }
+    return deps.complete!(prompt);
+  };
   const answer = await answerQuestion({
     question,
     language,
     audience: (audience ?? null) as Audience | null,
     knowledge: buildKnowledge(procedures, deps.now?.() ?? new Date(), money),
     catalog: procedures,
-    complete: deps.enabled === false ? undefined : deps.complete,
+    complete,
   });
-  return json(answer);
+  return json(limited && answer.kind === 'sources-only' ? { ...answer, reason: 'free-limit' } : answer);
 }

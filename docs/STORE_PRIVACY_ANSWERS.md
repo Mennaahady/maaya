@@ -14,6 +14,8 @@ Written 1 December 2026 from what the code does today. **Check each answer again
 | Step check-ins: answer, cost, private note | Supabase | What people say | Yes (own rows); public only as totals | Account deleted |
 | Stories, optional first name | Supabase | Shared after a person checks them | Yes (private); published copy has no account | Account deleted |
 | Place ratings, added places, confirmations, reports, blocked list | Supabase | What people say, moderation | Yes (private); public only as totals or without account | Account deleted |
+| Free AI questions used today | Supabase (signed in, per account and day) or a scrambled internet address (signed out, up to a day) | Keep the daily free limit | Yes if signed in | Account deleted, or a day |
+| Ma’aya Plus purchase: pass, amount, date, end date (website only, never inside the store apps) | Supabase; the card itself goes only to Kashier | Give the pass, keep a sales record | Yes while the account exists; the sales record stays without the account | Account deleted; the sales record is kept |
 | Questions to the AI summary | Our server, then Anthropic | Write the summary | Not stored by us | Not stored by us; Anthropic's terms apply |
 | Map area (box about 3 km wide) | OpenStreetMap servers (overpass-api.de, overpass.private.coffee) | Find places | Not stored by us; the servers see an internet address | Their rules apply |
 | The partner list and new partner logos, when the Partners screen is opened | Our website (Vercel) | Show partners | Not stored by us; the host sees an internet address | Its rules apply |

@@ -9,6 +9,7 @@ import { accountCopy } from './account-copy';
 import { RoadScene } from './ahwa/road-scene';
 import { copy } from './home-copy';
 import { BlockedList } from './blocked-list';
+import { PlusPanel } from './plus-panel';
 
 type Props = {
   language: Language;
@@ -152,6 +153,8 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
           <div className="actions">
             <button type="button" className="btn ghost" onClick={signOut}>{t.signOut}</button>
           </div>
+
+          <PlusPanel language={language} backend={backend} />
 
           <BlockedList language={language} backend={backend} />
 

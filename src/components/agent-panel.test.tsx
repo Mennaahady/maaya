@@ -62,6 +62,43 @@ describe('AgentPanel', () => {
     expect(screen.getByText('Pay the fee shown on the service.')).toBeInTheDocument();
   });
 
+  it('sends the sign-in token with the question so the server counts the right person', async () => {
+    const fetcher = vi.fn().mockResolvedValue(reply({ kind: 'not-covered' }));
+    vi.stubGlobal('fetch', fetcher);
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend({ accessToken: vi.fn().mockResolvedValue('tok') })} signedIn />);
+    await submit(user);
+    await screen.findByText(/no checked information on this yet/i);
+    expect((fetcher.mock.calls[0][1] as RequestInit).headers).toMatchObject({ Authorization: 'Bearer tok' });
+  });
+
+  it('sends no token when signed out', async () => {
+    const fetcher = vi.fn().mockResolvedValue(reply({ kind: 'not-covered' }));
+    vi.stubGlobal('fetch', fetcher);
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} />);
+    await submit(user);
+    await screen.findByText(/no checked information on this yet/i);
+    expect((fetcher.mock.calls[0][1] as RequestInit).headers).not.toHaveProperty('Authorization');
+  });
+
+  it('when today’s free question is used, keeps the checked information and offers Plus or sign-in', async () => {
+    const limited: AgentAnswer = { kind: 'sources-only', reason: 'free-limit', citations: [citation], passages: [{ id: 'p', procedureId: 'x', sourceId: source.id, kind: 'step', text: { en: 'Pay the fee shown on the service.', ar: 'ادفع الرسوم.' }, audiences: ['egyptian'] }] };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(limited)));
+    const onSignIn = vi.fn();
+    const user = userEvent.setup();
+    const { unmount } = render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} onSignIn={onSignIn} />);
+    await submit(user);
+    expect(await screen.findByText(/used today’s free ai question/i)).toBeInTheDocument();
+    expect(screen.getByText('Pay the fee shown on the service.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(onSignIn).toHaveBeenCalled();
+    unmount();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} signedIn onSignIn={onSignIn} />);
+    await submit(user);
+    expect(await screen.findByRole('button', { name: 'See Plus' })).toBeInTheDocument();
+  });
+
   it.each([
     [{ kind: 'not-covered' }, /no checked information on this yet/i],
     [{ kind: 'other-audience' }, /covers other people/i],

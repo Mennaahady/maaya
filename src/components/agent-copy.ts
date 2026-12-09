@@ -10,6 +10,7 @@ export type AgentCopy = {
   privacy: string;
   empty: string;
   sourcesOnly: string;
+  freeLimitOut: string; freeLimitIn: string; seePlus: string; signInForMore: string;
   notCovered: string;
   notCoveredInvite: string;
   otherAudience: string;
@@ -41,6 +42,10 @@ export const agentCopy: Record<Language, AgentCopy> = {
     privacy: 'Leave out ID numbers, phone numbers and emails.',
     empty: 'Type a question first.',
     sourcesOnly: 'No AI is connected here, so this is the checked information as written.',
+    freeLimitOut: 'You have used today’s free AI question. Here is the checked information as written, and it stays free. Sign in for your own free question each day, or get Plus for as many as you like.',
+    freeLimitIn: 'You have used today’s free AI question. Here is the checked information as written, and it stays free. Plus gives you as many questions as you like.',
+    seePlus: 'See Plus',
+    signInForMore: 'Sign in',
     openService: 'Review the steps for this service',
     consentFirst: 'To answer, Ma’aya sends your question to an AI provider. Tick the box below, then press Ask.',
     notCovered: 'We have no checked information on this yet. Nothing is made up.',
@@ -70,6 +75,10 @@ export const agentCopy: Record<Language, AgentCopy> = {
     privacy: 'ماتكتبش أرقام بطاقة أو موبايل أو إيميل.',
     empty: 'اكتب سؤال الأول.',
     sourcesOnly: 'مفيش ذكاء اصطناعي متوصّل هنا، فدي المعلومات المتراجعة زي ما هي.',
+    freeLimitOut: 'استخدمت سؤال الذكاء الاصطناعي المجاني النهارده. دي المعلومات المتراجعة زي ما هي، وهتفضل مجانية. سجّل دخول عشان يبقى ليك سؤالك المجاني كل يوم، أو خد Plus لأسئلة بلا حدود.',
+    freeLimitIn: 'استخدمت سؤال الذكاء الاصطناعي المجاني النهارده. دي المعلومات المتراجعة زي ما هي، وهتفضل مجانية. Plus بيديك أسئلة بلا حدود.',
+    seePlus: 'شوف Plus',
+    signInForMore: 'سجّل دخول',
     openService: 'راجع خطوات الخدمة دي',
     consentFirst: 'عشان نجاوبك، معايا بيبعت سؤالك لمزوّد ذكاء اصطناعي. علّم على المربع تحت وبعدين دوس اسأل.',
     notCovered: 'لسه معندناش معلومات متراجعة في ده. مفيش حاجة بتتألف.',

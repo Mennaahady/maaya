@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { Backend, Session } from '@/lib/backend/backend';
-import type { Accounts, BannedAccount, HeldStory, OpenReport, PendingPlace } from '@/lib/backend/moderation';
+import type { Accounts, BannedAccount, HeldStory, OpenReport, PendingPlace, PlusOrders } from '@/lib/backend/moderation';
 import { findIssues } from '@/lib/share/redaction';
 import { ModeratorSignIn } from './moderator-sign-in';
 
@@ -27,6 +27,7 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
   const [message, setMessage] = useState<string | null>(null);
   // Read apart from the queue: a missing list must not stop anyone moderating.
   const [people, setPeople] = useState<Accounts | 'failed' | null>(null);
+  const [plus, setPlus] = useState<PlusOrders | 'failed' | null>(null);
 
   const load = useCallback(async () => {
     if (!backend) return;
@@ -41,6 +42,8 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
     setGate('ready');
     const listed = await backend.listAccounts();
     setPeople(listed.ok ? listed.value : 'failed');
+    const paid = await backend.listPlusOrders();
+    setPlus(paid.ok ? paid.value : 'failed');
   }, [backend]);
 
   const check = useCallback(async (session: Session | null) => {
@@ -183,6 +186,26 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
                 </li>
               ))}
             </ul>
+          ))}
+      </section>
+
+      <section aria-labelledby="mod-plus">
+        <h2 id="mod-plus">Plus subscriptions{plus && plus !== 'failed' ? ` (${plus.activeNow} active)` : ''}</h2>
+        {plus === 'failed' && <p className="hint">Could not read the Plus list. Reload to try again.</p>}
+        {plus && plus !== 'failed' && (plus.orders.length === 0
+          ? <p className="hint">No one has bought Plus yet.</p>
+          : (
+            <>
+              <p className="hint">Taken so far: {(plus.revenueMinor / 100).toLocaleString('en')} EGP, before Kashier’s fee. Refunded passes are listed but not counted.</p>
+              <ul>
+                {plus.orders.map(order => (
+                  <li key={order.id} className="story-card">
+                    <p dir="auto"><b>{order.name ?? order.email ?? '(account deleted)'}</b></p>
+                    <p className="hint">{order.pass === 'year' ? '12 months' : '1 month'} · {(order.amountMinor / 100).toLocaleString('en')} EGP · {order.status === 'paid' ? `paid ${dateOf(order.paidAt ?? '')}` : order.status === 'review' ? 'amount did not match: check with Kashier' : 'refunded'}{order.status === 'paid' && order.endsAt ? ` · ends ${dateOf(order.endsAt)}` : ''}</p>
+                  </li>
+                ))}
+              </ul>
+            </>
           ))}
       </section>
 

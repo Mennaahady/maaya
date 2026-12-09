@@ -77,7 +77,9 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
     controller.current = next;
     setState({ status: 'loading' });
     try {
-      const response = await fetch(apiUrl('/api/agent'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: text, language, audience }), signal: next.signal });
+      // A signed-in person sends their sign-in token, so the server knows whose free question to count and whether they have Plus.
+      const token = backend ? await backend.accessToken() : null;
+      const response = await fetch(apiUrl('/api/agent'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ question: text, language, audience }), signal: next.signal });
       if (next.signal.aborted) return;
       if (!response.ok) { setState({ status: 'error', rateLimited: response.status === 429 }); return; }
       setState({ status: 'done', answer: (await response.json()) as AgentAnswer });
@@ -155,7 +157,8 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
         {answer?.kind === 'answer' && <p className="agent-text" dir="auto">{withoutMarks(answer.text, answer.citations)}</p>}
         {answer?.kind === 'sources-only' && (
           <>
-            <p className="notice">{t.sourcesOnly}</p>
+            <p className="notice">{answer.reason === 'free-limit' ? (signedIn ? t.freeLimitIn : t.freeLimitOut) : t.sourcesOnly}</p>
+            {answer.reason === 'free-limit' && onSignIn && <p><button type="button" className="btn ghost" onClick={onSignIn}>{signedIn ? t.seePlus : t.signInForMore}</button></p>}
             {[...new Set(answer.passages.map(passage => passage.procedureId))].map(id => (
               <div key={id} className="agent-group">
                 {findProcedure(id) && <h5 dir="auto">{findProcedure(id)?.title[language]}</h5>}

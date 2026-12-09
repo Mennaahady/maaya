@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { isAudience, type Audience } from '@/lib/audience/audience';
 import { parseAuthLink } from '@/lib/native/auth-link';
 import { createSupabaseModeration, type Moderation } from './moderation';
+import { createSupabasePlus, type PlusApi } from './plus';
 import { createSupabasePeople, type People, type Result } from './people';
 
 export type { Result } from './people';
@@ -29,7 +30,7 @@ export type Auth = {
 };
 
 /** What the app asks of the server. The real one talks to Supabase; tests pass a fake. */
-export type Backend = Auth & People & Moderation;
+export type Backend = Auth & People & Moderation & PlusApi;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const isEmail = (value: string) => value.length <= 254 && EMAIL.test(value.trim());
@@ -59,6 +60,7 @@ export function createSupabaseBackend(client: SupabaseClient, native?: NativeAut
   return {
     ...createSupabasePeople(client, async () => (await getSession())?.userId ?? null),
     ...createSupabaseModeration(client, async () => (await getSession())?.userId ?? null),
+    ...createSupabasePlus(client),
     getSession,
 
     onSessionChange(listener) {

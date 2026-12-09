@@ -15,6 +15,7 @@ let db: PGlite;
 const FAKE_SUPABASE = `
   create role anon nologin;
   create role authenticated nologin;
+  create role service_role nologin;
   create schema auth;
   create table auth.users (id uuid primary key, created_at timestamptz not null default now(), email_confirmed_at timestamptz, email text, raw_user_meta_data jsonb);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
@@ -720,3 +721,94 @@ describe('the list of people who signed up', () => {
     expect(await fails(() => list(null))).toMatch(/permission denied/i);
   });
 });
+
+
+describe('Plus passes and the free AI question', () => {
+  const asServer = async <T>(run: () => Promise<T>): Promise<T> => { await db.exec('set role service_role'); try { return await run(); } finally { await db.exec('reset role'); } };
+  const order = async (account: string, pass = 'month', minor = 25000) => (await rows<{ id: string }>("insert into public.plus_orders (account_id, pass, amount_minor, currency) values ($1, $2, $3, 'EGP') returning id", [account, pass, minor]))[0].id;
+  const grant = (id: string, transaction = `tx-${id}`) => asServer(async () => (await rows<{ grant_plus: boolean }>('select public.grant_plus($1, $2)', [id, transaction]))[0].grant_plus);
+  const until = (person: string) => as(person, async () => (await rows<{ plus_until: Date | null }>('select public.plus_until()'))[0].plus_until);
+  const use = (person: string | null, free = 1) => as(person, async () => (await rows<{ use_ai_question: string }>('select public.use_ai_question($1)', [free]))[0].use_ai_question);
+
+  it('gives one free question a day, then says the limit is reached', async () => {
+    const a = await newUser();
+    expect(await use(a)).toBe('free');
+    expect(await use(a)).toBe('limit');
+    expect(await use(a)).toBe('limit');
+    expect(await use(a, 3)).toBe('free');
+  });
+
+  it('counts each person on their own, and a free allowance of 0 allows none', async () => {
+    const [a, b] = [await newUser(), await newUser()];
+    expect(await use(a)).toBe('free');
+    expect(await use(b)).toBe('free');
+    expect(await use(b, 0)).toBe('limit');
+  });
+
+  it('refuses a signed-out caller', async () => {
+    expect(await fails(() => use(null))).toMatch(/permission denied|Sign in first/i);
+  });
+
+  it('lets Plus ask without limit and without counting', async () => {
+    const a = await newUser();
+    await grant(await order(a));
+    for (let i = 0; i < 4; i += 1) expect(await use(a)).toBe('plus');
+    expect(await rows('select 1 from public.ai_usage where account_id = $1', [a])).toHaveLength(0);
+  });
+
+  it('starts Plus on a confirmed payment, once, and adds time when bought again', async () => {
+    const a = await newUser();
+    expect(await until(a)).toBeNull();
+    const first = await order(a, 'month');
+    expect(await grant(first)).toBe(true);
+    expect(await grant(first)).toBe(false);
+    const ends = (await until(a))!.getTime();
+    expect(ends).toBeGreaterThan(Date.now() + 27 * 86_400_000);
+    expect(ends).toBeLessThan(Date.now() + 32 * 86_400_000);
+    await grant(await order(a, 'year', 195000));
+    expect((await until(a))!.getTime()).toBeGreaterThan(ends + 360 * 86_400_000);
+  });
+
+  it('takes the time back on a refund, once', async () => {
+    const a = await newUser();
+    const id = await order(a, 'month');
+    await grant(id);
+    expect(await asServer(async () => (await rows<{ refund_plus: boolean }>('select public.refund_plus($1)', [id]))[0].refund_plus)).toBe(true);
+    expect(await asServer(async () => (await rows<{ refund_plus: boolean }>('select public.refund_plus($1)', [id]))[0].refund_plus)).toBe(false);
+    expect(await until(a)).toBeNull();
+    expect(await use(a)).toBe('free');
+  });
+
+  it('lets a person see only their own Plus, and neither grant it nor read orders', async () => {
+    const [a, b] = [await newUser(), await newUser()];
+    await grant(await order(a));
+    expect(await until(b)).toBeNull();
+    expect(await fails(() => as(b, () => db.query('select public.grant_plus($1, $2)', [newId(), 'x'])))).toMatch(/permission denied/i);
+    expect(await fails(() => as(b, () => db.query('select * from public.plus_orders')))).toMatch(/permission denied/i);
+    expect(await fails(() => as(b, () => db.query("insert into public.plus_access (account_id, ends_at) values ($1, now() + interval '1 year')", [b])))).toMatch(/permission denied/i);
+    expect(await fails(() => as(null, () => db.query('select public.plus_until()')))).toMatch(/permission denied/i);
+  });
+
+  it('shows paid orders and the totals to a moderator only', async () => {
+    const [a, mod, other] = [await newUser(), await makeModerator(), await newUser()];
+    await db.query("delete from public.plus_orders");
+    await db.query("delete from public.plus_access");
+    await grant(await order(a, 'year', 195000));
+    await order(a, 'month');
+    const list = (person: string) => as(person, () => rows<{ pass: string; status: string; active_now: string; revenue_minor: string; total: string }>('select * from public.list_plus_orders()'));
+    const seen = await list(mod);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toMatchObject({ pass: 'year', status: 'paid', active_now: 1, revenue_minor: 195000, total: 1 });
+    expect(await list(other)).toHaveLength(0);
+  });
+
+  it('refuses another currency and keeps the sales record when the account is deleted', async () => {
+    const a = await newUser();
+    expect(await fails(() => db.query("insert into public.plus_orders (account_id, pass, amount_minor, currency) values ($1, 'month', 25000, 'USD')", [a]))).toMatch(/check constraint/i);
+    const id = await order(a);
+    await grant(id);
+    await db.query('delete from auth.users where id = $1', [a]);
+    expect(await rows('select account_id, status from public.plus_orders where id = $1', [id])).toEqual([{ account_id: null, status: 'paid' }]);
+  });
+});
+
