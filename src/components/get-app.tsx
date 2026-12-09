@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { MakerLine } from './maker-line';
 
 type Props = { googlePlay: string | null; appStore: string | null };
 
@@ -29,7 +30,7 @@ export function GetTheApp({ googlePlay, appStore }: Props) {
         <Link href="/support">Support · الدعم</Link>
         <Link href="/delete-account">Delete my account · امسح حسابي</Link>
       </nav>
-      <p className="maker">A product of MJOAT · منتج من MJOAT</p>
+      <p className="maker"><MakerLine text="A product of MJOAT · منتج من MJOAT" /></p>
     </main>
   );
 }

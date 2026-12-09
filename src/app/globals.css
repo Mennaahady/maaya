@@ -95,19 +95,25 @@ h1:focus, h2:focus { outline: none; }
    page changes height. */
 @media (max-width: 959px) {
   .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }
+  /* The screen scrolls inside .app. Anything that sticks out below it (a dev badge, an extension) must not make the page scroll and carry the bar with it. */
+  html:has(.app) { overflow: hidden; }
   .chrome { display: contents; }
   .topbar { flex: none; }
   .stage { position: relative; order: 1; flex: 1 0 auto; padding-block-end: 56px; }
-  .tabbar { order: 2; position: sticky; inset-block-end: 0; flex: none; padding-inline: 24px; }
-  /* "My journeys" is the longest label, so in an equal column it ran nearer its edge than "Home" ran to the other. The two
-     end tabs sit against the bar's padding instead, which leaves the same room on both sides; the three in the middle stay centred. */
+  .tabbar { order: 2; position: sticky; inset-block-end: 0; flex: none; }
   .tab { white-space: nowrap; }
+  .more-below { position: sticky; inset-block-end: calc(66px + env(safe-area-inset-bottom)); flex: none; }
+}
+/* On a phone "My journeys", the longest label, fills its column and ran nearer its edge than "Home" ran to the other. The two end
+   tabs sit against the bar's padding instead, which leaves the same room on both sides; the three in the middle stay centred.
+   On a wider screen the columns are roomy, and pushing the end tabs out only spaces them unevenly, so it stops here. */
+@media (max-width: 479px) {
+  .tabbar { padding-inline: 24px; }
   .tab:first-child { justify-self: start; margin-inline-start: -8px; }
   .tab:last-child { justify-self: end; margin-inline-end: -8px; }
   /* Shrunk to its label, the end tab was only 35px wide to press. The padding makes the target 44px or more, and the
      matching negative margin keeps the label where it was. */
   .tab:first-child, .tab:last-child { padding-inline: 10px; }
-  .more-below { position: sticky; inset-block-end: calc(66px + env(safe-area-inset-bottom)); flex: none; }
 }
 /* On the narrowest phones "Share" and "My journeys" would touch, so the bar gives up some of its side room. */
 @media (max-width: 339px) { .tabbar { padding-inline: 12px; } }
@@ -556,6 +562,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .legal-version ul { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; }
 
 .site-footer .maker { flex-basis: 100%; }
+/* The name MJOAT opens the maker’s website. The padding makes it easy to press without changing the line. */
+.maker a { color: var(--plum); font-weight: 800; text-decoration: underline; padding-block: 10px; }
 .site-footer .legal-links { flex-basis: 100%; border-top: 0; padding-top: 0; font-size: 13px; }
 .check-line-wrap { display: grid; gap: 4px; }
 

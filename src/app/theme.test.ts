@@ -42,17 +42,29 @@ describe('the bottom bar on phones', () => {
     expect(phone).toMatch(/\.tabbar \{[^}]*position: sticky/);
   });
 
+  it('does not let the page itself scroll on the app screen, so nothing sticking out below can carry the bar with it', () => {
+    expect(phone).toMatch(/html:has\(\.app\) \{ overflow: hidden; \}/);
+  });
+
   it('is not hidden and shown again around typing, which moved it under the finger', () => {
     expect(styles).not.toMatch(/\.tabbar \{ display: none/);
   });
 
   // "My journeys" is longer than "Home", so in equal columns it ran nearer its edge. The end tabs sit against the padding.
-  it('leaves the first and last tab the same room from the two edges', () => {
-    expect(phone).toMatch(/\.tabbar \{[^}]*padding-inline: 24px/);
-    expect(phone).toMatch(/\.tab:first-child \{ justify-self: start; margin-inline-start: -8px; \}/);
-    expect(phone).toMatch(/\.tab:last-child \{ justify-self: end; margin-inline-end: -8px; \}/);
+  // That is a phone fix: on a wider screen the columns are roomy and the same rule spaced the five tabs unevenly.
+  const narrow = /@media \(max-width: 479px\) \{\n([\s\S]*?)\n\}/.exec(styles.replace(/\r\n/g, '\n'))?.[1] ?? '';
+
+  it('leaves the first and last tab the same room from the two edges, on a phone only', () => {
+    expect(narrow).toMatch(/\.tabbar \{ padding-inline: 24px; \}/);
+    expect(narrow).toMatch(/\.tab:first-child \{ justify-self: start; margin-inline-start: -8px; \}/);
+    expect(narrow).toMatch(/\.tab:last-child \{ justify-self: end; margin-inline-end: -8px; \}/);
     // The end tabs shrink to their label, so padding keeps them 44px or more to press without moving the label.
-    expect(phone).toMatch(/\.tab:first-child, \.tab:last-child \{ padding-inline: 10px; \}/);
+    expect(narrow).toMatch(/\.tab:first-child, \.tab:last-child \{ padding-inline: 10px; \}/);
+  });
+
+  it('keeps the five tabs in equal columns on a tablet, where nothing needs pushing to the edges', () => {
+    expect(phone).not.toMatch(/justify-self/);
+    expect(phone).not.toMatch(/\.tabbar \{[^}]*padding-inline/);
   });
 
   it('keeps every label on one line, and gives up side room on the narrowest phones so two labels never touch', () => {

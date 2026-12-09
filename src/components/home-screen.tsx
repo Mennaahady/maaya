@@ -25,6 +25,7 @@ import { PeoplePanel } from './people-panel';
 import { OfflineNotice } from './offline-notice';
 import { MoreBelow } from './more-below';
 import { PartnerCard } from './partner-card';
+import { MakerLine } from './maker-line';
 import { usePartners } from './use-partners';
 import { listenForBack, listenForLinks } from '@/lib/native/app-links';
 import { useViewHistory } from './use-view-history';
@@ -695,7 +696,7 @@ export default function HomeScreen() {
 
         {!joining && <footer className="site-footer">
           <span>{t.footer}</span>
-          <span className="maker">{t.maker}</span>
+          <span className="maker"><MakerLine text={t.maker} /></span>
           <nav className="legal-links" aria-label={accountCopy[language].privacy}>
             <Link href="/privacy">{accountCopy[language].privacy}</Link>
             <Link href="/terms">{accountCopy[language].terms}</Link>
