@@ -22,6 +22,8 @@ export type HandlerDeps = {
   complete?: Complete;
   /** A cheap model that picks which services a question is about, by meaning. It does not use up the free AI question: only the answer does. */
   route?: Complete;
+  /** Told which services the router picked. Set only when the pick log is switched on. */
+  onRoute?: (ids: string[], listed: boolean) => void;
   /** False switches the AI summary off: the reviewed passages are shown as written and the model is never called. */
   enabled?: boolean;
   allow: (key: string) => boolean | Promise<boolean>;
@@ -66,6 +68,7 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
     catalog: procedures,
     complete,
     route: complete && deps.route,
+    onRoute: deps.onRoute,
   });
   return json(limited && answer.kind === 'sources-only' ? { ...answer, reason: 'free-limit' } : answer);
 }

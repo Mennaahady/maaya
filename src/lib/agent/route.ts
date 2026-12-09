@@ -40,7 +40,14 @@ export function parseRoute(text: string, allowed: string[]): string[] {
   return picked.slice(0, ROUTE_MAX);
 }
 
-export type RouteInput = { question: string; knowledge: Knowledge; catalog: Procedure[]; route: Complete };
+export type RouteInput = {
+  question: string;
+  knowledge: Knowledge;
+  catalog: Procedure[];
+  route: Complete;
+  /** Told which services were picked, and whether the reply held a list at all. Never given the question. */
+  onPicked?: (ids: string[], listed: boolean) => void;
+};
 
 /** Ask which services a question is about. Any failure gives an empty list: the question is then handled as before. */
 export async function routeQuestion(input: RouteInput): Promise<string[]> {
@@ -49,7 +56,9 @@ export async function routeQuestion(input: RouteInput): Promise<string[]> {
   try {
     const reply = await input.route(buildRoutePrompt(input.question, entries));
     if (reply.refused) return [];
-    return parseRoute(reply.text, entries.map(entry => entry.id));
+    const picked = parseRoute(reply.text, entries.map(entry => entry.id));
+    input.onPicked?.(picked, reply.text.includes('[') && reply.text.includes(']'));
+    return picked;
   } catch (error) {
     // Only the kind of failure is logged, never the question or the error text, which could repeat it.
     const status = typeof (error as { status?: unknown })?.status === 'number' ? (error as { status: number }).status : 'none';

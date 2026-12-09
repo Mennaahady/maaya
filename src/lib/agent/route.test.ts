@@ -93,6 +93,34 @@ describe('routeQuestion failures are logged without the question', () => {
   });
 });
 
+describe('the pick log', () => {
+  it('reports the ids picked and whether the reply held a list, and never the question', async () => {
+    const seen: unknown[] = [];
+    const onPicked = (ids: string[], listed: boolean) => seen.push({ ids, listed });
+    await routeQuestion({ question: 'my secret words', knowledge, catalog, route: reply(`["${target.id}"]`), onPicked });
+    await routeQuestion({ question: 'my secret words', knowledge, catalog, route: reply('[]'), onPicked });
+    await routeQuestion({ question: 'my secret words', knowledge, catalog, route: reply('I think it is about ID cards'), onPicked });
+    await routeQuestion({ question: 'my secret words', knowledge, catalog, route: reply(`["made-up"]`), onPicked });
+    expect(seen).toEqual([{ ids: [target.id], listed: true }, { ids: [], listed: true }, { ids: [], listed: false }, { ids: [], listed: true }]);
+    expect(JSON.stringify(seen)).not.toContain('secret');
+  });
+
+  it('is not called when the router fails or refuses, which has its own log', async () => {
+    const onPicked = vi.fn();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await routeQuestion({ question: 'q', knowledge, catalog, route: async () => { throw new Error('down'); }, onPicked });
+    await routeQuestion({ question: 'q', knowledge, catalog, route: reply('x', true), onPicked });
+    expect(onPicked).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it('passes through answerQuestion and the handler, so one setting can switch it on', async () => {
+    const onPicked = vi.fn();
+    await answerQuestion({ language: 'en', audience: null, knowledge, catalog, question: 'qqqq zzzz', complete: reply('x'), route: reply(`["${target.id}"]`), onRoute: onPicked });
+    expect(onPicked).toHaveBeenCalledWith([target.id], true);
+  });
+});
+
 describe('answerQuestion with a route', () => {
   const base = { language: 'en' as const, audience: null, knowledge, catalog, question: odd };
   const sourceOf = (procedureId: string) => knowledge.passages.find(passage => passage.procedureId === procedureId)!.sourceId;

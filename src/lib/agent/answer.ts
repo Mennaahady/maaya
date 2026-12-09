@@ -73,6 +73,8 @@ export type AnswerInput = {
   complete?: Complete;
   /** Omit to skip routing. Asked before the answer, to pick the services a question is about by meaning rather than by keywords. */
   route?: Complete;
+  /** For a switched-on log of which services the router picked. It is never given the question. */
+  onRoute?: (ids: string[], listed: boolean) => void;
 };
 
 const cite = (source: KnowledgeSource): Citation => ({ id: source.id, title: source.title, publisher: source.publisher, url: source.url, checkedAt: source.checkedAt });
@@ -90,7 +92,7 @@ export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
   // already have reviewed passages, and the answer is built and checked exactly as before. When it picks nothing,
   // or fails, the keyword result stands.
   if (input.route && input.complete) {
-    const picked = await routeQuestion({ question, knowledge: input.knowledge, catalog: input.catalog, route: input.route });
+    const picked = await routeQuestion({ question, knowledge: input.knowledge, catalog: input.catalog, route: input.route, onPicked: input.onRoute });
     if (picked.length > 0) found = retrieveFor(input.knowledge, picked, input.audience);
   }
   if (found.status === 'none') return { kind: 'not-covered' };
