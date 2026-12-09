@@ -1,5 +1,5 @@
 import { L, page, procedure, steps } from './ministries';
-import type { Procedure } from './types';
+import type { Localized, Procedure, Source } from './types';
 
 /**
  * Pages from five publishers added to the trusted list on 2026-12-03: the conscription department of the
@@ -183,6 +183,103 @@ export const refugeeRegistration = procedure({
   notEstablished: [L('How long registration takes', 'مدة التسجيل'), L('How early a renewal can be booked (UNHCR gives both within 3 months of expiry and up to 6 months ahead)', 'التجديد يتحجز قبلها بقد إيه (المفوضية بتقول 3 شهور و6 شهور)')],
 });
 
+// ——— Sudanese people and asylum-based residence: UNHCR Egypt pages read on 2026-12-09 ———
+// The pages show no publication date. They disagree with each other in places (two Infoline numbers, the office
+// that issues a residence permit, and whether an appointment can be cancelled), and each disagreement is left
+// in notEstablished instead of being settled by a guess. The pages change often, so the review-by day is short.
+
+const READ_UNHCR = { publishedDate: null, checkedAt: '2026-12-09', reviewBy: '2027-01-08' } as const;
+const unhcrPage = (id: string, title: Localized, url: string, scope: Localized): Source =>
+  ({ ...page(id, unhcr, title, url, scope), id: `${id}-2026-12-09`, ...READ_UNHCR });
+
+const sudaneseInfoPage = unhcrPage('unhcr-sudanese-info',
+  L('UNHCR Egypt: information for Sudanese nationals', 'مفوضية اللاجئين في مصر: معلومات للمواطنين السودانيين'),
+  'https://help.unhcr.org/egypt/en/fleeingsudan/sudanese-nationals/',
+  L('Who may use UNHCR’s online tool to ask for a first registration appointment, and the other ways to get one. It does not establish how long registration takes.', 'مين يقدر يستخدم أداة المفوضية أونلاين لطلب ميعاد تسجيل أول، والطرق التانية للميعاد. مش بتحدد التسجيل بياخد قد إيه.'));
+const sudaneseStartPage = unhcrPage('unhcr-sudanese-start',
+  L('UNHCR Egypt: create an account for the appointment tool', 'مفوضية اللاجئين في مصر: إنشاء حساب في أداة المواعيد'),
+  'https://help.unhcr.org/egypt/en/fleeingsudan/sudanese-nationals/start/',
+  L('What you need and the four steps of the online appointment request.', 'اللي محتاجه وخطوات طلب الميعاد الأربعة أونلاين.'));
+const sudaneseAfterPage = unhcrPage('unhcr-sudanese-after',
+  L('UNHCR Egypt: after requesting an appointment', 'مفوضية اللاجئين في مصر: بعد طلب الميعاد'),
+  'https://help.unhcr.org/egypt/en/fleeingsudan/sudanese-nationals/appointment/',
+  L('What happens after the request and what can still be changed. It does not establish what the asylum seeker card allows.', 'بيحصل إيه بعد الطلب وإيه اللي لسه يتغيّر. مش بتحدد الكارت بيسمح بإيه.'));
+
+export const sudaneseRegistrationAppointment = procedure({
+  id: 'sudanese-unhcr-appointment',
+  category: 'visiting',
+  title: L('Sudanese in Egypt: ask UNHCR for a first registration appointment online', 'للسودانيين في مصر: طلب ميعاد تسجيل أول مع المفوضية أونلاين'),
+  keywords: {
+    en: ['sudanese', 'sudan', 'fled sudan', 'from sudan', 'sudanese registration appointment', 'online appointment unhcr'],
+    ar: ['سوداني', 'سودانيين', 'السودان', 'جاي من السودان', 'ميعاد المفوضية أونلاين', 'تسجيل السودانيين'],
+  },
+  audiences: ['expat'],
+  sources: [sudaneseInfoPage, sudaneseStartPage, sudaneseAfterPage],
+  steps: [
+    ...steps(sudaneseInfoPage, [
+      ['who', 'The online tool is for Sudanese nationals who left Sudan, are now in Egypt, arrived after April 2024, are 18 or older, and want their first registration with UNHCR.', 'الأداة أونلاين للسودانيين اللي سابوا السودان وموجودين دلوقتي في مصر، ووصلوا بعد أبريل 2024، وعمرهم 18 سنة أو أكتر، وعايزين أول تسجيل مع المفوضية.'],
+      ['already', 'If you are already registered with UNHCR in Egypt, do not register again. For a renewal or a change to your file, ask for an appointment in person at the nearest UNHCR office or through the Infoline.', 'لو إنت مسجل بالفعل في المفوضية في مصر ماتسجلش تاني. للتجديد أو تعديل الملف احجز ميعاد بنفسك في أقرب مكتب للمفوضية أو من خط المعلومات.'],
+      ['under-18', 'If you are under 18, ask for the appointment by calling the Infoline on 0231330000 or by going to 17 Mecca Al-Mokarrama Street, Seventh District, 6th of October City.', 'لو عمرك أقل من 18 سنة اطلب الميعاد بالاتصال بخط المعلومات 0231330000 أو بالذهاب لـ17 شارع مكة المكرمة، الحي السابع، 6 أكتوبر.'],
+      ['confirm', 'After you finish the online request, UNHCR confirms your registration date within two weeks.', 'بعد ما تخلص الطلب أونلاين المفوضية بتأكد لك ميعاد التسجيل في خلال أسبوعين.'],
+      ['no-tool', 'If you cannot use the tool, ask for an appointment in person at the nearest UNHCR office or through the Infoline, Sunday to Wednesday 8:15 to 3:30 and Thursday 8:15 to 2.', 'لو مش قادر تستخدم الأداة احجز ميعاد بنفسك في أقرب مكتب للمفوضية أو من خط المعلومات، من الأحد للأربعاء 8:15 لـ3:30 والخميس 8:15 لـ2.'],
+    ]),
+    ...steps(sudaneseStartPage, [
+      ['free', 'All services of UNHCR and its partners are free of charge.', 'كل خدمات المفوضية وشركائها مجانية.'],
+      ['need', 'You need a smartphone or laptop, an email address, an Egyptian phone number and an internet connection.', 'محتاج موبايل أو لابتوب، وإيميل، ورقم تليفون مصري، وإنترنت.'],
+      ['four-steps', 'Create an account, fill in the information and upload your documents, add your family members and their documents, then request the appointment. Send only one request: more than one can cause errors and delays.', 'اعمل حساب، وكمّل البيانات وارفع مستنداتك، وضيف أفراد أسرتك ومستنداتهم، وبعدين اطلب الميعاد. ابعت طلب واحد بس: أكتر من طلب ممكن يعمل أخطاء وتأخير.'],
+      ['private', 'Do not let others see the personal data you enter, because fraudsters may use it to scam you or steal your identity.', 'ماتخليش حد يشوف بياناتك الشخصية اللي بتدخلها، لأن النصابين ممكن يستخدموها في النصب أو سرقة هويتك.'],
+    ]),
+    ...steps(sudaneseAfterPage, [
+      ['reply', 'UNHCR emails you a confirmation and a reference number. Within two weeks you should get a notification of your in-person registration appointment at a UNHCR office, for you and your family.', 'المفوضية بتبعتلك تأكيد ورقم مرجعي على الإيميل. في خلال أسبوعين المفروض يجيلك إشعار بميعاد التسجيل في مكتب للمفوضية، ليك ولأسرتك.'],
+      ['family', 'All the family members on your application must come to the appointment, unless one of them has left Egypt.', 'كل أفراد أسرتك المكتوبين في الطلب لازم يحضروا الميعاد، إلا اللي سافر خارج مصر.'],
+      ['update', 'After you submit, you can still change your address in Sudan, your address in Egypt, your contact information and your specific needs, and upload more documents. You cannot change your name, date of birth, nationality, photographs or the email you signed up with.', 'بعد ما تقدم تقدر لسه تغيّر عنوانك في السودان وعنوانك في مصر ومعلومات الاتصال واحتياجاتك الخاصة وترفع مستندات زيادة. مش هتقدر تغيّر الاسم ولا تاريخ الميلاد ولا الجنسية ولا الصور ولا الإيميل اللي سجلت بيه.'],
+      ['missed', 'If you miss your appointment, contact UNHCR at the nearest office or through the Infoline.', 'لو فاتك الميعاد كلّم المفوضية في أقرب مكتب أو من خط المعلومات.'],
+    ]),
+  ],
+  notEstablished: [
+    L('Which Infoline number is right: UNHCR gives 0231330000 and, at the start of the appointment tool, 0227390400', 'أنهي رقم لخط المعلومات هو الصح: المفوضية بتديك 0231330000، وفي أول الأداة بتديك 0227390400'),
+    L('Whether an appointment can be cancelled or changed once it is issued (UNHCR says both that it cannot, and that if the family changes you should cancel it and ask for a new one)', 'هل الميعاد ينفع يتلغي أو يتغيّر بعد ما يتصدر (المفوضية بتقول إنه ماينفعش، وبتقول كمان إنك تلغيه وتطلب ميعاد جديد لو الأسرة اتغيرت)'),
+    L('What to do if you arrived before April 2024: UNHCR gives only the in-person and Infoline ways to ask for an appointment', 'تعمل إيه لو وصلت قبل أبريل 2024: المفوضية بتديك بس طريق المكتب وخط المعلومات'),
+    L('How long registration takes after the appointment, and what the asylum seeker card allows', 'التسجيل بياخد قد إيه بعد الميعاد، وكارت طالب اللجوء بيسمح بإيه'),
+  ],
+});
+
+const asylumResidencePage = unhcrPage('unhcr-residence-permit',
+  L('UNHCR Egypt: residence permit in Egypt', 'مفوضية اللاجئين في مصر: الإقامة في مصر'),
+  'https://help.unhcr.org/egypt/en/residence-permit-in-egypt/',
+  L('How refugees and asylum seekers get or renew an asylum-based residence permit, as UNHCR describes it. It is UNHCR’s description, not the Ministry of Interior’s own rules, and it does not establish how long a permit lasts.', 'إزاي اللاجئ وطالب اللجوء بيستخرج أو بيجدد إقامة اللجوء، زي ما المفوضية بتشرحها. ده شرح المفوضية مش قواعد وزارة الداخلية نفسها، ومش بيحدد الإقامة بتستمر قد إيه.'));
+
+export const asylumResidencePermit = procedure({
+  id: 'asylum-residence-permit',
+  category: 'visiting',
+  title: L('Get or renew a residence permit as a refugee or asylum seeker', 'استخراج أو تجديد إقامة اللاجئ أو طالب اللجوء'),
+  keywords: {
+    en: ['asylum residence permit', 'refugee residence permit', 'residence for refugees', 'residence for asylum seekers', 'unhcr residence appointment', 'sudanese residence'],
+    ar: ['إقامة لاجئ', 'إقامة طالب لجوء', 'إقامة اللجوء', 'ميعاد الإقامة من المفوضية', 'إقامة السودانيين'],
+  },
+  audiences: ['expat'],
+  sources: [asylumResidencePage],
+  steps: steps(asylumResidencePage, [
+    ['must', 'Every foreigner in Egypt, including refugees and asylum seekers, must have a valid residence permit. Staying without one breaks the residency law, which is punishable under Egyptian law. UNHCR advises getting the permit after you register with UNHCR and renewing it when it expires.', 'أي أجنبي في مصر، حتى اللاجئين وطالبي اللجوء، لازم يكون معاه إقامة سارية. الإقامة من غير تصريح مخالفة لقانون الإقامة ومعاقب عليها في القانون المصري. المفوضية بتنصح تطلع الإقامة بعد التسجيل معاها وتجددها لما تخلص.'],
+    ['appointment', 'You need an asylum-based residence appointment first. You can get it on the MyUNHCR portal, through the Infoline on 0231330000, or at your UNHCR interview. Print the appointment from MyUNHCR before you go. Your application is not accepted without it.', 'محتاج الأول ميعاد إقامة لجوء. تقدر تاخده من بوابة MyUNHCR أو من خط المعلومات 0231330000 أو في مقابلتك في المفوضية. اطبع الميعاد من MyUNHCR قبل ما تروح. الطلب مش بيتقبل من غيره.'],
+    ['office', 'Go only to the immigration office named in your appointment SMS and slip. It is chosen from the address registered with UNHCR when the appointment is issued. At any other office your application is not accepted, and changing your address later does not change the office.', 'روح بس لمكتب الهجرة المكتوب في رسالة الميعاد والورقة. بيتحدد من العنوان المسجل في المفوضية وقت إصدار الميعاد. في أي مكتب تاني الطلب مش بيتقبل، وتغيير العنوان بعد كده مابيغيّرش المكتب.'],
+    ['who', 'At the Abbasiya headquarters only the head of the family goes, with the family’s UNHCR cards and photos. At any branch office all family members aged 12 or over go.', 'في المقر الرئيسي بالعباسية رب الأسرة بس اللي بيروح، ومعاه كروت المفوضية بتاعة الأسرة والصور. في أي مكتب فرعي كل أفراد الأسرة من 12 سنة فما فوق بيروحوا.'],
+    ['bring', 'Bring the UNHCR registration cards of everyone in your case, their original passports (or the official documents given at registration), copies of the cards and passports, copies of the latest UNHCR cards used for the last residence permit, the printed residence appointment, and one passport photo for each person aged 12 or over.', 'هات كروت المفوضية لكل اللي في الملف، وجوازات السفر الأصلية (أو المستندات الرسمية اللي اتقدمت وقت التسجيل)، وصور من الكروت والجوازات، وصور من آخر كروت مفوضية استخدمتها في آخر إقامة، وورقة ميعاد الإقامة مطبوعة، وصورة شخصية لكل واحد من 12 سنة فما فوق.'],
+    ['valid', 'Your UNHCR document must be valid for at least 3 months on the day of the appointment.', 'وثيقة المفوضية لازم تكون سارية 3 شهور على الأقل يوم الميعاد.'],
+    ['fee', 'Pay the fee at the bank inside the building when you hand in the application. UNHCR gives it as EGP 155 – EGP 85 for each family member aged 12 or over.', 'ادفع الرسوم في البنك اللي جوه المبنى وقت تقديم الطلب. المفوضية كاتباها 155 جنيه – 85 جنيه لكل فرد من 12 سنة فما فوق.'],
+    ['collect', 'You are then given a date to come back to the residence department to collect the residence permit card and stickers.', 'بعدها بيدوك ميعاد ترجع فيه لقسم الإقامة تستلم كارت الإقامة والاستيكرز.'],
+    ['keep', 'Keep a copy of your old UNHCR cards and your old asylum-based residence: the immigration authorities may ask for them when you renew.', 'احتفظ بصورة من كروت المفوضية القديمة وإقامة اللجوء القديمة، لأن الهجرة ممكن تطلبها وقت التجديد.'],
+    ['resched', 'UNHCR is moving residence appointments that were set far ahead to earlier dates, in batches from 31 October 2026, and tells you the new date by SMS. Keep your phone number up to date on MyUNHCR, at UNHCR reception or on the Infoline, and check your appointment on MyUNHCR.', 'المفوضية بتقدّم مواعيد الإقامة اللي كانت بعيدة لمواعيد أقرب، على دفعات من 31 أكتوبر 2026، وبتبلغك بالميعاد الجديد برسالة. خلي رقمك محدّث على MyUNHCR أو في استقبال المفوضية أو على خط المعلومات، وراجع ميعادك على MyUNHCR.'],
+  ]),
+  notEstablished: [
+    L('How the two amounts in the fee apply, EGP 155 and EGP 85: UNHCR words it unclearly', 'الرقمين في الرسوم، 155 و85 جنيه، بيتطبقوا إزاي: المفوضية كاتباها بشكل مش واضح'),
+    L('Whether the permit is issued only at Abbasiya or at the branch offices as well: UNHCR says both, and its announcement of branch offices is the newer', 'هل الإقامة بتتطلع من العباسية بس ولا من المكاتب الفرعية كمان: المفوضية بتقول الاتنين، وإعلان المكاتب الفرعية هو الأحدث'),
+    L('How long a permit lasts, and what happens if it has already expired', 'الإقامة بتستمر قد إيه، وبيحصل إيه لو خلصت'),
+    L('The Ministry of Interior’s own rules for asylum-based residence: this is UNHCR’s description of them', 'قواعد وزارة الداخلية نفسها لإقامة اللجوء: ده شرح المفوضية ليها'),
+  ],
+});
+
 export const otherSiteProcedures: Procedure[] = [
   militaryTravelPermit, militaryStudyDeferment, landlineNew, waterContractEnd, degreeEquivalence, refugeeRegistration,
+  sudaneseRegistrationAppointment, asylumResidencePermit,
 ];

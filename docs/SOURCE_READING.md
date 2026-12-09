@@ -58,7 +58,18 @@ On 3 December the three electricity services were marked coming soon and the pro
 - `--only text` checks just the pages whose address contains that text.
 - It never changes a procedure, a check date or a review-by day. It also cannot say what a change means: a changed menu or a new sentence shows up the same as a new fee.
 - The first saved copy (9 December 2026) is marked `baseline`: it is what the pages said that day, not a person's reading. A change against a baseline is flagged as such.
+- It reads the text of the page, including answers folded away in an accordion, and reads each page twice, keeping the lines both visits show, so a menu that loads on one visit and not the next is not reported.
+- Pages behind a bot check (UNHCR's help site) come back as `blocked by a bot check` and are listed as not read. Those five pages have to be read by a person in a browser: the checker will always list them, and exits with an error for that reason.
 - Lines that move on their own (a bare number, a clock, a visitor counter) and the list of similar services at the end of a portal page are left out, so they do not raise false alarms. Two full runs in a row on 9 December gave 63 unchanged.
+
+## UNHCR Egypt, read on 9 December 2026
+
+Five pages of `help.unhcr.org/egypt` were read in the Browser pane of a working session, with the collapsed answers included: registration, information for Sudanese nationals and its three tool pages, and residence permit in Egypt. Two services were added from them in `src/lib/procedures/other-sites.ts` (`sudanese-unhcr-appointment`, `asylum-residence-permit`), reviewed by **8 January 2027**. None of the pages shows a date, and UNHCR changes them often (the residence page announces appointment rescheduling from 31 October 2026).
+
+- The online appointment tool is only for Sudanese nationals in Egypt who arrived after April 2024, are 18 or older, and want a first registration. The app says so, and tells everyone else to use the Infoline or an office.
+- UNHCR's own pages disagree, and the app states neither side: the Infoline number (0231330000 and 0227390400), whether an appointment can be cancelled once issued, whether the residence permit is issued only at Abbasiya or also at branch offices, and what the fee of "EGP 155 – EGP 85" means.
+- Not covered: the Ministry of Interior's own rules for asylum-based residence. No current official page was read. A search summary says the Ministry extended asylum-based permits from six months to one year in April 2025, from UNHCR news. It was not read and is not in the app.
+- Re-read these five pages by 8 January 2027 (UNHCR may change a number or a date without notice).
 
 ## Read the pages
 
