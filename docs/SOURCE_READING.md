@@ -48,6 +48,18 @@ On 3 December the three electricity services were marked coming soon and the pro
 - No readable official page: national ID renewal, first issue and data change (the Civil Status site asks for sign-in), driving licence renewal and first licence, new water meter, gas, internet, rental contract registration, Takaful and Karama conditions, state-funded treatment, work permits for foreigners.
 - Adding a site to `src/lib/sources/allowlist.ts` is a person's decision.
 
+## Find which pages changed
+
+`npm run sources:check` opens every official page the steps cite (63 on 9 December 2026), in a headless browser, and compares its text with the copy saved in `data/source-snapshots.json`. Read only the pages it reports as changed, not all of them.
+
+- Run it on your own computer. The portal's bot protection may block cloud machines. The first time on a new computer, run `npx playwright install chromium`.
+- `CHANGED` pages are listed with the lines removed (`-`) and added (`+`). Open the page, decide if a step, fee or document in the app is now wrong, fix it, set `checkedAt` and `reviewBy` yourself, then run `npm run sources:check -- --accept` to save the new text as the reference.
+- A page it could not read (timeout, or an empty page where the portal's script did not run) is listed by name. That is never a pass: read that page by hand.
+- `--only text` checks just the pages whose address contains that text.
+- It never changes a procedure, a check date or a review-by day. It also cannot say what a change means: a changed menu or a new sentence shows up the same as a new fee.
+- The first saved copy (9 December 2026) is marked `baseline`: it is what the pages said that day, not a person's reading. A change against a baseline is flagged as such.
+- Lines that move on their own (a bare number, a clock, a visitor counter) and the list of similar services at the end of a portal page are left out, so they do not raise false alarms. Two full runs in a row on 9 December gave 63 unchanged.
+
 ## Read the pages
 
 1. Open `https://digital.gov.eg/categories` in a browser and wait for the list.
