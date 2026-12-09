@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Aref_Ruqaa, Baloo_Bhaijaan_2, Cairo } from 'next/font/google';
 import './globals.css';
+import { VisitCounter } from '@/components/visit-counter';
+import { countsVisits } from '@/lib/http/switches';
 
 // Display face matches the rounded wordmark; Cairo carries text; Aref Ruqaa is reserved for people's quotes.
 const display = Baloo_Bhaijaan_2({ subsets: ['arabic', 'latin'], weight: ['600', '800'], variable: '--font-display', display: 'swap' });
@@ -19,7 +21,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   if (process.env.MAAYA_NATIVE_BUILD !== '1') await connection();
   return (
     <html lang="en" dir="ltr" className={`${display.variable} ${ui.variable} ${hand.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {countsVisits(process.env) && <VisitCounter />}
+      </body>
     </html>
   );
 }

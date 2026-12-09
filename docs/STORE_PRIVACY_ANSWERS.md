@@ -21,7 +21,7 @@ Written 1 December 2026 from what the code does today. **Check each answer again
 | Exact location | Stays on the device | Centre the map, only when the person presses the button | Never leaves the device | Not kept |
 | Journey, AI agreement | The device only | Remember progress and permission | Never leaves the device | Cleared when the account is deleted in the app, or when the app is removed |
 
-No advertising network, no analytics, no crash-report service, no tracking across other apps or sites. The only advertising is the Paid partner listing: everyone sees the same list, and it uses nothing about them. Declare it under Play’s “Contains ads” and in Apple’s age rating (docs/STORE_LISTING.md).
+No advertising network, no crash-report service, no tracking across other apps or sites, and no analytics in the apps. The website, not the apps, counts visits with Vercel Web Analytics (no cookies; see the privacy policy), so these store answers do not change. The only advertising is the Paid partner listing: everyone sees the same list, and it uses nothing about them. Declare it under Play’s “Contains ads” and in Apple’s age rating (docs/STORE_LISTING.md).
 
 ## First release: a build without accounts (the Supabase values are not set)
 

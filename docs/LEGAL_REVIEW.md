@@ -13,7 +13,7 @@ The drafts to review are in `src/lib/legal/content.ts` (privacy policy, terms, s
 - **Reports of an AI answer** send the question and the answer text to us, with a notice first.
 - **Deletion**: one action deletes the account and everything written by it, including published stories. Copies in the database provider's backups go when the backups expire.
 
-Third parties: Supabase (database, sign-in), Vercel (hosting), Anthropic (AI), Google (Maps directions, Google sign-in), Apple (Apple sign-in), OpenStreetMap servers (places, map tiles). No advertising networks, analytics or tracking tools. The only advertising is the paid partner listing (question 14).
+Third parties: Supabase (database, sign-in), Vercel (hosting), Anthropic (AI), Google (Maps directions, Google sign-in), Apple (Apple sign-in), OpenStreetMap servers (places, map tiles). No advertising networks or cross-site tracking. The website, not the apps, counts visits with Vercel Web Analytics (no cookies). The only advertising is the paid partner listing (question 14).
 
 ## Questions to settle
 
