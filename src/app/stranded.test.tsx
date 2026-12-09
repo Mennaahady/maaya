@@ -39,7 +39,11 @@ describe('sitemap and robots', () => {
   it('lists the public pages under the site’s own address, only once that address is set', () => {
     expect(sitemap()).toEqual([]);
     vi.stubEnv('SITE_URL', 'https://maaya.example/anything');
-    expect(sitemap().map(entry => entry.url)).toEqual(['https://maaya.example/', 'https://maaya.example/privacy', 'https://maaya.example/terms', 'https://maaya.example/support', 'https://maaya.example/delete-account']);
+    const urls = sitemap().map(entry => entry.url);
+    expect(urls.slice(0, 5)).toEqual(['https://maaya.example/', 'https://maaya.example/privacy', 'https://maaya.example/terms', 'https://maaya.example/support', 'https://maaya.example/delete-account']);
+    expect(urls).toContain('https://maaya.example/guides');
+    expect(urls).toContain('https://maaya.example/guides/egypt-e-visa');
+    expect(urls.every(url => url.startsWith('https://maaya.example/'))).toBe(true);
   });
 
   it('lists only pages that exist', () => {

@@ -11,13 +11,14 @@ const nativeBuild = process.env.MAAYA_NATIVE_BUILD === '1';
 const nextConfig: NextConfig = nativeBuild
   ? { output: 'export', trailingSlash: true, images: { unoptimized: true }, pageExtensions: ['tsx', 'jsx'] }
   : {
-      // Test site: keep it out of search engines until launch.
+      // Only the live website may be listed by a search engine. Test copies and a developer's machine are kept out.
       async headers() {
+        const noindex = { key: 'X-Robots-Tag', value: 'noindex, nofollow' };
         return [
           {
             source: '/:path*',
             headers: [
-              { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+              ...(process.env.VERCEL_ENV === 'production' ? [] : [noindex]),
               { key: 'X-Content-Type-Options', value: 'nosniff' },
               // Nobody frames the site, and the page asks the browser for location only for itself.
               { key: 'X-Frame-Options', value: 'DENY' },
@@ -26,6 +27,8 @@ const nextConfig: NextConfig = nativeBuild
               { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
             ],
           },
+          // The moderators' page is never listed, whatever the rule above says.
+          { source: '/moderate', headers: [noindex] },
           // The partner list is public, and the store apps read it from their own origin.
           { source: '/partners/list.json', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
         ];
