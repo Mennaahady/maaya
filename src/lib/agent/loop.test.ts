@@ -44,6 +44,10 @@ describe('buildLoopSystem', () => {
   it('asks for Egyptian Arabic when the question is in Arabic', () => {
     expect(buildLoopSystem('ar', entries)).toMatch(/Egyptian Arabic/);
   });
+
+  it('says that "البطاقة" on its own means the national ID card, as people in Egypt use it', () => {
+    expect(buildLoopSystem('en', entries)).toContain('"البطاقة" on its own means the national ID card');
+  });
 });
 
 describe('LOOP_TOOLS', () => {
