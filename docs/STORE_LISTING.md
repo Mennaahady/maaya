@@ -84,10 +84,15 @@ OFFICIAL SOURCES INCLUDE
 • Supreme Council of Universities, equivalence: https://equ.scu.eg
 • Ministry of Labour: https://www.labour.gov.eg
 • Social insurance organisation: https://www.nosi.gov.eg
+• Real estate publicity and notarisation sector: https://rern.gov.eg
+• Egyptian Tax Authority: https://portal.eta.gov.eg
+• Central Bank of Egypt: https://www.cbe.org.eg
+• Egyptian Electricity Holding Company: https://eehc.gov.eg
 
 OTHER SOURCES
 • Telecom Egypt, a company: https://te.eg
 • UNHCR, the United Nations refugee agency: https://help.unhcr.org/egypt
+• Automobile and Touring Club of Egypt, a club: https://atceegypt.com
 
 Support: support@maayaapp.com
 ```
@@ -169,10 +174,15 @@ Support: support@maayaapp.com
 • المجلس الأعلى للجامعات، المعادلات: https://equ.scu.eg
 • وزارة العمل: https://www.labour.gov.eg
 • الهيئة القومية للتأمين الاجتماعي: https://www.nosi.gov.eg
+• قطاع الشهر العقاري والتوثيق: https://rern.gov.eg
+• مصلحة الضرائب المصرية: https://portal.eta.gov.eg
+• البنك المركزي المصري: https://www.cbe.org.eg
+• الشركة القابضة لكهرباء مصر: https://eehc.gov.eg
 
 مصادر تانية
 • المصرية للاتصالات، شركة: https://te.eg
 • المفوضية السامية للأمم المتحدة لشؤون اللاجئين: https://help.unhcr.org/egypt
+• نادي السيارات والرحلات المصري، نادي: https://atceegypt.com
 
 الدعم: support@maayaapp.com
 ```

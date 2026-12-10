@@ -82,6 +82,18 @@ Ten services were added in `src/lib/procedures/more-topics.ts`, reviewed by **9 
 - Mobile line and home internet (`mobile-line-new` for all audiences, `home-internet-new` for Egyptians and expats): Telecom Egypt's questions and answers on mobile lines, eKYC and home internet. They cover WE only.
 - Not found on a readable trusted site, so not added: national ID renewal or address change (cso.moi.gov.eg asks for sign-in), driving on a foreign or international licence, how much cash a traveller may carry (not on the customs passenger pages), final property registration at the real estate registry (the portal only issues copies and certificates), the electricity bill (portal services still "coming soon"), a bank account for a foreigner, and the tax card. The search treats national ID renewal, foreign licences, cash and bank accounts as unserved ideas (`src/lib/search/concepts.ts`), so they get "not covered" instead of a neighbouring service.
 
+## Five sites added to the trusted list, read on 10 December 2026
+
+The founder added five sites to `src/lib/sources/allowlist.ts` on 10 December 2026 for topics no trusted site covered. Each source was read the same day; the services are in `src/lib/procedures/added-sites.ts` (review by 9 January 2027).
+
+- rern.gov.eg (real estate publicity and notarisation, Ministry of Justice): form 2 (registering a deal on an already registered title) and form 1 (ownership by possession). The pages are drawn by script, so read them in a browser; `sources:check` sees only the empty shell. Fee paid up front: 3,900 pounds, settled later.
+- portal.eta.gov.eg (Tax Authority): the services guide, second edition, August 2025, a 257-page PDF. The tax card is section 1/1 (printed pages 11 to 13); the simpler registration for a tax number only is section 1/2. Read with `pdftotext -enc UTF-8`.
+- cbe.org.eg (Central Bank): the executive regulations of the anti-money-laundering law as amended in 2023, a PDF, article 14 (cash in and out of Egypt). The site's firewall refuses some automated readers; a browser user agent works.
+- eehc.gov.eg (Electricity Holding Company): the documents for a new connection. Bill payment is only a payment window with no written steps, and the prepaid card steps are only in a picture that names a company's app, so neither was added.
+- atceegypt.com (Automobile and Touring Club of Egypt, a club, not a ministry): the international driving permit. It says nothing about driving in Egypt on a foreign licence.
+
+Still not covered: national ID renewal or address change (sign-in), driving in Egypt on a foreign or international licence, paying the electricity bill or recharging a prepaid card, and a bank account for a foreigner (the only official rules are the anti-money-laundering unit's know-your-customer rules on mlcu.org.eg, which the founder chose not to trust). The search keeps these as unserved ideas in `src/lib/search/concepts.ts`.
+
 ## Read the pages
 
 1. Open `https://digital.gov.eg/categories` in a browser and wait for the list.

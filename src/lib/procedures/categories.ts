@@ -9,7 +9,7 @@ export const CATEGORIES = [
   { id: 'driving', label: { en: 'Cars and driving', ar: 'السيارات والقيادة' } },
   { id: 'legal', label: { en: 'Power of attorney and notary', ar: 'التوكيلات والتوثيق' } },
   { id: 'property', label: { en: 'Property', ar: 'العقارات' } },
-  { id: 'utilities', label: { en: 'Phone and water', ar: 'التليفون والمياه' } },
+  { id: 'utilities', label: { en: 'Phone, water and electricity', ar: 'التليفون والمياه والكهرباء' } },
   { id: 'military', label: { en: 'Military service', ar: 'التجنيد' } },
   { id: 'education', label: { en: 'Education', ar: 'التعليم' } },
   { id: 'visiting', label: { en: 'Visas and residence', ar: 'التأشيرات والإقامة' } },

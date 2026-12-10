@@ -38,6 +38,12 @@ describe('search understands what people mean, in English', () => {
     ['buy a sim card', ['mobile-line-new']],
     ['how do I get home internet', ['home-internet-new']],
     ['internet at home as a foreigner', ['home-internet-new']],
+    ['how do I register my apartment at the real estate registry', ['property-registration']],
+    ['how do I get a tax card', ['tax-card']],
+    ['how much cash can I carry into Egypt', ['travel-cash-limits']],
+    ['do I have to declare cash at the airport', ['travel-cash-limits']],
+    ['new electricity meter for my flat', ['electricity-new-connection']],
+    ['how do I get an international driving permit', ['international-driving-permit']],
   ];
   for (const [query, expected] of cases) {
     it(`"${query}"`, () => expect(expected).toContain(top(query)[0]));
@@ -70,6 +76,11 @@ describe('search understands what people mean, in Egyptian Arabic', () => {
     ['ازاي اطلع خط موبايل', ['mobile-line-new']],
     ['عايز اركب نت في البيت', ['home-internet-new']],
     ['عايز انترنت ارضي', ['home-internet-new']],
+    ['عايز اسجل الشقة في الشهر العقاري', ['property-registration']],
+    ['ازاي اطلع بطاقة ضريبية', ['tax-card']],
+    ['ادخل مصر بكام دولار', ['travel-cash-limits']],
+    ['عايز اركب عداد كهربا للشقة', ['electricity-new-connection']],
+    ['عايز رخصة قيادة دولية عشان مسافر', ['international-driving-permit']],
   ];
   for (const [query, expected] of cases) {
     it(`"${query}"`, () => expect(expected).toContain(top(query, 'ar')[0]));
@@ -88,13 +99,13 @@ describe('search does not guess', () => {
     expect(top('رخصة القيادة بتاعتي باظت', 'ar')).toContain('driving-licence-damaged');
   });
 
-  it('does not answer a foreign or international licence with the Egyptian one', () => {
+  it('does not answer driving in Egypt on a foreign or international licence', () => {
     for (const query of ['can I drive in Egypt with an international driving permit', 'can I drive with my foreign license']) expect(top(query)).toEqual([]);
     expect(top('ينفع اسوق برخصة دولية', 'ar')).toEqual([]);
   });
 
   it('says nothing about topics no readable page covers, rather than a neighbouring service', () => {
-    for (const query of ['renew my national id', 'how much cash can I carry into Egypt', 'open a bank account', 'how do I pay my electricity bill', 'tax card']) expect(top(query)).toEqual([]);
+    for (const query of ['renew my national id', 'open a bank account', 'how do I pay my electricity bill', 'how do I pay property tax']) expect(top(query)).toEqual([]);
     for (const query of ['عايز اجدد البطاقة', 'عايز اغير العنوان في البطاقة', 'افتح حساب في البنك']) expect(top(query, 'ar')).toEqual([]);
   });
 

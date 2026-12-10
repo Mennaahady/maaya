@@ -84,6 +84,36 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     addedBy: 'Ma’aya founder',
     reviewedAt: '2026-12-08',
   },
+  {
+    host: 'rern.gov.eg',
+    publisher: { en: 'Ministry of Justice, real estate publicity and notarisation sector', ar: 'وزارة العدل، قطاع الشهر العقاري والتوثيق' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-10',
+  },
+  {
+    host: 'eta.gov.eg',
+    publisher: { en: 'Egyptian Tax Authority', ar: 'مصلحة الضرائب المصرية' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-10',
+  },
+  {
+    host: 'cbe.org.eg',
+    publisher: { en: 'Central Bank of Egypt', ar: 'البنك المركزي المصري' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-10',
+  },
+  {
+    host: 'eehc.gov.eg',
+    publisher: { en: 'Egyptian Electricity Holding Company', ar: 'الشركة القابضة لكهرباء مصر' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-10',
+  },
+  {
+    host: 'atceegypt.com',
+    publisher: { en: 'Automobile and Touring Club of Egypt (a club)', ar: 'نادي السيارات والرحلات المصري (نادي)' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-10',
+  },
 ];
 
 /** True when the URL is https and its host is a trusted host or a subdomain of one. */

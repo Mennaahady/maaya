@@ -51,7 +51,7 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'عايز اعمل توكيل لمحامي', ['remote-general-poa-cases', 'notary-appointment']],
   ['egyptian', 'ar', 'احجز ميعاد في الشهر العقاري', ['notary-appointment']],
   ['egyptian', 'ar', 'صورة عقد مسجل للشقة', ['registered-contract-copy']],
-  ['egyptian', 'ar', 'ازاي اسجل الشقة تسجيل نهائي', []],
+  ['egyptian', 'ar', 'ازاي اسجل الشقة تسجيل نهائي', ['property-registration']],
   ['egyptian', 'ar', 'توكيل عشان حد يقبض المعاش بتاعي', ['pension-poa']],
   // Work, insurance, pensions
   ['egyptian', 'ar', 'ازاي اعرف رقمي التأميني', ['social-insurance-number']],
@@ -85,7 +85,7 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['expat', 'ar', 'ازاي اسجل لاجئ في مصر', ['refugee-registration']],
   ['expat', 'en', 'I am Syrian, how do I register with UNHCR in Cairo', ['refugee-registration']],
   // Customs
-  ['tourist', 'en', 'How much cash can I bring into Egypt?', []],
+  ['tourist', 'en', 'How much cash can I bring into Egypt?', ['travel-cash-limits']],
   ['tourist', 'en', 'Can I bring my drone?', ['customs-restricted-items']],
   ['egyptian', 'ar', 'جاي من السعودية ومعايا موبايلين هدفع جمارك؟', ['customs-baggage-check', 'customs-restricted-items', 'customs-returning-resident']],
   ['egyptian', 'en', 'how many phones can I bring back without customs', ['customs-restricted-items', 'customs-returning-resident']],
@@ -102,7 +102,7 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'ازاي اعمل محفظة انستاباي', []],
   // Business and taxes
   ['egyptian', 'ar', 'عايز افتح شركة واعمل سجل تجاري', ['commercial-register-individual', 'trade-name-reservation']],
-  ['egyptian', 'ar', 'ازاي اطلع بطاقة ضريبية', []],
+  ['egyptian', 'ar', 'ازاي اطلع بطاقة ضريبية', ['tax-card']],
   // Tricky phrasings and noise
   ['egyptian', 'en', 'id', ['national-id-lost', 'national-id-damaged']],
   ['egyptian', 'ar', 'رخصة', ['driving-licence-lost', 'driving-licence-damaged']],
