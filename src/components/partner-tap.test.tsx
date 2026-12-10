@@ -1,0 +1,71 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PARTNERS } from '@/lib/partners/partners';
+import { sendTap } from '@/lib/partners/send-tap';
+import { PartnerCard } from './partner-card';
+
+vi.mock('@/lib/partners/send-tap', () => ({ sendTap: vi.fn() }));
+
+const ankhora = PARTNERS.find(partner => partner.id === 'ankhora')!;
+const logoLink = () => screen.getByRole('img', { name: 'Ankhora' }).closest('a')!;
+const callLink = () => screen.getByRole('link', { name: /Call/ });
+
+afterEach(() => { vi.mocked(sendTap).mockClear(); });
+
+describe('PartnerCard taps', () => {
+  it('a click on Call sends a call tap for this place', () => {
+    render(<PartnerCard partner={ankhora} language="en" place="partners" />);
+    fireEvent.click(callLink());
+    expect(sendTap).toHaveBeenCalledWith({ partner: 'ankhora', button: 'call', place: 'partners' });
+  });
+
+  it('a click on the logo sends a website tap', () => {
+    render(<PartnerCard partner={ankhora} language="en" place="answer" />);
+    fireEvent.click(logoLink());
+    expect(sendTap).toHaveBeenCalledWith({ partner: 'ankhora', button: 'website', place: 'answer' });
+  });
+
+  it('a middle-click on the logo also counts', () => {
+    render(<PartnerCard partner={ankhora} language="en" place="partners" />);
+    fireEvent(logoLink(), new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 }));
+    fireEvent(logoLink(), new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 2 }));
+    expect(sendTap).toHaveBeenCalledTimes(1);
+    expect(sendTap).toHaveBeenCalledWith({ partner: 'ankhora', button: 'website', place: 'partners' });
+  });
+
+  it('the links keep their href and are not blocked', () => {
+    render(<PartnerCard partner={ankhora} language="en" place="partners" />);
+    expect(callLink().getAttribute('href')).toBe('tel:+201554461157');
+    expect(logoLink().getAttribute('href')).toBe('https://ankhoraegypt.com/');
+    expect(fireEvent.click(callLink())).toBe(true);
+    expect(fireEvent.click(logoLink())).toBe(true);
+  });
+});
+
+describe('sendTap', async () => {
+  const { sendTap: realSendTap } = await vi.importActual<typeof import('@/lib/partners/send-tap')>('@/lib/partners/send-tap');
+  const tap = { partner: 'ankhora', button: 'call', place: 'partners' } as const;
+
+  it('sendTap uses a text/plain beacon', () => {
+    const sendBeacon = vi.fn((_url: string | URL, _body?: BodyInit | null) => true);
+    const fetcher = vi.fn();
+    realSendTap(tap, { sendBeacon }, fetcher as unknown as typeof fetch);
+    const [url, body] = sendBeacon.mock.calls[0];
+    expect(String(url)).toMatch(/\/api\/partner-tap$/);
+    expect((body as Blob).type).toBe('text/plain');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('sendTap falls back to keepalive fetch when the beacon is refused', () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    realSendTap(tap, { sendBeacon: () => false }, fetcher as unknown as typeof fetch);
+    expect(fetcher).toHaveBeenCalledWith(expect.stringMatching(/\/api\/partner-tap$/), expect.objectContaining({ method: 'POST', keepalive: true, body: JSON.stringify(tap) }));
+  });
+
+  it('sendTap never throws', async () => {
+    const fetcher = vi.fn().mockRejectedValue(new Error('offline'));
+    expect(() => realSendTap(tap, { sendBeacon: () => { throw new Error('blocked'); } }, fetcher as unknown as typeof fetch)).not.toThrow();
+    expect(() => realSendTap(tap, undefined, (() => { throw new Error('no fetch'); }) as unknown as typeof fetch)).not.toThrow();
+    await Promise.resolve();
+  });
+});

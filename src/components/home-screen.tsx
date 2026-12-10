@@ -629,7 +629,7 @@ export default function HomeScreen() {
           <div className="view partners">
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.partners}</h2>
             {partners.length === 0 && <p className="muted">{t.partnersNone}</p>}
-            {partners.map(partner => <PartnerCard key={partner.id} partner={partner} language={language} />)}
+            {partners.map(partner => <PartnerCard key={partner.id} partner={partner} language={language} place="partners" />)}
           </div>
         )}
 
