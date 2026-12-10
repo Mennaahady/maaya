@@ -95,6 +95,7 @@ OTHER SOURCES
 • Telecom Egypt, a company: https://te.eg
 • UNHCR, the United Nations refugee agency: https://help.unhcr.org/egypt
 • Automobile and Touring Club of Egypt, a club: https://atceegypt.com
+• Sada El Balad, a news site: https://www.elbalad.news
 
 Support: support@maayaapp.com
 ```
@@ -187,6 +188,7 @@ Support: support@maayaapp.com
 • المصرية للاتصالات، شركة: https://te.eg
 • المفوضية السامية للأمم المتحدة لشؤون اللاجئين: https://help.unhcr.org/egypt
 • نادي السيارات والرحلات المصري، نادي: https://atceegypt.com
+• صدى البلد، موقع إخباري: https://www.elbalad.news
 
 الدعم: support@maayaapp.com
 ```

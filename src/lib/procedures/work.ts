@@ -4,8 +4,7 @@ import type { Procedure, Source } from './types';
 /**
  * Papers asked for when starting a job. Read in a browser on 2026-12-08 from the Ministry of Labour's page on
  * registering job seekers and the National Organization for Social Insurance's page on form 6. Neither shows a
- * publication date. The form 111 medical exam is not here: the Health Insurance Authority's site could not be
- * opened, so nothing about it has been read.
+ * publication date. The form 111 medical exam is `medical-form-111` in added-sites.ts.
  */
 const READ = { publishedDate: null, checkedAt: '2026-12-08', reviewBy: '2027-01-07', owner: 'Ma’aya founder (reviewer to be assigned)' } as const;
 

@@ -114,6 +114,12 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     addedBy: 'Ma’aya founder',
     reviewedAt: '2026-12-10',
   },
+  {
+    host: 'elbalad.news',
+    publisher: { en: 'Sada El Balad (a news site)', ar: 'صدى البلد (موقع إخباري)' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-10',
+  },
 ];
 
 /** True when the URL is https and its host is a trusted host or a subdomain of one. */

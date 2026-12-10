@@ -39,7 +39,12 @@ describe('papers for a new job', () => {
     ];
     for (const [question, language] of questions) expect(ids(question, language), question).toEqual(expect.arrayContaining(['criminal-record-certificate', 'employment-registration', 'social-insurance-end-notice', 'new-job-insurance']));
     expect(ids('starting a new job in Egypt as a foreigner', 'en')[0]).toBe('foreigner-work-permit');
-    expect(ids('نموذج 111', 'ar')).toEqual(['new-job-insurance']);
+    expect(ids('نموذج 111', 'ar')[0]).toBe('medical-form-111');
+    expect(ids('ورق التعيين', 'ar')).toContain('medical-form-111');
+    for (const [question, language] of [['where do I get form 111', 'en'], ['منين اجيب استمارة 111', 'ar'], ['الكشف الطبي للشغل الجديد بكام', 'ar'], ['medical exam for a new job', 'en']] as const) {
+      expect(ids(question, language)[0], question).toBe('medical-form-111');
+    }
+    expect(findProcedure('medical-form-111')!.fees.map(fee => fee.amountEgp)).toEqual([50]);
     expect(ids('I need a job', 'en')).toEqual([]);
   });
 

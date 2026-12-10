@@ -326,8 +326,8 @@ export const newJobInsurance = procedure({
   category: 'work',
   title: L('Starting a new job: your social insurance papers', 'بدأت شغل جديد: ورق التأمينات'),
   keywords: {
-    en: ['new job papers', 'papers for a new job', 'new hire papers', 'insurance for a new employee', 'insurance form 1', 'form 111'],
-    ar: ['ورق التعيين', 'مسوغات التعيين', 'ورق الشغل الجديد', 'تأمينات الموظف الجديد', 'استمارة 1 تأمينات', 'نموذج 111'],
+    en: ['new job papers', 'papers for a new job', 'new hire papers', 'insurance for a new employee', 'insurance form 1'],
+    ar: ['ورق التعيين', 'مسوغات التعيين', 'ورق الشغل الجديد', 'تأمينات الموظف الجديد', 'استمارة 1 تأمينات'],
   },
   audiences: ['egyptian', 'expat'],
   sources: [nosiPrivateWorker, nosiJoining, nosiWorkerNotice, nosiForeignWorker],
@@ -349,7 +349,41 @@ export const newJobInsurance = procedure({
       ['foreign', 'Foreign workers covered by the employment or labour laws must be insured too. A foreign worker submits Form 1, as an original and two copies, by hand or by registered post, within three months of starting.', 'العامل الأجنبي اللي خاضع لقوانين التوظف أو قانون العمل لازم يتأمن عليه هو كمان. بيقدم استمارة 1 أصل وصورتين، باليد أو بالبريد المسجل، خلال تلات شهور من التحاقه بالشغل.'],
     ]),
   ],
-  notEstablished: [L('Fees', 'الرسوم'), L('How long registration takes', 'التسجيل بياخد قد إيه'), L('Where to get the Form 111 medical report', 'تعمل الكشف الطبي نموذج 111 فين')],
+  notEstablished: [L('Fees', 'الرسوم'), L('How long registration takes', 'التسجيل بياخد قد إيه')],
 });
 
-export const addedSiteProcedures: Procedure[] = [propertyRegistration, taxCard, travelCashLimits, electricityNewConnection, internationalDrivingPermit, nationalIdRenew, bankAccountOpen, electricityBill, newJobInsurance];
+// ——— Form 111 medical report for a new job (Sada El Balad news report of 29 September 2026; read 10 December 2026) ———
+// The Health Insurance Organization's site and the government services portal fail certificate checks, so the
+// founder chose a news report that matches what they know. It is the only news source in the catalog.
+
+const form111Report = {
+  id: 'elbalad-form-111-2026-12-10',
+  publisher: L('Sada El Balad (a news site)', 'صدى البلد (موقع إخباري)'),
+  title: L('Form 111 online: the price and where to buy it', 'استخراج نموذج 111 أونلاين.. السعر وأماكن شرائه'),
+  url: 'https://www.elbalad.news/7124116',
+  scope: L('A news report on the price of the blank Form 111, where it is sold, who stamps it, how to book the medical exam and what to bring. It does not establish the cost of the exam itself.', 'تقرير إخباري عن سعر نموذج 111 الفاضي، وبيتباع فين، ومين بيختمه، وتحجز الكشف إزاي، وتاخد معاك إيه. المعلومات دي مش بتحدد تكلفة الكشف نفسه.'),
+  ...READ,
+  publishedDate: '2026-09-29',
+} satisfies Source;
+
+export const medicalForm111 = procedure({
+  id: 'medical-form-111',
+  category: 'work',
+  title: L('Form 111: the medical fitness exam for a new job', 'نموذج 111: الكشف الطبي للتعيين'),
+  keywords: {
+    en: ['form 111', 'medical fitness report', 'medical exam for a new job', 'new hire papers'],
+    ar: ['نموذج 111', 'استمارة 111', 'الكشف الطبي للتعيين', 'كشف لياقة', 'ورق الشغل الجديد'],
+  },
+  audiences: ['egyptian'],
+  sources: [form111Report],
+  steps: steps(form111Report, [
+    ['buy', 'Buy a blank Form 111 at a Health Insurance office or hospital, or at some post offices.', 'اشتري نموذج 111 فاضي من مكاتب أو مستشفيات التأمين الصحي، أو من بعض مكاتب البريد.'],
+    ['employer', 'Take it to your employer’s personnel department. They fill in your details, sign and stamp it, and put your photo on it and stamp the photo.', 'وديه لشئون العاملين في الشركة أو جهة الشغل: بيملوا بياناتك ويختموه ويوقعوه ويحطوا صورتك ويختموها.'],
+    ['book', 'Book the medical exam by calling 19806 or 105. The exam and tests are done in person at the health insurance medical committee or hospital; the form cannot be done fully online.', 'احجز ميعاد الكشف على 19806 أو 105. الكشف والتحاليل بتتعمل بنفسك في اللجنة الطبية أو مستشفى التأمين الصحي، والنموذج مينفعش يخلص أونلاين بالكامل.'],
+    ['bring', 'Bring your national ID card and a copy of it, with the form stamped by your employer.', 'خد معاك بطاقة الرقم القومي وصورة منها، والنموذج مختوم من جهة الشغل.'],
+  ]),
+  fees: [{ id: 'form', label: L('The blank Form 111', 'نموذج 111 الفاضي'), amountEgp: 50, sourceId: form111Report.id }],
+  notEstablished: [L('The cost of the exam and tests themselves', 'تكلفة الكشف والتحاليل نفسها'), L('Which committee or hospital serves your area', 'اللجنة أو المستشفى التابع ليك'), L('How long the result takes', 'النتيجة بتطلع في قد إيه')],
+});
+
+export const addedSiteProcedures: Procedure[] = [propertyRegistration, taxCard, travelCashLimits, electricityNewConnection, internationalDrivingPermit, nationalIdRenew, bankAccountOpen, electricityBill, newJobInsurance, medicalForm111];

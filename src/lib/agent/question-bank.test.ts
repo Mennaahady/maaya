@@ -60,8 +60,9 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'عايز اسجل في مكتب العمل', ['employment-registration']],
   ['egyptian', 'ar', 'التأمين الصحي الشامل للاسرة', ['health-insurance-family']],
   ['expat', 'en', 'how do I get a work permit in Egypt', ['foreigner-work-permit']],
-  ['egyptian', 'ar', 'اتعينت في شركة جديدة ومحتاج ورق ايه', ['criminal-record-certificate', 'employment-registration', 'social-insurance-end-notice', 'new-job-insurance']],
-  ['egyptian', 'en', 'I just started a new job, what papers do I need?', ['criminal-record-certificate', 'employment-registration', 'social-insurance-end-notice', 'new-job-insurance']],
+  ['egyptian', 'ar', 'اتعينت في شركة جديدة ومحتاج ورق ايه', ['criminal-record-certificate', 'employment-registration', 'social-insurance-end-notice', 'new-job-insurance', 'medical-form-111']],
+  ['egyptian', 'en', 'I just started a new job, what papers do I need?', ['criminal-record-certificate', 'employment-registration', 'social-insurance-end-notice', 'new-job-insurance', 'medical-form-111']],
+  ['egyptian', 'ar', 'منين اجيب نموذج 111 للكشف الطبي', ['medical-form-111']],
   ['egyptian', 'ar', 'صاحب الشغل لازم يأمن عليا امتى', ['new-job-insurance', 'social-insurance-end-notice']],
   ['expat', 'en', 'I am starting a new job in Egypt as a foreigner', ['foreigner-work-permit', 'criminal-record-certificate', 'new-job-insurance']],
   // Education
