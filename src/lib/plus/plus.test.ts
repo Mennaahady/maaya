@@ -14,10 +14,10 @@ const ORDER = '11111111-1111-4111-8111-111111111111';
 
 describe('passes', () => {
   it('sells two passes in pounds, written the way Kashier and a reader want them', () => {
-    expect(priceText('month')).toBe('250.00');
-    expect(priceText('year')).toBe('1950.00');
-    expect(priceLabel('month')).toMatch(/^EGP\s?250$/);
-    expect(priceLabel('year')).toMatch(/^EGP\s?1,950$/);
+    expect(priceText('month')).toBe('60.00');
+    expect(priceText('year')).toBe('600.00');
+    expect(priceLabel('month')).toMatch(/^EGP\s?60$/);
+    expect(priceLabel('year')).toMatch(/^EGP\s?600$/);
     expect(isPass('year')).toBe(true);
     expect(isPass('lifetime')).toBe(false);
     expect(isPass('toString')).toBe(false);
@@ -59,7 +59,7 @@ describe('createSession', () => {
     const [url, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('https://test-api.kashier.io/v3/payment/sessions');
     expect(init.headers).toMatchObject({ Authorization: SECRET, 'api-key': API_KEY });
-    expect(JSON.parse(String(init.body))).toMatchObject({ merchantId: 'MID-1', order: ORDER, amount: '1950.00', currency: 'EGP', type: 'one-time', allowedMethods: 'card', display: 'ar', merchantRedirect: 'https://maayaapp.com/plus/done', serverWebhook: 'https://maayaapp.com/api/plus/webhook', expireAt: '2026-12-09T11:00:00.000Z' });
+    expect(JSON.parse(String(init.body))).toMatchObject({ merchantId: 'MID-1', order: ORDER, amount: '600.00', currency: 'EGP', type: 'one-time', allowedMethods: 'card', display: 'ar', merchantRedirect: 'https://maayaapp.com/plus/done', serverWebhook: 'https://maayaapp.com/api/plus/webhook', expireAt: '2026-12-09T11:00:00.000Z' });
   });
 
   it('uses the live site only in live mode', async () => {
@@ -76,7 +76,7 @@ describe('createSession', () => {
 });
 
 const data = (over: Record<string, unknown> = {}) => ({
-  merchantOrderId: ORDER, kashierOrderId: 'K1', orderReference: 'TEST-1', transactionId: 'TX-1', status: 'SUCCESS', method: 'card', amount: 1950, currency: 'EGP', channel: 'online', transactionResponseCode: '00',
+  merchantOrderId: ORDER, kashierOrderId: 'K1', orderReference: 'TEST-1', transactionId: 'TX-1', status: 'SUCCESS', method: 'card', amount: 600, currency: 'EGP', channel: 'online', transactionResponseCode: '00',
   signatureKeys: ['transactionId', 'amount', 'currency', 'merchantOrderId', 'status', 'orderReference', 'method', 'channel', 'kashierOrderId', 'transactionResponseCode'],
   ...over,
 });
@@ -99,7 +99,7 @@ describe('webhook signature', () => {
 });
 
 function store(order: Partial<Order> | null = {}) {
-  const found: Order | null = order && { id: ORDER, accountId: 'acct-1', pass: 'year', amountMinor: 195000, currency: 'EGP', status: 'created', ...order };
+  const found: Order | null = order && { id: ORDER, accountId: 'acct-1', pass: 'year', amountMinor: 60000, currency: 'EGP', status: 'created', ...order };
   const granted = new Set<string>();
   const s = {
     findOrder: vi.fn(async () => found),

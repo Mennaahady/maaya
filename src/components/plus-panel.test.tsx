@@ -10,8 +10,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe('PlusPanel', () => {
   it('offers the two passes with their pound prices to someone without Plus', async () => {
     render(<PlusPanel language="en" backend={fakeBackend()} />);
-    expect(await screen.findByRole('button', { name: /1 month · EGP\s?250/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /12 months · EGP\s?1,950/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /1 month · EGP\s?60/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /12 months · EGP\s?600/ })).toBeInTheDocument();
     expect(screen.getByText(/never sees or keeps your card/i)).toBeInTheDocument();
   });
 

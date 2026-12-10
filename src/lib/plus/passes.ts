@@ -4,8 +4,8 @@
  * The Kashier account takes pounds only, so foreign cards are charged in pounds and converted by their bank.
  */
 export const PASSES = {
-  month: { minor: 25_000, label: { en: '1 month', ar: 'شهر' } },
-  year: { minor: 195_000, label: { en: '12 months', ar: '١٢ شهر' } },
+  month: { minor: 6_000, label: { en: '1 month', ar: 'شهر' } },
+  year: { minor: 60_000, label: { en: '12 months', ar: '١٢ شهر' } },
 } as const;
 
 export type PassId = keyof typeof PASSES;
@@ -16,6 +16,6 @@ export const isPass = (value: unknown): value is PassId => typeof value === 'str
 /** The price as Kashier takes it: pounds with two decimals. */
 export const priceText = (pass: PassId): string => (PASSES[pass].minor / 100).toFixed(2);
 
-/** The price as a person reads it: EGP 250 or ٢٥٠ ج.م. */
+/** The price as a person reads it: EGP 60 or ٦٠ ج.م. */
 export const priceLabel = (pass: PassId, language: 'en' | 'ar' = 'en'): string =>
   new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en', { style: 'currency', currency: CURRENCY, maximumFractionDigits: 0 }).format(PASSES[pass].minor / 100);
