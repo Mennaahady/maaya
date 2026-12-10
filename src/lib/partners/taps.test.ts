@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { handlePartnerTap, type Tap, type TapDeps } from './taps';
+import { handlePartnerTap, type TapDeps } from './taps';
 
 const listed = new Set(['ankhora']);
 
 function deps(over: Partial<TapDeps> = {}): TapDeps & { count: ReturnType<typeof vi.fn> } {
-  return { allow: () => true, listed, count: vi.fn(async (_tap: Tap) => {}), ...over } as TapDeps & { count: ReturnType<typeof vi.fn> };
+  return { allow: () => true, listed, count: vi.fn(async () => {}), ...over } as TapDeps & { count: ReturnType<typeof vi.fn> };
 }
 
 const post = (body: string, headers: Record<string, string> = {}) =>

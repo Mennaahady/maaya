@@ -47,7 +47,7 @@ describe('sendTap', async () => {
   const tap = { partner: 'ankhora', button: 'call', place: 'partners' } as const;
 
   it('sendTap uses a text/plain beacon', () => {
-    const sendBeacon = vi.fn((_url: string | URL, _body?: BodyInit | null) => true);
+    const sendBeacon = vi.fn<Navigator['sendBeacon']>(() => true);
     const fetcher = vi.fn();
     realSendTap(tap, { sendBeacon }, fetcher as unknown as typeof fetch);
     const [url, body] = sendBeacon.mock.calls[0];
