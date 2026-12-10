@@ -259,4 +259,41 @@ export const bankAccountOpen = procedure({
   notEstablished: [L('Account types, fees or a minimum balance', 'أنواع الحسابات أو الرسوم أو الحد الأدنى للرصيد'), L('Anything a particular bank asks for on top', 'أي حاجة زيادة بنك معين بيطلبها')],
 });
 
-export const addedSiteProcedures: Procedure[] = [propertyRegistration, taxCard, travelCashLimits, electricityNewConnection, internationalDrivingPermit, nationalIdRenew, bankAccountOpen];
+// ——— Electricity bill and prepaid card (Electricity Holding Company; read 10 December 2026) ———
+
+const eehcQuestions = page('eehc-questions', L('Egyptian Electricity Holding Company', 'الشركة القابضة لكهرباء مصر'),
+  L('Electricity Holding Company: frequently asked questions', 'الشركة القابضة لكهرباء مصر: الأسئلة الشائعة'),
+  'https://eehc.gov.eg/CMSEehc/%D8%A7%D9%84%D8%A7%D8%B3%D8%A6%D9%84%D8%A9-%D8%A7%D9%84%D8%B4%D8%A7%D8%A6%D8%B9%D8%A9/%D8%A7%D9%84%D8%A7%D8%B3%D8%A6%D9%84%D8%A9-%D8%A7%D9%84%D8%B4%D8%A7%D8%A6%D8%B9%D8%A9/',
+  L('Registering a meter reading, why bills rise, the kinds of meter, and the difference between a coded meter and a contracted one. It does not establish the prices per tier.', 'تسجيل قراءة العداد، والفواتير بتزيد ليه، وأنواع العدادات، والفرق بين العداد الكودي والعداد القانوني. المعلومات دي مش بتحدد أسعار الشرائح.'));
+
+const eehcPayments = page('eehc-payment-services', L('Egyptian Electricity Holding Company', 'الشركة القابضة لكهرباء مصر'),
+  L('Unified electricity services platform: recharge and payment services', 'المنصة الموحدة لخدمات الكهرباء: خدمات الشحن والتحصيل'),
+  'https://eservices.eehc.gov.eg/services/subServices?nextLookupCode=7&code=8520fcc8-81ea-4801-98bb-dcf3befd10da',
+  L('The payment services on the electricity platform: paying a bill, recharging or replacing a prepaid card, paying in advance and paying debts in instalments. The list is drawn by script. It does not establish fees or which documents each service needs.', 'خدمات الدفع على منصة الكهربا: سداد الفاتورة، وشحن الكارت أو استخراج بدل له، والدفعة المقدمة، وجدولة المديونية. المعلومات دي مش بتحدد الرسوم ولا المستندات اللي كل خدمة محتاجاها.'));
+
+export const electricityBill = procedure({
+  id: 'electricity-bill',
+  category: 'utilities',
+  title: L('Pay the electricity bill or recharge a prepaid card', 'دفع فاتورة الكهربا أو شحن كارت العداد'),
+  keywords: {
+    en: ['electricity bill', 'pay electricity', 'prepaid meter', 'prepaid card', 'meter reading', 'recharge electricity card'],
+    ar: ['فاتورة الكهرباء', 'فاتورة الكهربا', 'كارت الكهرباء', 'كارت الكهربا', 'كارت العداد', 'شحن الكهربا', 'قراءة العداد'],
+  },
+  audiences: ['egyptian', 'expat'],
+  sources: [eehcPayments, eehcQuestions],
+  steps: [
+    ...steps(eehcPayments, [
+      ['platform', 'The Electricity Holding Company’s unified services platform has a group of recharge and payment services: pay a bill, recharge a prepaid meter card, get a new card in place of a lost or damaged one, pay an amount in advance against your use, and schedule what you owe in monthly instalments.', 'المنصة الموحدة لخدمات الكهربا بتاعة الشركة القابضة فيها خدمات الشحن والتحصيل: سداد فاتورة، وشحن كارت العداد مسبق الدفع، واستخراج كارت بدل التالف أو المفقود، ودفعة مقدمة تحت حساب الاستهلاك، وجدولة المديونية على أقساط شهرية.'],
+    ]),
+    ...steps(eehcQuestions, [
+      ['reading', 'If the meter reader did not come, register the reading yourself: call the number on the back of the bill, use the website or WhatsApp number of your distribution company, or call 121. Readings should be regular and no more than 30 days apart.', 'لو الكشاف معداش، سجل القراءة بنفسك: اتصل بالرقم اللي ورا الفاتورة، أو من موقع أو واتساب شركة التوزيع بتاعتك، أو كلم 121. القراءات لازم تكون منتظمة ومتعديش 30 يوم.'],
+      ['high-bill', 'A high bill comes mainly from how much you use, because the price per unit rises in tiers. The amount taken when you move to another tier is a customer service charge that differs by tier.', 'الفاتورة العالية سببها الأساسي نمط الاستهلاك، لأن أسعار الشرائح متدرجة. والمبلغ اللي بيتخصم لما تنتقل لشريحة تانية هو مقابل خدمة عملاء وبيختلف من شريحة للتانية.'],
+      ['prepaid', 'A prepaid meter is paid in advance: you load money onto the meter’s card.', 'العداد مسبق الدفع بيتحاسب مقدمًا: بتشحن الكارت الخاص بالعداد بقيمة الاستهلاك.'],
+      ['coded', 'A coded meter has no name and no contract and gives no legal rights, though use is charged at the same prices. A contracted meter has a contract with the electricity company and the bill is in the subscriber’s name.', 'العداد الكودي من غير اسم ومن غير تعاقد ومبيترتبش عليه أي حقوق قانونية، والمحاسبة بنفس الأسعار. أما العداد القانوني فبتعاقد مع شركة الكهربا والفاتورة باسم المشترك.'],
+      ['complaints', 'For complaints or questions, call 121.', 'للشكاوى والاستفسار: 121.'],
+    ]),
+  ],
+  notEstablished: [L('The prices per tier', 'أسعار الشرائح'), L('Where to pay in person', 'تدفع فين بنفسك'), L('Fees for a replacement card', 'رسوم الكارت البدل')],
+});
+
+export const addedSiteProcedures: Procedure[] = [propertyRegistration, taxCard, travelCashLimits, electricityNewConnection, internationalDrivingPermit, nationalIdRenew, bankAccountOpen, electricityBill];

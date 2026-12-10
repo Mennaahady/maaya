@@ -53,7 +53,8 @@ export const CONCEPTS: Concept[] = [
   { id: 'military', unserved: true, en: ['military service', 'conscription', 'army service', 'draft'], ar: ['تجنيد', 'الجيش', 'التجنيد', 'خدمه عسكريه', 'موقف تجنيدي'] },
   { id: 'loan', unserved: true, en: ['loan', 'mortgage', 'credit', 'bank loan'], ar: ['قرض', 'رهن', 'تمويل عقاري', 'سلفه'] },
   { id: 'electricity-meter', en: ['electricity meter', 'electricity connection', 'connect electricity', 'power connection'], ar: ['عداد كهرباء', 'عداد كهربا', 'عداد الكهرباء', 'عداد الكهربا', 'عداد جديد', 'توصيل الكهرباء', 'توصيل الكهربا', 'توصيل التيار'] },
-  { id: 'utilities', unserved: true, en: ['electricity', 'electric bill', 'water bill', 'gas bill', 'utility', 'utilities', 'meter'], ar: ['كهرباء', 'كهربا', 'مياه', 'ميه', 'المية', 'غاز', 'عداد', 'فاتورة'] },
+  { id: 'electricity-bill', en: ['electricity bill', 'electric bill', 'pay electricity', 'prepaid meter', 'prepaid card', 'meter reading', 'recharge electricity card'], ar: ['فاتوره الكهرباء', 'فاتوره الكهربا', 'فاتوره كهرباء', 'فاتوره كهربا', 'كارت الكهرباء', 'كارت الكهربا', 'كارت العداد', 'شحن الكهرباء', 'شحن الكهربا', 'قراءه العداد'] },
+  { id: 'utilities', unserved: true, en: ['electricity', 'water bill', 'gas bill', 'utility', 'utilities', 'meter'], ar: ['كهرباء', 'كهربا', 'مياه', 'ميه', 'المية', 'غاز', 'عداد', 'فاتورة'] },
   { id: 'tax-card', en: ['tax card', 'tax registration', 'register for tax', 'tax number', 'tax file', 'tax id'], ar: ['بطاقه ضريبيه', 'البطاقه الضريبيه', 'تسجيل ضريبي', 'ملف ضريبي', 'رقم ضريبي'] },
   { id: 'tax', unserved: true, en: ['tax', 'taxes', 'vat'], ar: ['ضريبه', 'ضرايب', 'ضرائب'] },
   // A bare "school" is usually someone looking for one nearby, so only the fee and exam phrases count as their own ideas.

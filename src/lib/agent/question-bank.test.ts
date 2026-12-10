@@ -69,7 +69,7 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   // Utilities and home
   ['egyptian', 'ar', 'عايز اركب خط ارضي', ['landline-new']],
   ['egyptian', 'ar', 'عايز الغي عقد المية', ['water-contract-end']],
-  ['egyptian', 'ar', 'ادفع فاتورة الكهربا', []],
+  ['egyptian', 'ar', 'ادفع فاتورة الكهربا', ['electricity-bill']],
   ['expat', 'en', 'How do I get internet at my apartment?', ['home-internet-new']],
   ['expat', 'en', 'Do I need to register my lease with the police?', []],
   ['expat', 'en', 'how do I buy a SIM card as a foreigner', ['mobile-line-new']],

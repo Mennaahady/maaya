@@ -89,6 +89,7 @@ OFFICIAL SOURCES INCLUDE
 • Egyptian Tax Authority: https://portal.eta.gov.eg
 • Central Bank of Egypt: https://www.cbe.org.eg
 • Egyptian Electricity Holding Company: https://eehc.gov.eg
+• Unified electricity services platform: https://eservices.eehc.gov.eg
 
 OTHER SOURCES
 • Telecom Egypt, a company: https://te.eg
@@ -180,6 +181,7 @@ Support: support@maayaapp.com
 • مصلحة الضرائب المصرية: https://portal.eta.gov.eg
 • البنك المركزي المصري: https://www.cbe.org.eg
 • الشركة القابضة لكهرباء مصر: https://eehc.gov.eg
+• المنصة الموحدة لخدمات الكهرباء: https://eservices.eehc.gov.eg
 
 مصادر تانية
 • المصرية للاتصالات، شركة: https://te.eg

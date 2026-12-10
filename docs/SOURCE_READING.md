@@ -96,7 +96,9 @@ Added later the same day, in the same file:
 - cso.moi.gov.eg (civil status sector, under the already trusted moi.gov.eg): the front page and the questions page (`/questions`) now open without sign-in; only the e-services need it. National ID validity and renewal, changing a detail, when a new photo is needed, online payment and delivery. The text is drawn by script, so read it in a browser. It lists no documents or fees for renewal.
 - cbe.org.eg: the anti-money-laundering unit's customer due diligence procedures for banks, September 2026 edition (42-page PDF), table 2 and section 4: the ID documents for Egyptians and foreigners, visa details, proof of address or work. The site's firewall refuses automated downloads; do not get round it. The founder downloaded the PDF in a browser and it was read with `pdftotext -enc UTF-8`.
 
-Still not covered: driving in Egypt on a foreign or international licence, paying the electricity bill or recharging a prepaid card, and each bank's account types and fees. The search keeps these as unserved ideas in `src/lib/search/concepts.ts`.
+- eehc.gov.eg and eservices.eehc.gov.eg (Electricity Holding Company): the questions page (meter readings, why bills rise, meter kinds, 121) and the unified platform's recharge and payment services group (drawn by script; read in a browser). Service `electricity-bill`.
+
+Still not covered: driving in Egypt on a foreign or international licence (the traffic portal's "international driving licence" page shows "no data to show"; only expat guides answer, and they disagree on 3 or 6 months), and each bank's account types and fees. The search keeps these as unserved ideas in `src/lib/search/concepts.ts`.
 
 ## Read the pages
 

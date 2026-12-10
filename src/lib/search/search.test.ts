@@ -46,6 +46,8 @@ describe('search understands what people mean, in English', () => {
     ['how do I get an international driving permit', ['international-driving-permit']],
     ['renew my national id', ['national-id-renew']],
     ['open a bank account', ['bank-account-open']],
+    ['how do I pay my electricity bill', ['electricity-bill']],
+    ['recharge my prepaid meter', ['electricity-bill']],
     ['change the address on my id', ['national-id-renew']],
   ];
   for (const [query, expected] of cases) {
@@ -86,6 +88,8 @@ describe('search understands what people mean, in Egyptian Arabic', () => {
     ['عايز رخصة قيادة دولية عشان مسافر', ['international-driving-permit']],
     ['عايز اجدد البطاقة', ['national-id-renew']],
     ['افتح حساب في البنك', ['bank-account-open']],
+    ['ادفع فاتورة الكهربا ازاي', ['electricity-bill']],
+    ['عايز اشحن كارت العداد', ['electricity-bill']],
     ['عايز اغير العنوان في البطاقة', ['national-id-renew']],
   ];
   for (const [query, expected] of cases) {
@@ -111,7 +115,7 @@ describe('search does not guess', () => {
   });
 
   it('says nothing about topics no readable page covers, rather than a neighbouring service', () => {
-    for (const query of ['how do I pay my electricity bill', 'how do I pay property tax']) expect(top(query)).toEqual([]);
+    for (const query of ['how do I pay my water bill', 'how do I pay property tax']) expect(top(query)).toEqual([]);
   });
 
   it('answers a passport renewal with the passport pages, not another renewal', () => {
