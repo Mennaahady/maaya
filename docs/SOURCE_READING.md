@@ -92,7 +92,11 @@ The founder added five sites to `src/lib/sources/allowlist.ts` on 10 December 20
 - eehc.gov.eg (Electricity Holding Company): the documents for a new connection. Bill payment is only a payment window with no written steps, and the prepaid card steps are only in a picture that names a company's app, so neither was added.
 - atceegypt.com (Automobile and Touring Club of Egypt, a club, not a ministry): the international driving permit. It says nothing about driving in Egypt on a foreign licence.
 
-Still not covered: national ID renewal or address change (sign-in), driving in Egypt on a foreign or international licence, paying the electricity bill or recharging a prepaid card, and a bank account for a foreigner (the only official rules are the anti-money-laundering unit's know-your-customer rules on mlcu.org.eg, which the founder chose not to trust). The search keeps these as unserved ideas in `src/lib/search/concepts.ts`.
+Added later the same day, in the same file:
+- cso.moi.gov.eg (civil status sector, under the already trusted moi.gov.eg): the front page and the questions page (`/questions`) now open without sign-in; only the e-services need it. National ID validity and renewal, changing a detail, when a new photo is needed, online payment and delivery. The text is drawn by script, so read it in a browser. It lists no documents or fees for renewal.
+- cbe.org.eg: the anti-money-laundering unit's customer due diligence procedures for banks, September 2026 edition (42-page PDF), table 2 and section 4: the ID documents for Egyptians and foreigners, visa details, proof of address or work. The site's firewall refuses automated downloads; do not get round it. The founder downloaded the PDF in a browser and it was read with `pdftotext -enc UTF-8`.
+
+Still not covered: driving in Egypt on a foreign or international licence, paying the electricity bill or recharging a prepaid card, and each bank's account types and fees. The search keeps these as unserved ideas in `src/lib/search/concepts.ts`.
 
 ## Read the pages
 

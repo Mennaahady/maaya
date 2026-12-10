@@ -10,10 +10,14 @@ import type { Localized, Procedure, Source } from './types';
  * of documents for a new connection, and the Automobile and Touring Club's page on the international driving
  * permit. The English is a translation of the Arabic.
  *
- * Still not covered: renewing a national ID or changing its address (the civil status site asks for sign-in),
- * driving in Egypt on a foreign or international licence, paying the electricity bill (only a payment window, no
+ * National ID renewal comes from the civil status sector's questions page (moi.gov.eg, already trusted), whose
+ * front pages opened without sign-in on 10 December 2026.
+ *
+ * Still not covered: driving in Egypt on a foreign or international licence, paying the electricity bill (only a payment window, no
  * written steps), recharging a prepaid meter card (the steps are only in a picture that names a company's app),
- * and opening a bank account as a foreigner (no source the founder chose to trust).
+ * and the account types and fees of each bank. Opening a bank account comes from the Central Bank's copy of the
+ * anti-money-laundering unit's due diligence rules for banks (September 2026); its site refuses automated downloads,
+ * so the founder downloaded the PDF in a browser.
  */
 const READ = { publishedDate: null, checkedAt: '2026-12-10', reviewBy: '2027-01-09', owner: 'Ma’aya founder (reviewer to be assigned)' } as const;
 
@@ -184,4 +188,75 @@ export const internationalDrivingPermit = procedure({
   notEstablished: [L('Driving in Egypt on a foreign or international licence', 'السواقة في مصر برخصة أجنبية أو دولية'), L('Changing a foreign licence for an Egyptian one', 'تحويل رخصة أجنبية لرخصة مصرية')],
 });
 
-export const addedSiteProcedures: Procedure[] = [propertyRegistration, taxCard, travelCashLimits, electricityNewConnection, internationalDrivingPermit];
+// ——— National ID renewal and changes (Ministry of Interior, civil status; read 10 December 2026) ———
+
+const civilStatus = L('Ministry of Interior, civil status sector', 'وزارة الداخلية، قطاع الأحوال المدنية');
+
+const csoQuestions = page('cso-questions', civilStatus,
+  L('Civil status sector: frequently asked questions', 'قطاع الأحوال المدنية: الأسئلة الشائعة'),
+  'https://cso.moi.gov.eg/questions',
+  L('How long a national ID card is valid and when to renew it, changing a detail on it, when a new photo is needed, and how online orders are paid and delivered. The text is drawn by script. It does not establish the documents for renewal or the fees.', 'البطاقة سارية قد إيه وتتجدد إمتى، وتغيير بيان فيها، وإمتى محتاج تتصور تاني، والطلبات الأونلاين بتتدفع وتتسلم إزاي. المعلومات دي مش بتحدد مستندات التجديد ولا الرسوم.'));
+
+const csoHome = page('cso-home', civilStatus,
+  L('Civil status sector: home page', 'قطاع الأحوال المدنية: الصفحة الرئيسية'),
+  'https://cso.moi.gov.eg/',
+  L('The call centre numbers of the civil status sector.', 'أرقام مركز الاتصال بقطاع الأحوال المدنية.'));
+
+export const nationalIdRenew = procedure({
+  id: 'national-id-renew',
+  category: 'papers',
+  title: L('Renew your national ID card or change its details', 'تجديد بطاقة الرقم القومي أو تغيير بياناتها'),
+  keywords: {
+    en: ['renew national id', 'national id renewal', 'id card renewal', 'id expired', 'change address on id', 'update id details'],
+    ar: ['تجديد البطاقة', 'تجديد بطاقة الرقم القومي', 'البطاقة منتهية', 'تغيير العنوان في البطاقة', 'تغيير بيانات البطاقة'],
+  },
+  audiences: ['egyptian'],
+  sources: [csoQuestions, csoHome],
+  steps: [
+    ...steps(csoQuestions, [
+      ['validity', 'A national ID card is valid for seven years from the day it was issued. Renew it within three months of the end of those seven years.', 'بطاقة الرقم القومي سارية سبع سنين من تاريخ استخراجها، وبتتجدد خلال تلات شهور من انتهاء المدة دي.'],
+      ['photo', 'Once seven years have passed since the card was issued, it cannot be replaced online if you are under 60: go to the civil registry for where you live to be photographed. If you are 60 or over, you can apply online without a new photo, before three months have passed since it expired.', 'بعد سبع سنين من استخراج البطاقة مينفعش تطلع بدل فاقد أو تالف أونلاين لو سنك أقل من 60: لازم تروح السجل المدني التابع لمحل سكنك تتصور. ولو سنك 60 أو أكتر تقدر تقدم أونلاين من غير تصوير، قبل ما يعدي تلات شهور على الانتهاء.'],
+      ['change', 'Changing a detail on your card or birth certificate, such as the address, cannot be done online because it needs documents. Go to the civil status administration or the nearest civil registry for where you live, with the documents that show the change.', 'تغيير بيان في البطاقة أو شهادة الميلاد، زي العنوان، مينفعش أونلاين لأنه محتاج مستندات. روح الإدارة أو أقرب سجل مدني تابع لمحل سكنك، ومعاك المستندات اللي بتثبت التغيير.'],
+      ['online-pay', 'Online orders can be paid with a Visa or MasterCard card from any bank, or through Fawry.', 'الطلبات الأونلاين بتتدفع بأي بطاقة فيزا أو ماستركارد من أي بنك، أو من خلال فوري.'],
+      ['delivery', 'Online orders are delivered within 48 hours in Greater Cairo and 72 hours in other governorates. If you are not there, they call three times to set another time; if they cannot reach you, collect it from the civil status sector in Abbasiya.', 'الطلبات الأونلاين بتتسلم خلال 48 ساعة في القاهرة الكبرى و72 ساعة في المحافظات. ولو مش موجود بيتصلوا بيك تلات مرات يحددوا ميعاد تاني، ولو مردتش تستلم من قطاع الأحوال المدنية بالعباسية.'],
+      ['abroad', 'A national ID card cannot be issued through the online service for someone living outside Egypt.', 'مينفعش تطلع بطاقة رقم قومي من خلال خدمة الإنترنت لحد مقيم بره مصر.'],
+    ]),
+    ...steps(csoHome, [
+      ['call', 'For questions, the civil status call centre is on 15340, 15341 or 16582.', 'للاستفسار: مركز اتصال الأحوال المدنية على 15340 أو 15341 أو 16582.'],
+    ]),
+  ],
+  notEstablished: [L('Which documents renewal needs', 'التجديد محتاج مستندات إيه'), L('The fees', 'الرسوم'), L('How long it takes at the civil registry', 'بياخد قد إيه في السجل المدني')],
+});
+
+// ——— Opening a bank account (Central Bank of Egypt; read 10 December 2026 from a copy the founder downloaded) ———
+
+const cddRules = page('cbe-cdd-procedures', L('Central Bank of Egypt (rules of the anti-money-laundering unit)', 'البنك المركزي المصري (إجراءات وحدة مكافحة غسل الأموال)'),
+  L('Customer due diligence procedures for banks, September 2026 edition', 'إجراءات العناية الواجبة بعملاء البنوك، إصدار سبتمبر 2026'),
+  'https://www.cbe.org.eg/-/media/project/cbe/page-content/rich-text/aml-and-cft/regulations/update-2026/cdd-procedures-for-banks--ar.pdf',
+  L('What every bank in Egypt must ask a person for before opening an account: the details it records, the ID documents for Egyptians and for foreigners, and when it asks for proof of address or work. It does not establish account types, fees or a minimum balance, or anything a particular bank adds.', 'البنوك في مصر لازم تطلب إيه من الشخص قبل ما تفتح له حساب: البيانات اللي بتسجلها، ومستندات الهوية للمصريين وللأجانب، وإمتى بتطلب إثبات السكن أو الشغل. المعلومات دي مش بتحدد أنواع الحسابات ولا الرسوم ولا الحد الأدنى للرصيد، ولا أي حاجة بنك معين بيزودها.'));
+
+export const bankAccountOpen = procedure({
+  id: 'bank-account-open',
+  category: 'papers',
+  title: L('What a bank asks for to open an account', 'البنك بيطلب إيه عشان تفتح حساب'),
+  keywords: {
+    en: ['open a bank account', 'bank account', 'open an account'],
+    ar: ['حساب بنكي', 'حساب في البنك', 'فتح حساب', 'افتح حساب'],
+  },
+  audiences: ['egyptian', 'expat'],
+  sources: [cddRules],
+  steps: steps(cddRules, [
+    ['id-egyptians', 'Egyptians show one of: the national ID card, a passport, or the Egyptian armed forces military card.', 'المصريين: بطاقة الرقم القومي أو جواز السفر أو البطاقة العسكرية للقوات المسلحة.'],
+    ['id-foreigners', 'Foreigners, including refugees, show one of: a passport, a foreign residence card issued in Egypt, or a refugee travel document.', 'الأجانب (ومنهم اللاجئين): جواز السفر أو بطاقة إقامة أجنبي صادرة من مصر أو وثيقة السفر للاجئين.'],
+    ['visa', 'For a foreigner the bank also records the details of a valid visa, or what shows you are in Egypt legally if you were allowed in without a visa.', 'وللأجنبي البنك بيسجل كمان بيانات التأشيرة السارية، أو اللي يثبت إن وجودك في مصر قانوني لو دخلت من غير تأشيرة.'],
+    ['refugees', 'If a refugee uses a residence card, the bank checks the place of birth from other reliable papers, and may use the asylum-seeker registration card (the yellow card) or the refugee registration card (the blue card) for this.', 'لو اللاجئ استخدم بطاقة إقامة، البنك بيتأكد من محل الميلاد من مستندات تانية موثوقة، وممكن يعتمد على بطاقة تسجيل طالب اللجوء (الوثيقة الصفرا) أو بطاقة تسجيل اللاجئ (الوثيقة الزرقا).'],
+    ['details', 'The bank records your full name, ID number and type, date and place of birth, sex, nationality, permanent address, phone numbers, email if you have one, job and employer, and why you are opening the account.', 'البنك بيسجل اسمك بالكامل ورقم ونوع مستند الهوية وتاريخ ومحل الميلاد والنوع والجنسية ومحل الإقامة الدائم وأرقام التليفون والإيميل لو موجود والوظيفة وجهة العمل والغرض من فتح الحساب.'],
+    ['address', 'If your ID does not show your address, or it differs from where you live, bring proof of your address in Egypt, such as an electricity, water, gas or phone bill, an official or certified contract, or a record of receiving a housing unit.', 'لو مستند الهوية مفيهوش عنوانك أو مختلف عن سكنك: إثبات لمحل إقامتك في مصر، زي فاتورة كهربا أو مية أو غاز أو تليفون، أو عقد رسمي أو مصدق عليه، أو محضر استلام وحدة سكنية.'],
+    ['work', 'If your ID does not show your job, or it differs: a letter from your employer, or for the self-employed a licence to practise or a tax card.', 'لو مستند الهوية مفيهوش وظيفتك أو مختلفة: خطاب من جهة العمل، أو لأصحاب المهن الحرة رخصة مزاولة المهنة أو البطاقة الضريبية.'],
+    ['sign', 'You sign (or use a stamp and fingerprint, for people with a disability, people who cannot read and people aged 65 or over), confirm that you are the real owner of the money or name who is, and promise to update your details when they change.', 'بتمضي (أو بالختم والبصمة لذوي الإعاقة واللي مبيقروش والكبار من 65 سنة)، وبتتعهد إنك المستفيد الحقيقي أو تقول مين هو، وإنك هتحدّث بياناتك لما تتغير.'],
+    ['refuse', 'If the bank cannot complete these checks, it does not open the account.', 'لو البنك مقدرش يكمل الإجراءات دي، مبيفتحش الحساب.'],
+  ]),
+  notEstablished: [L('Account types, fees or a minimum balance', 'أنواع الحسابات أو الرسوم أو الحد الأدنى للرصيد'), L('Anything a particular bank asks for on top', 'أي حاجة زيادة بنك معين بيطلبها')],
+});
+
+export const addedSiteProcedures: Procedure[] = [propertyRegistration, taxCard, travelCashLimits, electricityNewConnection, internationalDrivingPermit, nationalIdRenew, bankAccountOpen];

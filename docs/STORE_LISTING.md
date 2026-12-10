@@ -77,6 +77,7 @@ OFFICIAL SOURCES INCLUDE
 • Egypt e-Visa portal: https://visa2egypt.gov.eg
 • Ministry of Interior: https://moi.gov.eg
 • Ministry of Interior residence services: https://eres.moi.gov.eg
+• Ministry of Interior civil status sector: https://cso.moi.gov.eg
 • Traffic Prosecution and traffic services: https://traffic.moi.gov.eg
 • University admission coordination: https://tansik.digital.gov.eg
 • Ministry of Defence conscription department: https://tagned.mod.gov.eg
@@ -167,6 +168,7 @@ Support: support@maayaapp.com
 • بوابة التأشيرة الإلكترونية: https://visa2egypt.gov.eg
 • وزارة الداخلية: https://moi.gov.eg
 • خدمات الإقامة بوزارة الداخلية: https://eres.moi.gov.eg
+• قطاع الأحوال المدنية بوزارة الداخلية: https://cso.moi.gov.eg
 • خدمات المرور: https://traffic.moi.gov.eg
 • مكتب التنسيق: https://tansik.digital.gov.eg
 • وزارة الدفاع، إدارة التجنيد: https://tagned.mod.gov.eg

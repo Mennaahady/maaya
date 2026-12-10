@@ -13,8 +13,8 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   // ID and civil papers
   ['egyptian', 'ar', 'البطاقة بتاعتي اتسرقت', ['national-id-lost']],
   ['egyptian', 'ar', 'بطاقتي اتكسرت عايز اطلع بدل تالف', ['national-id-damaged']],
-  ['egyptian', 'ar', 'عايز اجدد البطاقة عشان انتهت', []],
-  ['egyptian', 'ar', 'ازاي اغير العنوان في البطاقة', []],
+  ['egyptian', 'ar', 'عايز اجدد البطاقة عشان انتهت', ['national-id-renew']],
+  ['egyptian', 'ar', 'ازاي اغير العنوان في البطاقة', ['national-id-renew']],
   ['egyptian', 'ar', 'عايز اطلع شهادة ميلاد مميكنة لابني', ['birth-certificate-copy', 'birth-certificate-first']],
   ['egyptian', 'ar', 'اسجل المولود ازاي', ['birth-certificate-first']],
   ['egyptian', 'en', 'how do I register my newborn baby', ['birth-certificate-first']],
@@ -97,7 +97,7 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['tourist', 'en', 'I was scammed by a taxi driver, where do I complain', []],
   ['expat', 'en', 'which hospital accepts foreigners in Cairo', []],
   // Money and banking
-  ['expat', 'en', 'how do I open a bank account in Egypt as a foreigner', []],
+  ['expat', 'en', 'how do I open a bank account in Egypt as a foreigner', ['bank-account-open']],
   ['tourist', 'en', 'where can I exchange dollars to Egyptian pounds', []],
   ['egyptian', 'ar', 'ازاي اعمل محفظة انستاباي', []],
   // Business and taxes

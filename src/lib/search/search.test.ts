@@ -44,6 +44,9 @@ describe('search understands what people mean, in English', () => {
     ['do I have to declare cash at the airport', ['travel-cash-limits']],
     ['new electricity meter for my flat', ['electricity-new-connection']],
     ['how do I get an international driving permit', ['international-driving-permit']],
+    ['renew my national id', ['national-id-renew']],
+    ['open a bank account', ['bank-account-open']],
+    ['change the address on my id', ['national-id-renew']],
   ];
   for (const [query, expected] of cases) {
     it(`"${query}"`, () => expect(expected).toContain(top(query)[0]));
@@ -81,6 +84,9 @@ describe('search understands what people mean, in Egyptian Arabic', () => {
     ['ادخل مصر بكام دولار', ['travel-cash-limits']],
     ['عايز اركب عداد كهربا للشقة', ['electricity-new-connection']],
     ['عايز رخصة قيادة دولية عشان مسافر', ['international-driving-permit']],
+    ['عايز اجدد البطاقة', ['national-id-renew']],
+    ['افتح حساب في البنك', ['bank-account-open']],
+    ['عايز اغير العنوان في البطاقة', ['national-id-renew']],
   ];
   for (const [query, expected] of cases) {
     it(`"${query}"`, () => expect(expected).toContain(top(query, 'ar')[0]));
@@ -105,8 +111,7 @@ describe('search does not guess', () => {
   });
 
   it('says nothing about topics no readable page covers, rather than a neighbouring service', () => {
-    for (const query of ['renew my national id', 'open a bank account', 'how do I pay my electricity bill', 'how do I pay property tax']) expect(top(query)).toEqual([]);
-    for (const query of ['عايز اجدد البطاقة', 'عايز اغير العنوان في البطاقة', 'افتح حساب في البنك']) expect(top(query, 'ar')).toEqual([]);
+    for (const query of ['how do I pay my electricity bill', 'how do I pay property tax']) expect(top(query)).toEqual([]);
   });
 
   it('answers a passport renewal with the passport pages, not another renewal', () => {
