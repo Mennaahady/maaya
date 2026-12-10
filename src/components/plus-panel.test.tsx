@@ -8,10 +8,16 @@ import { PlusPanel } from './plus-panel';
 afterEach(() => vi.unstubAllGlobals());
 
 describe('PlusPanel', () => {
+  it('works out the yearly saving in Arabic digits too', async () => {
+    render(<PlusPanel language="ar" backend={fakeBackend()} />);
+    expect(await screen.findByText('أرخص حوالي ١٧٪ في الشهر')).toBeInTheDocument();
+  });
+
   it('offers the two passes with their pound prices to someone without Plus', async () => {
     render(<PlusPanel language="en" backend={fakeBackend()} />);
     expect(await screen.findByRole('button', { name: /1 month · EGP\s?60/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /12 months · EGP\s?600/ })).toBeInTheDocument();
+    expect(screen.getByText('about 17% less a month')).toBeInTheDocument();
     expect(screen.getByText(/never sees or keeps your card/i)).toBeInTheDocument();
   });
 

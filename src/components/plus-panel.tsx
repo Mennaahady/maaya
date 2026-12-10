@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { Backend } from '@/lib/backend/backend';
 import type { Language } from '@/lib/i18n/direction';
 import { isNative } from '@/lib/native/platform';
-import { PASSES, priceLabel, type PassId } from '@/lib/plus/passes';
+import { PASSES, priceLabel, yearSavingPercent, type PassId } from '@/lib/plus/passes';
 import { startCheckout } from '@/lib/plus/client';
 import { plusCopy } from './plus-copy';
 
@@ -61,7 +61,7 @@ export function PlusPanel({ language, backend }: Props) {
               </button>
             ))}
           </div>
-          <p className="hint">{t.save}</p>
+          <p className="hint">{t.save.replace('{percent}', new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en').format(yearSavingPercent()))}</p>
           <p className="hint">{t.how}</p>
         </>
       )}
