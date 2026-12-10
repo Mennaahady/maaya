@@ -161,8 +161,8 @@ export const foreignerWorkPermit = procedure({
   category: 'work',
   title: L('Work permit for foreign staff', 'ترخيص عمل للأجانب'),
   keywords: {
-    en: ['work permit', 'work visa', 'expat work permit', 'labour permit'],
-    ar: ['تصريح عمل', 'ترخيص عمل', 'تصريح عمل للأجانب', 'ترخيص عمل الأجانب', 'تأشيرة عمل', 'تشغيل أجنبي'],
+    en: ['work permit', 'work visa', 'expat work permit', 'labour permit', 'work permit for a new job'],
+    ar: ['تصريح عمل', 'ترخيص عمل', 'تصريح عمل للأجانب', 'ترخيص عمل الأجانب', 'تأشيرة عمل', 'تشغيل أجنبي', 'تصريح عمل لشغل جديد'],
   },
   audiences: ['expat'],
   sources: [workPermitPage, residenceSections],

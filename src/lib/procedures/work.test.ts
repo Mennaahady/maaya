@@ -24,6 +24,25 @@ describe('papers for a new job', () => {
     }
   });
 
+  it('gathers the papers a new hire needs, however they ask', () => {
+    const procedure = findProcedure('new-job-insurance')!;
+    expect(procedure.category).toBe('work');
+    expect(evaluate(procedure, {}, new Date('2026-12-10T00:00:00Z'), 'egyptian').status).toBe('supported');
+    const questions: [string, 'en' | 'ar'][] = [
+      ['what does a new hire need', 'en'],
+      ['I just got a new job, what papers do I need', 'en'],
+      ['my company asked me for papers', 'en'],
+      ['اتعينت في شركة جديدة محتاج ورق ايه', 'ar'],
+      ['استلمت شغل جديد', 'ar'],
+      ['الشركة طالبة مني ورق', 'ar'],
+      ['ورق التعيين', 'ar'],
+    ];
+    for (const [question, language] of questions) expect(ids(question, language), question).toEqual(expect.arrayContaining(['criminal-record-certificate', 'employment-registration', 'social-insurance-end-notice', 'new-job-insurance']));
+    expect(ids('starting a new job in Egypt as a foreigner', 'en')[0]).toBe('foreigner-work-permit');
+    expect(ids('نموذج 111', 'ar')).toEqual(['new-job-insurance']);
+    expect(ids('I need a job', 'en')).toEqual([]);
+  });
+
   it('says nothing about the 111 medical form until a page that establishes it has been read', () => {
     for (const id of ['employment-registration', 'social-insurance-end-notice']) {
       expect(JSON.stringify(findProcedure(id)!.steps)).not.toMatch(/111/);

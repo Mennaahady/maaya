@@ -296,4 +296,60 @@ export const electricityBill = procedure({
   notEstablished: [L('The prices per tier', 'أسعار الشرائح'), L('Where to pay in person', 'تدفع فين بنفسك'), L('Fees for a replacement card', 'رسوم الكارت البدل')],
 });
 
-export const addedSiteProcedures: Procedure[] = [propertyRegistration, taxCard, travelCashLimits, electricityNewConnection, internationalDrivingPermit, nationalIdRenew, bankAccountOpen, electricityBill];
+// ——— Starting a new job: social insurance papers (National Organization for Social Insurance; read 10 December 2026) ———
+
+const nosi = L('National Organization for Social Insurance', 'الهيئة القومية للتأمين الاجتماعي');
+const nosiInfo = 'https://www.nosi.gov.eg/ar/Services/Pages/Info/';
+
+const nosiPrivateWorker = page('nosi-private-worker', nosi,
+  L('Social insurance: insuring a private sector worker', 'التأمينات: التأمين على عامل بالقطاع الخاص'),
+  `${nosiInfo}%D8%A7%D9%84%D8%AA%D8%A3%D9%85%D9%8A%D9%86-%D8%B9%D9%84%D9%89-%D8%B9%D8%A7%D9%85%D9%84-%D8%A8%D8%A7%D9%84%D9%82%D8%B7%D8%A7%D8%B9-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5.aspx`,
+  L('Who files Form 1 when a worker joins a private employer, by when, and the papers that go with it. It does not establish fees or how long registration takes.', 'مين بيقدم استمارة 1 لما عامل يلتحق بصاحب شغل في القطاع الخاص، وإمتى، والورق اللي معاها. المعلومات دي مش بتحدد رسوم ولا التسجيل بياخد قد إيه.'));
+
+const nosiJoining = page('nosi-worker-joining', nosi,
+  L('Social insurance: a worker joining a private employer', 'التأمينات: إلتحاق عامل بالعمل لدى صاحب العمل بالقطاع الخاص'),
+  `${nosiInfo}AddingNewEmployeeForEmployer.aspx`,
+  L('Who signs Form 1 and what the insurance office does with it, including giving an insurance number. It does not establish fees.', 'مين بيوقع استمارة 1 ومكتب التأمينات بيعمل بيها إيه، ومنها إنه يدي رقم تأميني. المعلومات دي مش بتحدد رسوم.'));
+
+const nosiWorkerNotice = page('nosi-worker-notice', nosi,
+  L('Social insurance: the worker notifies the office on joining a job', 'التأمينات: إخطار العامل مكتب الهيئة عند التحاقه بعمل'),
+  `${nosiInfo}NotifyOfficeEmpOrg.aspx`,
+  L('The worker’s own duty to notify the insurance office after starting a private sector job, by when, and with which papers. It does not establish fees.', 'واجب العامل نفسه إنه يبلغ مكتب التأمينات بعد ما يستلم شغل في القطاع الخاص، وإمتى، وبأي ورق. المعلومات دي مش بتحدد رسوم.'));
+
+const nosiForeignWorker = page('nosi-foreign-worker', nosi,
+  L('Social insurance: a foreign worker joining a private employer', 'التأمينات: إلتحاق عامل أجنبي بخدمة صاحب العمل بالقطاع الخاص'),
+  `${nosiInfo}%D8%A7%D9%84%D8%AA%D8%AD%D8%A7%D9%82-%D8%B9%D8%A7%D9%85%D9%84-%D8%A3%D8%AC%D9%86%D8%A8%D9%89.aspx`,
+  L('That foreign workers are insured too, and how and by when the foreign worker submits Form 1. It does not establish which papers to attach.', 'إن العامل الأجنبي بيتأمن عليه هو كمان، وبيقدم استمارة 1 إزاي وإمتى. المعلومات دي مش بتحدد الورق اللي يترفق.'));
+
+export const newJobInsurance = procedure({
+  id: 'new-job-insurance',
+  category: 'work',
+  title: L('Starting a new job: your social insurance papers', 'بدأت شغل جديد: ورق التأمينات'),
+  keywords: {
+    en: ['new job papers', 'papers for a new job', 'new hire papers', 'insurance for a new employee', 'insurance form 1', 'form 111'],
+    ar: ['ورق التعيين', 'مسوغات التعيين', 'ورق الشغل الجديد', 'تأمينات الموظف الجديد', 'استمارة 1 تأمينات', 'نموذج 111'],
+  },
+  audiences: ['egyptian', 'expat'],
+  sources: [nosiPrivateWorker, nosiJoining, nosiWorkerNotice, nosiForeignWorker],
+  steps: [
+    ...steps(nosiPrivateWorker, [
+      ['employer-files', 'In the private sector, your employer must apply for your social insurance on Form 1 within two weeks of your starting work, at the insurance office for the area where the business works.', 'في القطاع الخاص، صاحب الشغل لازم يقدم طلب اشتراكك في التأمينات على استمارة 1 خلال أسبوعين من استلامك الشغل، في مكتب التأمينات اللي في دايرته نشاط المنشأة.'],
+      ['papers', 'Papers that go with Form 1: a copy of a computerised document showing your date of birth, a copy of your national ID card, a copy of your qualification (and proof of syndicate membership for jobs such as engineer, doctor, lawyer or accountant), the appointment decision or a certified statement of your start date or a copy of the work contract if there is one, and the work start acknowledgement if there is one.', 'الورق اللي مع استمارة 1: صورة مستند ميلاد مميكن، وصورة بطاقة الرقم القومي، وصورة المؤهل الدراسي (ومعاها ما يثبت عضوية النقابة لوظايف زي المهندس والطبيب والمحامي والمحاسب)، وقرار التعيين أو بيان معتمد بتاريخ بداية الاشتراك أو صورة عقد العمل لو موجود، وإقرار استلام العمل لو موجود.'],
+      ['previous', 'If you were insured before: Form 3 (basic data sheet) and Form 4 (your statement of earlier insured periods or of another pension).', 'لو كنت متأمن عليك قبل كده: استمارة 3 (صحيفة البيانات الأساسية) واستمارة 4 (بيان منك بمدد الاشتراك السابقة أو لو بتستحق معاش تاني).'],
+      ['medical', 'A medical fitness report on Form 111 from the competent medical body, or a copy of it, and Form 5 with your insurance coverage details.', 'تقرير اللياقة الطبية على نموذج 111 من الجهة الطبية المختصة أو صورة منه، واستمارة 5 ببيانات التغطية التأمينية.'],
+    ]),
+    ...steps(nosiJoining, [
+      ['signatures', 'Form 1 is signed by you and by the employer or the manager in charge, as an original and two copies.', 'استمارة 1 بتتوقع منك ومن صاحب الشغل أو المدير المسئول، أصل وصورتين.'],
+      ['number', 'The insurance office checks the form and looks up your insurance number. If you were never registered, it gives you one. You are then listed among the employer’s workers and the employer gets a copy of Form 1 back.', 'مكتب التأمينات بيراجع الاستمارة ويستعلم عن رقمك التأميني، ولو عمرك ما اتسجلت بيديك رقم. بعدها بتتسجل ضمن عمال المنشأة وصاحب الشغل بياخد صورة من استمارة 1.'],
+    ]),
+    ...steps(nosiWorkerNotice, [
+      ['yourself', 'You also have a duty yourself: within three months of starting a private sector job, notify the insurance office for your workplace on Form 1, with a copy of a computerised birth document and the work contract and work start acknowledgement if there are any. An inspector checks the job is real before you are listed.', 'وإنت كمان عليك واجب: خلال تلات شهور من استلامك شغل في القطاع الخاص، بلغ مكتب التأمينات اللي في دايرته شغلك على استمارة 1، ومعاها صورة مستند ميلاد مميكن وعقد العمل وإقرار استلام العمل لو موجودين. مفتش الهيئة بيتأكد إن الشغل حقيقي قبل ما تتسجل.'],
+    ]),
+    ...steps(nosiForeignWorker, [
+      ['foreign', 'Foreign workers covered by the employment or labour laws must be insured too. A foreign worker submits Form 1, as an original and two copies, by hand or by registered post, within three months of starting.', 'العامل الأجنبي اللي خاضع لقوانين التوظف أو قانون العمل لازم يتأمن عليه هو كمان. بيقدم استمارة 1 أصل وصورتين، باليد أو بالبريد المسجل، خلال تلات شهور من التحاقه بالشغل.'],
+    ]),
+  ],
+  notEstablished: [L('Fees', 'الرسوم'), L('How long registration takes', 'التسجيل بياخد قد إيه'), L('Where to get the Form 111 medical report', 'تعمل الكشف الطبي نموذج 111 فين')],
+});
+
+export const addedSiteProcedures: Procedure[] = [propertyRegistration, taxCard, travelCashLimits, electricityNewConnection, internationalDrivingPermit, nationalIdRenew, bankAccountOpen, electricityBill, newJobInsurance];

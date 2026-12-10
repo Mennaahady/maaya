@@ -23,8 +23,8 @@ export const employmentRegistration = procedure({
   category: 'work',
   title: L('Work registration certificate (kaab amal)', 'شهادة القيد (كعب العمل)'),
   keywords: {
-    en: ['kaab amal', 'work registration certificate', 'employment registration', 'labour office', 'new job papers'],
-    ar: ['كعب العمل', 'كعب عمل', 'شهادة قيد', 'مكتب العمل', 'ورق التعيين', 'كعب العمل ضمن مسوغات التعيين'],
+    en: ['kaab amal', 'work registration certificate', 'employment registration', 'labour office', 'new job papers', 'new hire papers'],
+    ar: ['كعب العمل', 'كعب عمل', 'شهادة قيد', 'مكتب العمل', 'ورق التعيين', 'كعب العمل ضمن مسوغات التعيين', 'ورق الشغل الجديد'],
   },
   audiences: ['egyptian'],
   sources: [registrationPage],
@@ -50,8 +50,8 @@ export const socialInsuranceEndNotice = procedure({
   category: 'work',
   title: L('Form 6: ending your insurance with an old employer', 'استمارة 6 تأمينات: إنهاء اشتراكك عند صاحب الشغل القديم'),
   keywords: {
-    en: ['form 6', 'social insurance form 6', 'end of service form', 'papers for a new job'],
-    ar: ['استمارة 6', 'استمارة ٦', 'نموذج 6 تأمينات', 'انتهاء الخدمة', 'مسوغات التعيين', 'استمارة 6 ضمن ورق التعيين'],
+    en: ['form 6', 'social insurance form 6', 'end of service form', 'papers for a new job', 'new hire papers'],
+    ar: ['استمارة 6', 'استمارة ٦', 'نموذج 6 تأمينات', 'انتهاء الخدمة', 'مسوغات التعيين', 'استمارة 6 ضمن ورق التعيين', 'ورق الشغل الجديد'],
   },
   audiences: ['egyptian'],
   sources: [formSixPage],

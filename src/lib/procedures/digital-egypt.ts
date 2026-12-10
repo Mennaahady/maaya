@@ -330,7 +330,7 @@ export const criminalRecord = service({
   category: 'papers',
   slug: 'إصدار-صحيفة-حالة-جنائية-مميكنة',
   title: L('Criminal record certificate (computerised)', 'طلب إصدار صحيفة حالة جنائية مميكنة'),
-  keywords: { en: ['criminal record', 'criminal record certificate', 'police clearance', 'good conduct certificate', 'fish and tashbih', 'criminal record papers for a new job'], ar: ['صحيفة حالة جنائية', 'فيش وتشبيه', 'فيش جنائي', 'صحيفة جنائية', 'فيش ضمن ورق التعيين', 'فيش ضمن مسوغات التعيين'] },
+  keywords: { en: ['criminal record', 'criminal record certificate', 'police clearance', 'good conduct certificate', 'fish and tashbih', 'criminal record papers for a new job', 'criminal record for a new hire'], ar: ['صحيفة حالة جنائية', 'فيش وتشبيه', 'فيش جنائي', 'صحيفة جنائية', 'فيش ضمن ورق التعيين', 'فيش ضمن مسوغات التعيين', 'فيش للشغل الجديد'] },
   does: L('Lets you ask for a computerised criminal record certificate from where you are.', 'بتخليك تطلب صحيفة حالة جنائية مميكنة من مكانك.'),
   conditions: [
     L('You apply yourself and for yourself, using the data on your national ID card.', 'بتقدم بنفسك ولنفسك، من بيانات بطاقة الرقم القومي.'),
