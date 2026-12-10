@@ -213,7 +213,7 @@ export const rationInquiry = service({
   category: 'benefits',
   slug: 'الاستعلام-عن-صرف',
   title: L('Check what your ration card has been issued', 'الاستعلام عن صرف البطاقة التموينية'),
-  keywords: { en: ['ration inquiry', 'check ration', 'ration disbursement'], ar: ['استعلام عن صرف', 'الاستعلام عن التموين', 'صرف التموين'] },
+  keywords: { en: ['ration inquiry', 'check ration', 'ration disbursement', 'subsidy stopped'], ar: ['استعلام عن صرف', 'الاستعلام عن التموين', 'صرف التموين', 'الدعم اتوقف', 'وقف الدعم'] },
   does: L('Lets you check the disbursement on your ration card.', 'بتخليك تستعلم عن صرف البطاقة التموينية.'),
   notEstablished: [L('Which documents the inquiry needs (the published document list reads like it was copied from another service)', 'المستندات المطلوبة للاستعلام (قايمة المستندات المعلنة شكلها منسوخة من خدمة تانية)')],
 });

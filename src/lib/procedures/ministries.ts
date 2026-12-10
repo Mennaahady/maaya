@@ -116,7 +116,7 @@ export const minorTravelPermit = procedure({
   id: 'minor-travel-permit',
   category: 'travel',
   title: L('Travel permits for minors and for some destinations', 'تصاريح سفر القصر وبعض الدول'),
-  keywords: { en: ['minor travel permit', 'child travelling alone', 'travel permit for turkey'], ar: ['تصريح سفر', 'سفر القصر', 'تصريح سفر تركيا'] },
+  keywords: { en: ['minor travel permit', 'child travelling alone', 'minor travelling alone', 'travel permit for turkey'], ar: ['تصريح سفر', 'سفر القصر', 'سفر قاصر', 'يسافر لوحده', 'تسافر لوحدها', 'تصريح سفر تركيا'] },
   audiences: ['egyptian'],
   sources: [minors],
   steps: steps(minors, [
@@ -191,7 +191,7 @@ export const residenceApply = procedure({
   id: 'residence-apply',
   category: 'visiting',
   title: L('Apply for or renew residence in Egypt', 'استخراج أو تجديد الإقامة للأجانب'),
-  keywords: { en: ['renew residence', 'apply for residence', 'residence renewal'], ar: ['تجديد إقامة', 'تجديد الإقامة', 'استخراج إقامة'] },
+  keywords: { en: ['renew residence', 'apply for residence', 'residence renewal', 'renew residence permit', 'residence permit renewal', 'residence permit expires'], ar: ['تجديد إقامة', 'تجديد الإقامة', 'استخراج إقامة'] },
   audiences: ['expat'],
   sources: [residence],
   steps: steps(residence, [

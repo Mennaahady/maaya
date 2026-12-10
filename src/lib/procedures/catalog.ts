@@ -13,7 +13,7 @@ export const remoteGeneralPoaCases: Procedure = {
   id: 'remote-general-poa-cases',
   category: 'legal',
   title: { en: 'Remote general power of attorney for cases', ar: 'توكيل عام رسمي عن القضايا عن بُعد' },
-  keywords: { en: ['power of attorney', 'poa', 'attorney'], ar: ['توكيل'] },
+  keywords: { en: ['power of attorney', 'poa', 'attorney', 'lawyer'], ar: ['توكيل', 'توكيل محامي', 'توكيل لمحامي', 'توكيل قضايا'] },
   // The MCIT announcement is about Egyptian citizens. It does not cover tourists or foreign residents.
   audiences: ['egyptian'],
   questions: [{ id: 'citizen', label: { en: 'I’m an Egyptian citizen', ar: 'أنا مواطن/ة مصري/ة' } }],
@@ -447,7 +447,7 @@ export const customsReturningResident: Procedure = {
   id: 'customs-returning-resident',
   category: 'customs',
   title: { en: 'What a resident can bring back into Egypt', ar: 'اللي المقيم يقدر يرجّعه مصر' },
-  keywords: { en: ['customs', 'resident', 'returning', 'bring back', 'duty free', 'duty-free', 'allowance'], ar: ['جمارك', 'جمرك', 'مقيم', 'عودة', 'دوتي فري', 'إعفاء', 'اعفاء'] },
+  keywords: { en: ['customs', 'resident', 'returning', 'bring back', 'duty free', 'duty-free', 'allowance'], ar: ['جمارك', 'جمرك', 'مقيم', 'عودة', 'راجع من السفر', 'جاي من السفر', 'دوتي فري', 'إعفاء', 'اعفاء'] },
   audiences: ['egyptian', 'expat'],
   questions: [{ id: 'resident', label: { en: 'I live in Egypt and I’m coming back from abroad', ar: 'أنا ساكن في مصر ورجعت من بره' } }],
   sources: [ECA_PASSENGERS],
