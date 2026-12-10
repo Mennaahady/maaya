@@ -42,8 +42,9 @@ $$;
 revoke all on function public.count_partner_tap(text, text, text) from public, anon, authenticated;
 grant execute on function public.count_partner_tap(text, text, text) to service_role;
 
--- One row a partner a month: the figure to send the partner.
-create view public.partner_taps_by_month as
+-- One row a partner a month: the figure to send the partner. It runs with the reader's rights, so it can never
+-- show more than the table itself would.
+create view public.partner_taps_by_month with (security_invoker = true) as
   select partner_id, month,
     coalesce(sum(taps) filter (where button = 'call'), 0)::integer as calls,
     coalesce(sum(taps) filter (where button = 'website'), 0)::integer as website,

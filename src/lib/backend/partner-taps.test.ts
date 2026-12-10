@@ -83,6 +83,11 @@ describe('partner tap counts', () => {
     expect(view).toEqual([{ calls: 2, website: 1, total: 3 }]);
   });
 
+  it('the monthly view runs with the reader\'s rights, not its owner\'s', async () => {
+    const { rows: found } = await db.query<{ options: string[] | null }>("select reloptions as options from pg_class where relname = 'partner_taps_by_month'");
+    expect(found[0].options).toContain('security_invoker=true');
+  });
+
   it('the monthly view shows 0, not blank, for a button nobody tapped', async () => {
     await tap('only-calls', 'call', 'partners');
     const { rows: view } = await db.query<{ calls: number; website: number; total: number }>("select calls, website, total from public.partner_taps_by_month where partner_id = 'only-calls'");

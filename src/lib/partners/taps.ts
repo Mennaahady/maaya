@@ -41,12 +41,13 @@ export type TapDeps = {
  */
 export async function handlePartnerTap(request: Request, deps: TapDeps): Promise<Response> {
   const done = () => new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
-  const caller = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  if (!(await deps.allow(caller))) return done();
   let text: string;
   try { text = await request.text(); } catch { return done(); }
   const tap = parseTap(text, deps.listed);
   if (!tap) return done();
+  // Only a real tap spends the limit, so junk cannot use up the daily cap and push real taps out of the count.
+  const caller = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  if (!(await deps.allow(caller))) return done();
   try { await deps.count(tap); } catch { /* A lost tap is not worth an error: the count is a check, not a bill. */ }
   return done();
 }

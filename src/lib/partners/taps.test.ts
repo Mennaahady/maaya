@@ -52,6 +52,12 @@ describe('handlePartnerTap', () => {
     expect((await handlePartnerTap(post(tap()), d)).status).toBe(204);
   });
 
+  it('junk and unlisted taps do not spend the rate limit', async () => {
+    const allow = vi.fn(() => true);
+    for (const body of ['', 'not json', tap({ partner: 'egytranscript' }), tap({ button: 'sms' })]) await handlePartnerTap(post(body), deps({ allow }));
+    expect(allow).not.toHaveBeenCalled();
+  });
+
   it('limits by the first x-forwarded-for address', async () => {
     const allow = vi.fn(() => true);
     await handlePartnerTap(post(tap(), { 'x-forwarded-for': '1.2.3.4, 5.6.7.8' }), deps({ allow }));
