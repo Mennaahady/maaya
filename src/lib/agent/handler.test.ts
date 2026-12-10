@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { catalog } from '@/lib/procedures/catalog';
+import type Anthropic from '@anthropic-ai/sdk';
 import type { Complete } from './answer';
+import type { Turn } from './loop';
 import { createLimiter, handleAgentRequest } from './handler';
 
 const NOW = () => new Date('2026-11-25T10:00:00Z');
@@ -72,6 +74,51 @@ describe('handleAgentRequest routing', () => {
     await handleAgentRequest(post({ question: odd, language: 'en' }), { ...open, complete: answerWith('x'), route, enabled: false });
     await handleAgentRequest(post({ question: odd, language: 'en' }), { ...open, route });
     expect(route).not.toHaveBeenCalled();
+  });
+});
+
+describe('handleAgentRequest with the agent', () => {
+  const entry = catalog.find(procedure => procedure.id === 'power-of-attorney-remote') ?? catalog[0];
+  const sourceId = entry.sources[0].id;
+  const said = (text: string) => ({ stop_reason: 'end_turn', content: [{ type: 'text', text, citations: null }] }) as unknown as Anthropic.Message;
+  const opens = { stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 't', name: 'open_service', input: { id: entry.id } }] } as unknown as Anthropic.Message;
+  const answers: Turn = vi.fn<Turn>().mockResolvedValueOnce(opens).mockResolvedValueOnce(said(`Do this [${sourceId}].`));
+
+  it('lets the agent answer, asks for access once, and does not run the old steps', async () => {
+    const access = vi.fn(async () => 'free' as const);
+    const complete = vi.fn<Complete>();
+    const response = await handleAgentRequest(post({ question: ask, language: 'en', audience: null }), { ...open, complete, agent: answers, access });
+    expect(await response.json()).toMatchObject({ kind: 'answer', text: `Do this [${sourceId}].` });
+    expect(access).toHaveBeenCalledTimes(1);
+    expect(complete).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the old steps when the agent fails, still asking for access only once', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const access = vi.fn(async () => 'free' as const);
+    const complete = vi.fn<Complete>().mockResolvedValue({ text: `Sign in first [${SOURCE}].`, refused: false });
+    const agent: Turn = async () => { throw Object.assign(new Error('overloaded'), { status: 529 }); };
+    const response = await handleAgentRequest(post({ question: ask, language: 'en', audience: 'egyptian' }), { ...open, complete, agent, access });
+    expect(await response.json()).toMatchObject({ kind: 'answer' });
+    expect(access).toHaveBeenCalledTimes(1);
+    expect(complete).toHaveBeenCalledOnce();
+    log.mockRestore();
+  });
+
+  it('never runs the agent once the free question is used, shows the sources, and logs nothing', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const agent = vi.fn<Turn>();
+    const response = await handleAgentRequest(post({ question: ask, language: 'en', audience: 'egyptian' }), { ...open, complete: vi.fn<Complete>(), agent, access: async () => 'limit' });
+    expect(await response.json()).toMatchObject({ kind: 'sources-only', reason: 'free-limit' });
+    expect(agent).not.toHaveBeenCalled();
+    expect(log).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it('never runs the agent when the AI summary is switched off', async () => {
+    const agent = vi.fn<Turn>();
+    await handleAgentRequest(post({ question: ask, language: 'en' }), { ...open, complete: vi.fn<Complete>(), agent, enabled: false });
+    expect(agent).not.toHaveBeenCalled();
   });
 });
 

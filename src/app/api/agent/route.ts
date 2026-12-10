@@ -1,4 +1,4 @@
-import { createComplete, createRoute } from '@/lib/agent/anthropic';
+import { createAgentTurn, createComplete, createRoute } from '@/lib/agent/anthropic';
 import { handleAgentRequest } from '@/lib/agent/handler';
 import { preflight, withCors } from '@/lib/http/cors';
 import { rateLimiterFromEnv } from '@/lib/http/rate-limit';
@@ -16,7 +16,7 @@ const onRoute = process.env.MAAYA_ROUTER_LOG === '1'
 const access = modelAccessFromEnv();
 
 export async function POST(request: Request) {
-  return withCors(await handleAgentRequest(request, { complete: createComplete(), route: createRoute(), onRoute, allow, enabled: aiSummaryEnabled(), access }), request);
+  return withCors(await handleAgentRequest(request, { complete: createComplete(), route: createRoute(), agent: createAgentTurn(), onRoute, allow, enabled: aiSummaryEnabled(), access }), request);
 }
 
 /** The store apps call this from another origin, so the browser asks first. */

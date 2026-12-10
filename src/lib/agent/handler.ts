@@ -2,7 +2,8 @@ import { isAudience, type Audience } from '@/lib/audience/audience';
 import { catalog } from '@/lib/procedures/catalog';
 import type { Procedure } from '@/lib/procedures/types';
 import { buildKnowledge } from '@/lib/sources/knowledge';
-import { answerQuestion, type Complete } from './answer';
+import { answerQuestion, ModelUnavailable, type Complete } from './answer';
+import type { Turn } from './loop';
 
 /** At most `limit` calls per `windowMs` for each caller. Kept in memory: it slows abuse, it is not a security boundary. */
 export function createLimiter(limit: number, windowMs: number, now: () => number = Date.now) {
@@ -24,6 +25,8 @@ export type HandlerDeps = {
   route?: Complete;
   /** Told which services the router picked. Set only when the pick log is switched on. */
   onRoute?: (ids: string[], listed: boolean) => void;
+  /** The agent: a model that opens services itself before answering. Uses the same free AI question as the answer, once. */
+  agent?: Turn;
   /** False switches the AI summary off: the reviewed passages are shown as written and the model is never called. */
   enabled?: boolean;
   allow: (key: string) => boolean | Promise<boolean>;
@@ -55,10 +58,21 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
 
   const procedures = deps.catalog ?? catalog;
   // The free question for the day is used only if the model really is asked, not by a question that is refused first.
+  // Asked once for the whole question: the agent and, if it cannot finish, the one-step answer share one use.
+  let decision: ReturnType<NonNullable<HandlerDeps['access']>> | undefined;
   let limited = false;
-  const complete: Complete | undefined = deps.enabled === false || !deps.complete ? undefined : async prompt => {
-    if (deps.access && (await deps.access(request)) === 'limit') { limited = true; throw new Error('free AI question used'); }
+  const mayCall = async () => {
+    if (!deps.access) return;
+    if ((await (decision ??= deps.access(request))) === 'limit') { limited = true; throw new ModelUnavailable('free AI question used'); }
+  };
+  const on = deps.enabled !== false;
+  const complete: Complete | undefined = !on || !deps.complete ? undefined : async prompt => {
+    await mayCall();
     return deps.complete!(prompt);
+  };
+  const agent: Turn | undefined = !on || !deps.agent ? undefined : async turn => {
+    await mayCall();
+    return deps.agent!(turn);
   };
   const answer = await answerQuestion({
     question,
@@ -69,6 +83,7 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
     complete,
     route: complete && deps.route,
     onRoute: deps.onRoute,
+    agent,
   });
   return json(limited && answer.kind === 'sources-only' ? { ...answer, reason: 'free-limit' } : answer);
 }

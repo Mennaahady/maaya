@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { catalog } from '@/lib/procedures/catalog';
 import { buildKnowledge } from '@/lib/sources/knowledge';
 import { answerQuestion, buildPrompt, checkAnswer, NOT_COVERED_MARK, type Complete } from './answer';
-import { createComplete, createRoute, DEFAULT_MODEL, DEFAULT_ROUTER_MODEL } from './anthropic';
+import { createAgentTurn, createComplete, createRoute, DEFAULT_LOOP_MODEL, DEFAULT_MODEL, DEFAULT_ROUTER_MODEL } from './anthropic';
+import { LOOP_TOOLS } from './loop';
 
 const knowledge = buildKnowledge(catalog, new Date('2026-11-25T10:00:00Z'));
 const SOURCE = catalog[0].sources[0].id;
@@ -141,6 +142,35 @@ describe('createComplete', () => {
   it('reports a refusal, and treats a cut-off reply as a failure', async () => {
     expect(await createComplete({}, fake({ stop_reason: 'refusal', content: [] }).client)!({ system: 'S', user: 'U' })).toEqual({ text: '', refused: true });
     await expect(createComplete({}, fake({ stop_reason: 'max_tokens', content: [{ type: 'text', text: 'cut' }] }).client)!({ system: 'S', user: 'U' })).rejects.toThrow(/cut off/);
+  });
+});
+
+describe('createAgentTurn', () => {
+  const fake = (response: object) => {
+    const create = vi.fn().mockResolvedValue(response);
+    return { create, client: { messages: { create } } as unknown as Anthropic };
+  };
+  const request = { system: 'S', tools: LOOP_TOOLS, messages: [{ role: 'user' as const, content: 'Question: q' }] };
+
+  it('is undefined without a key, or when MAAYA_AGENT_LOOP is 0, so the one-step answer runs alone', () => {
+    expect(createAgentTurn({})).toBeUndefined();
+    expect(createAgentTurn({ MAAYA_AGENT_LOOP: '0' }, fake({}).client)).toBeUndefined();
+  });
+
+  it('runs the loop on Haiku with the tools, and caches the instructions', async () => {
+    const reply = { stop_reason: 'end_turn', content: [{ type: 'text', text: 'x' }] };
+    const { create, client } = fake(reply);
+    expect(await createAgentTurn({}, client)!(request)).toEqual(reply);
+    const sent = create.mock.calls[0][0];
+    expect(DEFAULT_LOOP_MODEL).toBe('claude-haiku-5-5');
+    expect(sent).toMatchObject({ model: DEFAULT_LOOP_MODEL, tools: LOOP_TOOLS, messages: request.messages, system: [{ type: 'text', text: 'S', cache_control: { type: 'ephemeral' } }] });
+    expect(sent.tool_choice).toBeUndefined();
+  });
+
+  it('honours MAAYA_LOOP_MODEL', async () => {
+    const { create, client } = fake({ stop_reason: 'end_turn', content: [] });
+    await createAgentTurn({ MAAYA_LOOP_MODEL: 'claude-sonnet-5-5' }, client)!(request);
+    expect(create.mock.calls[0][0].model).toBe('claude-sonnet-5-5');
   });
 });
 

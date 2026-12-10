@@ -3,6 +3,7 @@ import type { Procedure } from '@/lib/procedures/types';
 import { findIssues } from '@/lib/share/redaction';
 import type { Knowledge, KnowledgeSource, Passage } from '@/lib/sources/knowledge';
 import { retrieve, retrieveFor } from '@/lib/sources/retrieve';
+import { runAgent, type Turn } from './loop';
 import { routeQuestion } from './route';
 
 export type Language = 'en' | 'ar';
@@ -21,6 +22,9 @@ export type AgentAnswer =
   | { kind: 'not-covered' }
   | { kind: 'other-audience' }
   | { kind: 'rejected'; reason: 'empty' | 'too-long' | 'personal-details' | 'bad-answer' | 'refused' };
+
+/** Thrown before a model call that may not happen, such as when today's free AI question is used. Not a failure to log. */
+export class ModelUnavailable extends Error {}
 
 /** What a model call returns. `refused` is a safety stop, not an error. */
 export type Complete = (request: { system: string; user: string }) => Promise<{ text: string; refused: boolean }>;
@@ -75,6 +79,8 @@ export type AnswerInput = {
   route?: Complete;
   /** For a switched-on log of which services the router picked. It is never given the question. */
   onRoute?: (ids: string[], listed: boolean) => void;
+  /** Omit to skip the agent. When set, the agent answers first; if it cannot finish, the steps below run as before. */
+  agent?: Turn;
 };
 
 const cite = (source: KnowledgeSource): Citation => ({ id: source.id, title: source.title, publisher: source.publisher, url: source.url, checkedAt: source.checkedAt });
@@ -86,6 +92,21 @@ export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
   if (question.length > QUESTION_MAX) return { kind: 'rejected', reason: 'too-long' };
   // Nothing with an ID, phone or email in it goes to a model.
   if (findIssues({ question }).some(issue => issue.severity === 'fix')) return { kind: 'rejected', reason: 'personal-details' };
+
+  if (input.agent) {
+    try {
+      const answered = await runAgent({ question, language: input.language, audience: input.audience, knowledge: input.knowledge, catalog: input.catalog, turn: input.agent });
+      if (answered) return answered;
+      console.error('[agent] loop gave up (status none)');
+    } catch (error) {
+      // Only the kind of failure is logged, never the question or the error text, which could repeat it. A model
+      // that may not be called (today's free question is used) is not a failure: the steps below show the sources.
+      if (!(error instanceof ModelUnavailable)) {
+        const status = typeof (error as { status?: unknown })?.status === 'number' ? (error as { status: number }).status : 'none';
+        console.error(`[agent] loop failed (status ${status})`);
+      }
+    }
+  }
 
   let found = retrieve(input.knowledge, input.catalog, question, input.language, input.audience);
   // A small model may see what the question means better than keywords do. It only chooses among services that
