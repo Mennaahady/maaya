@@ -45,7 +45,7 @@ On 3 December the three electricity services were marked coming soon and the pro
 
 ## Looked for and not added
 
-- No readable official page: national ID renewal, first issue and data change (the Civil Status site asks for sign-in), driving licence renewal and first licence, new water meter, gas, internet, rental contract registration, Takaful and Karama conditions, state-funded treatment, work permits for foreigners.
+- No readable official page: national ID renewal, first issue and data change (the Civil Status site asks for sign-in), new water meter, gas, rental contract registration, Takaful and Karama conditions, state-funded treatment. (Driving licences, home internet and work permits for foreigners were found on 10 December 2026, below.)
 - Adding a site to `src/lib/sources/allowlist.ts` is a person's decision.
 
 ## Find which pages changed
@@ -70,6 +70,17 @@ Five pages of `help.unhcr.org/egypt` were read in the Browser pane of a working 
 - UNHCR's own pages disagree, and the app states neither side: the Infoline number (0231330000 and 0227390400), whether an appointment can be cancelled once issued, whether the residence permit is issued only at Abbasiya or also at branch offices, and what the fee of "EGP 155 – EGP 85" means.
 - Not covered: the Ministry of Interior's own rules for asylum-based residence. No current official page was read. A search summary says the Ministry extended asylum-based permits from six months to one year in April 2025, from UNHCR news. It was not read and is not in the app.
 - Re-read these five pages by 8 January 2027 (UNHCR may change a number or a date without notice).
+
+## Gaps from the 91-question test, read on 10 December 2026
+
+Ten services were added in `src/lib/procedures/more-topics.ts`, reviewed by **9 January 2027**, all from sites already on the trusted list. None of the pages shows a date.
+
+- Driving licence, new and renewal (`driving-licence-new`, `driving-licence-renew`, Egyptians and expats): the traffic portal's questions and answers (traffic.moi.gov.eg/Arabic/Pages/FAQ.aspx), which quote the traffic law and its regulations. Footer 2019. No fee amounts.
+- Tourist residence to stay longer (`tourist-stay-extension`, tourists) and the residence types (`residence-types`, expats): the residence menu of moi.gov.eg/passports/accommodation/index/1. Each section opens from the menu on the same address, so `npm run sources:check` sees only the general instructions: read the sections by hand.
+- Work permit for a foreigner (`foreigner-work-permit`, expats): the Ministry of Labour's employers' page on employment, tab "ترخيص عمل الأجانب", with the yearly fees of decree 146 of 2019 (the first three years and the exemption fee are in the app).
+- Commercial register (`commercial-register-individual`, `commercial-register-renew`, `trade-name-reservation`, Egyptians): four Digital Egypt pages (طلب-قيد-أفراد, طلب-قيد-أفراد-بنظام-البيومتري, طلب-تجديد-سجل-تجاري, طلب-حجز-اسم-تجاري).
+- Mobile line and home internet (`mobile-line-new` for all audiences, `home-internet-new` for Egyptians and expats): Telecom Egypt's questions and answers on mobile lines, eKYC and home internet. They cover WE only.
+- Not found on a readable trusted site, so not added: national ID renewal or address change (cso.moi.gov.eg asks for sign-in), driving on a foreign or international licence, how much cash a traveller may carry (not on the customs passenger pages), final property registration at the real estate registry (the portal only issues copies and certificates), the electricity bill (portal services still "coming soon"), a bank account for a foreigner, and the tax card. The search treats national ID renewal, foreign licences, cash and bank accounts as unserved ideas (`src/lib/search/concepts.ts`), so they get "not covered" instead of a neighbouring service.
 
 ## Read the pages
 

@@ -39,7 +39,7 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'الدعم بتاعي اتوقف ليه', ['ration-inquiry']],
   // Driving and cars
   ['egyptian', 'ar', 'عايز اجدد رخصة العربية', ['vehicle-licence-renew']],
-  ['egyptian', 'ar', 'عايز اجدد رخصة القيادة', []],
+  ['egyptian', 'ar', 'عايز اجدد رخصة القيادة', ['driving-licence-renew']],
   ['egyptian', 'ar', 'عليا مخالفات مرور ازاي اعرفها', ['vehicle-fines-check', 'driving-fines-check']],
   ['egyptian', 'en', 'how do I pay my traffic fines online', ['driving-fines-pay', 'vehicle-fines-pay']],
   ['egyptian', 'ar', 'بعت عربيتي وعايز انقل الملكية', ['vehicle-ownership-transfer', 'vehicle-sale-contract']],
@@ -59,7 +59,7 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'ازاي اعرف المعاش بتاعي', ['pensions-view']],
   ['egyptian', 'ar', 'عايز اسجل في مكتب العمل', ['employment-registration']],
   ['egyptian', 'ar', 'التأمين الصحي الشامل للاسرة', ['health-insurance-family']],
-  ['expat', 'en', 'how do I get a work permit in Egypt', []],
+  ['expat', 'en', 'how do I get a work permit in Egypt', ['foreigner-work-permit']],
   // Education
   ['egyptian', 'ar', 'ادفع مصاريف المدرسة اونلاين', ['school-fees-pay']],
   ['egyptian', 'ar', 'رقم الجلوس الثانوية العامة', ['exam-seat-number']],
@@ -70,16 +70,16 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'عايز اركب خط ارضي', ['landline-new']],
   ['egyptian', 'ar', 'عايز الغي عقد المية', ['water-contract-end']],
   ['egyptian', 'ar', 'ادفع فاتورة الكهربا', []],
-  ['expat', 'en', 'How do I get internet at my apartment?', []],
+  ['expat', 'en', 'How do I get internet at my apartment?', ['home-internet-new']],
   ['expat', 'en', 'Do I need to register my lease with the police?', []],
-  ['expat', 'en', 'how do I buy a SIM card as a foreigner', []],
+  ['expat', 'en', 'how do I buy a SIM card as a foreigner', ['mobile-line-new']],
   // Residence and visas
   ['expat', 'en', 'How do I apply for residency in Egypt?', ['residence-apply', 'residence-permit-appointment']],
   ['expat', 'en', 'book an appointment at Abbassia for my residence', ['residence-permit-appointment', 'residence-apply']],
   ['expat', 'en', 'my residence permit expires next month, how do I renew it', ['residence-apply', 'residence-permit-appointment']],
   ['tourist', 'en', 'Do I need a visa to visit Egypt?', ['egypt-e-visa']],
   ['tourist', 'en', 'Can I get a visa on arrival at Cairo airport?', ['egypt-e-visa']],
-  ['tourist', 'en', 'how do I extend my tourist visa', []],
+  ['tourist', 'en', 'how do I extend my tourist visa', ['tourist-stay-extension']],
   ['expat', 'ar', 'عايز احجز ميعاد مفوضية اللاجئين', ['sudanese-unhcr-appointment', 'refugee-registration']],
   ['expat', 'ar', 'انا سوداني ومحتاج اقامة', ['asylum-residence-permit', 'sudanese-unhcr-appointment', 'residence-apply']],
   ['expat', 'ar', 'ازاي اسجل لاجئ في مصر', ['refugee-registration']],
@@ -101,7 +101,7 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['tourist', 'en', 'where can I exchange dollars to Egyptian pounds', []],
   ['egyptian', 'ar', 'ازاي اعمل محفظة انستاباي', []],
   // Business and taxes
-  ['egyptian', 'ar', 'عايز افتح شركة واعمل سجل تجاري', []],
+  ['egyptian', 'ar', 'عايز افتح شركة واعمل سجل تجاري', ['commercial-register-individual', 'trade-name-reservation']],
   ['egyptian', 'ar', 'ازاي اطلع بطاقة ضريبية', []],
   // Tricky phrasings and noise
   ['egyptian', 'en', 'id', ['national-id-lost', 'national-id-damaged']],

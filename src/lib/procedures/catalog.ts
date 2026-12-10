@@ -2,6 +2,7 @@ import { digitalEgyptProcedures } from './digital-egypt';
 import { ministryProcedures } from './ministries';
 import { otherSiteProcedures } from './other-sites';
 import { workProcedures } from './work';
+import { moreTopicProcedures } from './more-topics';
 import type { Procedure } from './types';
 
 /**
@@ -634,7 +635,7 @@ export const residencePermitAppointment: Procedure = {
   id: 'residence-permit-appointment',
   category: 'visiting',
   title: { en: 'Book an appointment for a residence permit', ar: 'حجز ميعاد لتصريح الإقامة' },
-  keywords: { en: ['residence permit', 'residency', 'residence', 'iqama', 'appointment'], ar: ['إقامة', 'اقامة', 'تصريح إقامة', 'تصريح اقامة', 'ميعاد'] },
+  keywords: { en: ['residence permit', 'residency', 'residence', 'iqama', 'appointment'], ar: ['إقامة', 'اقامة', 'تصريح إقامة', 'تصريح اقامة', 'ميعاد', 'ورق الإقامة', 'أوراق الإقامة'] },
   audiences: ['expat'],
   questions: [{ id: 'foreign-resident', label: { en: 'I live in Egypt and I’m not an Egyptian citizen', ar: 'أنا ساكن في مصر ومش مواطن/ة مصري/ة' } }],
   sources: [
@@ -722,6 +723,6 @@ export const residencePermitAppointment: Procedure = {
   ],
 };
 
-export const catalog: Procedure[] = [remoteGeneralPoaCases, egyptEVisa, rationCardReplacement, rationCardActivation, helpNumbers, customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck, residencePermitAppointment, ...digitalEgyptProcedures, ...ministryProcedures, ...otherSiteProcedures, ...workProcedures];
+export const catalog: Procedure[] = [remoteGeneralPoaCases, egyptEVisa, rationCardReplacement, rationCardActivation, helpNumbers, customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck, residencePermitAppointment, ...digitalEgyptProcedures, ...ministryProcedures, ...otherSiteProcedures, ...workProcedures, ...moreTopicProcedures];
 
 export const findProcedure = (id: string): Procedure | null => catalog.find(procedure => procedure.id === id) ?? null;

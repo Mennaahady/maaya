@@ -82,7 +82,7 @@ describe('services from the sites approved on 3 December', () => {
   });
 
   it('do not answer neighbouring questions we have no page for', () => {
-    expect(top('get internet at home')).toEqual([]);
+    expect(top('get internet at home')).toEqual(['home-internet-new']);
     expect(top('how do I pay my water bill')).toEqual([]);
     expect(top('عايز أركب عداد مياه', 'ar')).toEqual([]);
     expect(top('Get electricity and water in my name')).toEqual([]);

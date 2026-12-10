@@ -65,7 +65,7 @@ export const passportNew = procedure({
   id: 'passport-new',
   category: 'travel',
   title: L('Get an Egyptian passport', 'استخراج جواز سفر مصري'),
-  keywords: { en: ['passport', 'new passport', 'get a passport', 'renew passport', 'passport renewal'], ar: ['جواز سفر', 'جواز السفر', 'استخراج جواز', 'تجديد جواز', 'باسبور'] },
+  keywords: { en: ['passport', 'new passport', 'get a passport', 'renew passport', 'passport renewal'], ar: ['جواز سفر', 'جواز السفر', 'استخراج جواز', 'تجديد جواز', 'باسبور', 'أول جواز سفر', 'جواز سفر لأول مرة'] },
   audiences: ['egyptian'],
   sources: [passportPapers, passportFees],
   steps: [
@@ -89,7 +89,7 @@ export const passportReplacement = procedure({
   id: 'passport-replacement',
   category: 'travel',
   title: L('Replace a lost or damaged passport', 'جواز سفر بدل فاقد أو تالف'),
-  keywords: { en: ['lost passport', 'damaged passport', 'replace passport'], ar: ['بدل فاقد جواز', 'جواز ضايع', 'بدل تالف جواز'] },
+  keywords: { en: ['lost passport', 'damaged passport', 'replace passport'], ar: ['بدل فاقد جواز', 'جواز ضايع', 'باسبور ضايع', 'بدل تالف جواز'] },
   audiences: ['egyptian'],
   sources: [passportLoss, passportFees],
   steps: [

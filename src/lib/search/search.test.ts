@@ -25,6 +25,19 @@ describe('search understands what people mean, in English', () => {
     ['my husband died, I need a death certificate', ['death-certificate']],
     ['emergency numbers', ['help-numbers']],
     ['I need a Power of Attorney', ['remote-general-poa-cases']],
+    ['renew my driving licence', ['driving-licence-renew']],
+    ['my driving license expired', ['driving-licence-renew']],
+    ['how do I extend my tourist visa', ['tourist-stay-extension']],
+    ['my visa is expiring, can I stay longer', ['tourist-stay-extension']],
+    ['how do I get a work permit', ['foreigner-work-permit']],
+    ['work permit for foreigners in Egypt', ['foreigner-work-permit']],
+    ['residency by buying property', ['residence-types']],
+    ['how do I register a company', ['trade-name-reservation', 'commercial-register-individual']],
+    ['how do I get a commercial register', ['commercial-register-individual']],
+    ['how do I get a SIM card as a foreigner', ['mobile-line-new']],
+    ['buy a sim card', ['mobile-line-new']],
+    ['how do I get home internet', ['home-internet-new']],
+    ['internet at home as a foreigner', ['home-internet-new']],
   ];
   for (const [query, expected] of cases) {
     it(`"${query}"`, () => expect(expected).toContain(top(query)[0]));
@@ -44,6 +57,19 @@ describe('search understands what people mean, in Egyptian Arabic', () => {
     ['عايز اطلع شهادة وفاة', ['death-certificate']],
     ['عايز أعمل توكيل', ['remote-general-poa-cases']],
     ['أطلع تأشيرة إلكترونية لمصر', ['egypt-e-visa']],
+    ['عايز اجدد رخصة القيادة', ['driving-licence-renew']],
+    ['رخصة القيادة بتاعتي خلصت', ['driving-licence-renew']],
+    ['عايز امد التأشيرة', ['tourist-stay-extension']],
+    ['ازاي اجدد الفيزا السياحية', ['tourist-stay-extension']],
+    ['ازاي اطلع تصريح عمل للأجانب', ['foreigner-work-permit']],
+    ['إقامة بالعقار', ['residence-types']],
+    ['عايز اطلع سجل تجاري', ['commercial-register-individual']],
+    ['ازاي اجدد السجل التجاري', ['commercial-register-renew']],
+    ['عايز احجز اسم تجاري للشركة', ['trade-name-reservation']],
+    ['عايز اشتري شريحة', ['mobile-line-new']],
+    ['ازاي اطلع خط موبايل', ['mobile-line-new']],
+    ['عايز اركب نت في البيت', ['home-internet-new']],
+    ['عايز انترنت ارضي', ['home-internet-new']],
   ];
   for (const [query, expected] of cases) {
     it(`"${query}"`, () => expect(expected).toContain(top(query, 'ar')[0]));
@@ -55,11 +81,21 @@ describe('search does not guess', () => {
     it(`finds nothing for "${query}"`, () => expect(top(query)).toEqual([]));
   }
 
-  it('does not answer a new driving licence with the lost, damaged or fines pages', () => {
-    for (const query of ['How do I get an Egyptian driving licence?', 'where do I take the driving test', 'I want a new driving license']) expect(top(query)).toEqual([]);
-    for (const query of ['عايز اطلع رخصة قيادة', 'فين اختبار القيادة', 'عايز رخصة قيادة جديدة']) expect(top(query, 'ar')).toEqual([]);
+  it('answers a new driving licence with the new licence, not the lost, damaged or fines pages', () => {
+    for (const query of ['How do I get an Egyptian driving licence?', 'where do I take the driving test', 'I want a new driving license']) expect(top(query)).toEqual(['driving-licence-new']);
+    for (const query of ['عايز اطلع رخصة قيادة', 'فين اختبار القيادة', 'عايز رخصة قيادة جديدة']) expect(top(query, 'ar')).toEqual(['driving-licence-new']);
     expect(top('I lost my driving licence')[0]).toBe('driving-licence-lost');
     expect(top('رخصة القيادة بتاعتي باظت', 'ar')).toContain('driving-licence-damaged');
+  });
+
+  it('does not answer a foreign or international licence with the Egyptian one', () => {
+    for (const query of ['can I drive in Egypt with an international driving permit', 'can I drive with my foreign license']) expect(top(query)).toEqual([]);
+    expect(top('ينفع اسوق برخصة دولية', 'ar')).toEqual([]);
+  });
+
+  it('says nothing about topics no readable page covers, rather than a neighbouring service', () => {
+    for (const query of ['renew my national id', 'how much cash can I carry into Egypt', 'open a bank account', 'how do I pay my electricity bill', 'tax card']) expect(top(query)).toEqual([]);
+    for (const query of ['عايز اجدد البطاقة', 'عايز اغير العنوان في البطاقة', 'افتح حساب في البنك']) expect(top(query, 'ar')).toEqual([]);
   });
 
   it('answers a passport renewal with the passport pages, not another renewal', () => {
