@@ -157,16 +157,19 @@ export function searchProcedures(catalog: Procedure[], query: string, language: 
     .map((procedure, position) => {
       let score = 0;
       let covered = 0;
+      let named = false;
       for (const feature of asked) {
         const weight = weights[position].get(feature);
         if (!weight) continue;
         const rarity = idf.get(feature) ?? 0;
         if (!feature.startsWith('x:')) covered += rarity;
+        if (weight >= WEIGHT.title && rarity > 0) named = true;
         score += rarity * weight * (feature.startsWith('c:') ? IDEA_BONUS : 1);
       }
-      return { procedure, score, coverage: total > 0 ? covered / total : 0 };
+      return { procedure, score, coverage: total > 0 ? covered / total : 0, named };
     })
-    .filter(hit => hit.score >= MIN_SCORE && hit.coverage >= MIN_COVERAGE)
+    // What was asked must touch the service's title or keywords. Words that only meet in its steps ("all", "previous") are a passing mention, not the topic.
+    .filter(hit => hit.named && hit.score >= MIN_SCORE && hit.coverage >= MIN_COVERAGE)
     .filter(hit => mustHave.every(feature => (weights[catalog.indexOf(hit.procedure)].get(feature) ?? 0) >= WEIGHT.title))
     .sort((a, b) => b.score - a.score);
 
