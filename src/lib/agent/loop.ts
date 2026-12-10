@@ -73,7 +73,14 @@ export type AgentInput = {
   knowledge: Knowledge;
   catalog: Procedure[];
   turn: Turn;
+  /** Told, at the end, which services were opened, how many searches and turns it took, and how it ended. Never the question. */
+  onTrace?: (trace: AgentTrace) => void;
 };
+
+export type AgentTrace = { opened: string[]; searches: number; turns: number; outcome: 'answer' | 'not-covered' | 'bad-answer' | 'refused' | 'gave-up' };
+
+/** Said once to a model that gave up without opening anything: a short title can hide the service that fits. */
+const LOOK_FIRST = 'Before deciding, open the closest service with open_service and read it. A question can fit a service whose title uses other words. If it still does not answer the question, reply NOT_COVERED.';
 
 const cite = (knowledge: Knowledge, id: string): Citation => {
   const source = knowledge.sources[id];
@@ -89,6 +96,12 @@ export async function runAgent(input: AgentInput): Promise<AgentAnswer | null> {
   const known = new Set(entries.map(entry => entry.id));
   const system = buildLoopSystem(input.language, entries);
   const opened = new Map<string, Passage[]>();
+  let searches = 0;
+  let turns = 0;
+  const finish = <T extends AgentAnswer | null>(outcome: AgentTrace['outcome'], result: T): T => {
+    input.onTrace?.({ opened: [...opened.keys()], searches, turns, outcome });
+    return result;
+  };
 
   const search = (query: string): Anthropic.ToolResultBlockParam['content'] => {
     const hits = searchProcedures(input.catalog, query, input.language).filter(hit => known.has(hit.procedure.id)).slice(0, SEARCH_MAX);
@@ -112,7 +125,10 @@ export async function runAgent(input: AgentInput): Promise<AgentAnswer | null> {
 
   const run = (block: Anthropic.ToolUseBlock): Anthropic.ToolResultBlockParam => {
     const args = (block.input ?? {}) as Record<string, unknown>;
-    if (block.name === 'search_services' && typeof args.query === 'string') return { type: 'tool_result', tool_use_id: block.id, content: search(args.query) };
+    if (block.name === 'search_services' && typeof args.query === 'string') {
+      searches += 1;
+      return { type: 'tool_result', tool_use_id: block.id, content: search(args.query) };
+    }
     if (block.name === 'open_service' && typeof args.id === 'string') {
       const result = open(args.id);
       return { type: 'tool_result', tool_use_id: block.id, content: result.content, ...(result.error ? { is_error: true } : {}) };
@@ -121,9 +137,11 @@ export async function runAgent(input: AgentInput): Promise<AgentAnswer | null> {
   };
 
   const messages: Anthropic.MessageParam[] = [{ role: 'user', content: `Question: ${input.question}` }];
+  let lookedAgain = false;
   for (let turn = 0; turn < LOOP_TURNS; turn += 1) {
+    turns += 1;
     const reply = await input.turn({ system, tools: LOOP_TOOLS, messages });
-    if (reply.stop_reason === 'refusal') return { kind: 'rejected', reason: 'refused' };
+    if (reply.stop_reason === 'refusal') return finish('refused', { kind: 'rejected', reason: 'refused' });
     if (reply.stop_reason === 'tool_use') {
       // The model's turn goes back as it came, thinking included, and every tool answer goes in one message.
       messages.push({ role: 'assistant', content: reply.content });
@@ -131,14 +149,22 @@ export async function runAgent(input: AgentInput): Promise<AgentAnswer | null> {
       messages.push({ role: 'user', content: calls.map(run) });
       continue;
     }
-    if (reply.stop_reason !== 'end_turn') return null;
+    if (reply.stop_reason !== 'end_turn') return finish('gave-up', null);
 
     const text = reply.content.flatMap(block => (block.type === 'text' ? [block.text] : [])).join('\n').trim();
-    if (text === NOT_COVERED_MARK) return { kind: 'not-covered' };
+    if (text === NOT_COVERED_MARK) {
+      // Giving up without reading anything is asked to look once: the list shows titles only.
+      if (opened.size === 0 && !lookedAgain) {
+        lookedAgain = true;
+        messages.push({ role: 'assistant', content: reply.content }, { role: 'user', content: LOOK_FIRST });
+        continue;
+      }
+      return finish('not-covered', { kind: 'not-covered' });
+    }
     const passages = [...opened.values()].flat();
     const checked = checkAnswer(text, [...new Set(passages.map(passage => passage.sourceId))]);
-    if (!checked.ok) return { kind: 'rejected', reason: 'bad-answer' };
-    return { kind: 'answer', text: checked.text, citations: checked.cited.map(id => cite(input.knowledge, id)), passages };
+    if (!checked.ok) return finish('bad-answer', { kind: 'rejected', reason: 'bad-answer' });
+    return finish('answer', { kind: 'answer', text: checked.text, citations: checked.cited.map(id => cite(input.knowledge, id)), passages });
   }
-  return null;
+  return finish('gave-up', null);
 }

@@ -3,7 +3,7 @@ import type { Procedure } from '@/lib/procedures/types';
 import { findIssues } from '@/lib/share/redaction';
 import type { Knowledge, KnowledgeSource, Passage } from '@/lib/sources/knowledge';
 import { retrieve, retrieveFor } from '@/lib/sources/retrieve';
-import { runAgent, type Turn } from './loop';
+import { runAgent, type AgentTrace, type Turn } from './loop';
 import { routeQuestion } from './route';
 
 export type Language = 'en' | 'ar';
@@ -81,6 +81,8 @@ export type AnswerInput = {
   onRoute?: (ids: string[], listed: boolean) => void;
   /** Omit to skip the agent. When set, the agent answers first; if it cannot finish, the steps below run as before. */
   agent?: Turn;
+  /** For the switched-on log: which services the agent opened and how it ended. Never the question. */
+  onAgentTrace?: (trace: AgentTrace) => void;
 };
 
 const cite = (source: KnowledgeSource): Citation => ({ id: source.id, title: source.title, publisher: source.publisher, url: source.url, checkedAt: source.checkedAt });
@@ -95,7 +97,7 @@ export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
 
   if (input.agent) {
     try {
-      const answered = await runAgent({ question, language: input.language, audience: input.audience, knowledge: input.knowledge, catalog: input.catalog, turn: input.agent });
+      const answered = await runAgent({ question, language: input.language, audience: input.audience, knowledge: input.knowledge, catalog: input.catalog, turn: input.agent, onTrace: input.onAgentTrace });
       if (answered) return answered;
       console.error('[agent] loop gave up (status none)');
     } catch (error) {

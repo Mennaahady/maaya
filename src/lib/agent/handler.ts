@@ -3,7 +3,7 @@ import { catalog } from '@/lib/procedures/catalog';
 import type { Procedure } from '@/lib/procedures/types';
 import { buildKnowledge } from '@/lib/sources/knowledge';
 import { answerQuestion, ModelUnavailable, type Complete } from './answer';
-import type { Turn } from './loop';
+import type { AgentTrace, Turn } from './loop';
 
 /** At most `limit` calls per `windowMs` for each caller. Kept in memory: it slows abuse, it is not a security boundary. */
 export function createLimiter(limit: number, windowMs: number, now: () => number = Date.now) {
@@ -27,6 +27,8 @@ export type HandlerDeps = {
   onRoute?: (ids: string[], listed: boolean) => void;
   /** The agent: a model that opens services itself before answering. Uses the same free AI question as the answer, once. */
   agent?: Turn;
+  /** Told what the agent opened and how it ended. Set only when the log is switched on. */
+  onAgentTrace?: (trace: AgentTrace) => void;
   /** False switches the AI summary off: the reviewed passages are shown as written and the model is never called. */
   enabled?: boolean;
   allow: (key: string) => boolean | Promise<boolean>;
@@ -84,6 +86,7 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
     route: complete && deps.route,
     onRoute: deps.onRoute,
     agent,
+    onAgentTrace: deps.onAgentTrace,
   });
   return json(limited && answer.kind === 'sources-only' ? { ...answer, reason: 'free-limit' } : answer);
 }

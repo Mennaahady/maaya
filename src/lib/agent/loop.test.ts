@@ -88,20 +88,20 @@ describe('runAgent', () => {
   });
 
   it('searches the services by keyword and returns ids with both titles', async () => {
-    const { turn, seen } = script(message('tool_use', call('s', 'search_services', { query: 'national ID card lost' })), say(NOT_COVERED_MARK));
+    const { turn, seen } = script(message('tool_use', call('s', 'search_services', { query: 'national ID card lost' })), say(NOT_COVERED_MARK), say(NOT_COVERED_MARK));
     await runAgent({ ...base, turn });
     const found = String((seen[1].messages[2].content as Anthropic.ToolResultBlockParam[])[0].content);
     expect(found).toContain('national-id-lost | Replace a lost national ID card | بدل فاقد بطاقة الرقم القومي');
   });
 
   it('tells the model when a service does not exist, without failing the question', async () => {
-    const { turn, seen } = script(message('tool_use', call('x', 'open_service', { id: 'made-up' })), say(NOT_COVERED_MARK));
+    const { turn, seen } = script(message('tool_use', call('x', 'open_service', { id: 'made-up' })), say(NOT_COVERED_MARK), say(NOT_COVERED_MARK));
     expect(await runAgent({ ...base, turn })).toEqual({ kind: 'not-covered' });
     expect((seen[1].messages[2].content as Anthropic.ToolResultBlockParam[])[0]).toMatchObject({ is_error: true });
   });
 
   it('keeps a service meant for another reader out of the answer', async () => {
-    const { turn, seen } = script(message('tool_use', call('e', 'open_service', { id: expatOnly })), say(NOT_COVERED_MARK));
+    const { turn, seen } = script(message('tool_use', call('e', 'open_service', { id: expatOnly })), say(NOT_COVERED_MARK), say(NOT_COVERED_MARK));
     await runAgent({ ...base, turn });
     const result = (seen[1].messages[2].content as Anthropic.ToolResultBlockParam[])[0];
     expect(result.is_error).toBe(true);
@@ -122,9 +122,28 @@ describe('runAgent', () => {
     expect(await runAgent({ ...base, turn })).toEqual({ kind: 'rejected', reason: 'bad-answer' });
   });
 
-  it('says not covered when the model finds nothing that answers the question', async () => {
-    const { turn } = script(say(NOT_COVERED_MARK));
+  it('says not covered when the model finds nothing after opening a service', async () => {
+    const { turn } = script(message('tool_use', call('t', 'open_service', { id: SERVICE })), say(NOT_COVERED_MARK));
     expect(await runAgent({ ...base, turn })).toEqual({ kind: 'not-covered' });
+  });
+
+  it('sends the model back once to open the closest service when it gives up without opening any', async () => {
+    const { turn, seen } = script(say(NOT_COVERED_MARK), message('tool_use', call('t', 'open_service', { id: SERVICE })), say(`Go in person [${SOURCE}].`));
+    expect(await runAgent({ ...base, turn })).toMatchObject({ kind: 'answer' });
+    expect(seen[1].messages.at(-1)).toMatchObject({ role: 'user', content: expect.stringMatching(/open the closest service/i) });
+  });
+
+  it('accepts not covered the second time, so a question nothing fits still ends', async () => {
+    const { turn } = script(say(NOT_COVERED_MARK), say(NOT_COVERED_MARK));
+    expect(await runAgent({ ...base, turn })).toEqual({ kind: 'not-covered' });
+  });
+
+  it('reports which services it searched and opened, and never the question', async () => {
+    const trace = vi.fn();
+    const { turn } = script(message('tool_use', call('s', 'search_services', { query: 'secret words' }), call('t', 'open_service', { id: SERVICE })), say(NOT_COVERED_MARK));
+    await runAgent({ ...base, turn, onTrace: trace });
+    expect(trace).toHaveBeenCalledWith({ opened: [SERVICE], searches: 1, turns: 2, outcome: 'not-covered' });
+    expect(JSON.stringify(trace.mock.calls)).not.toContain('secret');
   });
 
   it('passes on a safety stop as refused', async () => {
@@ -161,6 +180,13 @@ describe('answerQuestion with the agent', () => {
     expect(String(log.mock.calls[0][0])).toContain('[agent] loop failed (status 529)');
     expect(JSON.stringify(log.mock.calls)).not.toContain('wallet');
     log.mockRestore();
+  });
+
+  it('passes the trace on, so the switched-on log can show what the agent opened', async () => {
+    const onAgentTrace = vi.fn();
+    const { turn } = script(message('tool_use', call('t', 'open_service', { id: SERVICE })), say(`Go in person [${SOURCE}].`));
+    await answerQuestion({ ...base, agent: turn, onAgentTrace });
+    expect(onAgentTrace).toHaveBeenCalledWith({ opened: [SERVICE], searches: 0, turns: 2, outcome: 'answer' });
   });
 
   it('never sends a question with personal details to the agent', async () => {
