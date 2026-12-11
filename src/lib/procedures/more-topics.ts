@@ -1,4 +1,4 @@
-import { L, procedure, steps } from './ministries';
+import { L, procedure, residenceContact, steps } from './ministries';
 import type { Fee, Localized, Procedure, Source } from './types';
 
 /**
@@ -111,16 +111,16 @@ export const touristStayExtension = procedure({
     ar: ['تمديد التأشيرة', 'تمديد الإقامة السياحية', 'إقامة سياحية', 'الإقامة المؤقتة للسياحة'],
   },
   audiences: ['tourist'],
-  sources: [residenceSections],
-  steps: steps(residenceSections, [
+  sources: [residenceSections, residenceContact.source],
+  steps: [...steps(residenceSections, [
     ['what', 'A visitor can be licensed for temporary residence for tourism, a visit or medical treatment. On renewal it is given for up to one year.', 'الزائر ممكن ياخد ترخيص إقامة مؤقتة للسياحة أو الزيارة أو العلاج. والتجديد بيكون لمدة أقصاها سنة.'],
     residenceForm,
     residenceOffices,
     ['return', 'With tourist residence, to travel and come back without a new entry visa, get a return visa before you leave, and come back while it is still valid.', 'لو معاك إقامة مؤقتة للسياحة وعايز تسافر وترجع من غير تأشيرة دخول جديدة، اطلع تأشيرة عودة قبل ما تسافر وارجع وهي لسه سارية.'],
     ['premium', 'An optional premium service finishes temporary residence faster, for a service fee. Delivering the residence card to where you are is also optional.', 'في خدمة مميزة اختيارية بتخلص الإقامة المؤقتة بشكل عاجل مقابل رسوم. وتوصيل بطاقة الإقامة لمكانك خدمة اختيارية كمان.'],
     ['booking', 'Since 17 September 2025 the Ministry of Interior has had a trial website for booking an appointment before you go.', 'من 17 سبتمبر 2025 وزارة الداخلية عندها موقع تجريبي لحجز ميعاد مسبق قبل ما تروح.'],
-  ]),
-  notEstablished: [L('The documents, the fee amounts and how long it takes', 'المستندات وقيمة الرسوم والمدة'), L('The overstay fine amounts', 'قيمة غرامات التخلف'), L('Whether an e-Visa can be extended online', 'لو التأشيرة الإلكترونية ممكن تتمد أونلاين')],
+  ]), ...residenceContact.steps],
+  notEstablished: [L(`The documents, the fee amounts and how long it takes. ${residenceContact.ask.en}`, `المستندات وقيمة الرسوم والمدة. ${residenceContact.ask.ar}`), L('The overstay fine amounts', 'قيمة غرامات التخلف'), L('Whether an e-Visa can be extended online', 'لو التأشيرة الإلكترونية ممكن تتمد أونلاين')],
 });
 
 export const residenceTypes = procedure({
@@ -132,8 +132,8 @@ export const residenceTypes = procedure({
     ar: ['أنواع الإقامة', 'إقامة بالعقار', 'إقامة بشراء شقة', 'إقامة بوديعة', 'الإقامة الخماسية', 'إقامة خماسية', 'الإقامة الثلاثية', 'إقامة ثلاثية', 'إقامة زوج مصرية', 'إقامة زوجة مصري', 'إقامة لمولود أجنبي'],
   },
   audiences: ['expat'],
-  sources: [residenceSections],
-  steps: steps(residenceSections, [
+  sources: [residenceSections, residenceContact.source],
+  steps: [...steps(residenceSections, [
     ['temporary', 'Temporary residence (not for tourism) is given, among others, to: people working for the government or public sector; private-sector workers with a Ministry of Labour work permit; students at a university, institute or school, on their enrolment certificate; parents of students living here to study; volunteers at their own cost; husbands of Egyptian women (one year, sponsored by the wife); and the spouses and children of each.', 'الإقامة المؤقتة لغير السياحة من ضمن اللي بياخدوها: العاملين في الحكومة والقطاع العام، والعاملين في القطاع الخاص بترخيص عمل من وزارة العمل، والدارسين في الجامعات والمعاهد والمدارس بناءً على شهادة القيد الدراسية، وأولياء أمور الطلبة الدارسين، والمتطوعين على نفقتهم، وأزواج المصريات (سنة بكفالة الزوجة)، وزوجاتهم وأولادهم.'],
     ['temporary-family', 'It is also for: the parents of an investor who has five-year residence, sponsored by the investor and with a recommendation letter from the Investment Authority; a woman divorced from an Egyptian who has custody of his Egyptian children; and the husband and minor children of a foreign woman who has temporary residence in her own right.', 'وكمان لـ: والدين المستثمر الحاصل على الإقامة الخماسية، بكفالة ابنهم المستثمر وبخطاب توصية من هيئة الاستثمار، ومطلقة المصري الحاضنة لأولاد مصريين، والزوج والأولاد القصر للأجنبية الحاصلة على إقامة مؤقتة بصفتها الشخصية.'],
     ['temporary-more', 'It is also for: relatives of Egyptians up to the second degree (one year, renewable, sponsored by them); people over 50 who have lived here five years without a break and have an income or a relative to sponsor them; owners of property registered at the real estate registry worth at least 50,000 US dollars; and holders of a bank deposit of 50,000 dollars transferred from abroad, tied to the same period.', 'وكمان لـ: أقارب المصريين حتى الدرجة التانية (سنة قابلة للتجديد بكفالتهم)، واللي عدوا 50 سنة وعاشوا هنا 5 سنين متصلة ولهم مورد عيش أو كفيل قريب، وملاك عقار مسجل في الشهر العقاري بقيمة 50 ألف دولار على الأقل، وأصحاب وديعة بنكية 50 ألف دولار محولة من الخارج ومربوطة بنفس المدة.'],
@@ -144,8 +144,8 @@ export const residenceTypes = procedure({
     ['newborn', 'A foreign baby born in Egypt: first add the baby to a parent’s passport, or get the baby a passport, at your embassy. Then apply to the residence administration with the Egyptian birth certificate for the first-settlement stamp and residence, so the baby can leave with you.', 'لو الأجنبي جاله مولود في مصر: يضيفه في جواز أحد الوالدين أو يطلعله جواز مستقل من سفارة بلده، وبعدين يقدم لإدارة الإقامة بشهادة الميلاد المصرية لختم أول تسوية ومنحه الإقامة، عشان يقدر يسافر مع والديه.'],
     residenceForm,
     residenceOffices,
-  ]),
-  notEstablished: [L('The documents for each type of residence', 'مستندات كل نوع إقامة'), L('The fee amounts and how long it takes', 'قيمة الرسوم والمدة')],
+  ]), ...residenceContact.steps],
+  notEstablished: [L(`The documents for each type of residence. ${residenceContact.ask.en}`, `مستندات كل نوع إقامة. ${residenceContact.ask.ar}`), L('The fee amounts and how long it takes', 'قيمة الرسوم والمدة')],
 });
 
 // ——— Work permits for foreigners ———

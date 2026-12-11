@@ -41,9 +41,13 @@ describe('services added on 3 December', () => {
         if (HOURS_SOURCES.has(source.id)) continue;
         // The ten portal pages were read again on 6 December 2026. The ministry pages were last read on 3 December.
         const portal = PORTAL_ADDED.includes(id);
-        // The lost-passport section was read on 7 December.
-        expect(source.checkedAt).toBe(portal ? '2026-12-06' : source.id.startsWith('moi-passport-loss') ? '2026-12-07' : '2026-12-03');
-        expect(source.reviewBy).toBe(portal ? '2027-01-05' : '2027-01-02');
+        // The lost-passport section was read on 7 December, and the administration's own office page on 11 December.
+        if (source.id.startsWith('moi-passports-headquarters')) {
+          expect([source.checkedAt, source.reviewBy]).toEqual(['2026-12-11', '2027-01-10']);
+        } else {
+          expect(source.checkedAt).toBe(portal ? '2026-12-06' : source.id.startsWith('moi-passport-loss') ? '2026-12-07' : '2026-12-03');
+          expect(source.reviewBy).toBe(portal ? '2027-01-05' : '2027-01-02');
+        }
         expect(source.publishedDate).toBeNull();
       }
     }

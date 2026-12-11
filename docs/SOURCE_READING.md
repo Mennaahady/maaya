@@ -48,6 +48,8 @@ On 3 December the three electricity services were marked coming soon and the pro
 - No readable official page: national ID renewal, first issue and data change (the Civil Status site asks for sign-in), new water meter, gas, rental contract registration, Takaful and Karama conditions, state-funded treatment. (Driving licences, home internet and work permits for foreigners were found on 10 December 2026, below.)
 - Documents for residence (tourist residence and the one-year types), looked for on 11 December 2026 after a user asked. Not found on a readable trusted page:
   - moi.gov.eg/passports/accommodation (the Passports, Emigration and Nationality administration, Abbasiya): each residence type has a page, `/index/2` to `/index/10`, but its text is drawn by script, so read it in a browser (a plain download shows only the general instructions). Tourist residence (`/index/6`) is one line: up to a year on renewal, for tourism, a visit or treatment. Non-tourist temporary residence (`/index/5`) names one document, the enrolment certificate for students, and three more groups who qualify; these were added to "Kinds of residence" on 11 December 2026. No page lists the documents for tourist residence or the fees.
+  - digital.gov.eg: none of its 192 services is about residence for foreigners.
+  - No Internet Archive copy of the egypt.gov.eg service page (ID 945). Facebook post search finds only law offices, not the ministry.
   - emoves.moi.gov.eg asks for sign-in. The Cairo passport sections page (`/Passports/Home/CairoGovernmentDepartments`) is empty.
   - eres.moi.gov.eg: explains booking an appointment only.
   - moi.gov.eg/home/directoryservices: no residence service.
