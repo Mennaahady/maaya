@@ -43,6 +43,12 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     reviewedAt: '2026-12-01',
   },
   {
+    host: 'telephony.gov.eg',
+    publisher: { en: 'National Telecom Regulatory Authority (Telephony app)', ar: 'الجهاز القومي لتنظيم الاتصالات (تطبيق تليفوني)' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-11',
+  },
+  {
     host: 'tagned.mod.gov.eg',
     publisher: { en: 'Ministry of Defence (conscription department)', ar: 'وزارة الدفاع (إدارة التجنيد والتعبئة)' },
     addedBy: 'Ma’aya founder',

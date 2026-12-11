@@ -222,3 +222,12 @@ For each procedure: the description, the terms (شروط و أحكام الخد�
 Pages that read as copied from another service (the ration inquiry's document list, the vehicle sale contract's mention of motorcycles) are noted in the procedure. If the portal fixes them, update it.
 
 Then set `CHECKED` and `REVIEW_BY` at the top of the file and follow the steps in `docs/OPERATIONS.md`.
+
+## Phones brought from abroad, read on 11 December 2026
+
+A Facebook comment said someone tried for weeks to register a phone and pay its tax and found no way. The app had only the customs allowance. `src/lib/procedures/phones.ts` adds the service from two sources:
+
+- The joint notice of the Customs Authority and the telecom regulator, 20 January 2026 (customs.gov.eg/Home/NewsDetail/161): the one-phone exemption for passengers ended at noon on 21 January 2026; Egyptians abroad and tourists stay exempt for 90 days; payment in the Telephony app, by bank or e-wallet, within 90 days of first use; no charge on phones exempted before; registration at customs cancelled.
+- The questions on the Telephony app site (telephony.gov.eg), added to the trusted list on 11 December 2026: the steps in the app (enter the IMEI, the fee shows, pay by card or e-wallet, or take a payment code and pay cash at an approved collection company), tourists on a foreign SIM pay nothing, a stopped phone works again as soon as it is paid, the hotline and WhatsApp numbers. The notice lists the last WhatsApp number as 01501592162 and the site as 01501592166: the app gives the site's.
+- Left out: the fee. News reports give 36.8%, 37.5% and 38.5% of the phone's value; no official page read states it, and the app shows the amount for each phone. Instalments: the notice says they will come; news says they started in April 2026 through consumer finance companies, which no official page read confirms.
+- Review by 10 January 2027.

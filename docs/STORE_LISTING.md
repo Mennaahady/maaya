@@ -74,6 +74,7 @@ OFFICIAL SOURCES INCLUDE
 • Digital Egypt: https://digital.gov.eg
 • Ministry of Communications and Information Technology: https://mcit.gov.eg
 • Egyptian Customs Authority: https://www.customs.gov.eg
+• National Telecom Regulatory Authority, Telephony app: https://www.telephony.gov.eg
 • Egypt e-Visa portal: https://visa2egypt.gov.eg
 • Ministry of Interior: https://moi.gov.eg
 • Ministry of Interior residence services: https://eres.moi.gov.eg
@@ -176,6 +177,7 @@ Support: support@maayaapp.com
 • مصر الرقمية: https://digital.gov.eg
 • وزارة الاتصالات وتكنولوجيا المعلومات: https://mcit.gov.eg
 • مصلحة الجمارك المصرية: https://www.customs.gov.eg
+• الجهاز القومي لتنظيم الاتصالات، تطبيق تليفوني: https://www.telephony.gov.eg
 • بوابة التأشيرة الإلكترونية: https://visa2egypt.gov.eg
 • وزارة الداخلية: https://moi.gov.eg
 • خدمات الإقامة بوزارة الداخلية: https://eres.moi.gov.eg
