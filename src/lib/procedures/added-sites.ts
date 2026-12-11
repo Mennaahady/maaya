@@ -142,7 +142,7 @@ export const electricityNewConnection = procedure({
   category: 'utilities',
   title: L('New electricity connection for a home', 'توصيل الكهربا لشقة جديدة'),
   keywords: {
-    en: ['electricity meter', 'electricity connection', 'connect electricity', 'power connection'],
+    en: ['electricity meter', 'electricity connection', 'connect electricity', 'power connection', 'kahraba'],
     ar: ['عداد كهرباء', 'عداد كهربا', 'عداد جديد', 'توصيل الكهرباء', 'توصيل الكهربا', 'توصيل التيار'],
   },
   audiences: ['egyptian', 'expat'],
@@ -276,7 +276,7 @@ export const electricityBill = procedure({
   category: 'utilities',
   title: L('Pay the electricity bill or recharge a prepaid card', 'دفع فاتورة الكهربا أو شحن كارت العداد'),
   keywords: {
-    en: ['electricity bill', 'pay electricity', 'prepaid meter', 'prepaid card', 'meter reading', 'recharge electricity card'],
+    en: ['electricity bill', 'pay electricity', 'prepaid meter', 'prepaid card', 'meter reading', 'recharge electricity card', 'electricity card', 'kahraba'],
     ar: ['فاتورة الكهرباء', 'فاتورة الكهربا', 'كارت الكهرباء', 'كارت الكهربا', 'كارت العداد', 'شحن الكهربا', 'قراءة العداد'],
   },
   audiences: ['egyptian', 'expat'],
