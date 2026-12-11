@@ -1,13 +1,13 @@
 # Builds the iPhone app on Codemagic's Macs and sends it to TestFlight. See docs/STORE_BUILD.md, "iPhone and iPad".
-# Not run yet: it needs the App Store Connect key, the app record and APP_STORE_APPLE_ID first.
 workflows:
   ios-testflight:
     name: Ma’aya iPhone build
     instance_type: mac_mini_m2
     max_build_duration: 60
     integrations:
-      # The name given to the App Store Connect API key in Codemagic (Team settings, Integrations).
-      app_store_connect: maaya_app_store_connect
+      # The name of the App Store Connect API key in Codemagic (Settings, Integrations, Developer Portal).
+      # It is the team key K768BN5SXV, shared with Molokheya: a team key covers every app on the Apple team.
+      app_store_connect: codemagic
     environment:
       node: 24.19.0
       xcode: latest
@@ -25,9 +25,8 @@ workflows:
         # Only the sign-in ways that are set up in Supabase. Apple's review asks for Sign in with Apple
         # next to Google (guideline 4.8): add apple here once that provider is set up.
         NEXT_PUBLIC_SIGN_IN_METHODS: google
-        # The number under the app's name in App Store Connect (App Information, Apple ID).
-        # Set it in the Codemagic app settings, not here, once the app record exists:
-        # APP_STORE_APPLE_ID
+        # The app's Apple ID in App Store Connect (App Information). Created 11 December 2026.
+        APP_STORE_APPLE_ID: 6846024751
     scripts:
       - name: Install packages
         script: npm ci

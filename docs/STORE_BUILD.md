@@ -86,15 +86,14 @@ Raise `versionCode` in `android/app/build.gradle` for every upload.
 
 ## iPhone and iPad
 
-This needs a Mac with Xcode and an Apple Developer account. It cannot be done from Windows, so the build runs on Codemagic's Macs from `codemagic.yaml` (not run yet). One-time setup, all in the user's own accounts:
+This needs a Mac with Xcode and an Apple Developer account. It cannot be done from Windows, so the build runs on Codemagic's Macs from `codemagic.yaml`. One-time setup, all in the user's own accounts:
 
-1. In App Store Connect, register the bundle id `com.maayaapp.app` and create the app record. Note its Apple ID (a number under App Information).
-2. In App Store Connect, Users and Access, Integrations, make an App Store Connect API key (Admin or App Manager access). In Codemagic, Team settings, Integrations, add it under the name `maaya_app_store_connect`.
-3. In Codemagic, add this repository (it is private, so connect the GitHub account that owns it) and choose the workflow `ios-testflight`.
-4. In the app's settings in Codemagic, add the variable `APP_STORE_APPLE_ID` with that number.
-5. Start a build. It builds the pages, makes the signing files, raises the build number and sends the app to TestFlight. Sending it from TestFlight to review stays a click in App Store Connect.
+1. Done 11 December 2026: the App ID `com.maayaapp.app` is registered (Apple team 4WR28TXMZK) and the App Store Connect record "Ma’aya: Egypt step by step" exists, Apple ID 6846024751 (in `codemagic.yaml`).
+2. The App Store Connect API key: Codemagic already holds the Apple team's key under the name `codemagic` (key K768BN5SXV, App Manager, added for Molokheya). A team key covers every app on the team, so Ma'aya uses it too. Only if it is ever revoked: make a new one in App Store Connect (Users and Access, Integrations), add it in Codemagic (Settings, Integrations, Developer Portal) and put its name in `codemagic.yaml`.
+3. In Codemagic, add this repository (it is private, so connect the GitHub account that owns it) and choose the workflow `ios-testflight` on branch `feat/store-build` (`main` has no `codemagic.yaml`).
+4. Start a build. It builds the pages, makes the signing files, raises the build number and sends the app to TestFlight. Sending it from TestFlight to review stays a click in App Store Connect.
 
-If accounts are switched on later, add the Supabase values as Codemagic variables and the **Sign in with Apple** capability to the app id.
+Accounts are on (Supabase values in `codemagic.yaml`, Google only). Before review, add Sign in with Apple (guideline 4.8): the capability on the app id, the Apple provider in Supabase, and `apple` in `NEXT_PUBLIC_SIGN_IN_METHODS`.
 
 The steps below are the by-hand route on a Mac.
 
