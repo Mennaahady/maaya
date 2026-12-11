@@ -442,6 +442,49 @@ const unicefChildHelpline: Source = {
   ...READ_11,
 };
 
+const unwomenShelters: Source = {
+  id: 'unwomen-shelters-2026-12-11',
+  publisher: L('UN Women Egypt', 'هيئة الأمم المتحدة للمرأة في مصر'),
+  title: L('Women’s shelters are turning into a space for women’s empowerment', 'دور استضافة المرأة بقت مساحة لتمكين الستات'),
+  url: 'https://egypt.unwomen.org/en/news-and-events/stories/2021/12/shelter-story',
+  scope: L('What the Ministry of Social Solidarity’s shelters for women survivors of violence offer, and who may stay since 2020. It does not establish how to apply, where they are, or any fees.', 'دور الاستضافة التابعة لوزارة التضامن الاجتماعي بتقدم إيه للستات اللي اتعرضوا لعنف، ومين يقدر يقعد فيها من 2020. المعلومات دي مش بتحدد تقدمي إزاي ولا أماكنها ولا رسومها.'),
+  publishedDate: '2021-12-22',
+  ...READ_11,
+};
+
+const sisShelterCount: Source = {
+  id: 'sis-social-protection-forum-2026-12-11',
+  publisher: L('State Information Service', 'الهيئة العامة للاستعلامات'),
+  title: L('Egypt presents its social protection model at the Arab-Asian parliamentarians forum', 'مصر تعرض نموذجها في الحماية الاجتماعية في منتدى البرلمانيين العرب والآسيويين'),
+  url: 'https://sis.gov.eg/en/media-center/news/egypt-presents-its-social-protection-model-at-the-arab-asian-parliamentarians-forum/',
+  scope: L('That the Ministry of Social Solidarity said 13 shelters serve survivors of domestic violence. It does not establish where they are or how to get a place.', 'إن وزارة التضامن الاجتماعي قالت إن في 13 دار استضافة بتخدم الستات اللي اتعرضوا لعنف أسري. المعلومات دي مش بتحدد أماكنها ولا تاخدي مكان إزاي.'),
+  publishedDate: '2025-10-25',
+  ...READ_11,
+};
+
+const egyptBeijingReport: Source = {
+  id: 'egypt-beijing-report-2019-2026-12-11',
+  publisher: L('Government of Egypt, report published by UN Women', 'الحكومة المصرية، تقرير منشور على موقع هيئة الأمم المتحدة للمرأة'),
+  title: L('Arab Republic of Egypt: report on progress in implementing the Beijing Platform for Action, 2014 to March 2019', 'جمهورية مصر العربية: تقرير التقدم في تنفيذ منهاج عمل بيجين، من 2014 لمارس 2019'),
+  url: 'https://www.unwomen.org/sites/default/files/Headquarters/Attachments/Sections/CSW/64/National-reviews/Egypt_En.pdf',
+  scope: L('The health care that public hospitals give women who faced violence, that harassment cases may be hosted in the women’s centres, and the anti-harassment units in public universities. It does not establish which hospitals, or how to get a written medical report.', 'الرعاية الصحية اللي المستشفيات العامة بتقدمها للستات اللي اتعرضوا لعنف، وإن حالات التحرش ممكن تتستضاف في مراكز المرأة، ووحدات مناهضة التحرش في الجامعات الحكومية. المعلومات دي مش بتحدد أنهي مستشفيات ولا تطلعي تقرير طبي مكتوب إزاي.'),
+  publishedDate: null,
+  ...READ_11,
+};
+
+const hospitalCare = steps(egyptBeijingReport, [
+  ['hospital-care', 'Egypt’s public hospitals offer care to women who faced violence: counselling, first aid, medical and psychological care, and, after a sexual assault, quick collection and keeping of forensic evidence so that the woman keeps her legal rights.', 'المستشفيات العامة في مصر بتقدم رعاية للستات اللي اتعرضوا لعنف: مشورة وإسعافات أولية ورعاية طبية ونفسية، وبعد الاعتداء الجنسي بتجمع الأدلة الطبية الشرعية بسرعة وتحافظ عليها عشان الست تحفظ حقها القانوني.'],
+]);
+
+const shelters = [
+  ...steps(sisShelterCount, [
+    ['shelters', 'The Ministry of Social Solidarity runs shelters for women who faced violence at home: it said in October 2025 that 13 shelters serve them.', 'وزارة التضامن الاجتماعي عندها دور استضافة للستات اللي اتعرضوا لعنف في البيت: قالت في أكتوبر 2025 إن 13 دار بتخدمهم.'],
+  ]),
+  ...steps(unwomenShelters, [
+    ['shelter-help', 'The shelters give a safe place to the woman and her children, with psychological support, family counselling, and medical, legal and work help. Since 2020 foreign women, survivors of trafficking and women with disabilities can also stay, for at least six months with their children.', 'الدار بتدي الست وولادها مكان آمن، ومعاه دعم نفسي وإرشاد أسري ومساعدة طبية وقانونية وفي الشغل. ومن 2020 الأجنبيات واللي اتعرضوا للاتجار بالبشر وذوات الإعاقة يقدروا يقعدوا كمان، لمدة ست شهور على الأقل مع ولادهم.'],
+  ]),
+];
+
 const emergencyFirst = (id: string) => steps(moiNumbers, [
   [id, 'If you or someone else is in danger right now, call the emergency police on 122.', 'لو إنتي أو حد تاني في خطر دلوقتي، كلمي شرطة النجدة على 122.'],
 ]);
@@ -465,16 +508,18 @@ export const domesticViolenceHelp = procedure({
     ar: ['عنف أسري', 'عنف منزلي', 'عنف في البيت', 'جوزي بيضربني', 'العنف ضد المرأة'],
   },
   audiences: ['egyptian', 'expat', 'tourist'],
-  sources: [moiNumbers, unwomenComplaintsOffice, sisHumanRights, unicefChildHelpline],
+  sources: [moiNumbers, unwomenComplaintsOffice, sisHumanRights, unicefChildHelpline, egyptBeijingReport, sisShelterCount, unwomenShelters],
   steps: [
     ...emergencyFirst('danger'),
     ...complaintsOffice,
+    ...hospitalCare,
+    ...shelters,
     ...specialUnits,
     ...steps(unicefChildHelpline, [
       ['children', 'If a child needs help too, the Child Helpline is 16000.', 'لو في طفل محتاج مساعدة كمان، خط نجدة الطفل 16000.'],
     ]),
   ],
-  notEstablished: [L('Shelters and how to get a place in one', 'دور الإيواء وتدخليها إزاي'), L('How to get a medical report of injuries', 'تطلعي تقرير طبي بالإصابات إزاي'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
+  notEstablished: [L('How to apply for a place in a shelter, and where they are', 'تقدمي إزاي على مكان في دار استضافة، وأماكنها فين'), L('Which hospital to go to, and how to get a written medical report of injuries', 'تروحي أنهي مستشفى، وتطلعي تقرير طبي مكتوب بالإصابات إزاي'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
 });
 
 export const harassmentHelp = procedure({
@@ -486,7 +531,7 @@ export const harassmentHelp = procedure({
     ar: ['التحرش', 'تحرش جنسي', 'اتعرضت لتحرش', 'تحرش في الشارع', 'تحرش على النت'],
   },
   audiences: ['egyptian', 'expat', 'tourist'],
-  sources: [moiNumbers, unwomenLawMapping, sisHumanRights, unwomenComplaintsOffice],
+  sources: [moiNumbers, unwomenLawMapping, sisHumanRights, unwomenComplaintsOffice, egyptBeijingReport],
   steps: [
     ...emergencyFirst('danger'),
     ...steps(unwomenLawMapping, [
@@ -501,6 +546,10 @@ export const harassmentHelp = procedure({
       ['online', 'For harassment online, the Ministry of Interior lists 108 for fighting information technology crimes.', 'لو التحرش على النت، وزارة الداخلية كاتبة رقم 108 لمكافحة جرائم تقنية المعلومات.'],
     ]),
     ...specialUnits,
+    ...hospitalCare,
+    ...steps(egyptBeijingReport, [
+      ['harassment-hosting', 'Since 2014, women who faced sexual harassment can also be hosted in the women’s hosting and guidance centres, and public universities have anti-harassment units that support students and staff.', 'من 2014، الستات اللي اتعرضوا لتحرش جنسي يقدروا يتستضافوا في مراكز استضافة وتوجيه المرأة، والجامعات الحكومية فيها وحدات لمناهضة التحرش بتساند الطلبة والعاملين.'],
+    ]),
   ],
   notEstablished: [L('Today’s penalties for harassment', 'عقوبات التحرش الحالية'), L('How to file a police report step by step', 'تعملي محضر خطوة بخطوة إزاي'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
 });

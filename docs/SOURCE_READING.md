@@ -111,7 +111,15 @@ The National Council for Women's site (ncw.gov.eg) has an expired certificate, s
 - sis.gov.eg, Studies in Human Rights issue 13 (April 2024): Law 177 of 2020 on the victim's confidentiality, when the harassment penalty doubles, and the units for violence against women.
 - unicef.org/egypt, bullying: the Child Helpline 16000.
 
-Services `domestic-violence-help` and `harassment-help`, for all three audiences, each starting with 122. Not established: shelters, medical reports of injuries, today's penalties, filing a police report step by step, and the hours of 15115.
+Services `domestic-violence-help` and `harassment-help`, for all three audiences, each starting with 122.
+
+Added later on 11 December 2026, from trusted hosts only:
+- egypt.unwomen.org, "Beyond the provision of emergency safe accommodation" (22 December 2021): what the Ministry of Social Solidarity's shelters offer, and that since 2020 foreign women, trafficking survivors and women with disabilities may stay at least six months with their children.
+- sis.gov.eg, news of 25 October 2025: the ministry said 13 shelters serve survivors of domestic violence.
+- unwomen.org, Egypt's Beijing+25 progress report (2014 to March 2019): public hospitals' care for women who faced violence, including forensic evidence after sexual assault; harassment cases hosted in the women's centres since Resolution 245 of 2014; anti-harassment units in public universities.
+- moss.gov.eg's shelter service page now returns "not found", and its hotline list does not say clearly which line is for women, so no ministry number is given.
+
+Not established: how to apply for a shelter and where they are, which hospital to go to and how to get a written medical report, today's penalties, filing a police report step by step, and the hours of 15115.
 
 Still not covered: driving in Egypt on a foreign or international licence (the traffic portal's "international driving licence" page shows "no data to show"; only expat guides answer, and they disagree on 3 or 6 months), and each bank's account types and fees. The search keeps these as unserved ideas in `src/lib/search/concepts.ts`.
 

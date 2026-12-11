@@ -111,6 +111,12 @@ describe('search finds help for violence at home and harassment, in everyday wor
     ['someone harassed me on the street', 'en', 'harassment-help'],
     ['someone is harassing me online', 'en', 'harassment-help'],
     ['what is sexual harassment under Egyptian law', 'en', 'harassment-help'],
+    ['is there a shelter for women', 'en', 'domestic-violence-help'],
+    ['محتاجة مكان اقعد فيه بعيد عن جوزي', 'ar', 'domestic-violence-help'],
+    ['دار ايواء للستات المعنفات', 'ar', 'domestic-violence-help'],
+    ['how do I get a medical report of my injuries', 'en', 'domestic-violence-help'],
+    ['ازاي اطلع تقرير طبي بالاصابات', 'ar', 'domestic-violence-help'],
+    ['harassment at university', 'en', 'harassment-help'],
   ];
   for (const [query, language, id] of cases) it(`"${query}"`, () => expect(top(query, language)[0]).toBe(id));
 

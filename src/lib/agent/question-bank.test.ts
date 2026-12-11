@@ -80,6 +80,9 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'et3aradt l ta7arosh', ['harassment-help']],
   ['tourist', 'en', 'someone harassed me on the street', ['harassment-help']],
   ['expat', 'en', 'my boss harasses me at work', ['harassment-help']],
+  ['egyptian', 'ar', 'في دار ايواء للستات اللي جوزها بيضربها؟', ['domestic-violence-help']],
+  ['expat', 'en', 'is there a women shelter I can go to with my kids?', ['domestic-violence-help']],
+  ['egyptian', 'ar', 'ازاي اطلع تقرير طبي بالاصابات بعد ما اتضربت', ['domestic-violence-help']],
   // Utilities and home
   ['egyptian', 'ar', 'عايز اركب خط ارضي', ['landline-new']],
   ['egyptian', 'ar', 'عايز الغي عقد المية', ['water-contract-end']],
