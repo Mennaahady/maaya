@@ -224,7 +224,7 @@ Support: support@maayaapp.com
 | Marketing URL | `https://maayaapp.com` |
 | Contact email | `support@maayaapp.com` |
 | Developer name | `MJOAT` |
-| Contains ads | Yes: the Paid partner listing behind the Partners button. Google’s help page, read 5 December 2026, counts native ads, and says the label is not meant to cover paid product placement. A paid listing card is closest to a native ad, so declare it |
+| Contains ads | Yes: the Paid partner listing behind the Partners button, and a card flagged Paid partner under an answer or a service's steps when the business's topic fits. Google’s help page, read 5 December 2026, counts native ads, and says the label is not meant to cover paid product placement. A paid listing card is closest to a native ad, so declare it |
 | App Store age rating: Advertising | Yes. Apple’s definition, read 5 December 2026, is paid promotion of products or services in the app, native formats included. Apple lists it from the 4+ rating up |
 
 ## Notes for the reviewer

@@ -1,6 +1,8 @@
 # Partners
 
-The Partners screen shows the list in `public/partners/list.json`. The website serves that file, and the apps read it from the website each time someone opens the screen. **Adding, changing or removing a partner needs a website deploy, not a new app version.** This works in app versions that include the loader (5 December 2026 onwards).
+Partners live in the `partners` table in Supabase. The website serves the listings that are live today at `/partners/list.json`, and the website and the store apps read it from there. **Adding, changing or removing a partner needs no deploy and no app release:** change the row in the Supabase dashboard and it shows within a few minutes. If the database cannot be read, the app shows the copy built into it (`src/lib/partners/built-list.json`).
+
+The table is made by the migration `supabase/migrations/20261212000000_partners.sql`, run once in the Supabase SQL editor. It also adds Ankhora, the partner listed before, and the `partner-logos` storage bucket.
 
 ## Before listing a business
 
@@ -12,23 +14,33 @@ The Partners screen shows the list in `public/partners/list.json`. The website s
 
 ## Add or change one
 
-1. Put the logo in `public/partners/` (`.svg`, `.png`, `.webp` or `.jpg`; lower-case letters, digits and hyphens in the name). **A changed logo needs a new file name**, or phones keep showing the copy built into them.
-2. Add the entry to `public/partners/list.json`:
+1. Upload the logo in the dashboard: **Storage → partner-logos → Upload** (`.svg`, `.png`, `.webp` or `.jpg`, up to 500 KB; lower-case letters, digits and hyphens in the name). **A changed logo needs a new file name**, or phones keep showing the old one for a day.
+2. Add a row in **Table editor → partners**:
 
-   | Field | Rule |
+   | Column | Rule |
    |---|---|
    | `id` | unique; lower-case letters, digits, hyphens |
    | `name` | up to 60 characters |
-   | `offer.en`, `offer.ar` | both needed, up to 400 characters each |
+   | `offer_en`, `offer_ar` | both needed, up to 400 characters each |
    | `phone` | digits and spaces, may start with `+` |
    | `website` | starts with `https://` |
-   | `logo.src` | `/partners/<file name>` |
-   | `logo.width`, `logo.height` | the file's own size in whole numbers, up to 2000 |
-   | `pilot` | optional; `true` for a free trial listing, otherwise leave it out |
+   | `logo_path` | `/partners/logos/<file name>` |
+   | `logo_width`, `logo_height` | the file's own size in whole numbers, up to 2000 |
+   | `pilot` | `true` for a free trial listing, otherwise `false` |
+   | `topics` | where the card shows besides the Partners screen, as a list such as `{visiting,customs}`: a service id (for example `notary-appointment`) or a topic id from `src/lib/procedures/categories.ts` (`papers`, `travel`, `benefits`, `work`, `driving`, `legal`, `property`, `utilities`, `military`, `education`, `visiting`, `customs`, `help`). Empty: the Partners screen only. |
+   | `starts_on`, `ends_on` | the first and last day it shows, Cairo time; empty means no limit. The listing stops by itself after `ends_on`. |
+   | `active` | `false` hides it at once without deleting it |
+   | `rank` | lower shows first |
 
-3. Run `npm test`. It fails if an entry would be dropped or a logo is missing.
-4. Commit, and deploy the website.
+   The table refuses a row that breaks a rule, with a message.
+3. Open `/partners/list.json` on the website after a minute or two to see the change.
+
+**Waiting to go live.** An entry agreed in principle but not yet signed can go in the table with `active` set to `false`, or with a `starts_on` in the future. `docs/partners-pending/` in the main checkout has one such draft (EgyTranscript, certified translation, topic `translation`): it needs the signed agreement, the logo and its size, the licence number, and their OK on the text.
+
+**Word topics.** Besides service and topic ids, a partner can have a topic found from the words of the question: `translation` (translate, interpreter, ترجمة, targama). The list is `WORD_TOPICS` in `src/lib/partners/partners.ts`; a new word topic needs a code change.
+
+**Where a card shows.** Under an AI answer, and under a service's steps, when one of the partner's topics is the service or the topic it is listed under. At most one card, flagged "Paid partner" (or "Pilot partner"), apart from the answer: the AI's own words never mention a partner.
 
 ## Take one down
 
-Remove its entry and deploy. An empty `partners` list is fine: the screen then says none are listed. A phone that is offline shows the last list it read, so a removal reaches it the next time it opens the screen online.
+Set `active` to `false`, or delete the row. An empty table is fine: the screen then says none are listed. A phone that is offline shows the last list it read, so a removal reaches it the next time it opens the screen online.

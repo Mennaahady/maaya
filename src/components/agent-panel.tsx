@@ -13,6 +13,8 @@ import type { Audience } from '@/lib/audience/audience';
 import { catalog, findProcedure } from '@/lib/procedures/catalog';
 import { matchProcedures } from '@/lib/procedures/evaluate';
 import type { Progress } from '@/lib/agent/context';
+import { partnersFor, type Partner } from '@/lib/partners/partners';
+import { PartnerCard } from './partner-card';
 import { priceLabel } from '@/lib/plus/passes';
 import type { Language } from '@/lib/i18n/direction';
 import { agentCopy } from './agent-copy';
@@ -39,11 +41,13 @@ type Props = {
   onOpenService?: (id: string) => void;
   /** The steps the person saved on this device and ticked off, so a question about what is next carries on from there. */
   progress?: Progress | null;
+  /** The partner list. One whose topics fit the answer shows under it, flagged as paid. */
+  partners?: Partner[];
   /** Told whether an answer with steps is showing, so the page can leave out the ways to browse below it. */
   onAnswered?: (answered: boolean) => void;
 };
 
-export function AgentPanel({ language, audience, initialQuestion, backend = null, signedIn = false, onSignIn, askNow = 0, onOpenService, onAnswered, progress = null }: Props) {
+export function AgentPanel({ language, audience, initialQuestion, backend = null, signedIn = false, onSignIn, askNow = 0, onOpenService, onAnswered, progress = null, partners = [] }: Props) {
   const t = agentCopy[language];
   const [question, setQuestion] = useState(initialQuestion);
   const [state, setState] = useState<State>({ status: 'idle' });
@@ -201,6 +205,13 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
             ))}
           </>
         )}
+        {/* Outside the answer, flagged as paid: a partner whose topics fit the services the answer came from. */}
+        {answered && partnersFor(partners, services, 1, state.status === 'done' ? state.asked : '').map(partner => (
+          <div key={partner.id} className="agent-partners" lang={said}>
+            <p className="hint">{r.partnerNote}</p>
+            <PartnerCard partner={partner} language={said} place="answer" />
+          </div>
+        ))}
         {answered && !(answer?.kind === 'sources-only' && answer.reason === 'free-limit') && (
           // Without an account the free question is used: the way on is a free account, not another question.
           !signedIn && onSignIn && backend ? (

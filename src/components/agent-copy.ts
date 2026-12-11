@@ -28,6 +28,7 @@ export type AgentCopy = {
   withdrawn: string;
   reportNote: string;
   openService: string;
+  partnerNote: string;
   followUp: string; askAgain: string; closeMatches: string; continuing: string;
   consentFirst: string;
 };
@@ -51,6 +52,7 @@ export const agentCopy: Record<Language, AgentCopy> = {
     signInForMore: 'Make a free account',
     keepGoing: 'Want to keep going? Make a free account to ask follow-up questions every day.',
     openService: 'Review the steps for this service',
+    partnerNote: 'Not part of the answer: a business that pays to be listed in Ma’aya.',
     followUp: 'Need something else, or is something not clear? Ask a follow-up, or open the steps.',
     askAgain: 'Ask a follow-up',
     closeMatches: 'These may be close to what you need:',
@@ -91,6 +93,7 @@ export const agentCopy: Record<Language, AgentCopy> = {
     signInForMore: 'اعمل حساب مجاني',
     keepGoing: 'عايز تكمّل؟ اعمل حساب مجاني وتقدر تسأل أسئلة تانية كل يوم.',
     openService: 'راجع خطوات الخدمة دي',
+    partnerNote: 'مش جزء من الإجابة: نشاط بيدفع عشان يتعرض في معايا.',
     followUp: 'محتاج حاجة تانية، أو في حاجة مش واضحة؟ اسأل سؤال تاني، أو افتح الخطوات.',
     askAgain: 'اسأل سؤال تاني',
     closeMatches: 'دول ممكن يكونوا قريبين من اللي محتاجه:',

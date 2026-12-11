@@ -66,13 +66,15 @@ describe('The back button', () => {
     render(<HomeScreen />);
     await user.type(screen.getByLabelText(/start with what.s on your mind/i), 'I lost my national ID');
     await user.click(screen.getByRole('button', { name: /find my next step/i }));
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    // The help screen also reads the partner list; only questions to the AI are counted.
+    const asked = () => fetchMock.mock.calls.filter(call => String(call[0]).includes('/api/agent')).length;
+    await waitFor(() => expect(asked()).toBe(1));
     await user.click(screen.getByRole('button', { name: /share/i, current: false }));
     back();
     await waitFor(() => expect(window.location.hash).toBe('#help'));
     await screen.findByText('Ask Ma’aya');
     await new Promise(resolve => setTimeout(resolve, 50));
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(asked()).toBe(1);
   });
 
   it('offers everyday local needs, none of them paid, each opening the map on it', async () => {

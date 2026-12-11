@@ -10,7 +10,14 @@
       },
       "phone": "+20 15 54461157",
       "website": "https://ankhoraegypt.com/",
-      "logo": { "src": "/partners/ankhora.svg", "width": 348, "height": 94 }
+      "logo": {
+        "src": "/partners/ankhora.svg",
+        "width": 348,
+        "height": 94
+      },
+      "topics": [
+        "visiting"
+      ]
     }
   ]
 }

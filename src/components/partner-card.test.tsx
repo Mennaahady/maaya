@@ -183,7 +183,7 @@ describe('The partner listing', () => {
     expect(textOf(privacy)).toMatch(/marked “Paid partner”/);
     expect(textOf(privacy)).toMatch(/press its logo[\s\S]*its own website/i);
     expect(textOf(privacy)).toMatch(/no advertising networks or tracking tools/);
-    expect(textOf(privacy)).toContain('Opening the Partners screen asks our own website for the current list');
+    expect(textOf(privacy)).toContain('Opening the Partners screen or the help screen asks our own website for the current list');
     expect(textOf(terms)).toMatch(/marked “Paid partner”[\s\S]*pays to be listed[\s\S]*not a recommendation/i);
     const listing = read('docs/STORE_LISTING.md');
     expect(listing).not.toContain('No adverts and no tracking');

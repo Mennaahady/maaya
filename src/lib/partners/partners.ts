@@ -1,4 +1,4 @@
-import built from '../../../public/partners/list.json';
+import built from './built-list.json';
 import { apiBase, apiUrl } from '@/lib/http/api-base';
 import type { KeyValueStore } from '@/lib/journey/storage';
 import type { Localized } from '@/lib/procedures/types';
@@ -8,8 +8,9 @@ import type { Localized } from '@/lib/procedures/types';
  * apart, under a “Paid partner” flag, and never changes the checked steps, the places or what people wrote. Say only what the business
  * has told us, in our own words. No licence or quality is claimed without proof.
  *
- * The list is public/partners/list.json. The website serves it and the apps carry a copy as built, so a partner
- * is added or taken down by editing it and deploying the website (docs/PARTNERS.md).
+ * The owner keeps the list in the `partners` table in Supabase. The website serves the live rows at
+ * /partners/list.json, and the website and the apps read it from there, so a partner is added or taken down in
+ * the dashboard with no deploy (docs/PARTNERS.md). built-list.json is the copy used when the database cannot be read.
  */
 export type Partner = {
   id: string;
@@ -23,6 +24,8 @@ export type Partner = {
   logo: { src: string; width: number; height: number };
   /** True for a free trial listing. It is flagged "Pilot partner" and never "Paid partner", which would be untrue. Left out when not a pilot. */
   pilot?: true;
+  /** Service ids or topic ids (categories.ts) under whose answers and steps the card shows. Left out: the Partners screen only. */
+  topics?: string[];
 };
 
 export const PARTNERS_PATH = '/partners/list.json';
@@ -30,8 +33,9 @@ const KEY = 'maaya.partners.v1';
 const MOST = 50;
 const ID = /^[a-z0-9-]{1,40}$/;
 const PHONE = /^\+?[0-9 ]{7,20}$/;
-// One file name inside /partners/: never another site, never another folder.
-const LOGO = /^\/partners\/[a-z0-9-]+\.(svg|png|webp|jpg)$/;
+// One file name inside /partners/ (carried in the app) or /partners/logos/ (uploaded since): never another site.
+const LOGO = /^\/partners\/(logos\/)?[a-z0-9-]+\.(svg|png|webp|jpg)$/;
+const TOPIC = /^[a-z0-9-]{1,60}$/;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isText = (value: unknown, most: number): value is string => typeof value === 'string' && value.trim() !== '' && value.length <= most;
@@ -47,14 +51,16 @@ function isWebsite(value: unknown): value is string {
 
 function parsePartner(value: unknown): Partner | null {
   if (!isRecord(value)) return null;
-  const { id, name, offer, phone, website, logo, pilot } = value;
+  const { id, name, offer, phone, website, logo, pilot, topics } = value;
   if (typeof id !== 'string' || !ID.test(id)) return null;
   // Not plainly true or false: drop it, so a trial is never shown under the paid flag by mistake.
   if (pilot !== undefined && typeof pilot !== 'boolean') return null;
   if (!isText(name, 60) || !isRecord(offer) || !isText(offer.en, 400) || !isText(offer.ar, 400)) return null;
   if (typeof phone !== 'string' || !PHONE.test(phone) || !isWebsite(website)) return null;
   if (!isRecord(logo) || typeof logo.src !== 'string' || !LOGO.test(logo.src) || !isSize(logo.width) || !isSize(logo.height)) return null;
-  return { id, name, offer: { en: offer.en, ar: offer.ar }, phone, website, logo: { src: logo.src, width: logo.width, height: logo.height }, ...(pilot === true ? { pilot } : {}) };
+  // Topics only place the card. A bad one is dropped alone, as it says nothing about the partner itself.
+  const places = Array.isArray(topics) ? [...new Set(topics.filter((topic): topic is string => typeof topic === 'string' && TOPIC.test(topic)))].slice(0, 30) : [];
+  return { id, name, offer: { en: offer.en, ar: offer.ar }, phone, website, logo: { src: logo.src, width: logo.width, height: logo.height }, ...(pilot === true ? { pilot } : {}), ...(places.length ? { topics: places } : {}) };
 }
 
 /**
@@ -104,4 +110,27 @@ export function savePartners(store: KeyValueStore | undefined, partners: Partner
 /** A logo this copy of the app carries comes from the app. One added since comes from the website. */
 export function logoSrc(partner: Partner, base: string = apiBase()): string {
   return PARTNERS.some(carried => carried.logo.src === partner.logo.src) ? partner.logo.src : apiUrl(partner.logo.src, base);
+}
+
+/**
+ * Topics that are no service of ours, found from the words of the question. A partner listed for one shows under
+ * an answer to a question that uses those words. The question is matched on the phone and goes nowhere else.
+ */
+export const WORD_TOPICS: Record<string, readonly RegExp[]> = {
+  translation: [/translat/i, /interpret/i, /ترجم/, /\btarg?ama\b/i],
+};
+
+/** The word topics a question is about. */
+export function topicsIn(question: string): string[] {
+  return Object.keys(WORD_TOPICS).filter(topic => WORD_TOPICS[topic].some(words => words.test(question)));
+}
+
+/**
+ * The partners whose topics fit what is on screen: a service id, the topic it is listed under, or a word topic
+ * of the question. In the owner's order, never more than `most`, so a card stays a side note to the answer.
+ */
+export function partnersFor(partners: Partner[], subjects: { id: string; category: string }[], most = 1, question = ''): Partner[] {
+  const wanted = new Set([...subjects.flatMap(subject => [subject.id, subject.category]), ...topicsIn(question)]);
+  if (wanted.size === 0) return [];
+  return partners.filter(partner => partner.topics?.some(topic => wanted.has(topic))).slice(0, most);
 }

@@ -2,10 +2,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import nextConfig from '../../../next.config';
-import { PARTNERS, PARTNERS_PATH, fetchPartners, logoSrc, parsePartners, savePartners, savedPartners, type Partner } from './partners';
+import { PARTNERS, PARTNERS_PATH, fetchPartners, logoSrc, parsePartners, partnersFor, savePartners, savedPartners, type Partner } from './partners';
 
 const file = (path: string) => resolve(process.cwd(), path);
-const served = () => JSON.parse(readFileSync(file('public/partners/list.json'), 'utf8')) as { version: number; partners: Record<string, unknown>[] };
+const served = () => JSON.parse(readFileSync(file('src/lib/partners/built-list.json'), 'utf8')) as { version: number; partners: Record<string, unknown>[] };
 
 const good = {
   id: 'second', name: 'Second Business', offer: { en: 'Something.', ar: 'حاجة.' },
@@ -18,8 +18,8 @@ function fakeStore(initial: Record<string, string> = {}) {
   return { data, getItem: (key: string) => data[key] ?? null, setItem: (key: string, value: string) => { data[key] = value; }, removeItem: (key: string) => { delete data[key]; } };
 }
 
-describe('The partner list the website serves', () => {
-  // This is the file edited to add a partner, so a mistake in it must fail here and not vanish quietly in the app.
+describe('The partner list built into the app', () => {
+  // The copy shown when the database cannot be read, so a mistake in it must fail here and not vanish quietly in the app.
   it('has no entry the app would drop, and every logo is there and made of plain shapes', () => {
     const raw = served();
     expect(PARTNERS_PATH).toBe('/partners/list.json');
@@ -118,5 +118,42 @@ describe('Fetching the partner list', () => {
     expect(logoSrc(PARTNERS[0] as Partner, 'https://maayaapp.com')).toBe(PARTNERS[0].logo.src);
     expect(logoSrc(good, 'https://maayaapp.com')).toBe('https://maayaapp.com/partners/second.svg');
     expect(logoSrc(good, '')).toBe('/partners/second.svg');
+  });
+});
+
+describe('Partners under an answer', () => {
+  const tours = { ...good, id: 'tours', topics: ['visiting'] };
+  const notary = { ...good, id: 'notary-help', topics: ['notary-appointment'] };
+  const listed = parsePartners(list(good, tours, notary))!;
+
+  it('keeps topics, drops a bad one alone, and leaves them out when there are none', () => {
+    expect(parsePartners(list({ ...good, topics: ['visiting', 'Bad Topic', 7, 'visiting'] }))![0].topics).toEqual(['visiting']);
+    expect(parsePartners(list({ ...good, topics: [] }))![0]).toEqual(good);
+  });
+
+  it('shows the partner whose topic is the service or the topic it is listed under, and none otherwise', () => {
+    expect(partnersFor(listed, [{ id: 'egypt-evisa', category: 'visiting' }]).map(p => p.id)).toEqual(['tours']);
+    expect(partnersFor(listed, [{ id: 'notary-appointment', category: 'legal' }]).map(p => p.id)).toEqual(['notary-help']);
+    expect(partnersFor(listed, [{ id: 'landline-new', category: 'utilities' }])).toEqual([]);
+    expect(partnersFor(listed, [])).toEqual([]);
+  });
+
+  it('shows one at most, in the owner\'s order, unless asked for more', () => {
+    const both = [{ id: 'notary-appointment', category: 'visiting' }];
+    expect(partnersFor(listed, both).map(p => p.id)).toEqual(['tours']);
+    expect(partnersFor(listed, both, 2).map(p => p.id)).toEqual(['tours', 'notary-help']);
+  });
+
+  it('shows a partner for a word topic of the question, such as translation, in English, Arabic or Franco', () => {
+    const translator = parsePartners(list({ ...good, id: 'translator', topics: ['translation'] }))!;
+    for (const question of ['where can I get my degree translated', 'عايز ترجمة معتمدة للشهادة', 'fein targama mo3tamada']) {
+      expect(partnersFor(translator, [], 1, question).map(p => p.id), question).toEqual(['translator']);
+    }
+    expect(partnersFor(translator, [], 1, 'renew my passport')).toEqual([]);
+  });
+
+  it('accepts a logo uploaded since, from our own address only', () => {
+    expect(parsePartners(list({ ...good, logo: { ...good.logo, src: '/partners/logos/second.png' } }))).toHaveLength(1);
+    expect(parsePartners(list({ ...good, logo: { ...good.logo, src: '/partners/logos/../x.png' } }))).toBeNull();
   });
 });

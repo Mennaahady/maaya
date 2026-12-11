@@ -502,8 +502,10 @@ describe('Asking a question at the top', () => {
     render(<HomeScreen />);
     await user.type(screen.getByLabelText(/start with what.s on your mind/i), 'my ID card was stolen');
     await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ question: 'my ID card was stolen', language: 'en' });
+    // The help screen also reads the partner list; only the question goes to the AI, once.
+    const asked = () => fetchMock.mock.calls.filter(call => String(call[0]).includes('/api/agent'));
+    await vi.waitFor(() => expect(asked()).toHaveLength(1));
+    expect(JSON.parse(asked()[0][1].body)).toMatchObject({ question: 'my ID card was stolen', language: 'en' });
     const asking = screen.getByText('Ask Ma’aya');
     const topics = dropdown(/pick a topic/i);
     expect(asking.compareDocumentPosition(topics) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

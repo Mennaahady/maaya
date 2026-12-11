@@ -39,7 +39,8 @@ describe('Tapping a suggestion on the home page', () => {
     // Nothing else that could be tapped by mistake, or that would move the answer when it was.
     expect(screen.queryByText(agentCopy.en.title)).not.toBeInTheDocument();
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
-    expect(mock).not.toHaveBeenCalled();
+    // The partner list may be read for a card under the steps; nothing goes to the AI.
+    expect(mock.mock.calls.filter(call => String(call[0]).includes('/api/agent'))).toEqual([]);
   });
 
   it('asks only what must be confirmed first, and shows the steps the moment it is ticked', async () => {

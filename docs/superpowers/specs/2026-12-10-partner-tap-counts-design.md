@@ -50,7 +50,7 @@ Partners pay Ma'aya a commission on customers Ma'aya sends them: 7.5% for Egytra
 **Route:** `POST /api/partner-tap` with the body `{ partner, button, place }`.
 - It handles cross-origin requests the same way as the existing `/api/plus/*` routes, so the store app can use it.
 - It is rate-limited with `rateLimiterFromEnv('partner-tap', …)`: a per-minute limit for each caller and a daily cap. Both are the builder's call; suggested values are 20 a minute and 20,000 a day.
-- It checks the partner id against the published `public/partners/list.json`, so ids that aren't listed are never counted.
+- It checks the partner id against the live partner list (the `partners` table, or the copy built into the app), so ids that aren't listed are never counted.
 - It always answers `204`, even when the tap is refused or the backend is off. The response tells a caller nothing.
 
 **Card:** `PartnerCard` gets a `place` prop.

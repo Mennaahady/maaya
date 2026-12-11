@@ -28,6 +28,7 @@ import { PeoplePanel } from './people-panel';
 import { OfflineNotice } from './offline-notice';
 import { MoreBelow } from './more-below';
 import { PartnerCard } from './partner-card';
+import { partnersFor } from '@/lib/partners/partners';
 import { MakerLine } from './maker-line';
 import { usePartners } from './use-partners';
 import { listenForBack, listenForLinks } from '@/lib/native/app-links';
@@ -122,7 +123,8 @@ export default function HomeScreen() {
   const passWelcome = () => { deviceStore()?.setItem(WELCOME_KEY, 'seen'); setWelcomed(true); };
   // The sign-up page stands alone: first thing for a new visitor, and wherever the account is asked for while signed out.
   const joining = Boolean(backend) && !session && (view === 'account' || (view === 'home' && !welcomed && sessionKnown));
-  const partners = usePartners(view === 'partners');
+  // Read on the Partners screen, and on the help screen, where a partner whose topics fit the answer shows under it.
+  const partners = usePartners(view === 'partners' || view === 'help');
   const firstRender = useRef(true);
   const t = copy[language];
   const dir = getDirection(language);
@@ -391,6 +393,7 @@ export default function HomeScreen() {
     }
     const procedure = result.procedure;
     return (
+      <>
       <section className="source" aria-labelledby="source-title">
         <h3 id="source-title">{result.status === 'supported' ? t.official : t.verifiable}</h3>
         {result.status === 'supported' && (
@@ -424,6 +427,9 @@ export default function HomeScreen() {
         {nativeNote && <p className="error" role="alert">{nativeNote}</p>}
         {result.status === 'supported' && journey?.procedureId === procedure.id && <p className="notice" role="status">{t.saved}</p>}
       </section>
+      {/* Outside the checked steps, flagged as paid: a partner whose topics fit this service. */}
+      {result.status === 'supported' && partnersFor(partners, [procedure]).map(partner => <PartnerCard key={partner.id} partner={partner} language={language} place="answer" />)}
+      </>
     );
   };
 
@@ -447,7 +453,7 @@ export default function HomeScreen() {
 
   // The steps saved on this device and the ones ticked off, so a question about what is next carries on from there.
   const progress = saved && journey ? { procedureId: saved.id, done: saved.steps.filter((_, index) => journey.checked[index]).map(step => step.id) } : null;
-  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} onAnswered={onAgentAnswered} progress={progress} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) };
+  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} onAnswered={onAgentAnswered} progress={progress} partners={partners} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) };
 
   const answerStops: Stop[] = evaluation
     ? [
