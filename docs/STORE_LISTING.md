@@ -77,6 +77,7 @@ OFFICIAL SOURCES INCLUDE
 • Egypt e-Visa portal: https://visa2egypt.gov.eg
 • Ministry of Interior: https://moi.gov.eg
 • Ministry of Interior residence services: https://eres.moi.gov.eg
+• Ministry of Interior passports, emigration and nationality: https://enationality.moi.gov.eg
 • Ministry of Interior civil status sector: https://cso.moi.gov.eg
 • Traffic Prosecution and traffic services: https://traffic.moi.gov.eg
 • State Information Service: https://sis.gov.eg
@@ -178,6 +179,7 @@ Support: support@maayaapp.com
 • بوابة التأشيرة الإلكترونية: https://visa2egypt.gov.eg
 • وزارة الداخلية: https://moi.gov.eg
 • خدمات الإقامة بوزارة الداخلية: https://eres.moi.gov.eg
+• الجوازات والهجرة والجنسية بوزارة الداخلية: https://enationality.moi.gov.eg
 • قطاع الأحوال المدنية بوزارة الداخلية: https://cso.moi.gov.eg
 • خدمات المرور: https://traffic.moi.gov.eg
 • الهيئة العامة للاستعلامات: https://sis.gov.eg

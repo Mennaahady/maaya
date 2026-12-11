@@ -146,6 +146,36 @@ Traffic units (driving-licence-new, driving-licence-renew, vehicle-first-licence
 - Used: closed on Friday and public holidays, a morning shift and often an evening one, times differ by unit (El Watan); Ramadan 2025 9 to 2 (Sada El Balad). The times themselves disagree, so none is given.
 - Not a traffic unit, so left alone: the online services (fines, data check, lost driving licence) and the car sale contract and power of attorney, which go to a notary office.
 
+Passports, emigration and nationality administration (passport-new, passport-replacement, residence-apply, residence-permit-appointment, residence-types, tourist-stay-extension, asylum-residence-permit):
+- Official: enationality.moi.gov.eg/home/branches gives the administration's working hours in Abbasiya: Saturday to Thursday, 8 a.m. to 2:30 p.m.; closed Friday and public holidays. It serves citizens and foreigners. It does not give each branch's hours.
+- News reports (El Watan 6751045, Youm7 2017 and 2024) speak of evening shifts at some offices (Abbasiya, Nasr City, Giza, Alexandria) and of Ramadan hours; they are older and disagree, so they are not used. The step says a branch may keep other hours.
+- sudanese-unhcr-appointment goes to UNHCR, not the passports administration, and already gives UNHCR's hours.
+
+Notary offices (notary-appointment, pension-poa, travel-declaration-son, travel-declaration-wife, vehicle-sale-contract, vehicle-sale-poa):
+- No official page found. Read: El Watan 7155019 (18 February 2024): Saturday to Thursday, morning 9 to 2, evening 5 to 9 at some offices; Youm7 6963905 (24 April 2025): morning 9 to 4:30, an evening shift, and some documentation branches on Friday 1 to 9; Masr Times 458407 (16 November 2024): every day but Friday, 9 to 4; Matn News 315533 (29 November 2026): Saturday to Thursday, 9 to 4, evening 5 to 9 at some offices; Youm7 7364935 (3 April 2026): notary offices were left out of the Sunday remote-work rule.
+- Used: Saturday to Thursday from 9 a.m., the morning end differs (2 to 4:30), some offices open 5 to 9 p.m., closed Friday (El Watan). Friday branches come from one report only, so are not used. registered-contract-copy is online and is left alone.
+
+Social insurance offices (new-job-insurance, social-insurance-end-notice):
+- No official page found on nosi.gov.eg. Read: El Watan 7138198 (10 February 2024): 8 a.m. to 3 p.m., closed Friday and Saturday; Al-Dostor 5203065 (4 September 2025): Sunday to Thursday 8 to 3, some busy offices until 4; El Mogaz 797722 (17 October 2024): 8 to 3, requests taken until noon; an El Watan report quoted in search says 8 to 2.
+- Used: Sunday to Thursday, 8 a.m. to 3 p.m., closed Friday, Saturday and public holidays (El Watan).
+
+Labour offices (employment-registration, foreigner-work-permit):
+- No official page found. Read: Sada El Balad 6698379 (15 September 2025): Sunday to Thursday, 9 a.m. to 2 p.m., closed Friday and Saturday; the same hours in Al-Mawq3, Shof News and Zaaed News (2024 to 2025).
+- Used: as Sada El Balad gives them.
+
+Phone and internet shops (mobile-line-new, home-internet-new):
+- The telecom regulator's winter instruction, read in El Watan 8386387 (29 October 2026) and Sada El Balad 7166002 (3 November 2026): Saturday to Wednesday 9 a.m. to 10 p.m., Thursday 9 a.m. to 11 p.m., Friday 2 to 11 p.m.; shops in malls, clubs and universities keep those places' hours. The regulator's own page was not found. Summer hours differ (Youm7, April 2026) and must be updated when summer time starts.
+
+Bank branches (bank-account-open):
+- El Watan 8251574 (24 March 2026): the Central Bank says branches receive the public 8:30 a.m. to 3 p.m.; Youm7 7433614 (31 May 2026) gives the same hours. El Watan 8255506 (30 March 2026): National Bank of Egypt and Banque Misr receive customers Sunday to Thursday (8 to 4 on their sites). Youm7 (July 2025) says some branches stay open until 5 p.m. Ramadan hours differ.
+- Used: 8:30 to 3, and Sunday to Thursday for those two banks only.
+
+Universal health insurance offices (health-insurance-family):
+- The authority's own notice (uhia.gov.eg, 24 March 2026; host not on the allowlist), and the same notice in El Watan 8249320 and Youm7 7347556 (19 March 2026): after the Eid holiday the offices went back to a morning and an evening shift, 8 a.m. to 8 p.m.; some units close at 6 or 3. Youm7 7365058 (3 April 2026): offices serve fully on Sundays, 8 a.m. to 3 p.m., during the Sunday remote-work rule. Working days are not given.
+- Used: 8 a.m. to 8 p.m., some units earlier (El Watan).
+
+Left without hours, no regular hours found: the old health insurance offices (only holiday notices; hio.gov.eg failed its certificate check; medical-form-111), the degree equivalence office (degree-equivalence), electricity customer centres (hours differ by company and season; electricity-bill is online anyway), the university military liaison office (military-study-deferment). Online services are left alone: commercial-register-individual, trade-name-reservation, registered-contract-copy, the fines, data and lost-licence services.
+
 Still not covered: driving in Egypt on a foreign or international licence (the traffic portal's "international driving licence" page shows "no data to show"; only expat guides answer, and they disagree on 3 or 6 months), and each bank's account types and fees. The search keeps these as unserved ideas in `src/lib/search/concepts.ts`.
 
 ## Read the pages

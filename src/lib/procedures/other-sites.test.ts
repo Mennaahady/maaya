@@ -34,7 +34,8 @@ const top = (query: string, language: 'en' | 'ar' = 'en') => searchProcedures(ca
 describe('services from the sites approved on 3 December', () => {
   it('are in the catalog, which still passes its checks', () => {
     expect(otherSiteProcedures.map(procedure => procedure.id)).toEqual(Object.keys(HOSTS));
-    for (const procedure of otherSiteProcedures) expect(catalog).toContain(procedure);
+    // The catalog adds opening hours to some services (hours.ts), so they are matched by id.
+    for (const procedure of otherSiteProcedures) expect(catalog.map(p => p.id)).toContain(procedure.id);
     expect(validateCatalog(catalog)).toEqual([]);
   });
 
