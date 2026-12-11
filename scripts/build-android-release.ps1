@@ -41,7 +41,8 @@ try {
 
   Push-Location android
   try {
-    ./gradlew bundleRelease -Pandroid.builder.sdkDownload=false --console=plain
+    # Quoted: PowerShell splits an unquoted -Pname.with.dots=value at the first dot.
+    ./gradlew bundleRelease '-Pandroid.builder.sdkDownload=false' --console=plain
     if ($LASTEXITCODE) { throw 'gradlew bundleRelease failed' }
   } finally { Pop-Location }
 
