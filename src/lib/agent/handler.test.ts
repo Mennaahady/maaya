@@ -21,10 +21,34 @@ describe('handleAgentRequest', () => {
     expect(await response.json()).toMatchObject({ kind: 'answer' });
   });
 
-  it('answers a question in Arabic letters in Arabic, whatever language the app sent', async () => {
+  it('passes on the previous question and the steps marked done, and drops a previous question with personal details', async () => {
+    const prompts: string[] = [];
+    const complete: Complete = async prompt => { prompts.push(prompt.user); return { text: `Sign in first [${SOURCE}].`, refused: false }; };
+    const procedure = catalog[0];
+    await handleAgentRequest(post({ question: ask, language: 'en', previous: 'what do I need first?', progress: { procedureId: procedure.id, done: [procedure.steps[0].id] } }), { ...open, complete });
+    expect(prompts[0]).toContain('Their previous question was: what do I need first?');
+    expect(prompts[0]).toContain(`marked 1 of ${procedure.steps.length} done`);
+    expect(prompts[0]).toContain(`The first step not done is: ${procedure.steps[1].text.en}`);
+    await handleAgentRequest(post({ question: ask, language: 'en', previous: 'my ID is 29001011234567', progress: { procedureId: 'no-such-service', done: [] } }), { ...open, complete });
+    expect(prompts[1]).not.toContain('previous question');
+    expect(prompts[1]).not.toContain('saved the steps');
+  });
+
+  it('tells someone whose free questions are used about Plus, never that nothing is known', async () => {
+    const agent: Turn = async () => { throw new Error('not reached'); };
+    const complete: Complete = async () => ({ text: 'x', refused: false });
+    const response = await handleAgentRequest(post({ question: 'zzqx wobble frobnicate', language: 'en' }), { ...open, complete, agent, access: async () => 'limit' });
+    expect(await response.json()).toEqual({ kind: 'sources-only', reason: 'free-limit', citations: [], passages: [] });
+  });
+
+  it('answers in the language of the question: Arabic or Franco in Arabic, English in English, whatever the app sent', async () => {
     expect(answerLanguage('مواعيد الشهر العقاري ايه؟', 'en')).toBe('ar');
-    expect(answerLanguage('notary hours', 'ar')).toBe('ar');
+    expect(answerLanguage('notary hours', 'ar')).toBe('en');
     expect(answerLanguage('notary hours', 'en')).toBe('en');
+    expect(answerLanguage('3ayez agadded el beta2a', 'en')).toBe('ar');
+    expect(answerLanguage('ezay a3mel tawkeel', 'en')).toBe('ar');
+    expect(answerLanguage('I lost my ID at 3pm', 'ar')).toBe('en');
+    expect(answerLanguage('11:30', 'ar')).toBe('ar');
     const prompts: string[] = [];
     const complete: Complete = async prompt => { prompts.push(JSON.stringify(prompt)); return { text: `Sign in first [${SOURCE}].`, refused: false }; };
     const arabic = 'عايز اعمل توكيل عن بعد للقضايا';
@@ -48,7 +72,7 @@ describe('handleAgentRequest', () => {
     expect((await handleAgentRequest(post('{nope'), open)).status).toBe(400);
     expect((await handleAgentRequest(post({ language: 'en' }), open)).status).toBe(400);
     expect((await handleAgentRequest(post({ question: ask, language: 'fr' }), open)).status).toBe(400);
-    expect((await handleAgentRequest(post({ question: 'x'.repeat(5000), language: 'en' }), open)).status).toBe(413);
+    expect((await handleAgentRequest(post({ question: 'x'.repeat(9000), language: 'en' }), open)).status).toBe(413);
   });
 
   it('turns a caller away once they pass the limit, and does not call the model for them', async () => {

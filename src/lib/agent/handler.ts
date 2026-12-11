@@ -3,6 +3,7 @@ import { catalog } from '@/lib/procedures/catalog';
 import type { Procedure } from '@/lib/procedures/types';
 import { buildKnowledge } from '@/lib/sources/knowledge';
 import { answerLanguage } from './answer-language';
+import { buildContext } from './context';
 import { answerQuestion, ModelUnavailable, type Complete } from './answer';
 import type { AgentTrace, Turn } from './loop';
 
@@ -39,7 +40,7 @@ export type HandlerDeps = {
   now?: () => Date;
 };
 
-const BODY_MAX = 4096;
+const BODY_MAX = 8192;
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 const money = (amount: number, language: 'en' | 'ar') => new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en', { style: 'currency', currency: 'EGP', maximumFractionDigits: 2 }).format(amount);
@@ -55,7 +56,7 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
 
   let body: unknown;
   try { body = JSON.parse(text); } catch { return json({ error: 'bad-request' }, 400); }
-  const { question, language, audience } = (body ?? {}) as Record<string, unknown>;
+  const { question, language, audience, previous, progress } = (body ?? {}) as Record<string, unknown>;
   if (typeof question !== 'string' || (language !== 'en' && language !== 'ar')) return json({ error: 'bad-request' }, 400);
   if (audience !== null && audience !== undefined && !isAudience(audience)) return json({ error: 'bad-request' }, 400);
 
@@ -81,6 +82,8 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
     question,
     // A question written in Arabic letters is answered in Arabic, whatever language the app is showing.
     language: answerLanguage(question, language),
+    // The previous question and the steps marked done let a follow-up carry on where the person stopped.
+    context: buildContext({ previous, progress }, procedures),
     audience: (audience ?? null) as Audience | null,
     knowledge: buildKnowledge(procedures, deps.now?.() ?? new Date(), money),
     catalog: procedures,
@@ -90,5 +93,8 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
     agent,
     onAgentTrace: deps.onAgentTrace,
   });
+  // Someone whose free questions are used is told so, with what is checked, never that nothing is known: the
+  // keywords alone may miss what the AI would have found.
+  if (limited && answer.kind === 'not-covered') return json({ kind: 'sources-only', reason: 'free-limit', citations: [], passages: [] });
   return json(limited && answer.kind === 'sources-only' ? { ...answer, reason: 'free-limit' } : answer);
 }

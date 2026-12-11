@@ -10,12 +10,15 @@ import { giveAiConsent, loadAiConsent, withdrawAiConsent, type AiConsent } from 
 import { apiUrl } from '@/lib/http/api-base';
 import { deviceStore } from '@/lib/journey/storage';
 import type { Audience } from '@/lib/audience/audience';
-import { findProcedure } from '@/lib/procedures/catalog';
+import { catalog, findProcedure } from '@/lib/procedures/catalog';
+import { matchProcedures } from '@/lib/procedures/evaluate';
+import type { Progress } from '@/lib/agent/context';
+import { priceLabel } from '@/lib/plus/passes';
 import type { Language } from '@/lib/i18n/direction';
 import { agentCopy } from './agent-copy';
 import { ReportButton } from './report-button';
 
-type State = { status: 'idle' } | { status: 'loading' } | { status: 'done'; answer: AgentAnswer; language: Language } | { status: 'error'; rateLimited: boolean };
+type State = { status: 'idle' } | { status: 'loading' } | { status: 'done'; answer: AgentAnswer; language: Language; asked: string } | { status: 'error'; rateLimited: boolean };
 
 /** The server checks that every sentence cites what it was given. The app shows the words without the marks. */
 function withoutMarks(text: string, citations: Citation[]) {
@@ -34,11 +37,13 @@ type Props = {
   askNow?: number;
   /** Lets a person jump from an answer to the steps of the service it came from. */
   onOpenService?: (id: string) => void;
+  /** The steps the person saved on this device and ticked off, so a question about what is next carries on from there. */
+  progress?: Progress | null;
   /** Told whether an answer with steps is showing, so the page can leave out the ways to browse below it. */
   onAnswered?: (answered: boolean) => void;
 };
 
-export function AgentPanel({ language, audience, initialQuestion, backend = null, signedIn = false, onSignIn, askNow = 0, onOpenService, onAnswered }: Props) {
+export function AgentPanel({ language, audience, initialQuestion, backend = null, signedIn = false, onSignIn, askNow = 0, onOpenService, onAnswered, progress = null }: Props) {
   const t = agentCopy[language];
   const [question, setQuestion] = useState(initialQuestion);
   const [state, setState] = useState<State>({ status: 'idle' });
@@ -52,6 +57,9 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
   const [withdrawn, setWithdrawn] = useState(false);
   const [reportId] = useState(() => `ai-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
   const controller = useRef<AbortController | null>(null);
+  // The question answered last, sent with the next one so a follow-up such as "and after that?" makes sense.
+  const previous = useRef('');
+  const box = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => {
@@ -87,10 +95,11 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
       const device = token ? null : deviceCode(deviceStore());
       // A question in Arabic is answered in Arabic, as the server also does, whatever language the app shows.
       const asked = answerLanguage(text, language);
-      const response = await fetch(apiUrl('/api/agent'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(device ? { 'X-Maaya-Device': device } : {}) }, body: JSON.stringify({ question: text, language: asked, audience }), signal: next.signal });
+      const response = await fetch(apiUrl('/api/agent'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(device ? { 'X-Maaya-Device': device } : {}) }, body: JSON.stringify({ question: text, language: asked, audience, ...(previous.current && previous.current !== text ? { previous: previous.current } : {}), ...(progress ? { progress } : {}) }), signal: next.signal });
       if (next.signal.aborted) return;
       if (!response.ok) { setState({ status: 'error', rateLimited: response.status === 429 }); return; }
-      setState({ status: 'done', answer: (await response.json()) as AgentAnswer, language: asked });
+      setState({ status: 'done', answer: (await response.json()) as AgentAnswer, language: asked, asked: text });
+      previous.current = text;
     } catch {
       if (!next.signal.aborted) setState({ status: 'error', rateLimited: false });
     }
@@ -125,7 +134,7 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
   // The answer, and the words around it, are in the language of the question.
   const said = state.status === 'done' ? state.language : language;
   const r = agentCopy[said];
-  const answered = answer?.kind === 'answer' || answer?.kind === 'sources-only';
+  const answered = answer?.kind === 'answer' || (answer?.kind === 'sources-only' && answer.passages.length > 0);
   useEffect(() => { onAnswered?.(answered); }, [answered, onAnswered]);
   const services = [...new Set((answer?.kind === 'answer' || answer?.kind === 'sources-only' ? answer.passages : []).map(passage => passage.procedureId))].map(id => findProcedure(id)).filter((procedure): procedure is NonNullable<typeof procedure> => procedure !== null);
   const message =
@@ -135,15 +144,24 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
     : answer?.kind === 'other-audience' ? r.otherAudience
     : answer?.kind === 'rejected' ? { empty: r.empty, 'too-long': r.tooLong, 'personal-details': r.personal, 'bad-answer': r.badAnswer, refused: r.refused }[answer.reason]
     : null;
+  // When nothing checked answers the question, the closest services we have, from our own list, not the AI.
+  const close = answer?.kind === 'not-covered' && onOpenService ? matchProcedures(catalog, state.status === 'done' ? state.asked : '', said).slice(0, 3) : [];
+  const saved = progress ? findProcedure(progress.procedureId) : null;
+
+  function askAgain() {
+    setQuestion('');
+    box.current?.focus();
+  }
 
   return (
     <section className="agent" aria-labelledby="agent-title">
       <div className="voice"><b id="agent-title">{t.title}</b><span className="note-tag">{t.tag}</span></div>
       <p className="hint">{t.lead}</p>
+      {saved && <p className="notice" role="status">{t.continuing.replace('{service}', saved.title[language]).replace('{done}', String(saved.steps.filter(step => progress?.done.includes(step.id)).length)).replace('{total}', String(saved.steps.length))}</p>}
       <form onSubmit={ask} className="agent-form">
         <div className="field">
           <label htmlFor="agent-question">{t.label}</label>
-          <textarea id="agent-question" rows={2} maxLength={500} value={question} onChange={e => setQuestion(e.target.value)} aria-invalid={empty} />
+          <textarea ref={box} id="agent-question" rows={2} maxLength={500} value={question} onChange={e => setQuestion(e.target.value)} aria-invalid={empty} />
           {empty && <span className="error" role="alert">{t.empty}</span>}
         </div>
         {!consent && consentRead && askNow > 0 && initialQuestion.trim() !== '' && state.status === 'idle' && <p className="notice" role="status">{t.consentFirst}</p>}
@@ -170,7 +188,8 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
         {answer?.kind === 'answer' && <p className="agent-text" lang={said} dir="auto">{withoutMarks(answer.text, answer.citations)}</p>}
         {answer?.kind === 'sources-only' && (
           <>
-            <p className="notice">{answer.reason === 'free-limit' ? (signedIn ? r.freeLimitIn : r.freeLimitOut) : r.sourcesOnly}</p>
+            <p className="notice">{answer.reason === 'free-limit' ? (signedIn ? r.freeLimitIn : r.freeLimitOut).replace('{month}', priceLabel('month', said)).replace('{year}', priceLabel('year', said)) : r.sourcesOnly}</p>
+            {answer.reason === 'free-limit' && answer.passages.length > 0 && <p className="hint">{r.freeLimitSteps}</p>}
             {answer.reason === 'free-limit' && onSignIn && <p><button type="button" className="btn ghost" onClick={onSignIn}>{signedIn ? r.seePlus : r.signInForMore}</button></p>}
             {[...new Set(answer.passages.map(passage => passage.procedureId))].map(id => (
               <div key={id} className="agent-group" lang={said} dir={said === 'ar' ? 'rtl' : 'ltr'}>
@@ -179,6 +198,22 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
               </div>
             ))}
           </>
+        )}
+        {answered && (
+          <div className="agent-follow" lang={said}>
+            <p className="hint">{r.followUp}</p>
+            <button type="button" className="btn ghost" onClick={askAgain}>{r.askAgain}</button>
+          </div>
+        )}
+        {close.length > 0 && (
+          <div className="agent-follow" lang={said}>
+            <p className="hint">{r.closeMatches}</p>
+            <ul className="agent-services">
+              {close.map(procedure => (
+                <li key={procedure.id}><button type="button" className="btn ghost" onClick={() => onOpenService?.(procedure.id)}>{procedure.title[said]}</button></li>
+              ))}
+            </ul>
+          </div>
         )}
         {services.length > 0 && onOpenService && (
           <ul className="agent-services">

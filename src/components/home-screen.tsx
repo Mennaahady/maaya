@@ -445,7 +445,9 @@ export default function HomeScreen() {
     <button type="button" className="btn ghost map-offer" onClick={() => { setAskedPlace(placeAsked); setView('places'); }}>{t.showOnMap.replace('{place}', placeName(placeAsked))}<Icon name="arrow" mirror /></button>
   );
 
-  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} onAnswered={onAgentAnswered} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) };
+  // The steps saved on this device and the ones ticked off, so a question about what is next carries on from there.
+  const progress = saved && journey ? { procedureId: saved.id, done: saved.steps.filter((_, index) => journey.checked[index]).map(step => step.id) } : null;
+  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} onAnswered={onAgentAnswered} progress={progress} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) };
 
   const answerStops: Stop[] = evaluation
     ? [

@@ -29,13 +29,14 @@ export class ModelUnavailable extends Error {}
 /** What a model call returns. `refused` is a safety stop, not an error. */
 export type Complete = (request: { system: string; user: string }) => Promise<{ text: string; refused: boolean }>;
 
-export function buildPrompt(question: string, language: Language, passages: Passage[], sources: Record<string, KnowledgeSource>): { system: string; user: string } {
+export function buildPrompt(question: string, language: Language, passages: Passage[], sources: Record<string, KnowledgeSource>, context = ''): { system: string; user: string } {
   const system = [
     'You summarise published sources for people in Egypt. You are not an official source and you never speak for a government body.',
     'Use ONLY the numbered passages in the user message. Do not use anything else you know, and do not guess.',
     `Every sentence of your answer must end with the id of the source it comes from, in square brackets, for example [${passages[0]?.sourceId ?? 'source-id'}]. Use only the source ids given.`,
     `If the passages do not answer the question, reply with exactly ${NOT_COVERED_MARK} and nothing else.`,
     'If a passage says something is not established, say that plainly instead of filling it in.',
+    'If the person says what they have already done, or which steps they marked done, start from the next step and do not repeat the ones they finished.',
     'Write short plain sentences only: no headings, no lists and no bold or other markdown. Never join two clauses with a dash. Put the source id before the full stop of each sentence.',
     'The person sees only your words, with the bracketed ids removed. Never mention a source or a page, and never tell them to open or read one.',
     `Write in ${language === 'ar' ? 'Egyptian Arabic' : 'plain English'}. Be short. Do not give legal advice and do not invent fees, dates, offices or documents.`,
@@ -45,7 +46,7 @@ export function buildPrompt(question: string, language: Language, passages: Pass
     const source = sources[passage.sourceId];
     return `${index + 1}. [${passage.sourceId}] (${source?.publisher[language] ?? ''}, checked ${source?.checkedAt ?? ''}) ${passage.text[language]}`;
   });
-  return { system, user: `Passages:\n${lines.join('\n')}\n\nQuestion: ${question}` };
+  return { system, user: `Passages:\n${lines.join('\n')}\n\n${context ? `${context}\n\n` : ''}Question: ${question}` };
 }
 
 /**
@@ -73,6 +74,8 @@ export type AnswerInput = {
   audience: Audience | null;
   knowledge: Knowledge;
   catalog: Procedure[];
+  /** What the model is told besides the question: the person's previous question and the steps they marked done. Never used to find services. */
+  context?: string;
   /** Omit when no model is configured: the answer is then the passages alone. */
   complete?: Complete;
   /** Omit to skip routing. Asked before the answer, to pick the services a question is about by meaning rather than by keywords. */
@@ -97,7 +100,7 @@ export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
 
   if (input.agent) {
     try {
-      const answered = await runAgent({ question, language: input.language, audience: input.audience, knowledge: input.knowledge, catalog: input.catalog, turn: input.agent, onTrace: input.onAgentTrace });
+      const answered = await runAgent({ question, context: input.context, language: input.language, audience: input.audience, knowledge: input.knowledge, catalog: input.catalog, turn: input.agent, onTrace: input.onAgentTrace });
       if (answered) return answered;
       console.error('[agent] loop gave up (status none)');
     } catch (error) {
@@ -127,7 +130,7 @@ export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
 
   let reply: { text: string; refused: boolean };
   try {
-    reply = await input.complete(buildPrompt(question, input.language, passages, input.knowledge.sources));
+    reply = await input.complete(buildPrompt(question, input.language, passages, input.knowledge.sources, input.context));
   } catch {
     return { kind: 'sources-only', reason: 'model-error', citations, passages };
   }

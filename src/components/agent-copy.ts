@@ -10,7 +10,7 @@ export type AgentCopy = {
   privacy: string;
   empty: string;
   sourcesOnly: string;
-  freeLimitOut: string; freeLimitIn: string; seePlus: string; signInForMore: string;
+  freeLimitOut: string; freeLimitIn: string; freeLimitSteps: string; seePlus: string; signInForMore: string;
   notCovered: string;
   notCoveredInvite: string;
   otherAudience: string;
@@ -28,6 +28,7 @@ export type AgentCopy = {
   withdrawn: string;
   reportNote: string;
   openService: string;
+  followUp: string; askAgain: string; closeMatches: string; continuing: string;
   consentFirst: string;
 };
 
@@ -42,11 +43,16 @@ export const agentCopy: Record<Language, AgentCopy> = {
     privacy: 'Leave out ID numbers, phone numbers and emails.',
     empty: 'Type a question first.',
     sourcesOnly: 'No AI is connected here, so this is the checked information as written.',
-    freeLimitOut: 'You have used today’s free AI questions. Here is the checked information as written, and it stays free. You get more tomorrow, or get Plus for as many as you like.',
-    freeLimitIn: 'You have used today’s free AI questions. Here is the checked information as written, and it stays free. Plus gives you as many questions as you like.',
-    seePlus: 'See Plus',
-    signInForMore: 'Sign in',
+    freeLimitOut: 'You have used today’s free AI questions. With Plus you can keep asking, as much as you like, until you get where you are going: {month} a month or {year} a year. Or come back tomorrow for more free questions.',
+    freeLimitIn: 'You have used today’s free AI questions. With Plus you can keep asking, as much as you like, until you get where you are going: {month} a month or {year} a year. Or come back tomorrow for more free questions.',
+    freeLimitSteps: 'The checked information below stays free.',
+    seePlus: 'Get Plus',
+    signInForMore: 'Get Plus',
     openService: 'Review the steps for this service',
+    followUp: 'Need something else, or is something not clear? Ask a follow-up, or open the steps.',
+    askAgain: 'Ask a follow-up',
+    closeMatches: 'These may be close to what you need:',
+    continuing: 'You saved the steps of {service} and ticked {done} of {total}. Ask what to do next and the answer carries on from there.',
     consentFirst: 'To answer, Ma’aya sends your question to an AI provider. Tick the box below, then press Ask.',
     notCovered: 'We have no checked information on this yet. Nothing is made up.',
     notCoveredInvite: 'You can share what happened to you.',
@@ -75,11 +81,16 @@ export const agentCopy: Record<Language, AgentCopy> = {
     privacy: 'ماتكتبش أرقام بطاقة أو موبايل أو إيميل.',
     empty: 'اكتب سؤال الأول.',
     sourcesOnly: 'مفيش ذكاء اصطناعي متوصّل هنا، فدي المعلومات المتراجعة زي ما هي.',
-    freeLimitOut: 'استخدمت أسئلة الذكاء الاصطناعي المجانية بتاعة النهارده. دي المعلومات المتراجعة زي ما هي، وهتفضل مجانية. هيبقى ليك أسئلة تانية بكرة، أو خد Plus لأسئلة بلا حدود.',
-    freeLimitIn: 'استخدمت أسئلة الذكاء الاصطناعي المجانية بتاعة النهارده. دي المعلومات المتراجعة زي ما هي، وهتفضل مجانية. Plus بيديك أسئلة بلا حدود.',
-    seePlus: 'شوف Plus',
-    signInForMore: 'سجّل دخول',
+    freeLimitOut: 'خلصت أسئلة الذكاء الاصطناعي المجانية بتاعة النهارده. مع Plus تقدر تكمّل تسأل براحتك لحد ما توصل للي عايزه: {month} في الشهر أو {year} في السنة. أو ارجع بكرة لأسئلة مجانية تانية.',
+    freeLimitIn: 'خلصت أسئلة الذكاء الاصطناعي المجانية بتاعة النهارده. مع Plus تقدر تكمّل تسأل براحتك لحد ما توصل للي عايزه: {month} في الشهر أو {year} في السنة. أو ارجع بكرة لأسئلة مجانية تانية.',
+    freeLimitSteps: 'المعلومات المتراجعة اللي تحت هتفضل مجانية.',
+    seePlus: 'اشترك في Plus',
+    signInForMore: 'اشترك في Plus',
     openService: 'راجع خطوات الخدمة دي',
+    followUp: 'محتاج حاجة تانية، أو في حاجة مش واضحة؟ اسأل سؤال تاني، أو افتح الخطوات.',
+    askAgain: 'اسأل سؤال تاني',
+    closeMatches: 'دول ممكن يكونوا قريبين من اللي محتاجه:',
+    continuing: 'إنت حافظ خطوات {service} وعلّمت على {done} من {total}. اسأل تعمل إيه بعد كده والإجابة هتكمّل من هناك.',
     consentFirst: 'عشان نجاوبك، معايا بيبعت سؤالك لمزوّد ذكاء اصطناعي. علّم على المربع تحت وبعدين دوس اسأل.',
     notCovered: 'لسه معندناش معلومات متراجعة في ده. مفيش حاجة بتتألف.',
     notCoveredInvite: 'ممكن تحكي اللي حصل معاك.',

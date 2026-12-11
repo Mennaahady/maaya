@@ -108,7 +108,7 @@ const elwatanNotaryHours: Source = {
 const notaryOffices: Place = {
   sources: [elwatanNotaryHours],
   steps: steps(elwatanNotaryHours, [
-    ['hours-notary', 'Opening hours: notary offices work Saturday to Thursday from 9 a.m.; the morning shift ends between 2 and 4:30 p.m. Some offices also open in the evening, from 5 to 9 p.m. They are closed on Friday.', 'المواعيد: مكاتب الشهر العقاري بتشتغل من السبت للخميس من 9 الصبح، والفترة الصباحية بتخلص ما بين 2 و4:30 العصر. وفي مكاتب بتفتح بالليل كمان من 5 لـ 9. وبتقفل يوم الجمعة.'],
+    ['hours-notary', 'Opening hours: notary offices work Saturday to Thursday from 9 a.m.; the morning shift ends between 2 and 4:30 p.m. Some offices also open in the evening, from 5 to 9 p.m. They are closed on Friday.', 'المواعيد: مكاتب الشهر العقاري والتوثيق بتشتغل من السبت للخميس من 9 الصبح، والفترة الصباحية بتخلص ما بين 2 و4:30 العصر. وفي مكاتب بتفتح بالليل كمان من 5 لـ 9. وبتقفل يوم الجمعة.'],
   ]),
   hoursWords: [{
     procedureId: 'notary-appointment',

@@ -89,14 +89,15 @@ describe('AgentPanel', () => {
     const user = userEvent.setup();
     const { unmount } = render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} onSignIn={onSignIn} />);
     await submit(user);
-    expect(await screen.findByText(/used today’s free ai question/i)).toBeInTheDocument();
+    expect(await screen.findByText(/used today’s free ai questions\. with plus you can keep asking.*EGP\s?60 a month or EGP\s?600 a year/i)).toBeInTheDocument();
+    expect(screen.getByText('The checked information below stays free.')).toBeInTheDocument();
     expect(screen.getByText('Pay the fee shown on the service.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await user.click(screen.getByRole('button', { name: 'Get Plus' }));
     expect(onSignIn).toHaveBeenCalled();
     unmount();
     render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} signedIn onSignIn={onSignIn} />);
     await submit(user);
-    expect(await screen.findByRole('button', { name: 'See Plus' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Get Plus' })).toBeInTheDocument();
   });
 
   it.each([
@@ -303,16 +304,16 @@ describe('AgentPanel answers in the language of the question', () => {
     expect(await screen.findByText('ادفع الرسوم.')).toBeInTheDocument();
     expect(screen.queryByText('Pay the fee shown on the service.')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: catalog[0].title.ar, level: 5 })).toBeInTheDocument();
-    expect(screen.getByText(/استخدمت أسئلة الذكاء الاصطناعي المجانية/)).toBeInTheDocument();
+    expect(screen.getByText(/خلصت أسئلة الذكاء الاصطناعي المجانية.*Plus/)).toBeInTheDocument();
   });
 
-  it('keeps the app language for a question in Latin letters', async () => {
+  it('answers an English question in English, even with the app in Arabic', async () => {
     const fetchMock = vi.fn().mockResolvedValue(reply(limited));
     vi.stubGlobal('fetch', fetchMock);
     giveAiConsent(window.localStorage);
     render(<AgentPanel language="ar" audience={null} initialQuestion="notary hours" askNow={1} />);
-    await screen.findByText('ادفع الرسوم.');
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body).language).toBe('ar');
+    await screen.findByText('Pay the fee shown on the service.');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).language).toBe('en');
   });
 
   it('asks in English for an English question in the English app', async () => {
@@ -360,5 +361,45 @@ describe('AgentPanel tells the page when an answer is showing', () => {
     await submit(user, 'something else');
     await screen.findByText(/no checked information on this yet/i);
     expect(onAnswered).toHaveBeenLastCalledWith(false);
+  });
+});
+
+describe('AgentPanel helps the person carry on', () => {
+  const steps: AgentAnswer = { kind: 'sources-only', reason: 'no-model', citations: [citation], passages: [{ id: 'p', procedureId: catalog[0].id, sourceId: source.id, kind: 'step', text: { en: 'Pay the fee shown on the service.', ar: 'ادفع الرسوم.' }, audiences: ['egyptian'] }] };
+
+  it('offers a follow-up after an answer, and sends the previous question with the next one', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(reply(steps));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" onOpenService={vi.fn()} />);
+    await submit(user, 'remote power of attorney');
+    expect(await screen.findByText(/need something else, or is something not clear/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ask a follow-up' }));
+    expect(screen.getByLabelText(/your question/i)).toHaveValue('');
+    expect(screen.getByLabelText(/your question/i)).toHaveFocus();
+    await submit(user, 'and after that?');
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toMatchObject({ question: 'and after that?', previous: 'remote power of attorney' });
+  });
+
+  it('sends the steps the person ticked, and says the answer carries on from there', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(reply(steps));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    const progress = { procedureId: catalog[0].id, done: [catalog[0].steps[0].id] };
+    render(<AgentPanel language="en" audience={null} initialQuestion="" progress={progress} />);
+    expect(screen.getByText(new RegExp(`you saved the steps of ${catalog[0].title.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} and ticked 1 of ${catalog[0].steps.length}`, 'i'))).toBeInTheDocument();
+    await submit(user, 'what next?');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).progress).toEqual(progress);
+  });
+
+  it('offers the closest services from our own list when nothing checked answers the question', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply({ kind: 'not-covered' })));
+    const onOpenService = vi.fn();
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" onOpenService={onOpenService} />);
+    await submit(user, 'renew my passport');
+    expect(await screen.findByText(/these may be close to what you need/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /passport/i }));
+    expect(onOpenService).toHaveBeenCalled();
   });
 });
