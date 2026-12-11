@@ -513,6 +513,25 @@ describe('Asking a question at the top', () => {
   });
 });
 
+describe('An answer with steps is the answer', () => {
+  it('leaves out the topic list under an answer with steps, and brings it back to open a service', async () => {
+    giveAiConsent(window.localStorage);
+    const id = catalog.find(p => p.id === 'notary-appointment')!.id;
+    const body = { kind: 'sources-only', reason: 'free-limit', citations: [], passages: [{ id: 'p', procedureId: id, sourceId: 's', kind: 'step', text: { en: 'Opening hours: notary offices work Saturday to Thursday.', ar: 'المواعيد: مكاتب الشهر العقاري بتشتغل من السبت للخميس.' }, audiences: ['egyptian'] }] };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => body }));
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.type(screen.getByLabelText(/start with what.s on your mind/i), 'مواعيد الشهر العقاري ايه؟');
+    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    expect(await screen.findByText('المواعيد: مكاتب الشهر العقاري بتشتغل من السبت للخميس.')).toBeInTheDocument();
+    expect(screen.queryByText('What kind of paperwork?')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: name => name.includes(catalog.find(p => p.id === id)!.title.ar) }));
+    expect(await screen.findByText('What kind of paperwork?')).toBeInTheDocument();
+    vi.unstubAllGlobals();
+    window.localStorage.clear();
+  });
+});
+
 describe('Accounts', () => {
   it('shows no account button while the backend is off', () => {
     vi.mocked(getBackend).mockReturnValue(null);

@@ -245,10 +245,21 @@ describe('who may use the AI model', () => {
     for (const odd of [null, undefined, 'Credit', 'unlimited', 3, {}]) expect(accessFromAnswer(odd)).toBe('free');
   });
   it('treats a bad token like a signed-out caller, who gets the shared-address allowance', async () => {
-    const access = createModelAccess({ account: async () => null, anonymous: async caller => caller === '9.9.9.9' });
+    const access = createModelAccess({ account: async () => null, anonymous: async caller => caller.ip === '9.9.9.9' && caller.device === null });
     expect(await access(req('forged'))).toBe('free');
     expect(await access(req())).toBe('free');
     expect(await createModelAccess({ account: async () => null, anonymous: async () => false })(req())).toBe('limit');
+  });
+  it('counts a signed-out caller by the device code the app sends, and ignores a code that is not one', async () => {
+    const anonymous = vi.fn(async () => true);
+    const access = createModelAccess({ account: async () => null, anonymous });
+    const withCode = (code: string) => new Request('https://maayaapp.com/api/agent', { method: 'POST', headers: { 'x-forwarded-for': '9.9.9.9', 'x-maaya-device': code } });
+    await access(withCode('a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d'));
+    expect(anonymous).toHaveBeenLastCalledWith({ ip: '9.9.9.9', device: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d' });
+    await access(withCode('short'));
+    expect(anonymous).toHaveBeenLastCalledWith({ ip: '9.9.9.9', device: null });
+    await access(withCode('x'.repeat(16) + ' ; drop'));
+    expect(anonymous).toHaveBeenLastCalledWith({ ip: '9.9.9.9', device: null });
   });
   it('reads the free allowance from the settings, one a day unless told otherwise', () => {
     expect(freePerDay({})).toBe(1);

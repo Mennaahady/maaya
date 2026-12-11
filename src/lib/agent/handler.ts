@@ -2,6 +2,7 @@ import { isAudience, type Audience } from '@/lib/audience/audience';
 import { catalog } from '@/lib/procedures/catalog';
 import type { Procedure } from '@/lib/procedures/types';
 import { buildKnowledge } from '@/lib/sources/knowledge';
+import { answerLanguage } from './answer-language';
 import { answerQuestion, ModelUnavailable, type Complete } from './answer';
 import type { AgentTrace, Turn } from './loop';
 
@@ -78,7 +79,8 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
   };
   const answer = await answerQuestion({
     question,
-    language,
+    // A question written in Arabic letters is answered in Arabic, whatever language the app is showing.
+    language: answerLanguage(question, language),
     audience: (audience ?? null) as Audience | null,
     knowledge: buildKnowledge(procedures, deps.now?.() ?? new Date(), money),
     catalog: procedures,

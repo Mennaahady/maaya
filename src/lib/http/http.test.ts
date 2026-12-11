@@ -37,7 +37,7 @@ describe('cors', () => {
     const ok = preflight(new Request('https://maaya.example/api/agent', { method: 'OPTIONS', headers: { origin: 'capacitor://localhost' } }));
     expect(ok.status).toBe(204);
     expect(ok.headers.get('Access-Control-Allow-Methods')).toBe('POST, OPTIONS');
-    expect(ok.headers.get('Access-Control-Allow-Headers')).toBe('Content-Type, Authorization');
+    expect(ok.headers.get('Access-Control-Allow-Headers')).toBe('Content-Type, Authorization, X-Maaya-Device');
     expect(ok.headers.get('Vary')).toBe('Origin');
     expect(preflight(new Request('https://maaya.example/api/agent', { method: 'OPTIONS', headers: { origin: 'https://evil.example' } })).status).toBe(403);
     expect(preflight(new Request('https://maaya.example/api/agent', { method: 'OPTIONS' })).status).toBe(403);

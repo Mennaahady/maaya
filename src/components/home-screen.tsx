@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { getDirection, type Language } from '@/lib/i18n/direction';
 import { browserLanguages, loadLanguage, saveLanguage } from '@/lib/i18n/language-choice';
@@ -76,6 +76,10 @@ export default function HomeScreen() {
   const chooseLanguage = (next: Language) => { saveLanguage(deviceStore(), next); setLanguage(next); };
   // Goes up each time a question is submitted at the top, so the assistant answers it at once.
   const [askNonce, setAskNonce] = useState(0);
+  // An AI answer with steps is the answer: the ways to browse below it stay out of the way until asked for.
+  const [agentAnswered, setAgentAnswered] = useState(false);
+  const [browseOpen, setBrowseOpen] = useState(false);
+  const onAgentAnswered = useCallback((answered: boolean) => { setAgentAnswered(answered); if (answered) setBrowseOpen(false); }, []);
   // Going back must not send the last question to the assistant again, so the signal to answer is cleared.
   const [view, setView] = useViewHistory<View>(VIEWS, 'home', () => setAskNonce(0));
   const [question, setQuestion] = useState('');
@@ -429,7 +433,9 @@ export default function HomeScreen() {
     if (!procedure) return;
     setCategory(procedure.category);
     choose(id);
-    document.getElementById('browse')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setBrowseOpen(true);
+    // The browse list shows again on this press, so scroll once it is drawn.
+    requestAnimationFrame(() => document.getElementById('browse')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
 
   const placeAsked = placeIntent(question);
@@ -439,7 +445,7 @@ export default function HomeScreen() {
     <button type="button" className="btn ghost map-offer" onClick={() => { setAskedPlace(placeAsked); setView('places'); }}>{t.showOnMap.replace('{place}', placeName(placeAsked))}<Icon name="arrow" mirror /></button>
   );
 
-  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) };
+  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} onAnswered={onAgentAnswered} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) };
 
   const answerStops: Stop[] = evaluation
     ? [
@@ -471,7 +477,9 @@ export default function HomeScreen() {
   // and nothing around the answer can be tapped by mistake or move it.
   const helpStops: Stop[] = picked
     ? (evaluation ? answerStops : [{ key: 'confirm', state: 'here', content: (<>{dot}{confirmPanel}</>) }])
-    : [...askStops, ...(evaluation ? answerStops : [{ key: 'next', state: 'todo' as const, content: (<>{dot}<p className="stop-text muted">{t.helpNext}</p></>) }])];
+    : agentAnswered && !browseOpen && !evaluation
+      ? [agentStop]
+      : [...askStops, ...(evaluation ? answerStops : [{ key: 'next', state: 'todo' as const, content: (<>{dot}<p className="stop-text muted">{t.helpNext}</p></>) }])];
 
   return (
     <main className={joining ? 'app joining' : railClosed ? 'app rail-closed' : 'app'} id="app" lang={language} dir={dir}>

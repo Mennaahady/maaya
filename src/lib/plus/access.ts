@@ -19,9 +19,22 @@ export function accessFromAnswer(data: unknown): ModelAccess {
 export type AccessDeps = {
   /** Asks about the signed-in person. Null means the sign-in token was not valid, so the caller counts as signed out. */
   account(token: string): Promise<ModelAccess | null>;
-  /** One of today's free questions for a signed-out caller. False when used up. */
-  anonymous(caller: string): Promise<boolean>;
+  /**
+   * One of today's free questions for a signed-out caller. False when used up. The device code, when the app
+   * sends one, is what is counted: many people in Egypt share one internet address (mobile networks, offices),
+   * so counting by address alone would use up their questions for one another.
+   */
+  anonymous(caller: { ip: string; device: string | null }): Promise<boolean>;
 };
+
+/** The random code the app keeps on the device. Anything else is ignored, and the address is counted instead. */
+export function deviceCode(request: Request): string | null {
+  const code = request.headers.get('x-maaya-device')?.trim() ?? '';
+  return /^[A-Za-z0-9-]{16,64}$/.test(code) ? code : null;
+}
+
+/** How many free questions one internet address may use a day, counting every device behind it, for each one a person gets. */
+export const DEVICES_PER_ADDRESS = 20;
 
 /** Decides whether this request may use the AI model. Plus is checked first, then the free question for the day. */
 export function createModelAccess(deps: AccessDeps): (request: Request) => Promise<ModelAccess> {
@@ -31,8 +44,8 @@ export function createModelAccess(deps: AccessDeps): (request: Request) => Promi
       const known = await deps.account(token);
       if (known) return known;
     }
-    const caller = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-    return (await deps.anonymous(caller)) ? 'free' : 'limit';
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    return (await deps.anonymous({ ip, device: deviceCode(request) })) ? 'free' : 'limit';
   };
 }
 
@@ -52,6 +65,7 @@ export function modelAccessFromEnv(env: Env = process.env): (request: Request) =
 
   const secret = rateLimitSecret(env);
   const memory = createLimiter(Math.max(free, 1), 86_400_000);
+  const memoryAddress = createLimiter(Math.max(free, 1) * DEVICES_PER_ADDRESS, 86_400_000);
   const anon = createClient(config.url, config.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
   return createModelAccess({
@@ -66,13 +80,19 @@ export function modelAccessFromEnv(env: Env = process.env): (request: Request) =
         return accessFromAnswer(data);
       } catch { return 'free'; }
     },
-    async anonymous(caller) {
+    async anonymous({ ip, device }) {
       if (free === 0) return false;
-      if (!secret) return memory(caller);
-      try {
-        const { data, error } = await anon.rpc('hit_rate_limit', { p_bucket: bucketName(secret, 'ai-free', caller), p_limit: free, p_window_seconds: 86_400 });
-        return error ? true : data !== false;
-      } catch { return true; }
+      // With a device code: that device's own questions, and a much larger cap for the whole address so that
+      // clearing the app's storage does not give endless questions. Without one (an older app): the address only.
+      if (!secret) return device ? memoryAddress(ip) && memory(`device:${device}`) : memory(ip);
+      const hit = async (scope: string, key: string, limit: number) => {
+        try {
+          const { data, error } = await anon.rpc('hit_rate_limit', { p_bucket: bucketName(secret, scope, key), p_limit: limit, p_window_seconds: 86_400 });
+          return error ? true : data !== false;
+        } catch { return true; }
+      };
+      if (!device) return hit('ai-free', ip, free);
+      return (await hit('ai-free-address', ip, free * DEVICES_PER_ADDRESS)) && hit('ai-free-device', device, free);
     },
   });
 }

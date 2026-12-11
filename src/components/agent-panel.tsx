@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { AgentAnswer, Citation } from '@/lib/agent/answer';
 import type { Backend } from '@/lib/backend/backend';
+import { deviceCode } from '@/lib/agent/device-code';
+import { answerLanguage } from '@/lib/agent/answer-language';
 import { giveAiConsent, loadAiConsent, withdrawAiConsent, type AiConsent } from '@/lib/consent/ai-consent';
 import { apiUrl } from '@/lib/http/api-base';
 import { deviceStore } from '@/lib/journey/storage';
@@ -13,7 +15,7 @@ import type { Language } from '@/lib/i18n/direction';
 import { agentCopy } from './agent-copy';
 import { ReportButton } from './report-button';
 
-type State = { status: 'idle' } | { status: 'loading' } | { status: 'done'; answer: AgentAnswer } | { status: 'error'; rateLimited: boolean };
+type State = { status: 'idle' } | { status: 'loading' } | { status: 'done'; answer: AgentAnswer; language: Language } | { status: 'error'; rateLimited: boolean };
 
 /** The server checks that every sentence cites what it was given. The app shows the words without the marks. */
 function withoutMarks(text: string, citations: Citation[]) {
@@ -32,9 +34,11 @@ type Props = {
   askNow?: number;
   /** Lets a person jump from an answer to the steps of the service it came from. */
   onOpenService?: (id: string) => void;
+  /** Told whether an answer with steps is showing, so the page can leave out the ways to browse below it. */
+  onAnswered?: (answered: boolean) => void;
 };
 
-export function AgentPanel({ language, audience, initialQuestion, backend = null, signedIn = false, onSignIn, askNow = 0, onOpenService }: Props) {
+export function AgentPanel({ language, audience, initialQuestion, backend = null, signedIn = false, onSignIn, askNow = 0, onOpenService, onAnswered }: Props) {
   const t = agentCopy[language];
   const [question, setQuestion] = useState(initialQuestion);
   const [state, setState] = useState<State>({ status: 'idle' });
@@ -79,10 +83,14 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
     try {
       // A signed-in person sends their sign-in token, so the server knows whose free question to count and whether they have Plus.
       const token = backend ? await backend.accessToken() : null;
-      const response = await fetch(apiUrl('/api/agent'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ question: text, language, audience }), signal: next.signal });
+      // A signed-out person's free questions are counted by a random code kept on this device, not by internet address.
+      const device = token ? null : deviceCode(deviceStore());
+      // A question in Arabic is answered in Arabic, as the server also does, whatever language the app shows.
+      const asked = answerLanguage(text, language);
+      const response = await fetch(apiUrl('/api/agent'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(device ? { 'X-Maaya-Device': device } : {}) }, body: JSON.stringify({ question: text, language: asked, audience }), signal: next.signal });
       if (next.signal.aborted) return;
       if (!response.ok) { setState({ status: 'error', rateLimited: response.status === 429 }); return; }
-      setState({ status: 'done', answer: (await response.json()) as AgentAnswer });
+      setState({ status: 'done', answer: (await response.json()) as AgentAnswer, language: asked });
     } catch {
       if (!next.signal.aborted) setState({ status: 'error', rateLimited: false });
     }
@@ -114,13 +122,18 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
   }
 
   const answer = state.status === 'done' ? state.answer : null;
+  // The answer, and the words around it, are in the language of the question.
+  const said = state.status === 'done' ? state.language : language;
+  const r = agentCopy[said];
+  const answered = answer?.kind === 'answer' || answer?.kind === 'sources-only';
+  useEffect(() => { onAnswered?.(answered); }, [answered, onAnswered]);
   const services = [...new Set((answer?.kind === 'answer' || answer?.kind === 'sources-only' ? answer.passages : []).map(passage => passage.procedureId))].map(id => findProcedure(id)).filter((procedure): procedure is NonNullable<typeof procedure> => procedure !== null);
   const message =
-    state.status === 'error' ? (state.rateLimited ? t.rateLimited : t.error)
+    state.status === 'error' ? (state.rateLimited ? r.rateLimited : r.error)
     // A story is asked for only where one can be sent.
-    : answer?.kind === 'not-covered' ? (backend ? `${t.notCovered} ${t.notCoveredInvite}` : t.notCovered)
-    : answer?.kind === 'other-audience' ? t.otherAudience
-    : answer?.kind === 'rejected' ? { empty: t.empty, 'too-long': t.tooLong, 'personal-details': t.personal, 'bad-answer': t.badAnswer, refused: t.refused }[answer.reason]
+    : answer?.kind === 'not-covered' ? (backend ? `${r.notCovered} ${r.notCoveredInvite}` : r.notCovered)
+    : answer?.kind === 'other-audience' ? r.otherAudience
+    : answer?.kind === 'rejected' ? { empty: r.empty, 'too-long': r.tooLong, 'personal-details': r.personal, 'bad-answer': r.badAnswer, refused: r.refused }[answer.reason]
     : null;
 
   return (
@@ -154,15 +167,15 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
 
       <div aria-live="polite" className="agent-result">
         {message && <p className={state.status === 'error' || answer?.kind === 'rejected' ? 'notice fix' : 'notice'}>{message}</p>}
-        {answer?.kind === 'answer' && <p className="agent-text" dir="auto">{withoutMarks(answer.text, answer.citations)}</p>}
+        {answer?.kind === 'answer' && <p className="agent-text" lang={said} dir="auto">{withoutMarks(answer.text, answer.citations)}</p>}
         {answer?.kind === 'sources-only' && (
           <>
-            <p className="notice">{answer.reason === 'free-limit' ? (signedIn ? t.freeLimitIn : t.freeLimitOut) : t.sourcesOnly}</p>
-            {answer.reason === 'free-limit' && onSignIn && <p><button type="button" className="btn ghost" onClick={onSignIn}>{signedIn ? t.seePlus : t.signInForMore}</button></p>}
+            <p className="notice">{answer.reason === 'free-limit' ? (signedIn ? r.freeLimitIn : r.freeLimitOut) : r.sourcesOnly}</p>
+            {answer.reason === 'free-limit' && onSignIn && <p><button type="button" className="btn ghost" onClick={onSignIn}>{signedIn ? r.seePlus : r.signInForMore}</button></p>}
             {[...new Set(answer.passages.map(passage => passage.procedureId))].map(id => (
-              <div key={id} className="agent-group">
-                {findProcedure(id) && <h5 dir="auto">{findProcedure(id)?.title[language]}</h5>}
-                <ul className="agent-passages">{answer.passages.filter(passage => passage.procedureId === id).map(passage => <li key={passage.id} dir="auto">{passage.text[language]}</li>)}</ul>
+              <div key={id} className="agent-group" lang={said} dir={said === 'ar' ? 'rtl' : 'ltr'}>
+                {findProcedure(id) && <h5 dir="auto">{findProcedure(id)?.title[said]}</h5>}
+                <ul className="agent-passages">{answer.passages.filter(passage => passage.procedureId === id).map(passage => <li key={passage.id} dir="auto">{passage.text[said]}</li>)}</ul>
               </div>
             ))}
           </>
@@ -170,12 +183,12 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
         {services.length > 0 && onOpenService && (
           <ul className="agent-services">
             {services.slice(0, 3).map(procedure => (
-              <li key={procedure.id}><button type="button" className="btn ghost" onClick={() => onOpenService(procedure.id)}>{t.openService}: {procedure.title[language]}</button></li>
+              <li key={procedure.id}><button type="button" className="btn ghost" onClick={() => onOpenService(procedure.id)}>{r.openService}: {procedure.title[said]}</button></li>
             ))}
           </ul>
         )}
         {answer?.kind === 'answer' && (
-          <ReportButton language={language} backend={backend} signedIn={signedIn} targetType="ai-answer" targetId={reportId} onSignIn={onSignIn} attach={{ text: `Q: ${question.slice(0, 150)} A: ${answer.text.slice(0, 250)}`, note: t.reportNote }} />
+          <ReportButton language={said} backend={backend} signedIn={signedIn} targetType="ai-answer" targetId={reportId} onSignIn={onSignIn} attach={{ text: `Q: ${question.slice(0, 150)} A: ${answer.text.slice(0, 250)}`, note: r.reportNote }} />
         )}
       </div>
     </section>

@@ -3,6 +3,7 @@ import { catalog } from '@/lib/procedures/catalog';
 import type Anthropic from '@anthropic-ai/sdk';
 import type { Complete } from './answer';
 import type { Turn } from './loop';
+import { answerLanguage } from './answer-language';
 import { createLimiter, handleAgentRequest } from './handler';
 
 const NOW = () => new Date('2026-11-25T10:00:00Z');
@@ -18,6 +19,19 @@ describe('handleAgentRequest', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('Cache-Control')).toBe('no-store');
     expect(await response.json()).toMatchObject({ kind: 'answer' });
+  });
+
+  it('answers a question in Arabic letters in Arabic, whatever language the app sent', async () => {
+    expect(answerLanguage('مواعيد الشهر العقاري ايه؟', 'en')).toBe('ar');
+    expect(answerLanguage('notary hours', 'ar')).toBe('ar');
+    expect(answerLanguage('notary hours', 'en')).toBe('en');
+    const prompts: string[] = [];
+    const complete: Complete = async prompt => { prompts.push(JSON.stringify(prompt)); return { text: `Sign in first [${SOURCE}].`, refused: false }; };
+    const arabic = 'عايز اعمل توكيل عن بعد للقضايا';
+    await handleAgentRequest(post({ question: arabic, language: 'en', audience: 'egyptian' }), { ...open, complete });
+    await handleAgentRequest(post({ question: arabic, language: 'ar', audience: 'egyptian' }), { ...open, complete });
+    expect(prompts).toHaveLength(2);
+    expect(prompts[0]).toBe(prompts[1]);
   });
 
   it('shows the sources alone when no model is configured', async () => {

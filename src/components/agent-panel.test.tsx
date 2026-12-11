@@ -289,3 +289,76 @@ describe('AgentPanel answers a question asked elsewhere on the page', () => {
     expect(onOpenService).toHaveBeenCalledWith(catalog[0].id);
   });
 });
+
+describe('AgentPanel answers in the language of the question', () => {
+  const limited: AgentAnswer = { kind: 'sources-only', reason: 'free-limit', citations: [citation], passages: [{ id: 'p', procedureId: catalog[0].id, sourceId: source.id, kind: 'step', text: { en: 'Pay the fee shown on the service.', ar: 'ادفع الرسوم.' }, audiences: ['egyptian'] }] };
+
+  it('asks in Arabic and shows the Arabic words when the question is in Arabic, even with the app in English', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(reply(limited));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" />);
+    await submit(user, 'مواعيد الشهر العقاري ايه؟');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).language).toBe('ar');
+    expect(await screen.findByText('ادفع الرسوم.')).toBeInTheDocument();
+    expect(screen.queryByText('Pay the fee shown on the service.')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: catalog[0].title.ar, level: 5 })).toBeInTheDocument();
+    expect(screen.getByText(/استخدمت أسئلة الذكاء الاصطناعي المجانية/)).toBeInTheDocument();
+  });
+
+  it('keeps the app language for a question in Latin letters', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(reply(limited));
+    vi.stubGlobal('fetch', fetchMock);
+    giveAiConsent(window.localStorage);
+    render(<AgentPanel language="ar" audience={null} initialQuestion="notary hours" askNow={1} />);
+    await screen.findByText('ادفع الرسوم.');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).language).toBe('ar');
+  });
+
+  it('asks in English for an English question in the English app', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(reply(limited));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" />);
+    await submit(user, 'notary hours');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).language).toBe('en');
+    expect(await screen.findByText('Pay the fee shown on the service.')).toBeInTheDocument();
+  });
+});
+
+describe('AgentPanel counts a signed-out device on its own', () => {
+  it('sends the same random device code with each question when signed out, and none when signed in', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(reply({ kind: 'not-covered' }));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    const { unmount } = render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} />);
+    await submit(user);
+    await submit(user, 'another question');
+    const first = (fetchMock.mock.calls[0][1] as RequestInit).headers as Record<string, string>;
+    const second = (fetchMock.mock.calls[1][1] as RequestInit).headers as Record<string, string>;
+    expect(first['X-Maaya-Device']).toMatch(/^[A-Za-z0-9-]{16,64}$/);
+    expect(second['X-Maaya-Device']).toBe(first['X-Maaya-Device']);
+    unmount();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend({ accessToken: vi.fn().mockResolvedValue('tok') })} signedIn />);
+    await submit(user);
+    expect((fetchMock.mock.calls[2][1] as RequestInit).headers).not.toHaveProperty('X-Maaya-Device');
+  });
+});
+
+describe('AgentPanel tells the page when an answer is showing', () => {
+  it('says yes for steps, and no for an answer that has none', async () => {
+    const onAnswered = vi.fn();
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(reply({ kind: 'sources-only', reason: 'no-model', citations: [citation], passages: [{ id: 'p', procedureId: 'x', sourceId: source.id, kind: 'step', text: { en: 'Pay the fee shown on the service.', ar: 'ادفع الرسوم.' }, audiences: ['egyptian'] }] }))
+      .mockResolvedValueOnce(reply({ kind: 'not-covered' }));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" onAnswered={onAnswered} />);
+    await submit(user);
+    await screen.findByText('Pay the fee shown on the service.');
+    expect(onAnswered).toHaveBeenLastCalledWith(true);
+    await submit(user, 'something else');
+    await screen.findByText(/no checked information on this yet/i);
+    expect(onAnswered).toHaveBeenLastCalledWith(false);
+  });
+});
