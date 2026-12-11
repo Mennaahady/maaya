@@ -122,6 +122,8 @@ describe('search finds help for violence at home and harassment, in everyday wor
     ['a3mel ma7dar ta7arosh', 'ar', 'harassment-help'],
     ['عايزة اعمل محضر لجوزي عشان بيضربني', 'ar', 'domestic-violence-help'],
     ['how to report domestic violence to the police', 'en', 'domestic-violence-help'],
+    ['what do I bring to report harassment as a foreigner', 'en', 'harassment-help'],
+    ['I am a foreigner and my husband hits me, can I go to the police', 'en', 'domestic-violence-help'],
   ];
   for (const [query, language, id] of cases) it(`"${query}"`, () => expect(top(query, language)[0]).toBe(id));
 

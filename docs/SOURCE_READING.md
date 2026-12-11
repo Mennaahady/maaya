@@ -126,7 +126,11 @@ Police report steps, added later on 11 December 2026:
 - Left out, because only one report gives it or it is unsafe advice: trying to catch the harasser, the station's daily log and record numbers, administrative versus misdemeanour numbers, and matching the statement to a medical report.
 - ppo.gov.eg citizen services: the Public Prosecution takes complaints online after signing in with a Digital Egypt identity.
 
-Not established: how to apply for a shelter and where they are, which hospital to go to and how to get a written medical report, today's penalties, what a foreign woman brings instead of a national ID card, and the hours of 15115.
+What a foreign woman brings, added later on 11 December 2026:
+- No Egyptian official page says. The founder added gov.uk: the UK government's Egypt travel advice (safety and security) says police check ID and ask for your passport and visa (or a copy), that crimes are reported to the tourist police on 126, and that a crime not reported before leaving Egypt is hard to prosecute later.
+- The Ministry of Interior's list of public numbers does not include 126.
+
+Not established: how to apply for a shelter and where they are, which hospital to go to and how to get a written medical report, today's penalties, and the hours of 15115.
 
 Still not covered: driving in Egypt on a foreign or international licence (the traffic portal's "international driving licence" page shows "no data to show"; only expat guides answer, and they disagree on 3 or 6 months), and each bank's account types and fees. The search keeps these as unserved ideas in `src/lib/search/concepts.ts`.
 

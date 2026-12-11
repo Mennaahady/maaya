@@ -529,9 +529,24 @@ const ppoCitizenServices: Source = {
   ...READ_11,
 };
 
+// No Egyptian official page says what a foreign woman brings. The founder chose the UK government's Egypt travel
+// advice. The Ministry of Interior's own list of numbers does not include 126.
+const fcdoEgyptSafety: Source = {
+  id: 'fcdo-egypt-safety-2026-12-11',
+  publisher: L('UK Foreign, Commonwealth & Development Office', 'وزارة الخارجية البريطانية'),
+  title: L('Egypt travel advice: safety and security', 'نصايح السفر لمصر: الأمان'),
+  url: 'https://www.gov.uk/foreign-travel-advice/egypt/safety-and-security',
+  scope: L('That police in Egypt ask foreigners for their passport and visa, that a crime can be reported to the tourist police on 126, and that it should be reported before leaving Egypt. It does not establish what the police station asks for when the report is filed.', 'إن الشرطة في مصر بتطلب من الأجانب الباسبور والتأشيرة، وإن الجريمة ممكن تتبلغ لشرطة السياحة على 126، وإن البلاغ لازم يكون قبل ما تمشي من مصر. المعلومات دي مش بتحدد القسم بيطلب إيه وقت عمل المحضر.'),
+  publishedDate: null,
+  ...READ_11,
+};
+
 const policeReport = [
   ...steps(elbaladPoliceReportNow, [
     ['police-station', 'To file a police report (a mahdar): if the emergency police cannot come, go to the police station with your national ID card, which must still be valid, and ask to file a report.', 'عشان تعملي محضر: لو النجدة مش هتقدر توصل، روحي قسم الشرطة ومعاكي بطاقة الرقم القومي، ولازم تكون سارية، واطلبي تعملي محضر.'],
+  ]),
+  ...steps(fcdoEgyptSafety, [
+    ['foreign-id', 'If you are not Egyptian, take your passport, with your visa or a copy of it: police ask to see them. Tourists can also report a crime to the tourist police on 126. Report it before you leave Egypt, because it is hard to prosecute afterwards.', 'لو إنتي مش مصرية، خدي معاكي الباسبور والتأشيرة أو صورة منها، لأن الشرطة بتطلب تشوفهم. والسياح كمان يقدروا يبلغوا عن أي جريمة لشرطة السياحة على 126. بلغي قبل ما تسيبي مصر، لأن بعد كده صعب تتحاكم القضية.'],
   ]),
   ...steps(elbaladPoliceReportSteps, [
     ['statement', 'Tell the officer what happened; it is written down as you say it, and you have the right to say anything in it. Then sign your statement. If you have papers, copies are attached to the report after the officer sees the originals.', 'احكي للظابط اللي حصل، وهيتكتب زي ما بتقوليه، ومن حقك تقولي أي حاجة فيه. وبعدين امضي على أقوالك. لو معاكي ورق، الصور بتتلزق في المحضر بعد ما الظابط يشوف الأصل.'],
@@ -565,7 +580,7 @@ export const domesticViolenceHelp = procedure({
     ar: ['عنف أسري', 'عنف منزلي', 'عنف في البيت', 'جوزي بيضربني', 'العنف ضد المرأة'],
   },
   audiences: ['egyptian', 'expat', 'tourist'],
-  sources: [moiNumbers, unwomenComplaintsOffice, elbaladPoliceReportNow, elbaladPoliceReportSteps, ppoCitizenServices, sisHumanRights, unicefChildHelpline, egyptBeijingReport, sisShelterCount, unwomenShelters],
+  sources: [moiNumbers, unwomenComplaintsOffice, elbaladPoliceReportNow, elbaladPoliceReportSteps, ppoCitizenServices, fcdoEgyptSafety, sisHumanRights, unicefChildHelpline, egyptBeijingReport, sisShelterCount, unwomenShelters],
   steps: [
     ...emergencyFirst('danger'),
     ...complaintsOffice,
@@ -577,7 +592,7 @@ export const domesticViolenceHelp = procedure({
       ['children', 'If a child needs help too, the Child Helpline is 16000.', 'لو في طفل محتاج مساعدة كمان، خط نجدة الطفل 16000.'],
     ]),
   ],
-  notEstablished: [L('How to apply for a place in a shelter, and where they are', 'تقدمي إزاي على مكان في دار استضافة، وأماكنها فين'), L('Which hospital to go to, and how to get a written medical report of injuries', 'تروحي أنهي مستشفى، وتطلعي تقرير طبي مكتوب بالإصابات إزاي'), L('What a foreign woman brings to the police station instead of a national ID card', 'الأجنبية تاخد معاها إيه للقسم بدل بطاقة الرقم القومي'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
+  notEstablished: [L('How to apply for a place in a shelter, and where they are', 'تقدمي إزاي على مكان في دار استضافة، وأماكنها فين'), L('Which hospital to go to, and how to get a written medical report of injuries', 'تروحي أنهي مستشفى، وتطلعي تقرير طبي مكتوب بالإصابات إزاي'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
 });
 
 export const harassmentHelp = procedure({
@@ -589,7 +604,7 @@ export const harassmentHelp = procedure({
     ar: ['التحرش', 'تحرش جنسي', 'اتعرضت لتحرش', 'تحرش في الشارع', 'تحرش على النت'],
   },
   audiences: ['egyptian', 'expat', 'tourist'],
-  sources: [moiNumbers, unwomenLawMapping, sisHumanRights, unwomenComplaintsOffice, elbaladHarassmentReport, elbaladPoliceReportNow, elbaladPoliceReportSteps, ppoCitizenServices, egyptBeijingReport],
+  sources: [moiNumbers, unwomenLawMapping, sisHumanRights, unwomenComplaintsOffice, elbaladHarassmentReport, elbaladPoliceReportNow, elbaladPoliceReportSteps, ppoCitizenServices, fcdoEgyptSafety, egyptBeijingReport],
   steps: [
     ...emergencyFirst('danger'),
     ...steps(unwomenLawMapping, [
@@ -613,7 +628,7 @@ export const harassmentHelp = procedure({
       ['harassment-hosting', 'Since 2014, women who faced sexual harassment can also be hosted in the women’s hosting and guidance centres, and public universities have anti-harassment units that support students and staff.', 'من 2014، الستات اللي اتعرضوا لتحرش جنسي يقدروا يتستضافوا في مراكز استضافة وتوجيه المرأة، والجامعات الحكومية فيها وحدات لمناهضة التحرش بتساند الطلبة والعاملين.'],
     ]),
   ],
-  notEstablished: [L('Today’s penalties for harassment', 'عقوبات التحرش الحالية'), L('What a foreign woman brings to the police station instead of a national ID card', 'الأجنبية تاخد معاها إيه للقسم بدل بطاقة الرقم القومي'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
+  notEstablished: [L('Today’s penalties for harassment', 'عقوبات التحرش الحالية'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
 });
 
 export const addedSiteProcedures: Procedure[] = [propertyRegistration, taxCard, travelCashLimits, electricityNewConnection, internationalDrivingPermit, nationalIdRenew, bankAccountOpen, electricityBill, newJobInsurance, medicalForm111, domesticViolenceHelp, harassmentHelp];

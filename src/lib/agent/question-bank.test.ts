@@ -85,6 +85,8 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'ازاي اطلع تقرير طبي بالاصابات بعد ما اتضربت', ['domestic-violence-help']],
   ['egyptian', 'ar', 'ازاي اعمل محضر تحرش في القسم؟', ['harassment-help']],
   ['tourist', 'en', 'how do I file a police report for harassment?', ['harassment-help']],
+  ['tourist', 'en', 'I am a tourist, what do I bring to report harassment to the police?', ['harassment-help']],
+  ['expat', 'en', 'I am a foreigner and my husband hits me, can I go to the police?', ['domestic-violence-help']],
   ['egyptian', 'ar', 'عايزة اعمل محضر لجوزي عشان بيضربني', ['domestic-violence-help']],
   // Utilities and home
   ['egyptian', 'ar', 'عايز اركب خط ارضي', ['landline-new']],

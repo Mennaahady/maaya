@@ -101,6 +101,7 @@ OTHER SOURCES
 • UN Women Egypt: https://egypt.unwomen.org
 • UN Women Arab States: https://arabstates.unwomen.org
 • UNICEF Egypt: https://www.unicef.org/egypt
+• UK Government, Egypt travel advice: https://www.gov.uk/foreign-travel-advice/egypt
 
 Support: support@maayaapp.com
 ```
@@ -199,6 +200,7 @@ Support: support@maayaapp.com
 • هيئة الأمم المتحدة للمرأة في مصر: https://egypt.unwomen.org
 • هيئة الأمم المتحدة للمرأة، الدول العربية: https://arabstates.unwomen.org
 • يونيسف مصر: https://www.unicef.org/egypt
+• الحكومة البريطانية، نصايح السفر لمصر: https://www.gov.uk/foreign-travel-advice/egypt
 
 الدعم: support@maayaapp.com
 ```
