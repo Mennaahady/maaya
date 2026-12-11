@@ -46,8 +46,23 @@ workflows:
             exit 1
           fi
           KEY_FILE=/tmp/maaya_cert_key.pem
-          printf '%s' "$CERTIFICATE_PRIVATE_KEY_B64" | (base64 --decode 2>/dev/null || base64 -D) > "$KEY_FILE"
-          chmod 600 "$KEY_FILE"
+          umask 077
+          # Accepts the key base64-encoded on one line, or pasted as the PEM text itself. Never printed.
+          if printf '%s' "$CERTIFICATE_PRIVATE_KEY_B64" | grep -q "BEGIN"; then
+            # A PEM pasted into one line keeps spaces where its line breaks were: put the breaks back.
+            printf '%s\n' "$CERTIFICATE_PRIVATE_KEY_B64" | perl -0pe 's/(-----BEGIN [A-Z ]+-----)\s*/$1\n/; s/\s*(-----END [A-Z ]+-----)/\n$1/; s/(?<=\n)([A-Za-z0-9+\/=]+)\s+(?=[A-Za-z0-9+\/=])/$1\n/g while /\n[A-Za-z0-9+\/=]+ [A-Za-z0-9+\/=]/' > "$KEY_FILE"
+          else
+            printf '%s' "$CERTIFICATE_PRIVATE_KEY_B64" | tr -d ' \r\n' | base64 --decode > "$KEY_FILE" 2>/dev/null || true
+          fi
+          if ! grep -q "BEGIN .*PRIVATE KEY" "$KEY_FILE"; then
+            echo "CERTIFICATE_PRIVATE_KEY_B64 does not hold a PEM private key, as text or as base64. It must start with -----BEGIN RSA PRIVATE KEY----- (or BEGIN PRIVATE KEY) once decoded." >&2
+            exit 1
+          fi
+          if ! openssl pkey -in "$KEY_FILE" -noout 2>/dev/null; then
+            echo "CERTIFICATE_PRIVATE_KEY_B64 looks like a PEM key but openssl cannot read it (encrypted with a passphrase, or cut short)." >&2
+            exit 1
+          fi
+          echo "Certificate private key read: $(head -1 "$KEY_FILE")"
           keychain initialize
           # Finds, or creates, the distribution certificate and the App Store profile for the bundle id.
           app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --certificate-key @file:"$KEY_FILE" --create
