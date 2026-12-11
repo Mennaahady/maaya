@@ -97,6 +97,21 @@ describe('search understands what people mean, in Egyptian Arabic', () => {
   }
 });
 
+describe('search understands Franco (Arabic in Latin letters)', () => {
+  const cases: [string, string[]][] = [
+    ['3ayez agadded el beta2a', ['national-id-renew']],
+    ['el beta2a bta3ty da3et', ['national-id-lost']],
+    ['3ayez agadded el rokhsa', ['driving-licence-renew', 'vehicle-licence-renew']],
+    ['3ayez adfa3 fatoret el kahraba', ['electricity-bill']],
+    ['3ayez adfa3 el kahraba', ['electricity-bill']],
+    ['3ayez atalla3 basbor', ['passport-new']],
+    ['3ayez astakhrag shahadet milad', ['birth-certificate-first', 'birth-certificate-copy']],
+  ];
+  for (const [query, expected] of cases) {
+    it(`"${query}"`, () => expect(expected).toContain(top(query)[0]));
+  }
+});
+
 describe('search finds help for violence at home and harassment, in everyday words', () => {
   const cases: [string, 'en' | 'ar', string][] = [
     ['جوزي بيضربني', 'ar', 'domestic-violence-help'],

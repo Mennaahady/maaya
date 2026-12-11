@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { getDirection, type Language } from '@/lib/i18n/direction';
+import { browserLanguages, loadLanguage, saveLanguage } from '@/lib/i18n/language-choice';
 import { catalog, findProcedure } from '@/lib/procedures/catalog';
 import { CATEGORIES, type CategoryId } from '@/lib/procedures/categories';
 import { evaluate, matchProcedures } from '@/lib/procedures/evaluate';
@@ -67,6 +68,12 @@ function toTop() {
 
 export default function HomeScreen() {
   const [language, setLanguage] = useState<Language>('en');
+  // The saved choice, or the phone's language, read after the first render so the server and the browser draw the same page.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLanguage(loadLanguage(deviceStore(), browserLanguages()));
+  }, []);
+  const chooseLanguage = (next: Language) => { saveLanguage(deviceStore(), next); setLanguage(next); };
   // Goes up each time a question is submitted at the top, so the assistant answers it at once.
   const [askNonce, setAskNonce] = useState(0);
   // Going back must not send the last question to the assistant again, so the signal to answer is cleared.
@@ -489,7 +496,7 @@ export default function HomeScreen() {
             )}
             <label className="language-picker">
               <span className="sr-only">{t.language}</span>
-              <select aria-label={t.language} value={language} onChange={e => setLanguage(e.target.value as Language)}>
+              <select aria-label={t.language} value={language} onChange={e => chooseLanguage(e.target.value as Language)}>
                 <option value="en">EN</option><option value="ar">عربي</option>
               </select>
             </label>
@@ -638,7 +645,7 @@ export default function HomeScreen() {
             language={language}
             backend={backend}
             session={session}
-            onLanguage={setLanguage}
+            onLanguage={chooseLanguage}
             onBack={() => { if (!session) passWelcome(); if (view !== 'home') openView('home'); }}
             onDeleted={() => { setJourney(null); setAudience(null); withdrawAiConsent(deviceStore()); }}
           />
