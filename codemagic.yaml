@@ -27,8 +27,9 @@ workflows:
         NEXT_PUBLIC_SUPABASE_URL: https://uiifogedajyqtupgxoef.supabase.co
         NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_nhoxgIyIohgwbZ5s1FbNLg_C28dM-LM
         # Only the sign-in ways that are set up in Supabase. Apple's review asks for Sign in with Apple
-        # next to Google (guideline 4.8): add apple here once that provider is set up.
-        NEXT_PUBLIC_SIGN_IN_METHODS: google
+        # next to Google (guideline 4.8). Apple uses Services ID com.maayaapp.signin and key 3652496Y6S;
+        # its Supabase secret runs out every six months: remake it with scripts/apple-client-secret.mjs.
+        NEXT_PUBLIC_SIGN_IN_METHODS: google,apple
         # The app's Apple ID in App Store Connect (App Information). Created 11 December 2026.
         APP_STORE_APPLE_ID: 6846024751
     scripts:
