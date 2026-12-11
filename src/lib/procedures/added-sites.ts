@@ -561,11 +561,26 @@ const emergencyFirst = (id: string) => steps(moiNumbers, [
   [id, 'If you or someone else is in danger right now, call the emergency police on 122.', 'لو إنتي أو حد تاني في خطر دلوقتي، كلمي شرطة النجدة على 122.'],
 ]);
 
-const complaintsOffice = steps(unwomenComplaintsOffice, [
+// The hours of 15115: the council's own site has an expired certificate. Five news reports were read; four (Sada El
+// Balad 2021, El Watan 2024 and 2026, Masrawy 2024 quoting the council) say 9 a.m. to 9 p.m. every day, and one
+// (Ahram Online 2022) says 24 hours. The founder asked for what most agree on; Sada El Balad is the trusted host.
+const elbaladComplaintsHours: Source = {
+  id: 'elbalad-complaints-office-hours-2026-12-11',
+  publisher: L('Sada El Balad (a news site)', 'صدى البلد (موقع إخباري)'),
+  title: L('On the day to end violence against women: what to do if you face violence', 'فى اليوم العالمى للقضاء على العنف ضد المرأة.. ماذا تفعلين إذا تعرضتِ للعنف'),
+  url: 'https://www.elbalad.news/5058739',
+  scope: L('The hours of the Women’s Complaints Office hotline 15115. It does not establish whether the hours change on holidays.', 'مواعيد الخط المختصر 15115 لمكتب شكاوى المرأة. المعلومات دي مش بتحدد لو المواعيد بتتغير في الأجازات.'),
+  publishedDate: '2021-11-25',
+  ...READ_11,
+};
+
+const complaintsOffice = [...steps(unwomenComplaintsOffice, [
   ['complaints-office', 'The National Council for Women’s Women’s Complaints Office gives legal and psychological support to women facing any form of violence, helps with the legal steps and takes complaints. You can reach it on the hotline 15115, on WhatsApp at 01007525600, through the council’s website, or at one of its branches around Egypt.', 'مكتب شكاوى المرأة في المجلس القومي للمرأة بيقدم دعم قانوني ونفسي لأي ست بتتعرض لأي نوع من العنف، وبيساعدها في الإجراءات القانونية وبياخد شكوتها. توصليله على الخط الساخن 15115، أو واتساب 01007525600، أو من موقع المجلس، أو في أي فرع من فروعه في المحافظات.'],
   ['referral', 'The office can file a report with the Public Prosecution or refer your case to the Ministry of Interior or the Ministry of Justice, and it works with volunteer lawyers who support women in court.', 'المكتب ممكن يقدم بلاغ للنيابة العامة أو يحول حالتك لوزارة الداخلية أو وزارة العدل، وبيشتغل مع محامين متطوعين بيساندوا الستات في المحاكم.'],
   ['report-early', 'Reporting early helps: the later a case is reported, the harder it is to gather evidence and what witnesses saw.', 'البلاغ بدري بيفرق: كل ما البلاغ يتأخر، كل ما يبقى أصعب تجميع الأدلة وشهادة الشهود.'],
-]);
+]), ...steps(elbaladComplaintsHours, [
+  ['hours', 'The 15115 line answers every day from 9 a.m. to 9 p.m. Outside those hours, if you are in danger, call 122.', 'خط 15115 بيرد كل يوم من 9 الصبح لـ 9 بالليل. بره المواعيد دي، لو إنتي في خطر، كلمي 122.'],
+])];
 
 const specialUnits = steps(sisHumanRights, [
   ['special-units', 'The Ministry of Interior’s security directorates in the governorates have special units for violence against women, and the Ministry of Justice has an anti-violence unit.', 'مديريات الأمن التابعة لوزارة الداخلية في المحافظات فيها وحدات متخصصة في مكافحة العنف ضد المرأة، ووزارة العدل فيها وحدة لمكافحة العنف.'],
@@ -580,7 +595,7 @@ export const domesticViolenceHelp = procedure({
     ar: ['عنف أسري', 'عنف منزلي', 'عنف في البيت', 'جوزي بيضربني', 'العنف ضد المرأة'],
   },
   audiences: ['egyptian', 'expat', 'tourist'],
-  sources: [moiNumbers, unwomenComplaintsOffice, elbaladPoliceReportNow, elbaladPoliceReportSteps, ppoCitizenServices, fcdoEgyptSafety, sisHumanRights, unicefChildHelpline, egyptBeijingReport, sisShelterCount, unwomenShelters],
+  sources: [moiNumbers, unwomenComplaintsOffice, elbaladComplaintsHours, elbaladPoliceReportNow, elbaladPoliceReportSteps, ppoCitizenServices, fcdoEgyptSafety, sisHumanRights, unicefChildHelpline, egyptBeijingReport, sisShelterCount, unwomenShelters],
   steps: [
     ...emergencyFirst('danger'),
     ...complaintsOffice,
@@ -592,7 +607,7 @@ export const domesticViolenceHelp = procedure({
       ['children', 'If a child needs help too, the Child Helpline is 16000.', 'لو في طفل محتاج مساعدة كمان، خط نجدة الطفل 16000.'],
     ]),
   ],
-  notEstablished: [L('How to apply for a place in a shelter, and where they are', 'تقدمي إزاي على مكان في دار استضافة، وأماكنها فين'), L('Which hospital to go to, and how to get a written medical report of injuries', 'تروحي أنهي مستشفى، وتطلعي تقرير طبي مكتوب بالإصابات إزاي'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
+  notEstablished: [L('How to apply for a place in a shelter, and where they are', 'تقدمي إزاي على مكان في دار استضافة، وأماكنها فين'), L('Which hospital to go to, and how to get a written medical report of injuries', 'تروحي أنهي مستشفى، وتطلعي تقرير طبي مكتوب بالإصابات إزاي')],
 });
 
 export const harassmentHelp = procedure({
@@ -604,7 +619,7 @@ export const harassmentHelp = procedure({
     ar: ['التحرش', 'تحرش جنسي', 'اتعرضت لتحرش', 'تحرش في الشارع', 'تحرش على النت'],
   },
   audiences: ['egyptian', 'expat', 'tourist'],
-  sources: [moiNumbers, unwomenLawMapping, sisHumanRights, unwomenComplaintsOffice, elbaladHarassmentReport, elbaladPoliceReportNow, elbaladPoliceReportSteps, ppoCitizenServices, fcdoEgyptSafety, egyptBeijingReport],
+  sources: [moiNumbers, unwomenLawMapping, sisHumanRights, unwomenComplaintsOffice, elbaladComplaintsHours, elbaladHarassmentReport, elbaladPoliceReportNow, elbaladPoliceReportSteps, ppoCitizenServices, fcdoEgyptSafety, egyptBeijingReport],
   steps: [
     ...emergencyFirst('danger'),
     ...steps(unwomenLawMapping, [
@@ -628,7 +643,7 @@ export const harassmentHelp = procedure({
       ['harassment-hosting', 'Since 2014, women who faced sexual harassment can also be hosted in the women’s hosting and guidance centres, and public universities have anti-harassment units that support students and staff.', 'من 2014، الستات اللي اتعرضوا لتحرش جنسي يقدروا يتستضافوا في مراكز استضافة وتوجيه المرأة، والجامعات الحكومية فيها وحدات لمناهضة التحرش بتساند الطلبة والعاملين.'],
     ]),
   ],
-  notEstablished: [L('Today’s penalties for harassment', 'عقوبات التحرش الحالية'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
+  notEstablished: [L('Today’s penalties for harassment', 'عقوبات التحرش الحالية')],
 });
 
 export const addedSiteProcedures: Procedure[] = [propertyRegistration, taxCard, travelCashLimits, electricityNewConnection, internationalDrivingPermit, nationalIdRenew, bankAccountOpen, electricityBill, newJobInsurance, medicalForm111, domesticViolenceHelp, harassmentHelp];

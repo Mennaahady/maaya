@@ -130,7 +130,11 @@ What a foreign woman brings, added later on 11 December 2026:
 - No Egyptian official page says. The founder added gov.uk: the UK government's Egypt travel advice (safety and security) says police check ID and ask for your passport and visa (or a copy), that crimes are reported to the tourist police on 126, and that a crime not reported before leaving Egypt is hard to prosecute later.
 - The Ministry of Interior's list of public numbers does not include 126.
 
-Not established: how to apply for a shelter and where they are, which hospital to go to and how to get a written medical report, today's penalties, and the hours of 15115.
+Hours of 15115, added later on 11 December 2026:
+- ncw.gov.eg still fails its certificate check. Read: Sada El Balad 5058739 (25 November 2021), El Watan 7727919 (10 December 2024) and 8233449 (26 February 2026), Masrawy (11 September 2024, quoting the council): all say every day from 9 a.m. to 9 p.m. Ahram Online 465675 (2022) says 24 hours a day. A UNODC interview with the office's head gives no hours.
+- Used: 9 a.m. to 9 p.m. every day, as most agree, cited from Sada El Balad (trusted). The step adds: outside those hours, call 122 if in danger.
+
+Not established: how to apply for a shelter and where they are, which hospital to go to and how to get a written medical report, today's penalties, and whether the 15115 hours change on holidays.
 
 Still not covered: driving in Egypt on a foreign or international licence (the traffic portal's "international driving licence" page shows "no data to show"; only expat guides answer, and they disagree on 3 or 6 months), and each bank's account types and fees. The search keeps these as unserved ideas in `src/lib/search/concepts.ts`.
 
