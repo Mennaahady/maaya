@@ -14,6 +14,11 @@ const good = `Sign in to Egypt Digital and pick the service [${SOURCE}]. Then en
 const reply = (text: string, refused = false): Complete => async () => ({ text, refused });
 
 describe('checkAnswer', () => {
+  it('does not take a.m., p.m. or e.g. inside a sentence for its end', () => {
+    expect(checkAnswer(`The office works Saturday to Thursday, 8 a.m. to 2:30 p.m. [${SOURCE}]`, [SOURCE]).ok).toBe(true);
+    expect(checkAnswer(`Bring a paper, e.g. your ID [${SOURCE}].`, [SOURCE]).ok).toBe(true);
+    expect(checkAnswer(`It opens at 9 a.m. Bring your ID [${SOURCE}].`, [SOURCE]).ok).toBe(false);
+  });
   it('accepts a reply that cites a given source in every sentence', () => {
     const result = checkAnswer(good, [SOURCE]);
     expect(result.ok).toBe(true);

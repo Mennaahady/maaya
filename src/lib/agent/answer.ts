@@ -61,6 +61,9 @@ export function checkAnswer(text: string, allowedSourceIds: string[]): { ok: tru
   // Read it the way it was meant: a list number is not a sentence, and a mark just after the full stop belongs to
   // the sentence before it. Only this copy is rearranged. What is shown is what the model wrote.
   const read = trimmed
+    // "8 a.m. to 2 p.m." and "e.g." are not ends of sentences.
+    .replace(/\b([aApP])\.[mM]\.(?=\s+[a-z0-9])/g, '$1m')
+    .replace(/\b(e\.g|i\.e)\.(?=\s)/gi, '$1')
     .replace(/^[ \t]*(?:\d+[.)]|[-*•])[ \t]+/gm, '')
     .replace(/([.!?؟۔])["'”’»)]*((?:[ \t]*\[[^\[\]\s]+\])+)/g, ' $2$1');
   const sentences = read.split(/(?<=[.!?؟۔])\s+|\n+/).map(sentence => sentence.trim()).filter(Boolean);
