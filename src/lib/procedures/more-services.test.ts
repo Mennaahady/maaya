@@ -7,6 +7,9 @@ import { catalog, findProcedure } from './catalog';
 import { CATEGORIES } from './categories';
 import { evaluate, validateCatalog } from './evaluate';
 import { ministryProcedures } from './ministries';
+import { places } from './hours';
+
+const HOURS_SOURCES = new Set(places.flatMap(place => place.sources.map(source => source.id)));
 
 const FRESH = new Date('2026-12-05T10:00:00Z');
 const PORTAL_ADDED = [
@@ -34,6 +37,8 @@ describe('services added on 3 December', () => {
     for (const id of [...PORTAL_ADDED, ...MINISTRY]) {
       for (const source of get(id).sources) {
         expect(isTrustedUrl(source.url), source.url).toBe(true);
+        // Opening hours (hours.ts) were read on 11 December, apart from the service itself.
+        if (HOURS_SOURCES.has(source.id)) continue;
         // The ten portal pages were read again on 6 December 2026. The ministry pages were last read on 3 December.
         const portal = PORTAL_ADDED.includes(id);
         // The lost-passport section was read on 7 December.

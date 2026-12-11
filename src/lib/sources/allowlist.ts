@@ -150,6 +150,18 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     addedBy: 'Ma’aya founder',
     reviewedAt: '2026-12-11',
   },
+  {
+    host: 'youm7.com',
+    publisher: { en: 'Youm7 (a news site)', ar: 'اليوم السابع (موقع إخباري)' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-11',
+  },
+  {
+    host: 'elwatannews.com',
+    publisher: { en: 'El Watan (a news site)', ar: 'الوطن (موقع إخباري)' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-11',
+  },
 ];
 
 /** True when the URL is https and its host is a trusted host or a subdomain of one. */

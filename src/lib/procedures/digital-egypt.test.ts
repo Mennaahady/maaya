@@ -11,7 +11,8 @@ const text = (procedure: (typeof catalog)[number], language: 'en' | 'ar') => pro
 
 describe('procedures read from the Digital Egypt portal', () => {
   it('are all in the catalog and pass the catalog checks', () => {
-    for (const procedure of digitalEgyptProcedures) expect(catalog).toContain(procedure);
+    // The catalog adds opening hours to some services (hours.ts), so they are matched by id.
+    for (const procedure of digitalEgyptProcedures) expect(catalog.map(p => p.id)).toContain(procedure.id);
     expect(validateCatalog(catalog)).toEqual([]);
     expect(new Set(catalog.map(procedure => procedure.id)).size).toBe(catalog.length);
     expect(digitalEgyptProcedures.length).toBeGreaterThanOrEqual(25);

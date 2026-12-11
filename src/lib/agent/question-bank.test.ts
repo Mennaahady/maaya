@@ -88,6 +88,8 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['tourist', 'en', 'I am a tourist, what do I bring to report harassment to the police?', ['harassment-help']],
   ['expat', 'en', 'I am a foreigner and my husband hits me, can I go to the police?', ['domestic-violence-help']],
   ['egyptian', 'ar', 'خط 15115 بتاع العنف ضد المراه بيرد امتى؟', ['domestic-violence-help']],
+  ['egyptian', 'ar', 'مواعيد وحدات المرور ايه؟', ['driving-licence-renew', 'driving-licence-new', 'vehicle-licence-renew', 'vehicle-first-licence', 'vehicle-ownership-transfer', 'vehicle-licence-lost']],
+  ['expat', 'en', 'Is the traffic unit open on Friday?', ['driving-licence-renew', 'driving-licence-new', 'vehicle-licence-renew', 'vehicle-first-licence', 'vehicle-ownership-transfer', 'vehicle-licence-lost']],
   ['egyptian', 'ar', 'عايزة اعمل محضر لجوزي عشان بيضربني', ['domestic-violence-help']],
   // Utilities and home
   ['egyptian', 'ar', 'عايز اركب خط ارضي', ['landline-new']],

@@ -123,6 +123,9 @@ describe('search finds help for violence at home and harassment, in everyday wor
     ['عايزة اعمل محضر لجوزي عشان بيضربني', 'ar', 'domestic-violence-help'],
     ['how to report domestic violence to the police', 'en', 'domestic-violence-help'],
     ['what do I bring to report harassment as a foreigner', 'en', 'harassment-help'],
+    ['traffic unit opening hours', 'en', 'driving-licence-renew'],
+    ['مواعيد وحدات المرور', 'ar', 'driving-licence-renew'],
+    ['is the traffic unit open on friday', 'en', 'driving-licence-renew'],
     ['what time does the 15115 hotline answer for violence against women', 'en', 'domestic-violence-help'],
     ['I am a foreigner and my husband hits me, can I go to the police', 'en', 'domestic-violence-help'],
   ];

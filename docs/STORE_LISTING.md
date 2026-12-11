@@ -98,6 +98,8 @@ OTHER SOURCES
 • UNHCR, the United Nations refugee agency: https://help.unhcr.org/egypt
 • Automobile and Touring Club of Egypt, a club: https://atceegypt.com
 • Sada El Balad, a news site: https://www.elbalad.news
+• Youm7, a news site: https://www.youm7.com
+• El Watan, a news site: https://www.elwatannews.com
 • UN Women Egypt: https://egypt.unwomen.org
 • UN Women Arab States: https://arabstates.unwomen.org
 • UNICEF Egypt: https://www.unicef.org/egypt
@@ -197,6 +199,8 @@ Support: support@maayaapp.com
 • المفوضية السامية للأمم المتحدة لشؤون اللاجئين: https://help.unhcr.org/egypt
 • نادي السيارات والرحلات المصري، نادي: https://atceegypt.com
 • صدى البلد، موقع إخباري: https://www.elbalad.news
+• اليوم السابع، موقع إخباري: https://www.youm7.com
+• الوطن، موقع إخباري: https://www.elwatannews.com
 • هيئة الأمم المتحدة للمرأة في مصر: https://egypt.unwomen.org
 • هيئة الأمم المتحدة للمرأة، الدول العربية: https://arabstates.unwomen.org
 • يونيسف مصر: https://www.unicef.org/egypt

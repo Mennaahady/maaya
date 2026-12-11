@@ -136,6 +136,16 @@ Hours of 15115, added later on 11 December 2026:
 
 Not established: how to apply for a shelter and where they are, which hospital to go to and how to get a written medical report, today's penalties, and whether the 15115 hours change on holidays.
 
+## Opening hours, read on 11 December 2026
+
+The founder asked for the hours of every place a service sends people to. Rule: an official page where there is one; otherwise what most news reports agree on, credited to a trusted news site. The founder added youm7.com and elwatannews.com. Hours live in `src/lib/procedures/hours.ts`, one entry per place.
+
+Traffic units (driving-licence-new, driving-licence-renew, vehicle-first-licence, vehicle-licence-lost, vehicle-licence-renew, vehicle-ownership-transfer):
+- No official page gives hours (traffic.moi.gov.eg has none).
+- Read: Youm7 6555931 (25 April 2024): 8 a.m. to 4 p.m.; Al-Eqaria 213186 (10 July 2024): 8 to 3 and an evening shift 4 to 8, Saturday to Thursday, some units 10 to 10; El Watan 6362536 (28 November 2022): morning and evening shifts, closed Friday and public holidays, citing the Ministry of Interior; Masr Times 596182 (26 September 2025): 9 to 5, Saturday to Thursday; Sada El Balad 6490461 (21 February 2025): Ramadan 9 to 2, Saturday to Thursday.
+- Used: closed on Friday and public holidays, a morning shift and often an evening one, times differ by unit (El Watan); Ramadan 2025 9 to 2 (Sada El Balad). The times themselves disagree, so none is given.
+- Not a traffic unit, so left alone: the online services (fines, data check, lost driving licence) and the car sale contract and power of attorney, which go to a notary office.
+
 Still not covered: driving in Egypt on a foreign or international licence (the traffic portal's "international driving licence" page shows "no data to show"; only expat guides answer, and they disagree on 3 or 6 months), and each bank's account types and fees. The search keeps these as unserved ideas in `src/lib/search/concepts.ts`.
 
 ## Read the pages
