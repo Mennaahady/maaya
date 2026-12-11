@@ -120,6 +120,24 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     addedBy: 'Ma’aya founder',
     reviewedAt: '2026-12-10',
   },
+  {
+    host: 'unwomen.org',
+    publisher: { en: 'UN Women', ar: 'هيئة الأمم المتحدة للمرأة' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-11',
+  },
+  {
+    host: 'sis.gov.eg',
+    publisher: { en: 'State Information Service', ar: 'الهيئة العامة للاستعلامات' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-11',
+  },
+  {
+    host: 'unicef.org',
+    publisher: { en: 'UNICEF', ar: 'يونيسف' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-11',
+  },
 ];
 
 /** True when the URL is https and its host is a trusted host or a subdomain of one. */

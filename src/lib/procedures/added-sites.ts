@@ -386,4 +386,123 @@ export const medicalForm111 = procedure({
   notEstablished: [L('The cost of the exam and tests themselves', 'تكلفة الكشف والتحاليل نفسها'), L('Which committee or hospital serves your area', 'اللجنة أو المستشفى التابع ليك'), L('How long the result takes', 'النتيجة بتطلع في قد إيه')],
 });
 
-export const addedSiteProcedures: Procedure[] = [propertyRegistration, taxCard, travelCashLimits, electricityNewConnection, internationalDrivingPermit, nationalIdRenew, bankAccountOpen, electricityBill, newJobInsurance, medicalForm111];
+// ——— Violence at home and sexual harassment (read 11 December 2026) ———
+// The National Council for Women's own site (ncw.gov.eg) has an expired certificate, so its complaints office is
+// described from UN Women Egypt. The founder added unwomen.org, sis.gov.eg and unicef.org on 11 December 2026.
+
+const READ_11 = { checkedAt: '2026-12-11', reviewBy: '2027-01-10', owner: 'Ma’aya founder (reviewer to be assigned)' } as const;
+
+const moiNumbers: Source = {
+  id: 'moi-public-numbers-2026-12-11',
+  publisher: L('Ministry of Interior', 'وزارة الداخلية'),
+  title: L('Ministry of Interior: public service numbers', 'وزارة الداخلية: أرقام الخدمات الجماهيرية'),
+  url: 'https://www.moi.gov.eg/home/EmergancyNumber',
+  scope: L('The ministry’s list of phone numbers with the name of each line, including 122 for emergency police and 108 for information technology crimes. It does not establish opening hours or whether the lines work from a foreign SIM.', 'قايمة أرقام الوزارة واسم كل خط، ومنها 122 شرطة النجدة و108 مكافحة جرائم تقنية المعلومات. المعلومات دي مش بتحدد مواعيد الرد ولا لو الأرقام بتشتغل من شريحة أجنبية.'),
+  publishedDate: null,
+  ...READ_11,
+};
+
+const unwomenComplaintsOffice: Source = {
+  id: 'unwomen-complaints-office-2026-12-11',
+  publisher: L('UN Women Egypt', 'هيئة الأمم المتحدة للمرأة في مصر'),
+  title: L('In the words of Nancy Mohamed, a lawyer at the Women’s Complaints Office', 'حكاية نانسي محمد، محامية في مكتب شكاوى المرأة'),
+  url: 'https://egypt.unwomen.org/en/stories/in-the-words-of/2024/12/in-the-words-of-nancy-mohamed-legal-work-is-not-just-about-defending-rights-but-it-is-also-about-regaining-hope-and-rebuilding-lives',
+  scope: L('What the National Council for Women’s complaints office does, how to reach it, where it sends cases, and why early reporting matters. It does not establish opening hours, fees, or shelters.', 'مكتب شكاوى المرأة التابع للمجلس القومي للمرأة بيعمل إيه، وتوصليله إزاي، وبيحول الحالات لمين، وليه البلاغ بدري مهم. المعلومات دي مش بتحدد مواعيد ولا رسوم ولا دور إيواء.'),
+  publishedDate: '2024-12-10',
+  ...READ_11,
+};
+
+const unwomenLawMapping: Source = {
+  id: 'unwomen-arab-states-mapping-2026-12-11',
+  publisher: L('UN Women Arab States', 'هيئة الأمم المتحدة للمرأة، المكتب الإقليمي للدول العربية'),
+  title: L('Mapping of laws and services for online and ICT-facilitated violence against women and girls in Arab States', 'رصد القوانين والخدمات الخاصة بالعنف الإلكتروني ضد النساء والفتيات في الدول العربية'),
+  url: 'https://arabstates.unwomen.org/sites/default/files/2022-03/Mapping_report_laws_and_services.pdf',
+  scope: L('How Egypt’s Penal Code, articles 306 bis (a) and (b), describes sexual harassment, and that they were amended in June 2021 to cover social media. It does not establish today’s penalties.', 'قانون العقوبات المصري في المادتين 306 مكرر (أ) و(ب) بيوصف التحرش إزاي، وإنهم اتعدلوا في يونيو 2021 عشان يشملوا السوشيال ميديا. المعلومات دي مش بتحدد العقوبات الحالية.'),
+  publishedDate: '2022-03-01',
+  ...READ_11,
+};
+
+const sisHumanRights: Source = {
+  id: 'sis-human-rights-studies-13-2026-12-11',
+  publisher: L('State Information Service', 'الهيئة العامة للاستعلامات'),
+  title: L('Studies in Human Rights, issue 13 (April 2024)', 'دراسات في حقوق الإنسان، العدد 13 (أبريل 2024)'),
+  url: 'https://sis.gov.eg/media/634205/english-2-1.pdf',
+  scope: L('Law 177 of 2020 on keeping the victim’s identity confidential, when the penalty for harassment is doubled, and the units for violence against women at the Ministry of Interior and the Ministry of Justice. It does not establish their phone numbers or addresses.', 'قانون 177 لسنة 2020 عن سرية بيانات المجني عليها، وإمتى عقوبة التحرش بتتضاعف، والوحدات الخاصة بالعنف ضد المرأة في وزارة الداخلية ووزارة العدل. المعلومات دي مش بتحدد أرقامهم ولا عناوينهم.'),
+  publishedDate: '2024-04-01',
+  ...READ_11,
+};
+
+const unicefChildHelpline: Source = {
+  id: 'unicef-egypt-bullying-2026-12-11',
+  publisher: L('UNICEF Egypt', 'يونيسف مصر'),
+  title: L('UNICEF Egypt: bullying', 'يونيسف مصر: التنمر'),
+  url: 'https://www.unicef.org/egypt/bullying',
+  scope: L('That the Child Helpline is 16000. It does not establish its hours or what it does in each case.', 'إن خط نجدة الطفل هو 16000. المعلومات دي مش بتحدد مواعيده ولا بيعمل إيه في كل حالة.'),
+  publishedDate: null,
+  ...READ_11,
+};
+
+const emergencyFirst = (id: string) => steps(moiNumbers, [
+  [id, 'If you or someone else is in danger right now, call the emergency police on 122.', 'لو إنتي أو حد تاني في خطر دلوقتي، كلمي شرطة النجدة على 122.'],
+]);
+
+const complaintsOffice = steps(unwomenComplaintsOffice, [
+  ['complaints-office', 'The National Council for Women’s Women’s Complaints Office gives legal and psychological support to women facing any form of violence, helps with the legal steps and takes complaints. You can reach it on the hotline 15115, on WhatsApp at 01007525600, through the council’s website, or at one of its branches around Egypt.', 'مكتب شكاوى المرأة في المجلس القومي للمرأة بيقدم دعم قانوني ونفسي لأي ست بتتعرض لأي نوع من العنف، وبيساعدها في الإجراءات القانونية وبياخد شكوتها. توصليله على الخط الساخن 15115، أو واتساب 01007525600، أو من موقع المجلس، أو في أي فرع من فروعه في المحافظات.'],
+  ['referral', 'The office can file a report with the Public Prosecution or refer your case to the Ministry of Interior or the Ministry of Justice, and it works with volunteer lawyers who support women in court.', 'المكتب ممكن يقدم بلاغ للنيابة العامة أو يحول حالتك لوزارة الداخلية أو وزارة العدل، وبيشتغل مع محامين متطوعين بيساندوا الستات في المحاكم.'],
+  ['report-early', 'Reporting early helps: the later a case is reported, the harder it is to gather evidence and what witnesses saw.', 'البلاغ بدري بيفرق: كل ما البلاغ يتأخر، كل ما يبقى أصعب تجميع الأدلة وشهادة الشهود.'],
+]);
+
+const specialUnits = steps(sisHumanRights, [
+  ['special-units', 'The Ministry of Interior’s security directorates in the governorates have special units for violence against women, and the Ministry of Justice has an anti-violence unit.', 'مديريات الأمن التابعة لوزارة الداخلية في المحافظات فيها وحدات متخصصة في مكافحة العنف ضد المرأة، ووزارة العدل فيها وحدة لمكافحة العنف.'],
+]);
+
+export const domesticViolenceHelp = procedure({
+  id: 'domestic-violence-help',
+  category: 'help',
+  title: L('Violence at home: where to get help', 'عنف في البيت: تلاقي مساعدة فين'),
+  keywords: {
+    en: ['domestic violence', 'violence at home', 'my husband hits me', 'abuse at home', 'violence against women'],
+    ar: ['عنف أسري', 'عنف منزلي', 'عنف في البيت', 'جوزي بيضربني', 'العنف ضد المرأة'],
+  },
+  audiences: ['egyptian', 'expat', 'tourist'],
+  sources: [moiNumbers, unwomenComplaintsOffice, sisHumanRights, unicefChildHelpline],
+  steps: [
+    ...emergencyFirst('danger'),
+    ...complaintsOffice,
+    ...specialUnits,
+    ...steps(unicefChildHelpline, [
+      ['children', 'If a child needs help too, the Child Helpline is 16000.', 'لو في طفل محتاج مساعدة كمان، خط نجدة الطفل 16000.'],
+    ]),
+  ],
+  notEstablished: [L('Shelters and how to get a place in one', 'دور الإيواء وتدخليها إزاي'), L('How to get a medical report of injuries', 'تطلعي تقرير طبي بالإصابات إزاي'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
+});
+
+export const harassmentHelp = procedure({
+  id: 'harassment-help',
+  category: 'help',
+  title: L('Sexual harassment: what it is and how to report it', 'التحرش: يعني إيه وتبلغي إزاي'),
+  keywords: {
+    en: ['sexual harassment', 'harassment', 'harassed me', 'harassment on the street', 'online harassment'],
+    ar: ['التحرش', 'تحرش جنسي', 'اتعرضت لتحرش', 'تحرش في الشارع', 'تحرش على النت'],
+  },
+  audiences: ['egyptian', 'expat', 'tourist'],
+  sources: [moiNumbers, unwomenLawMapping, sisHumanRights, unwomenComplaintsOffice],
+  steps: [
+    ...emergencyFirst('danger'),
+    ...steps(unwomenLawMapping, [
+      ['what-it-is', 'Under the Penal Code, articles 306 bis (a) and (b), it is a crime to approach someone in a public or private place with sexual or indecent advances, insinuations or hints, by gestures, words or actions, by any means including phone calls and messages. In June 2021 the articles were amended to cover harassment on social media.', 'قانون العقوبات في المادتين 306 مكرر (أ) و(ب) بيجرم إن حد يتعرض لغيره في مكان عام أو خاص بأمور أو إيحاءات أو تلميحات جنسية أو إباحية، بالإشارة أو بالكلام أو بالفعل، وبأي وسيلة ومنها التليفون والرسايل. وفي يونيو 2021 المادتين اتعدلوا عشان يشملوا التحرش على السوشيال ميديا.'],
+    ]),
+    ...steps(sisHumanRights, [
+      ['heavier', 'The penalty is doubled when the harasser is a family member or carer, works for the victim or has authority over them at work, at school or in the family, puts pressure on them, or when two or more people do it or one of them carries a weapon.', 'العقوبة بتتضاعف لو المتحرش من العيلة أو مسؤول عن رعايتها، أو بيشتغل عندها أو له سلطة عليها في الشغل أو المدرسة أو العيلة، أو ضغط عليها، أو لو اتنين أو أكتر عملوها أو واحد منهم معاه سلاح.'],
+      ['confidential', 'Since Law 177 of 2020, police officers and investigators may not reveal the victim’s personal details in harassment and sexual assault cases, except to the people concerned. The aim is that fear for one’s reputation does not stop anyone reporting.', 'من قانون 177 لسنة 2020، مأموري الضبط وجهات التحقيق ممنوعين يكشفوا بيانات المجني عليها في قضايا التحرش والاعتداء الجنسي، إلا لأصحاب الشأن. الهدف إن الخوف على السمعة ميمنعش حد إنه يبلغ.'],
+    ]),
+    ...complaintsOffice,
+    ...steps(moiNumbers, [
+      ['online', 'For harassment online, the Ministry of Interior lists 108 for fighting information technology crimes.', 'لو التحرش على النت، وزارة الداخلية كاتبة رقم 108 لمكافحة جرائم تقنية المعلومات.'],
+    ]),
+    ...specialUnits,
+  ],
+  notEstablished: [L('Today’s penalties for harassment', 'عقوبات التحرش الحالية'), L('How to file a police report step by step', 'تعملي محضر خطوة بخطوة إزاي'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
+});
+
+export const addedSiteProcedures: Procedure[] = [propertyRegistration, taxCard, travelCashLimits, electricityNewConnection, internationalDrivingPermit, nationalIdRenew, bankAccountOpen, electricityBill, newJobInsurance, medicalForm111, domesticViolenceHelp, harassmentHelp];

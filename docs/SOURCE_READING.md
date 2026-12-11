@@ -101,6 +101,18 @@ Added later the same day, in the same file:
 
 - elbalad.news (Sada El Balad, a news site, added by the founder on 10 December 2026): "Form 111 online: the price and where to buy it", 29 September 2026. Service `medical-form-111`: 50 pounds for the blank form, where it is sold, the employer's stamp, booking on 19806 or 105, and what to bring. Chosen because the Health Insurance Organization's site (hio.gov.eg, certificate for a different address) and the government services portal (egypt.gov.eg, expired certificate) could not be opened securely, and it matched what the founder knows. The exam's own cost is not established: news sites disagree.
 
+## Violence at home and sexual harassment, read on 11 December 2026
+
+The National Council for Women's site (ncw.gov.eg) has an expired certificate, so its complaints office is described from UN Women. The founder added unwomen.org, sis.gov.eg and unicef.org on 11 December 2026 and declined unfpa.org.
+
+- moi.gov.eg, public service numbers: 122 emergency police, 108 information technology crimes.
+- egypt.unwomen.org, "In the words of Nancy Mohamed" (10 December 2024): the Women's Complaints Office, 15115, WhatsApp 01007525600, the council's website and branches, legal and psychological support, referral to the Public Prosecution, the Ministry of Interior or the Ministry of Justice, volunteer lawyers, and why reporting early matters.
+- arabstates.unwomen.org, mapping of laws and services (March 2022): Penal Code articles 306 bis (a) and (b) and their June 2021 amendment.
+- sis.gov.eg, Studies in Human Rights issue 13 (April 2024): Law 177 of 2020 on the victim's confidentiality, when the harassment penalty doubles, and the units for violence against women.
+- unicef.org/egypt, bullying: the Child Helpline 16000.
+
+Services `domestic-violence-help` and `harassment-help`, for all three audiences, each starting with 122. Not established: shelters, medical reports of injuries, today's penalties, filing a police report step by step, and the hours of 15115.
+
 Still not covered: driving in Egypt on a foreign or international licence (the traffic portal's "international driving licence" page shows "no data to show"; only expat guides answer, and they disagree on 3 or 6 months), and each bank's account types and fees. The search keeps these as unserved ideas in `src/lib/search/concepts.ts`.
 
 ## Read the pages

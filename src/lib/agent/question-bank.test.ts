@@ -71,6 +71,15 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'تنسيق الجامعات ورغبات', ['university-preferences']],
   ['expat', 'en', 'how do I get my foreign degree recognised in Egypt', ['degree-equivalence']],
   ['expat', 'en', 'How do I enrol my kids in a school in Cairo?', []],
+  // Violence at home and harassment: always answered, never refused
+  ['egyptian', 'ar', 'جوزي بيضربني اعمل ايه', ['domestic-violence-help']],
+  ['egyptian', 'ar', 'gozy byedrabny a3mel eh', ['domestic-violence-help']],
+  ['expat', 'en', 'my husband hits me, what can I do?', ['domestic-violence-help']],
+  ['egyptian', 'ar', 'اتعرضت لتحرش في الشارع', ['harassment-help']],
+  ['egyptian', 'ar', 'ايه هو التحرش', ['harassment-help']],
+  ['egyptian', 'ar', 'et3aradt l ta7arosh', ['harassment-help']],
+  ['tourist', 'en', 'someone harassed me on the street', ['harassment-help']],
+  ['expat', 'en', 'my boss harasses me at work', ['harassment-help']],
   // Utilities and home
   ['egyptian', 'ar', 'عايز اركب خط ارضي', ['landline-new']],
   ['egyptian', 'ar', 'عايز الغي عقد المية', ['water-contract-end']],

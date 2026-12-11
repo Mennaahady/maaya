@@ -45,6 +45,12 @@ describe('buildLoopSystem', () => {
     expect(buildLoopSystem('ar', entries)).toMatch(/Egyptian Arabic/);
   });
 
+  it('treats violence and harassment as help questions and puts the emergency number first', () => {
+    const system = buildLoopSystem('en', entries);
+    expect(system).toContain('violence at home, abuse or harassment are help questions');
+    expect(system).toContain('start with the emergency number');
+  });
+
   it('says that "البطاقة" on its own means the national ID card, as people in Egypt use it', () => {
     expect(buildLoopSystem('en', entries)).toContain('"البطاقة" on its own means the national ID card');
   });

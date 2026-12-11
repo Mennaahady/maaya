@@ -79,6 +79,7 @@ OFFICIAL SOURCES INCLUDE
 • Ministry of Interior residence services: https://eres.moi.gov.eg
 • Ministry of Interior civil status sector: https://cso.moi.gov.eg
 • Traffic Prosecution and traffic services: https://traffic.moi.gov.eg
+• State Information Service: https://sis.gov.eg
 • University admission coordination: https://tansik.digital.gov.eg
 • Ministry of Defence conscription department: https://tagned.mod.gov.eg
 • Holding Company for Water and Wastewater: https://www.hcww.com.eg
@@ -96,6 +97,9 @@ OTHER SOURCES
 • UNHCR, the United Nations refugee agency: https://help.unhcr.org/egypt
 • Automobile and Touring Club of Egypt, a club: https://atceegypt.com
 • Sada El Balad, a news site: https://www.elbalad.news
+• UN Women Egypt: https://egypt.unwomen.org
+• UN Women Arab States: https://arabstates.unwomen.org
+• UNICEF Egypt: https://www.unicef.org/egypt
 
 Support: support@maayaapp.com
 ```
@@ -172,6 +176,7 @@ Support: support@maayaapp.com
 • خدمات الإقامة بوزارة الداخلية: https://eres.moi.gov.eg
 • قطاع الأحوال المدنية بوزارة الداخلية: https://cso.moi.gov.eg
 • خدمات المرور: https://traffic.moi.gov.eg
+• الهيئة العامة للاستعلامات: https://sis.gov.eg
 • مكتب التنسيق: https://tansik.digital.gov.eg
 • وزارة الدفاع، إدارة التجنيد: https://tagned.mod.gov.eg
 • القابضة لمياه الشرب والصرف الصحي: https://www.hcww.com.eg
@@ -189,6 +194,9 @@ Support: support@maayaapp.com
 • المفوضية السامية للأمم المتحدة لشؤون اللاجئين: https://help.unhcr.org/egypt
 • نادي السيارات والرحلات المصري، نادي: https://atceegypt.com
 • صدى البلد، موقع إخباري: https://www.elbalad.news
+• هيئة الأمم المتحدة للمرأة في مصر: https://egypt.unwomen.org
+• هيئة الأمم المتحدة للمرأة، الدول العربية: https://arabstates.unwomen.org
+• يونيسف مصر: https://www.unicef.org/egypt
 
 الدعم: support@maayaapp.com
 ```
