@@ -36,6 +36,8 @@ export type HandlerDeps = {
   allow: (key: string) => boolean | Promise<boolean>;
   /** Asked only when the model is about to be called. 'limit' means today's free AI question is used: the checked passages are shown instead. */
   access?: (request: Request) => Promise<'plus' | 'free' | 'credit' | 'limit'>;
+  /** How many AI questions a day a free account gets, told to someone whose free questions are used. */
+  accountPerDay?: number;
   catalog?: Procedure[];
   now?: () => Date;
 };
@@ -95,6 +97,7 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
   });
   // Someone whose free questions are used is told so, with what is checked, never that nothing is known: the
   // keywords alone may miss what the AI would have found.
-  if (limited && answer.kind === 'not-covered') return json({ kind: 'sources-only', reason: 'free-limit', citations: [], passages: [] });
-  return json(limited && answer.kind === 'sources-only' ? { ...answer, reason: 'free-limit' } : answer);
+  const perDay = deps.accountPerDay === undefined ? {} : { perDay: deps.accountPerDay };
+  if (limited && answer.kind === 'not-covered') return json({ kind: 'sources-only', reason: 'free-limit', citations: [], passages: [], ...perDay });
+  return json(limited && answer.kind === 'sources-only' ? { ...answer, reason: 'free-limit', ...perDay } : answer);
 }

@@ -82,22 +82,42 @@ describe('AgentPanel', () => {
     expect((fetcher.mock.calls[0][1] as RequestInit).headers).not.toHaveProperty('Authorization');
   });
 
-  it('when today’s free question is used, keeps the checked information and offers Plus or sign-in', async () => {
-    const limited: AgentAnswer = { kind: 'sources-only', reason: 'free-limit', citations: [citation], passages: [{ id: 'p', procedureId: 'x', sourceId: source.id, kind: 'step', text: { en: 'Pay the fee shown on the service.', ar: 'ادفع الرسوم.' }, audiences: ['egyptian'] }] };
+  it('when the free question without an account is used, keeps the checked information and offers a free account; with one, Plus', async () => {
+    const limited: AgentAnswer = { kind: 'sources-only', reason: 'free-limit', citations: [citation], passages: [{ id: 'p', procedureId: 'x', sourceId: source.id, kind: 'step', text: { en: 'Pay the fee shown on the service.', ar: 'ادفع الرسوم.' }, audiences: ['egyptian'] }], perDay: 3 };
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(limited)));
     const onSignIn = vi.fn();
     const user = userEvent.setup();
     const { unmount } = render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} onSignIn={onSignIn} />);
     await submit(user);
-    expect(await screen.findByText(/used today’s free ai questions\. with plus you can keep asking.*EGP\s?60 a month or EGP\s?600 a year/i)).toBeInTheDocument();
+    expect(await screen.findByText(/your free question without an account\. to keep the conversation going, make a free account: you get 3 ai questions every day\. need even more\? plus has no daily limit/i)).toBeInTheDocument();
     expect(screen.getByText('The checked information below stays free.')).toBeInTheDocument();
     expect(screen.getByText('Pay the fee shown on the service.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Get Plus' }));
+    expect(screen.queryByText(/want to keep going/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Make a free account' }));
     expect(onSignIn).toHaveBeenCalled();
     unmount();
     render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} signedIn onSignIn={onSignIn} />);
     await submit(user);
-    expect(await screen.findByRole('button', { name: 'Get Plus' })).toBeInTheDocument();
+    expect(await screen.findByText(/with plus you can keep asking.*EGP\s?60 a month or EGP\s?600 a year/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Get Plus' })).toBeInTheDocument();
+  });
+
+  it('after the free answer without an account, invites a free account to keep going instead of another question', async () => {
+    const answer: AgentAnswer = { kind: 'answer', text: `Book online [${source.id}].`, citations: [citation], passages: [] };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(answer)));
+    const onSignIn = vi.fn();
+    const user = userEvent.setup();
+    const { unmount } = render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} onSignIn={onSignIn} />);
+    await submit(user);
+    expect(await screen.findByText(/want to keep going\? make a free account/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ask a follow-up' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Make a free account' }));
+    expect(onSignIn).toHaveBeenCalled();
+    unmount();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} signedIn onSignIn={onSignIn} />);
+    await submit(user);
+    expect(await screen.findByRole('button', { name: 'Ask a follow-up' })).toBeInTheDocument();
+    expect(screen.queryByText(/want to keep going/i)).not.toBeInTheDocument();
   });
 
   it.each([
@@ -304,7 +324,7 @@ describe('AgentPanel answers in the language of the question', () => {
     expect(await screen.findByText('ادفع الرسوم.')).toBeInTheDocument();
     expect(screen.queryByText('Pay the fee shown on the service.')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: catalog[0].title.ar, level: 5 })).toBeInTheDocument();
-    expect(screen.getByText(/خلصت أسئلة الذكاء الاصطناعي المجانية.*Plus/)).toBeInTheDocument();
+    expect(screen.getByText(/ده كان سؤالك المجاني من غير حساب.*اعمل حساب مجاني/)).toBeInTheDocument();
   });
 
   it('answers an English question in English, even with the app in Arabic', async () => {

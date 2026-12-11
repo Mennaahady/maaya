@@ -18,7 +18,7 @@ export type AgentAnswer =
   /** The model summarised the passages. `passages` are what it was given, shown so the reader can check. */
   | { kind: 'answer'; text: string; citations: Citation[]; passages: Passage[] }
   /** No model ran. The passages are shown as they are. */
-  | { kind: 'sources-only'; reason: 'no-model' | 'model-error' | 'free-limit'; citations: Citation[]; passages: Passage[] }
+  | { kind: 'sources-only'; reason: 'no-model' | 'model-error' | 'free-limit'; citations: Citation[]; passages: Passage[]; /** With free-limit: how many AI questions a day a free account gets. */ perDay?: number }
   | { kind: 'not-covered' }
   | { kind: 'other-audience' }
   | { kind: 'rejected'; reason: 'empty' | 'too-long' | 'personal-details' | 'bad-answer' | 'refused' };

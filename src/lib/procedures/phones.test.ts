@@ -40,6 +40,8 @@ describe('registering a phone from abroad', () => {
     ['phone tax for imported phone'],
     ['how to pay the iphone tax'],
     ['telephony app imei'],
+    ['el mobile beta3y et2afal ba3d ma gebto men barra, a3mel eh?'],
+    ['tasgeel el mobile'],
   ])('is found for %s', query => expect(top(query)).toContain('phone-registration'));
 
   it.each([

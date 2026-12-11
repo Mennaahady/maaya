@@ -57,15 +57,28 @@ export function freePerDay(env: Env = process.env): number | 'unlimited' {
   return Number.isInteger(parsed) && parsed >= 0 && parsed <= 1000 ? parsed : 1;
 }
 
+/**
+ * AI_FREE_SIGNED_OUT_PER_DAY: how many AI questions a day someone gets before making an account. 1 unless set, and
+ * never more than an account gets. The next question asks them to make a free account, which gets AI_FREE_PER_DAY.
+ */
+export function signedOutPerDay(env: Env = process.env): number | 'unlimited' {
+  const free = freePerDay(env);
+  if (free === 'unlimited') return 'unlimited';
+  const parsed = Number(env.AI_FREE_SIGNED_OUT_PER_DAY?.trim());
+  const out = env.AI_FREE_SIGNED_OUT_PER_DAY?.trim() && Number.isInteger(parsed) && parsed >= 0 ? parsed : 1;
+  return Math.min(out, free);
+}
+
 /** The limit built from the settings. Without accounts there is nothing to count against, so the AI stays as open as it was. */
 export function modelAccessFromEnv(env: Env = process.env): (request: Request) => Promise<ModelAccess> {
   const free = freePerDay(env);
   const config = parseBackendConfig(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   if (free === 'unlimited' || !config) return async () => 'free';
 
+  const out = signedOutPerDay(env) as number;
   const secret = rateLimitSecret(env);
-  const memory = createLimiter(Math.max(free, 1), 86_400_000);
-  const memoryAddress = createLimiter(Math.max(free, 1) * DEVICES_PER_ADDRESS, 86_400_000);
+  const memory = createLimiter(Math.max(out, 1), 86_400_000);
+  const memoryAddress = createLimiter(Math.max(out, 1) * DEVICES_PER_ADDRESS, 86_400_000);
   const anon = createClient(config.url, config.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
   return createModelAccess({
@@ -81,7 +94,7 @@ export function modelAccessFromEnv(env: Env = process.env): (request: Request) =
       } catch { return 'free'; }
     },
     async anonymous({ ip, device }) {
-      if (free === 0) return false;
+      if (out === 0) return false;
       // With a device code: that device's own questions, and a much larger cap for the whole address so that
       // clearing the app's storage does not give endless questions. Without one (an older app): the address only.
       if (!secret) return device ? memoryAddress(ip) && memory(`device:${device}`) : memory(ip);
@@ -91,8 +104,8 @@ export function modelAccessFromEnv(env: Env = process.env): (request: Request) =
           return error ? true : data !== false;
         } catch { return true; }
       };
-      if (!device) return hit('ai-free', ip, free);
-      return (await hit('ai-free-address', ip, free * DEVICES_PER_ADDRESS)) && hit('ai-free-device', device, free);
+      if (!device) return hit('ai-free', ip, out);
+      return (await hit('ai-free-address', ip, out * DEVICES_PER_ADDRESS)) && hit('ai-free-device', device, out);
     },
   });
 }

@@ -39,6 +39,8 @@ describe('handleAgentRequest', () => {
     const complete: Complete = async () => ({ text: 'x', refused: false });
     const response = await handleAgentRequest(post({ question: 'zzqx wobble frobnicate', language: 'en' }), { ...open, complete, agent, access: async () => 'limit' });
     expect(await response.json()).toEqual({ kind: 'sources-only', reason: 'free-limit', citations: [], passages: [] });
+    const told = await handleAgentRequest(post({ question: 'zzqx wobble frobnicate', language: 'en' }), { ...open, complete, agent, access: async () => 'limit', accountPerDay: 3 });
+    expect(await told.json()).toEqual({ kind: 'sources-only', reason: 'free-limit', citations: [], passages: [], perDay: 3 });
   });
 
   it('answers in the language of the question: Arabic or Franco in Arabic, English in English, whatever the app sent', async () => {

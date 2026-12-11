@@ -10,7 +10,7 @@ export type AgentCopy = {
   privacy: string;
   empty: string;
   sourcesOnly: string;
-  freeLimitOut: string; freeLimitIn: string; freeLimitSteps: string; seePlus: string; signInForMore: string;
+  freeLimitOut: string; freeLimitOutCount: string; freeLimitIn: string; freeLimitSteps: string; seePlus: string; signInForMore: string; keepGoing: string;
   notCovered: string;
   notCoveredInvite: string;
   otherAudience: string;
@@ -43,11 +43,13 @@ export const agentCopy: Record<Language, AgentCopy> = {
     privacy: 'Leave out ID numbers, phone numbers and emails.',
     empty: 'Type a question first.',
     sourcesOnly: 'No AI is connected here, so this is the checked information as written.',
-    freeLimitOut: 'You have used today’s free AI questions. With Plus you can keep asking, as much as you like, until you get where you are going: {month} a month or {year} a year. Or come back tomorrow for more free questions.',
+    freeLimitOut: 'That was your free question without an account. To keep the conversation going, make a free account: you get more AI questions every day. Need even more? Plus has no daily limit.',
+    freeLimitOutCount: 'That was your free question without an account. To keep the conversation going, make a free account: you get {count} AI questions every day. Need even more? Plus has no daily limit.',
     freeLimitIn: 'You have used today’s free AI questions. With Plus you can keep asking, as much as you like, until you get where you are going: {month} a month or {year} a year. Or come back tomorrow for more free questions.',
     freeLimitSteps: 'The checked information below stays free.',
     seePlus: 'Get Plus',
-    signInForMore: 'Get Plus',
+    signInForMore: 'Make a free account',
+    keepGoing: 'Want to keep going? Make a free account to ask follow-up questions every day.',
     openService: 'Review the steps for this service',
     followUp: 'Need something else, or is something not clear? Ask a follow-up, or open the steps.',
     askAgain: 'Ask a follow-up',
@@ -81,11 +83,13 @@ export const agentCopy: Record<Language, AgentCopy> = {
     privacy: 'ماتكتبش أرقام بطاقة أو موبايل أو إيميل.',
     empty: 'اكتب سؤال الأول.',
     sourcesOnly: 'مفيش ذكاء اصطناعي متوصّل هنا، فدي المعلومات المتراجعة زي ما هي.',
-    freeLimitOut: 'خلصت أسئلة الذكاء الاصطناعي المجانية بتاعة النهارده. مع Plus تقدر تكمّل تسأل براحتك لحد ما توصل للي عايزه: {month} في الشهر أو {year} في السنة. أو ارجع بكرة لأسئلة مجانية تانية.',
+    freeLimitOut: 'ده كان سؤالك المجاني من غير حساب. عشان تكمّل كلامك معانا اعمل حساب مجاني: هتاخد أسئلة أكتر للذكاء الاصطناعي كل يوم. ولو محتاج أكتر كمان، Plus من غير حد يومي.',
+    freeLimitOutCount: 'ده كان سؤالك المجاني من غير حساب. عشان تكمّل كلامك معانا اعمل حساب مجاني: هتاخد {count} أسئلة للذكاء الاصطناعي كل يوم. ولو محتاج أكتر كمان، Plus من غير حد يومي.',
     freeLimitIn: 'خلصت أسئلة الذكاء الاصطناعي المجانية بتاعة النهارده. مع Plus تقدر تكمّل تسأل براحتك لحد ما توصل للي عايزه: {month} في الشهر أو {year} في السنة. أو ارجع بكرة لأسئلة مجانية تانية.',
     freeLimitSteps: 'المعلومات المتراجعة اللي تحت هتفضل مجانية.',
     seePlus: 'اشترك في Plus',
-    signInForMore: 'اشترك في Plus',
+    signInForMore: 'اعمل حساب مجاني',
+    keepGoing: 'عايز تكمّل؟ اعمل حساب مجاني وتقدر تسأل أسئلة تانية كل يوم.',
     openService: 'راجع خطوات الخدمة دي',
     followUp: 'محتاج حاجة تانية، أو في حاجة مش واضحة؟ اسأل سؤال تاني، أو افتح الخطوات.',
     askAgain: 'اسأل سؤال تاني',

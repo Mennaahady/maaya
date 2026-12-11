@@ -2,7 +2,7 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { handleAgentRequest } from '@/lib/agent/handler';
-import { accessFromAnswer, createModelAccess, freePerDay } from './access';
+import { accessFromAnswer, createModelAccess, freePerDay, signedOutPerDay } from './access';
 import { handleCheckout } from './checkout';
 import { createSession, kashierConfig, pickSessionUrl, signatureText, verifySignature } from './kashier';
 import { isPass, priceLabel, priceText, yearSavingPercent } from './passes';
@@ -262,6 +262,12 @@ describe('who may use the AI model', () => {
     expect(anonymous).toHaveBeenLastCalledWith({ ip: '9.9.9.9', device: null });
   });
   it('reads the free allowance from the settings, one a day unless told otherwise', () => {
+    expect(signedOutPerDay({ AI_FREE_PER_DAY: '3' })).toBe(1);
+    expect(signedOutPerDay({ AI_FREE_PER_DAY: '3', AI_FREE_SIGNED_OUT_PER_DAY: '2' })).toBe(2);
+    expect(signedOutPerDay({ AI_FREE_PER_DAY: '3', AI_FREE_SIGNED_OUT_PER_DAY: '9' })).toBe(3);
+    expect(signedOutPerDay({ AI_FREE_PER_DAY: '3', AI_FREE_SIGNED_OUT_PER_DAY: '0' })).toBe(0);
+    expect(signedOutPerDay({ AI_FREE_PER_DAY: 'unlimited' })).toBe('unlimited');
+    expect(signedOutPerDay({ AI_FREE_PER_DAY: '0' })).toBe(0);
     expect(freePerDay({})).toBe(1);
     expect(freePerDay({ AI_FREE_PER_DAY: '3' })).toBe(3);
     expect(freePerDay({ AI_FREE_PER_DAY: '0' })).toBe(0);

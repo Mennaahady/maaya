@@ -188,7 +188,9 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
         {answer?.kind === 'answer' && <p className="agent-text" lang={said} dir="auto">{withoutMarks(answer.text, answer.citations)}</p>}
         {answer?.kind === 'sources-only' && (
           <>
-            <p className="notice">{answer.reason === 'free-limit' ? (signedIn ? r.freeLimitIn : r.freeLimitOut).replace('{month}', priceLabel('month', said)).replace('{year}', priceLabel('year', said)) : r.sourcesOnly}</p>
+            <p className="notice">{answer.reason !== 'free-limit' ? r.sourcesOnly
+              : signedIn ? r.freeLimitIn.replace('{month}', priceLabel('month', said)).replace('{year}', priceLabel('year', said))
+              : answer.perDay ? r.freeLimitOutCount.replace('{count}', String(answer.perDay)) : r.freeLimitOut}</p>
             {answer.reason === 'free-limit' && answer.passages.length > 0 && <p className="hint">{r.freeLimitSteps}</p>}
             {answer.reason === 'free-limit' && onSignIn && <p><button type="button" className="btn ghost" onClick={onSignIn}>{signedIn ? r.seePlus : r.signInForMore}</button></p>}
             {[...new Set(answer.passages.map(passage => passage.procedureId))].map(id => (
@@ -199,11 +201,19 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
             ))}
           </>
         )}
-        {answered && (
-          <div className="agent-follow" lang={said}>
-            <p className="hint">{r.followUp}</p>
-            <button type="button" className="btn ghost" onClick={askAgain}>{r.askAgain}</button>
-          </div>
+        {answered && !(answer?.kind === 'sources-only' && answer.reason === 'free-limit') && (
+          // Without an account the free question is used: the way on is a free account, not another question.
+          !signedIn && onSignIn && backend ? (
+            <div className="agent-follow" lang={said}>
+              <p className="hint">{r.keepGoing}</p>
+              <button type="button" className="btn" onClick={onSignIn}>{r.signInForMore}</button>
+            </div>
+          ) : (
+            <div className="agent-follow" lang={said}>
+              <p className="hint">{r.followUp}</p>
+              <button type="button" className="btn ghost" onClick={askAgain}>{r.askAgain}</button>
+            </div>
+          )
         )}
         {close.length > 0 && (
           <div className="agent-follow" lang={said}>
