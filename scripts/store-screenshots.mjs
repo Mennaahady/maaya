@@ -77,8 +77,11 @@ async function shoot(file) {
 async function open(language) {
   await send('Page.navigate', { url: 'about:blank' });
   await send('Page.navigate', { url: `${origin}/` });
-  await until("document.readyState === 'complete' && !!document.querySelector('.language-picker select')", 'the home screen');
-  await run('localStorage.clear()');
+  await until("document.readyState === 'complete' && !!document.querySelector('.language-picker select')", 'the first screen');
+  // A new install opens on the sign-up page. The pictures show the app as someone who pressed "Look around first".
+  await run("localStorage.clear(); localStorage.setItem('maaya.welcome.v1', 'seen'); true");
+  await send('Page.navigate', { url: `${origin}/` });
+  await until("document.readyState === 'complete' && !!document.querySelector('main textarea')", 'the home screen');
   await sleep(500);
   await run(setValue('.language-picker select', language, 'change'));
   await until(`document.querySelector('main.app').lang === '${language}'`, 'the language');

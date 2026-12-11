@@ -3,7 +3,7 @@
 Ma'aya is these store apps: its screens are bundled inside a Capacitor shell. The hosted site only serves the AI answer route, the legal and account pages and moderation, and its home page points to the stores. The pages and the reviewed sources live on the phone, so guidance, the saved journey and the legal pages work offline. The AI summary, the places search, sign-in and everything shared between people call the deployed website and Supabase.
 
 ```
-npm run build:native   →  out/      (static pages; the two API routes are left out on purpose)
+npm run build:native   →  out/      (static pages; the API routes and the website-only page.web.tsx pages are left out on purpose)
 npx cap sync           →  android/ and ios/ get a fresh copy of out/ and the plugins
 ```
 

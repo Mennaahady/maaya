@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import IndexPage, { metadata as indexMetadata } from './page';
-import GuideRoute, { generateMetadata } from './[id]/page';
+import IndexPage, { metadata as indexMetadata } from './page.web';
+import GuideRoute, { generateMetadata } from './[id]/page.web';
 
 afterEach(() => vi.unstubAllEnvs());
 

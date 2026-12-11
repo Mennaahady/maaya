@@ -22,6 +22,10 @@ describe('what search engines are told', () => {
     expect(await robotsFor('/:path*')).toBe('noindex, nofollow');
   });
 
+  it('serves the website-only pages (page.web.tsx) on the website', () => {
+    expect(nextConfig.pageExtensions).toContain('web.tsx');
+  });
+
   it('never lets them list the moderators’ page', async () => {
     vi.stubEnv('VERCEL_ENV', 'production');
     expect(await robotsFor('/moderate')).toBe('noindex, nofollow');

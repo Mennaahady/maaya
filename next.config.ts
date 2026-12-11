@@ -4,6 +4,8 @@ import type { NextConfig } from 'next';
 // (see capacitor.config.ts and docs/STORE_BUILD.md). A static export cannot contain server routes, so the
 // two API routes are left out by only treating .tsx and .jsx files as pages and routes: route.ts is skipped.
 // The bundled app calls those routes on the deployed website instead (NEXT_PUBLIC_API_BASE).
+// Pages only the website has, such as the English guides for search engines, are named page.web.tsx: the
+// website reads them, the app build skips them (a static export cannot hold their open-ended addresses).
 //
 // Without it the app builds for a Node host such as Vercel, with the API routes.
 const nativeBuild = process.env.MAAYA_NATIVE_BUILD === '1';
@@ -11,6 +13,7 @@ const nativeBuild = process.env.MAAYA_NATIVE_BUILD === '1';
 const nextConfig: NextConfig = nativeBuild
   ? { output: 'export', trailingSlash: true, images: { unoptimized: true }, pageExtensions: ['tsx', 'jsx'] }
   : {
+      pageExtensions: ['web.tsx', 'tsx', 'ts', 'jsx', 'js'],
       // Only the live website may be listed by a search engine. Test copies and a developer's machine are kept out.
       async headers() {
         const noindex = { key: 'X-Robots-Tag', value: 'noindex, nofollow' };

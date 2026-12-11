@@ -19,6 +19,12 @@ workflows:
         NEXT_PUBLIC_API_BASE: https://maayaapp.com
         NEXT_PUBLIC_OPERATOR_NAME: MJOAT
         NEXT_PUBLIC_SUPPORT_EMAIL: support@maayaapp.com
+        # Accounts, the same as the website's. The publishable key is public by design (docs/STORE_BUILD.md).
+        NEXT_PUBLIC_SUPABASE_URL: https://uiifogedajyqtupgxoef.supabase.co
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_nhoxgIyIohgwbZ5s1FbNLg_C28dM-LM
+        # Only the sign-in ways that are set up in Supabase. Apple's review asks for Sign in with Apple
+        # next to Google (guideline 4.8): add apple here once that provider is set up.
+        NEXT_PUBLIC_SIGN_IN_METHODS: google
         # The number under the app's name in App Store Connect (App Information, Apple ID).
         # Set it in the Codemagic app settings, not here, once the app record exists:
         # APP_STORE_APPLE_ID
