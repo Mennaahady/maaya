@@ -118,6 +118,13 @@ export function logoSrc(partner: Partner, base: string = apiBase()): string {
  */
 export const WORD_TOPICS: Record<string, readonly RegExp[]> = {
   translation: [/translat/i, /interpret/i, /ترجم/, /\btarg?ama\b/i],
+  // Trips and sightseeing. Not "tourist", which is said about visas and residence too.
+  tours: [
+    /\btour(s|ing)?\b/i, /\bsightseeing\b/i, /\bexcursions?\b/i, /\bday ?trips?\b/i, /\bpyramids?\b/i, /\btemples?\b/i,
+    /\bnile cruise/i, /\bfelucca/i, /\bsafari\b/i, /\bsnorkel/i, /\bplaces to (visit|see|go)\b/i, /\bthings to do\b/i,
+    /جول(ة|ه|ات)/, /رحل(ة|ه|ات) (سياحي|نيلي)/, /مرشد سياحي/, /مزارات/, /(ال)?[أا]هرام/, /معابد/, /سفاري/,
+    /\bgawl(a|ah|at)\b/i, /\bahramat\b/i,
+  ],
 };
 
 /** The word topics a question is about. */
@@ -126,11 +133,13 @@ export function topicsIn(question: string): string[] {
 }
 
 /**
- * The partners whose topics fit what is on screen: a service id, the topic it is listed under, or a word topic
- * of the question. In the owner's order, never more than `most`, so a card stays a side note to the answer.
+ * The partners whose topics fit what is on screen: the id of a service the answer or steps come from, or a word
+ * topic of the question. Never a whole topic of the catalogue: "Visas and residence" is passports and permits as
+ * much as trips, so a card follows what was asked, not the shelf it sits on. In the owner's order, never more than
+ * `most`, so a card stays a side note to the answer.
  */
-export function partnersFor(partners: Partner[], subjects: { id: string; category: string }[], most = 1, question = ''): Partner[] {
-  const wanted = new Set([...subjects.flatMap(subject => [subject.id, subject.category]), ...topicsIn(question)]);
+export function partnersFor(partners: Partner[], services: { id: string }[], most = 1, question = ''): Partner[] {
+  const wanted = new Set([...services.map(service => service.id), ...topicsIn(question)]);
   if (wanted.size === 0) return [];
   return partners.filter(partner => partner.topics?.some(topic => wanted.has(topic))).slice(0, most);
 }

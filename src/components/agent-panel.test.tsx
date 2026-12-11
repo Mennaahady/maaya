@@ -428,14 +428,32 @@ describe('AgentPanel shows a matching partner under the answer', () => {
   const partner = { id: 'helper', name: 'Helper Co', offer: { en: 'We help with this.', ar: 'بنساعد في ده.' }, phone: '+20 10 00000000', website: 'https://helper.example/', logo: { src: '/partners/helper.svg', width: 100, height: 40 } };
   const steps: AgentAnswer = { kind: 'sources-only', reason: 'no-model', citations: [citation], passages: [{ id: 'p', procedureId: catalog[0].id, sourceId: source.id, kind: 'step', text: { en: 'Pay the fee shown on the service.', ar: 'ادفع الرسوم.' }, audiences: ['egyptian'] }] };
 
-  it('flags it as paid, apart from the answer, when its topic is the service or its topic', async () => {
+  it('flags it as paid, apart from the answer, when its topic is the service', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(steps)));
     const user = userEvent.setup();
-    render(<AgentPanel language="en" audience={null} initialQuestion="" partners={[{ ...partner, topics: [catalog[0].category] }]} />);
+    render(<AgentPanel language="en" audience={null} initialQuestion="" partners={[{ ...partner, topics: [catalog[0].id] }]} />);
     await submit(user);
     const card = await screen.findByRole('complementary', { name: 'Helper Co' });
     expect(card).toHaveTextContent('Paid partner');
     expect(card).toHaveTextContent('We help with this.');
+  });
+
+  it('shows none for a service on the same shelf only', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(steps)));
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" partners={[{ ...partner, topics: [catalog[0].category] }]} />);
+    await submit(user);
+    await screen.findByText('Pay the fee shown on the service.');
+    expect(screen.queryByText('Paid partner')).not.toBeInTheDocument();
+  });
+
+  it('shows a tours partner for a question about a trip, even with nothing checked to answer it', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply({ kind: 'not-covered' })));
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" partners={[{ ...partner, topics: ['tours'] }]} />);
+    await submit(user, 'can you recommend a tour of the pyramids');
+    const card = await screen.findByRole('complementary', { name: 'Helper Co' });
+    expect(card).toHaveTextContent('Paid partner');
   });
 
   it('shows none when no partner fits', async () => {

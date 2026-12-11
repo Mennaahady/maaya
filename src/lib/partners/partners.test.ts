@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import nextConfig from '../../../next.config';
+import { catalog } from '@/lib/procedures/catalog';
 import { PARTNERS, PARTNERS_PATH, fetchPartners, logoSrc, parsePartners, partnersFor, savePartners, savedPartners, type Partner } from './partners';
 
 const file = (path: string) => resolve(process.cwd(), path);
@@ -122,7 +123,7 @@ describe('Fetching the partner list', () => {
 });
 
 describe('Partners under an answer', () => {
-  const tours = { ...good, id: 'tours', topics: ['visiting'] };
+  const tours = { ...good, id: 'tours', topics: ['tours'] };
   const notary = { ...good, id: 'notary-help', topics: ['notary-appointment'] };
   const listed = parsePartners(list(good, tours, notary))!;
 
@@ -131,17 +132,32 @@ describe('Partners under an answer', () => {
     expect(parsePartners(list({ ...good, topics: [] }))![0]).toEqual(good);
   });
 
-  it('shows the partner whose topic is the service or the topic it is listed under, and none otherwise', () => {
-    expect(partnersFor(listed, [{ id: 'egypt-evisa', category: 'visiting' }]).map(p => p.id)).toEqual(['tours']);
-    expect(partnersFor(listed, [{ id: 'notary-appointment', category: 'legal' }]).map(p => p.id)).toEqual(['notary-help']);
-    expect(partnersFor(listed, [{ id: 'landline-new', category: 'utilities' }])).toEqual([]);
+  it('shows the partner whose topic is the service, and none otherwise', () => {
+    expect(partnersFor(listed, [{ id: 'notary-appointment' }]).map(p => p.id)).toEqual(['notary-help']);
+    expect(partnersFor(listed, [{ id: 'landline-new' }])).toEqual([]);
     expect(partnersFor(listed, [])).toEqual([]);
   });
 
+  it('never matches a whole topic of the catalogue, so a tours partner stays off passport and residence answers', () => {
+    const shelf = parsePartners(list({ ...good, id: 'shelf', topics: ['visiting'] }))!;
+    const visiting = catalog.filter(procedure => procedure.category === 'visiting');
+    expect(visiting.length).toBeGreaterThan(0);
+    expect(partnersFor(shelf, visiting)).toEqual([]);
+    for (const question of ['how do I renew my residence permit', 'tourist visa on arrival', 'passport office hours', 'تجديد الإقامة', 'تأشيرة سياحية']) {
+      expect(partnersFor(listed, visiting, 1, question), question).toEqual([]);
+    }
+  });
+
+  it('shows a tours partner when the question is about trips, in English, Arabic or Franco', () => {
+    for (const question of ['can you recommend a tour of the pyramids', 'day trip to Luxor temples', 'things to do in Hurghada', 'عايز احجز جولة في الأهرامات', 'رحلة نيلية في أسوان', '3ayez gawla fel ahramat']) {
+      expect(partnersFor(listed, [], 1, question).map(p => p.id), question).toEqual(['tours']);
+    }
+  });
+
   it('shows one at most, in the owner\'s order, unless asked for more', () => {
-    const both = [{ id: 'notary-appointment', category: 'visiting' }];
-    expect(partnersFor(listed, both).map(p => p.id)).toEqual(['tours']);
-    expect(partnersFor(listed, both, 2).map(p => p.id)).toEqual(['tours', 'notary-help']);
+    const both = [{ id: 'notary-appointment' }];
+    expect(partnersFor(listed, both, 1, 'a tour after the notary').map(p => p.id)).toEqual(['tours']);
+    expect(partnersFor(listed, both, 2, 'a tour after the notary').map(p => p.id)).toEqual(['tours', 'notary-help']);
   });
 
   it('shows a partner for a word topic of the question, such as translation, in English, Arabic or Franco', () => {

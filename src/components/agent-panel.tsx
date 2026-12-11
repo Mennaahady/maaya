@@ -205,8 +205,9 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
             ))}
           </>
         )}
-        {/* Outside the answer, flagged as paid: a partner whose topics fit the services the answer came from. */}
-        {answered && partnersFor(partners, services, 1, state.status === 'done' ? state.asked : '').map(partner => (
+        {/* Outside the answer, flagged as paid: a partner whose topics fit the services the answer came from, or the
+            words of the question, also when we have nothing checked on it (a tour is no government service). */}
+        {(answered || answer?.kind === 'not-covered') && partnersFor(partners, services, 1, state.status === 'done' ? state.asked : '').map(partner => (
           <div key={partner.id} className="agent-partners" lang={said}>
             <p className="hint">{r.partnerNote}</p>
             <PartnerCard partner={partner} language={said} place="answer" />

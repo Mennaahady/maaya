@@ -27,7 +27,7 @@ The table is made by the migration `supabase/migrations/20261212000000_partners.
    | `logo_path` | `/partners/logos/<file name>` |
    | `logo_width`, `logo_height` | the file's own size in whole numbers, up to 2000 |
    | `pilot` | `true` for a free trial listing, otherwise `false` |
-   | `topics` | where the card shows besides the Partners screen, as a list such as `{visiting,customs}`: a service id (for example `notary-appointment`) or a topic id from `src/lib/procedures/categories.ts` (`papers`, `travel`, `benefits`, `work`, `driving`, `legal`, `property`, `utilities`, `military`, `education`, `visiting`, `customs`, `help`). Empty: the Partners screen only. |
+   | `topics` | where the card shows besides the Partners screen, as a list such as `{tours}` or `{translation,notary-appointment}`: a word topic (below) or a service id (for example `notary-appointment`, `egypt-e-visa`). Not a whole catalogue topic such as `visiting`: that one is passports and residence as much as trips, so it matches nothing. Empty: the Partners screen only. |
    | `starts_on`, `ends_on` | the first and last day it shows, Cairo time; empty means no limit. The listing stops by itself after `ends_on`. |
    | `active` | `false` hides it at once without deleting it |
    | `rank` | lower shows first |
@@ -37,9 +37,14 @@ The table is made by the migration `supabase/migrations/20261212000000_partners.
 
 **Waiting to go live.** An entry agreed in principle but not yet signed can go in the table with `active` set to `false`, or with a `starts_on` in the future. `docs/partners-pending/` in the main checkout has one such draft (EgyTranscript, certified translation, topic `translation`): it needs the signed agreement, the logo and its size, the licence number, and their OK on the text.
 
-**Word topics.** Besides service and topic ids, a partner can have a topic found from the words of the question: `translation` (translate, interpreter, ترجمة, targama). The list is `WORD_TOPICS` in `src/lib/partners/partners.ts`; a new word topic needs a code change.
+**Word topics.** A topic found from the words of the question, in English, Arabic or Franco:
 
-**Where a card shows.** Under an AI answer, and under a service's steps, when one of the partner's topics is the service or the topic it is listed under. At most one card, flagged "Paid partner" (or "Pilot partner"), apart from the answer: the AI's own words never mention a partner.
+- `tours`: tour, sightseeing, day trip, excursion, pyramids, temples, Nile cruise, felucca, safari, snorkelling, things to do, places to visit, جولة, رحلة سياحية or نيلية, مرشد سياحي, مزارات, الأهرامات, معابد, سفاري, gawla, ahramat. Not "tourist", which is said about visas too.
+- `translation`: translate, interpreter, ترجمة, targama.
+
+The list is `WORD_TOPICS` in `src/lib/partners/partners.ts`; a new word topic needs a code change.
+
+**Where a card shows.** Under an AI answer when one of the partner's topics is a service the answer comes from, or a word topic of the question, also when we have nothing checked to answer it (a tour is no government service). Under a service's steps when one of its topics is that service. At most one card, flagged "Paid partner" (or "Pilot partner"), apart from the answer: the AI's own words never mention a partner.
 
 ## Take one down
 
