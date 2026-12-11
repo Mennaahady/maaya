@@ -119,7 +119,14 @@ Added later on 11 December 2026, from trusted hosts only:
 - unwomen.org, Egypt's Beijing+25 progress report (2014 to March 2019): public hospitals' care for women who faced violence, including forensic evidence after sexual assault; harassment cases hosted in the women's centres since Resolution 245 of 2014; anti-harassment units in public universities.
 - moss.gov.eg's shelter service page now returns "not found", and its hotline list does not say clearly which line is for women, so no ministry number is given.
 
-Not established: how to apply for a shelter and where they are, which hospital to go to and how to get a written medical report, today's penalties, filing a police report step by step, and the hours of 15115.
+Police report steps, added later on 11 December 2026:
+- No official page gives them. The founder asked for the steps most of the web agrees on, and added ppo.gov.eg to the trusted list.
+- Read: Sada El Balad 3432521 (20 August 2018, a women's rights organisation's 8 steps), 3693366 (9 February 2019) and 7202588 (2 December 2026); Youm7 5748455 (2 May 2022, the same 8 steps); El Watan 8184001 (2 December 2025, the Ministry of Youth and Sports legal bulletin); Al-Ahram 5918684 (9 January 2026, the same steps as Sada El Balad 2019).
+- Used, because three or more of them give it: go to the police station (for the area where it happened) with proof of identity; say what happened and sign your statement; witnesses and evidence; take the report number; the report goes to the Public Prosecution, which hears the victim, the witnesses and the accused. Cited from the Sada El Balad reports only, since that host was already trusted.
+- Left out, because only one report gives it or it is unsafe advice: trying to catch the harasser, the station's daily log and record numbers, administrative versus misdemeanour numbers, and matching the statement to a medical report.
+- ppo.gov.eg citizen services: the Public Prosecution takes complaints online after signing in with a Digital Egypt identity.
+
+Not established: how to apply for a shelter and where they are, which hospital to go to and how to get a written medical report, today's penalties, what a foreign woman brings instead of a national ID card, and the hours of 15115.
 
 Still not covered: driving in Egypt on a foreign or international licence (the traffic portal's "international driving licence" page shows "no data to show"; only expat guides answer, and they disagree on 3 or 6 months), and each bank's account types and fees. The search keeps these as unserved ideas in `src/lib/search/concepts.ts`.
 

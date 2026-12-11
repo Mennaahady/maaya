@@ -354,7 +354,7 @@ export const newJobInsurance = procedure({
 
 // ——— Form 111 medical report for a new job (Sada El Balad news report of 29 September 2026; read 10 December 2026) ———
 // The Health Insurance Organization's site and the government services portal fail certificate checks, so the
-// founder chose a news report that matches what they know. It is the only news source in the catalog.
+// founder chose a news report that matches what they know. It was the first news source in the catalog.
 
 const form111Report = {
   id: 'elbalad-form-111-2026-12-10',
@@ -485,6 +485,63 @@ const shelters = [
   ]),
 ];
 
+// No official page gives the police report step by step. The founder asked for the steps most news reports agree on:
+// five reports (Sada El Balad 2018, 2019 and 2026, Youm7 2022, El Watan 2025, Al-Ahram 2026) were read, and only the
+// steps that three or more of them give are used. Sada El Balad is cited because it is already a trusted host.
+
+const elbaladPoliceReportNow: Source = {
+  id: 'elbalad-police-report-2026-12-11',
+  publisher: L('Sada El Balad (a news site)', 'صدى البلد (موقع إخباري)'),
+  title: L('How to file a police report for insults or an assault', 'إجراءات تحرير محضر لإثبات الحق في حالات السب والاعتداء'),
+  url: 'https://www.elbalad.news/7202588',
+  scope: L('A lawyer on what to do after an assault in the street: call the emergency police first, otherwise go to the police station with a valid national ID card. It does not establish what a foreigner brings.', 'محامي بيشرح تعمل إيه بعد اعتداء في الشارع: تطلب النجدة الأول، وإلا تروح القسم ومعاك بطاقة رقم قومي سارية. المعلومات دي مش بتحدد الأجنبي ياخد معاه إيه.'),
+  publishedDate: '2026-12-02',
+  ...READ_11,
+};
+
+const elbaladPoliceReportSteps: Source = {
+  id: 'elbalad-police-report-steps-2026-12-11',
+  publisher: L('Sada El Balad (a news site)', 'صدى البلد (موقع إخباري)'),
+  title: L('To protect your rights: the steps of filing a police report', 'لضمان حقك.. تعرف على خطوات تحرير المحضر'),
+  url: 'https://www.elbalad.news/3693366',
+  scope: L('The steps at the police station: telling what happened, signing your statement, taking the report number, and following the report at the Public Prosecution.', 'الخطوات في القسم: تحكي اللي حصل، وتمضي على أقوالك، وتاخد رقم المحضر، وتتابعه في النيابة.'),
+  publishedDate: '2019-02-09',
+  ...READ_11,
+};
+
+const elbaladHarassmentReport: Source = {
+  id: 'elbalad-harassment-report-2026-12-11',
+  publisher: L('Sada El Balad (a news site)', 'صدى البلد (موقع إخباري)'),
+  title: L('8 steps on how to file a police report against a harasser', '8 خطوات تشرح كيف تحررين محضرا ضد متحرش'),
+  url: 'https://www.elbalad.news/3432521',
+  scope: L('A legal paper by a women’s rights organisation, as reported: witnesses, the police station for the area, the questions asked, and the Public Prosecution’s investigation.', 'ورقة قانونية من مؤسسة لحقوق المرأة زي ما اتنشرت: الشهود، وقسم الشرطة التابع للمكان، والأسئلة اللي بتتسأل، وتحقيق النيابة.'),
+  publishedDate: '2018-08-20',
+  ...READ_11,
+};
+
+const ppoCitizenServices: Source = {
+  id: 'ppo-citizen-services-2026-12-11',
+  publisher: L('Public Prosecution', 'النيابة العامة'),
+  title: L('Citizen services', 'خدمات المواطنين'),
+  url: 'https://www.ppo.gov.eg/ppo/r/ppoportal/ppoportal/citizens-services',
+  scope: L('That the Public Prosecution takes complaints online, after signing in with a Digital Egypt identity. It does not establish fees or how long a complaint takes.', 'إن النيابة العامة بتاخد الشكاوى أونلاين، بعد تسجيل الدخول بالهوية الرقمية لمصر الرقمية. المعلومات دي مش بتحدد رسوم ولا الشكوى بتاخد قد إيه.'),
+  publishedDate: null,
+  ...READ_11,
+};
+
+const policeReport = [
+  ...steps(elbaladPoliceReportNow, [
+    ['police-station', 'To file a police report (a mahdar): if the emergency police cannot come, go to the police station with your national ID card, which must still be valid, and ask to file a report.', 'عشان تعملي محضر: لو النجدة مش هتقدر توصل، روحي قسم الشرطة ومعاكي بطاقة الرقم القومي، ولازم تكون سارية، واطلبي تعملي محضر.'],
+  ]),
+  ...steps(elbaladPoliceReportSteps, [
+    ['statement', 'Tell the officer what happened; it is written down as you say it, and you have the right to say anything in it. Then sign your statement. If you have papers, copies are attached to the report after the officer sees the originals.', 'احكي للظابط اللي حصل، وهيتكتب زي ما بتقوليه، ومن حقك تقولي أي حاجة فيه. وبعدين امضي على أقوالك. لو معاكي ورق، الصور بتتلزق في المحضر بعد ما الظابط يشوف الأصل.'],
+    ['report-number', 'Take the report number and check it. The report goes to the Public Prosecution, and you follow it there with that number.', 'خدي رقم المحضر واتأكدي منه. المحضر بيروح النيابة العامة، وبتتابعيه هناك بالرقم ده.'],
+  ]),
+  ...steps(ppoCitizenServices, [
+    ['online-complaint', 'You can also send a complaint to the Public Prosecution online, signing in with a Digital Egypt account.', 'وممكن كمان تقدمي شكوى للنيابة العامة أونلاين، بتسجيل الدخول بحساب مصر الرقمية.'],
+  ]),
+];
+
 const emergencyFirst = (id: string) => steps(moiNumbers, [
   [id, 'If you or someone else is in danger right now, call the emergency police on 122.', 'لو إنتي أو حد تاني في خطر دلوقتي، كلمي شرطة النجدة على 122.'],
 ]);
@@ -508,10 +565,11 @@ export const domesticViolenceHelp = procedure({
     ar: ['عنف أسري', 'عنف منزلي', 'عنف في البيت', 'جوزي بيضربني', 'العنف ضد المرأة'],
   },
   audiences: ['egyptian', 'expat', 'tourist'],
-  sources: [moiNumbers, unwomenComplaintsOffice, sisHumanRights, unicefChildHelpline, egyptBeijingReport, sisShelterCount, unwomenShelters],
+  sources: [moiNumbers, unwomenComplaintsOffice, elbaladPoliceReportNow, elbaladPoliceReportSteps, ppoCitizenServices, sisHumanRights, unicefChildHelpline, egyptBeijingReport, sisShelterCount, unwomenShelters],
   steps: [
     ...emergencyFirst('danger'),
     ...complaintsOffice,
+    ...policeReport,
     ...hospitalCare,
     ...shelters,
     ...specialUnits,
@@ -519,7 +577,7 @@ export const domesticViolenceHelp = procedure({
       ['children', 'If a child needs help too, the Child Helpline is 16000.', 'لو في طفل محتاج مساعدة كمان، خط نجدة الطفل 16000.'],
     ]),
   ],
-  notEstablished: [L('How to apply for a place in a shelter, and where they are', 'تقدمي إزاي على مكان في دار استضافة، وأماكنها فين'), L('Which hospital to go to, and how to get a written medical report of injuries', 'تروحي أنهي مستشفى، وتطلعي تقرير طبي مكتوب بالإصابات إزاي'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
+  notEstablished: [L('How to apply for a place in a shelter, and where they are', 'تقدمي إزاي على مكان في دار استضافة، وأماكنها فين'), L('Which hospital to go to, and how to get a written medical report of injuries', 'تروحي أنهي مستشفى، وتطلعي تقرير طبي مكتوب بالإصابات إزاي'), L('What a foreign woman brings to the police station instead of a national ID card', 'الأجنبية تاخد معاها إيه للقسم بدل بطاقة الرقم القومي'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
 });
 
 export const harassmentHelp = procedure({
@@ -531,7 +589,7 @@ export const harassmentHelp = procedure({
     ar: ['التحرش', 'تحرش جنسي', 'اتعرضت لتحرش', 'تحرش في الشارع', 'تحرش على النت'],
   },
   audiences: ['egyptian', 'expat', 'tourist'],
-  sources: [moiNumbers, unwomenLawMapping, sisHumanRights, unwomenComplaintsOffice, egyptBeijingReport],
+  sources: [moiNumbers, unwomenLawMapping, sisHumanRights, unwomenComplaintsOffice, elbaladHarassmentReport, elbaladPoliceReportNow, elbaladPoliceReportSteps, ppoCitizenServices, egyptBeijingReport],
   steps: [
     ...emergencyFirst('danger'),
     ...steps(unwomenLawMapping, [
@@ -542,6 +600,10 @@ export const harassmentHelp = procedure({
       ['confidential', 'Since Law 177 of 2020, police officers and investigators may not reveal the victim’s personal details in harassment and sexual assault cases, except to the people concerned. The aim is that fear for one’s reputation does not stop anyone reporting.', 'من قانون 177 لسنة 2020، مأموري الضبط وجهات التحقيق ممنوعين يكشفوا بيانات المجني عليها في قضايا التحرش والاعتداء الجنسي، إلا لأصحاب الشأن. الهدف إن الخوف على السمعة ميمنعش حد إنه يبلغ.'],
     ]),
     ...complaintsOffice,
+    ...steps(elbaladHarassmentReport, [
+      ['witnesses', 'If you can, ask people nearby to be witnesses, and go to the police station for the area where it happened. You will be asked your name, for your ID, your address, how and where it happened, and whether anyone saw it. The Public Prosecution then hears you, the witnesses and the harasser.', 'لو تقدري، اطلبي من الناس اللي حواليكي يشهدوا، وروحي قسم الشرطة التابع للمكان اللي حصل فيه. هيسألوكي عن اسمك وإثبات شخصيتك وعنوانك، وحصل إزاي وفين، وهل حد شاف. وبعدين النيابة العامة بتسمع أقوالك وأقوال الشهود والمتحرش.'],
+    ]),
+    ...policeReport,
     ...steps(moiNumbers, [
       ['online', 'For harassment online, the Ministry of Interior lists 108 for fighting information technology crimes.', 'لو التحرش على النت، وزارة الداخلية كاتبة رقم 108 لمكافحة جرائم تقنية المعلومات.'],
     ]),
@@ -551,7 +613,7 @@ export const harassmentHelp = procedure({
       ['harassment-hosting', 'Since 2014, women who faced sexual harassment can also be hosted in the women’s hosting and guidance centres, and public universities have anti-harassment units that support students and staff.', 'من 2014، الستات اللي اتعرضوا لتحرش جنسي يقدروا يتستضافوا في مراكز استضافة وتوجيه المرأة، والجامعات الحكومية فيها وحدات لمناهضة التحرش بتساند الطلبة والعاملين.'],
     ]),
   ],
-  notEstablished: [L('Today’s penalties for harassment', 'عقوبات التحرش الحالية'), L('How to file a police report step by step', 'تعملي محضر خطوة بخطوة إزاي'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
+  notEstablished: [L('Today’s penalties for harassment', 'عقوبات التحرش الحالية'), L('What a foreign woman brings to the police station instead of a national ID card', 'الأجنبية تاخد معاها إيه للقسم بدل بطاقة الرقم القومي'), L('The hours of the 15115 line', 'مواعيد خط 15115')],
 });
 
 export const addedSiteProcedures: Procedure[] = [propertyRegistration, taxCard, travelCashLimits, electricityNewConnection, internationalDrivingPermit, nationalIdRenew, bankAccountOpen, electricityBill, newJobInsurance, medicalForm111, domesticViolenceHelp, harassmentHelp];

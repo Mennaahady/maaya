@@ -138,6 +138,12 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     addedBy: 'Ma’aya founder',
     reviewedAt: '2026-12-11',
   },
+  {
+    host: 'ppo.gov.eg',
+    publisher: { en: 'Public Prosecution', ar: 'النيابة العامة' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-11',
+  },
 ];
 
 /** True when the URL is https and its host is a trusted host or a subdomain of one. */

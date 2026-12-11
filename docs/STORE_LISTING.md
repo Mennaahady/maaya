@@ -80,6 +80,7 @@ OFFICIAL SOURCES INCLUDE
 • Ministry of Interior civil status sector: https://cso.moi.gov.eg
 • Traffic Prosecution and traffic services: https://traffic.moi.gov.eg
 • State Information Service: https://sis.gov.eg
+• Public Prosecution: https://www.ppo.gov.eg
 • University admission coordination: https://tansik.digital.gov.eg
 • Ministry of Defence conscription department: https://tagned.mod.gov.eg
 • Holding Company for Water and Wastewater: https://www.hcww.com.eg
@@ -177,6 +178,7 @@ Support: support@maayaapp.com
 • قطاع الأحوال المدنية بوزارة الداخلية: https://cso.moi.gov.eg
 • خدمات المرور: https://traffic.moi.gov.eg
 • الهيئة العامة للاستعلامات: https://sis.gov.eg
+• النيابة العامة: https://www.ppo.gov.eg
 • مكتب التنسيق: https://tansik.digital.gov.eg
 • وزارة الدفاع، إدارة التجنيد: https://tagned.mod.gov.eg
 • القابضة لمياه الشرب والصرف الصحي: https://www.hcww.com.eg

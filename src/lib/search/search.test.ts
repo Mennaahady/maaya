@@ -117,6 +117,11 @@ describe('search finds help for violence at home and harassment, in everyday wor
     ['how do I get a medical report of my injuries', 'en', 'domestic-violence-help'],
     ['ازاي اطلع تقرير طبي بالاصابات', 'ar', 'domestic-violence-help'],
     ['harassment at university', 'en', 'harassment-help'],
+    ['how do I file a police report for harassment', 'en', 'harassment-help'],
+    ['ازاي اعمل محضر تحرش', 'ar', 'harassment-help'],
+    ['a3mel ma7dar ta7arosh', 'ar', 'harassment-help'],
+    ['عايزة اعمل محضر لجوزي عشان بيضربني', 'ar', 'domestic-violence-help'],
+    ['how to report domestic violence to the police', 'en', 'domestic-violence-help'],
   ];
   for (const [query, language, id] of cases) it(`"${query}"`, () => expect(top(query, language)[0]).toBe(id));
 
