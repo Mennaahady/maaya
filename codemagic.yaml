@@ -11,10 +11,14 @@ workflows:
     environment:
       node: 24.19.0
       xcode: latest
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.maayaapp.app
+      # Signing with the Codemagic CLI, as Molokheya does. The automatic `ios_signing` route answered
+      # "No matching profiles found" for this bundle id (first build, 11 December 2026). The CLI route finds or
+      # creates the App Store profile itself. It needs the team's distribution certificate private key, kept
+      # base64-encoded in the secure CERTIFICATE_PRIVATE_KEY_B64 variable of the "signing" group.
+      groups:
+        - signing
       vars:
+        BUNDLE_ID: com.maayaapp.app
         # Same public values as the website. Baked into the pages at build time (docs/STORE_BUILD.md).
         NEXT_PUBLIC_API_BASE: https://maayaapp.com
         NEXT_PUBLIC_OPERATOR_NAME: MJOAT
@@ -34,8 +38,22 @@ workflows:
         script: npm run build:native
       - name: Copy them into the iPhone project
         script: npx cap sync ios
-      - name: Use the signing files Codemagic made
-        script: xcode-project use-profiles
+      - name: Set up code signing
+        script: |
+          set -e
+          if [ -z "$CERTIFICATE_PRIVATE_KEY_B64" ]; then
+            echo "CERTIFICATE_PRIVATE_KEY_B64 is not set. Add it as a secure variable in the 'signing' group in Codemagic." >&2
+            exit 1
+          fi
+          KEY_FILE=/tmp/maaya_cert_key.pem
+          printf '%s' "$CERTIFICATE_PRIVATE_KEY_B64" | (base64 --decode 2>/dev/null || base64 -D) > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+          keychain initialize
+          # Finds, or creates, the distribution certificate and the App Store profile for the bundle id.
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --certificate-key @file:"$KEY_FILE" --create
+          keychain add-certificates
+          rm -f "$KEY_FILE"
+          xcode-project use-profiles --project "ios/App/App.xcodeproj"
       - name: Raise the build number above the last one on TestFlight
         script: |
           LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || true)

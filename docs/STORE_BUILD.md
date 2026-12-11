@@ -90,8 +90,9 @@ This needs a Mac with Xcode and an Apple Developer account. It cannot be done fr
 
 1. Done 11 December 2026: the App ID `com.maayaapp.app` is registered (Apple team 4WR28TXMZK) and the App Store Connect record "Ma’aya: Egypt step by step" exists, Apple ID 6846024751 (in `codemagic.yaml`).
 2. The App Store Connect API key: Codemagic already holds the Apple team's key under the name `codemagic` (key K768BN5SXV, App Manager, added for Molokheya). A team key covers every app on the team, so Ma'aya uses it too. Only if it is ever revoked: make a new one in App Store Connect (Users and Access, Integrations), add it in Codemagic (Settings, Integrations, Developer Portal) and put its name in `codemagic.yaml`.
-3. In Codemagic, add this repository (it is private, so connect the GitHub account that owns it) and choose the workflow `ios-testflight` on branch `feat/store-build` (`main` has no `codemagic.yaml`).
-4. Start a build. It builds the pages, makes the signing files, raises the build number and sends the app to TestFlight. Sending it from TestFlight to review stays a click in App Store Connect.
+3. Signing: the workflow uses the Codemagic CLI (as Molokheya does), because the automatic route found no profile. In the Codemagic app's Environment variables, the group `signing` must hold `CERTIFICATE_PRIVATE_KEY_B64` (secure): the Apple team's distribution certificate private key, base64 on one line. Molokheya's app has the same variable; Codemagic cannot show it back, so paste it from where it is kept. With a brand-new key instead, the first build makes a new distribution certificate (Apple allows only a few per team).
+4. In Codemagic, add this repository (it is private, so connect the GitHub account that owns it) and choose the workflow `ios-testflight` on branch `feat/store-build` (`main` has no `codemagic.yaml`).
+5. Start a build. It builds the pages, makes the signing files, raises the build number and sends the app to TestFlight. Sending it from TestFlight to review stays a click in App Store Connect.
 
 Accounts are on (Supabase values in `codemagic.yaml`, Google only). Before review, add Sign in with Apple (guideline 4.8): the capability on the app id, the Apple provider in Supabase, and `apple` in `NEXT_PUBLIC_SIGN_IN_METHODS`.
 
