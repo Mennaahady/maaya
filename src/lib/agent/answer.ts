@@ -131,8 +131,6 @@ export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
   // or fails, the keyword result stands.
   if (input.route && input.complete) {
     const picked = await routeQuestion({ question, knowledge: input.knowledge, catalog: input.catalog, route: input.route, onPicked: input.onRoute });
-    // A second opinion only counts when the router names a service: keywords alone do not overrule the agent.
-    if (unread && picked.length === 0) return { kind: 'not-covered' };
     if (picked.length > 0) found = retrieveFor(input.knowledge, picked, input.audience);
   }
   if (found.status === 'none') return { kind: 'not-covered' };

@@ -225,7 +225,7 @@ export const nationalIdLost = service({
   category: 'papers',
   slug: 'بدل-فاقد-بطاقة-الرقم-القومي',
   title: L('Replace a lost national ID card', 'بدل فاقد بطاقة الرقم القومي'),
-  keywords: { en: ['lost national id', 'lost my national id', 'lost my id', 'lost id card', 'replace national id', 'lost id'], ar: ['بدل فاقد بطاقة', 'بطاقة الرقم القومي فاقد', 'ضاعت البطاقة', 'بطاقة ضايعة'] },
+  keywords: { en: ['lost national id', 'lost my national id', 'lost my id', 'lost id card', 'replace national id', 'lost id', 'stolen wallet', 'stole my wallet', 'lost my wallet'], ar: ['بدل فاقد بطاقة', 'بطاقة الرقم القومي فاقد', 'ضاعت البطاقة', 'بطاقة ضايعة', 'اتسرقت مني محفظتي', 'محفظتي اتسرقت', 'ضاعت محفظتي', 'محفظتي ضاعت'] },
   does: L('Issues a replacement for your lost national ID card from where you are and delivers it to your address.', 'بتطلعلك بدل فاقد لبطاقة الرقم القومي من مكانك وبتوصلها لعنوانك.'),
   notEstablished: [
     L('Which conditions or documents apply (none are published)', 'إيه الشروط أو المستندات (مفيش حاجة معلنة)'),

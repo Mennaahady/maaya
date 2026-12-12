@@ -210,10 +210,19 @@ describe('answerQuestion with the agent', () => {
       expect(complete).toHaveBeenCalledOnce();
     });
 
-    it('stays not covered, with no answering call, when the router picks nothing', async () => {
+    it('stays not covered, with no answering call, when neither the router nor the keywords find a service', async () => {
       const complete = vi.fn(workflow);
-      expect(await answerQuestion({ ...base, agent: unread(), route: picks('[]'), complete })).toEqual({ kind: 'not-covered' });
+      expect(await answerQuestion({ ...base, question: 'what is the best recipe for koshari', agent: unread(), route: picks('[]'), complete })).toEqual({ kind: 'not-covered' });
       expect(complete).not.toHaveBeenCalled();
+    });
+
+    it('reads a stolen wallet as a lost ID card when the router picks nothing', async () => {
+      const complete = vi.fn(workflow);
+      for (const [question, language] of [['اتسرقت مني محفظتي فيها البطاقة', 'ar'], ['ضاعت محفظتي والبطاقة كانت فيها', 'ar'], ['someone stole my wallet with my ID in it', 'en']] as const) {
+        complete.mockClear();
+        await answerQuestion({ ...base, question, language, agent: unread(), route: picks('[]'), complete });
+        expect(complete.mock.calls[0]?.[0].user, question).toContain('national-id-lost');
+      }
     });
 
     it('is not asked when the agent read a service before saying not covered', async () => {

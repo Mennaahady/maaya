@@ -3225,13 +3225,20 @@
     "lost my id",
     "lost id card",
     "replace national id",
-    "lost id"
+    "lost id",
+    "stolen wallet",
+    "stole my wallet",
+    "lost my wallet"
    ],
    "ar": [
     "بدل فاقد بطاقة",
     "بطاقة الرقم القومي فاقد",
     "ضاعت البطاقة",
-    "بطاقة ضايعة"
+    "بطاقة ضايعة",
+    "اتسرقت مني محفظتي",
+    "محفظتي اتسرقت",
+    "ضاعت محفظتي",
+    "محفظتي ضاعت"
    ]
   },
   "audiences": [
