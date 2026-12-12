@@ -20,6 +20,15 @@ describe('visual palette', () => {
   });
 });
 
+describe('the language menu on the side rail', () => {
+  // The rail paints the closed select ink, and the open list takes that colour. Ink text on it is unreadable.
+  it('gives every row its own background as well as its text colour', () => {
+    const rule = /\.language-picker select option \{([^}]*)\}/.exec(styles)?.[1] ?? '';
+    expect(rule).toMatch(/color: var\(--ink\)/);
+    expect(rule).toMatch(/background: var\(--cream\)/);
+  });
+});
+
 describe('the home heading', () => {
   it('sits beside the ask box only where both fit, so it is never squeezed', () => {
     // What a wide screen takes from the hero: the side rail, the stage padding, the hero padding and a scrollbar.
