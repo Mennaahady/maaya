@@ -77,7 +77,7 @@ export function PeoplePanel({ language, procedure = null, backend, signedIn, onS
         <div className="people-steps">
           <h4>{t.stepsTitle}</h4>
           <ol>
-            {procedure.steps.map(step => {
+            {procedure.steps.filter(step => !step.locked).map(step => {
               const people = data.steps[step.id] ?? { observations: [], costs: [] };
               const consensus = computeConsensus(people.observations, {}, now);
               const cost = summarizeCosts(people.costs, {}, now);

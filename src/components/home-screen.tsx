@@ -17,6 +17,8 @@ import { ShareFlow, type ShareStage } from './share-flow';
 import { CreditsChip } from './credits-chip';
 import { useAiCredits } from './use-ai-credits';
 import { StepCheckIn } from './step-checkin';
+import { LockedSteps } from './locked-steps';
+import { useFullProcedure } from './use-full-procedure';
 import { PlacesView } from './places-view';
 import { AgentPanel } from './agent-panel';
 import { Dropdown } from './dropdown';
@@ -173,6 +175,13 @@ export default function HomeScreen() {
   }, [backend]);
 
   useCheckInSync(backend, Boolean(session), journey);
+  // On the locked website the screens hold previews. These swap in the whole service for someone with Plus.
+  const answerService = useFullProcedure(evaluation && evaluation.status !== 'not-covered' ? evaluation.procedure : null, backend, Boolean(session));
+  const journeyService = useFullProcedure(saved, backend, Boolean(session));
+  const lockedCount = (procedure: Procedure) => procedure.steps.filter(step => step.locked).length;
+  const lockNotice = (procedure: Procedure, service: { state: typeof answerService.state; retry: () => void }) => lockedCount(procedure) > 0 && (
+    <LockedSteps language={language} count={lockedCount(procedure)} state={service.state} signedIn={Boolean(session)} onPlus={backend ? () => openView('account') : undefined} onRetry={service.retry} />
+  );
   const credits = useAiCredits(backend, Boolean(session), view);
 
   // Android's back button walks the same history as the browser's.
@@ -355,8 +364,10 @@ export default function HomeScreen() {
   // The app shows what was read and links to no page. The day it was checked stays: it says how fresh it is.
   const checkedLine = (sources: { checkedAt: string }[]) => <p className="source-line">{t.checked} {formatDate(sources.map(source => source.checkedAt).sort()[0])}</p>;
 
+  const kept = journeyService.procedure;
+  const keptSteps = kept ? kept.steps.filter(step => !step.locked) : [];
   const roadStops: Stop[] = saved
-    ? saved.steps.map((step, index) => ({
+    ? keptSteps.map((step, index) => ({
         key: `home-${step.id}`,
         state: stateOf(index),
         content: (<>{dot}<p className="stop-text">{checked[index] && <span className="sr-only">{t.completed}: </span>}{step.text[language]}</p></>),
@@ -415,7 +426,8 @@ export default function HomeScreen() {
         </section>
       );
     }
-    const procedure = result.procedure;
+    const procedure = answerService.procedure?.id === result.procedure.id ? answerService.procedure : result.procedure;
+    const scope = procedure.sources[0].scope[language];
     return (
       <>
       <section className="source" aria-labelledby="source-title">
@@ -423,24 +435,28 @@ export default function HomeScreen() {
         {result.status === 'supported' && (
           <>
             <p className="proc">{procedure.title[language]}</p>
-            <ol>{result.steps.map(step => <li key={step.id}>{step.text[language]}</li>)}</ol>
-            <div className="fees">
-              <h4>{t.feesTitle}</h4>
-              {procedure.fees.length > 0
-                ? <ul>{procedure.fees.map(fee => <li key={fee.id}><b>{money.format(fee.amountEgp)}</b> {fee.label[language]}{fee.unit ? ` · ${fee.unit[language]}` : ''}</li>)}</ul>
-                : <p className="muted">{t.feeNone}</p>}
-            </div>
+            <ol>{procedure.steps.filter(step => !step.locked).map(step => <li key={step.id}>{step.text[language]}</li>)}</ol>
+            {lockNotice(procedure, answerService)}
+            {/* A preview has no fees to show, which is not the same as there being none. */}
+            {!procedure.locked && (
+              <div className="fees">
+                <h4>{t.feesTitle}</h4>
+                {procedure.fees.length > 0
+                  ? <ul>{procedure.fees.map(fee => <li key={fee.id}><b>{money.format(fee.amountEgp)}</b> {fee.label[language]}{fee.unit ? ` · ${fee.unit[language]}` : ''}</li>)}</ul>
+                  : <p className="muted">{t.feeNone}</p>}
+              </div>
+            )}
           </>
         )}
         {result.status === 'other-audience' && (
           <>
             <p>{t.otherAudience.replace('{audience}', t.audienceNames[result.audience])}</p>
-            <p className="muted">{procedure.sources[0].scope[language]}</p>
+            {scope && <p className="muted">{scope}</p>}
           </>
         )}
         {result.status === 'out-of-scope' && (
           <>
-            <p>{procedure.sources[0].scope[language]}</p>
+            {scope && <p>{scope}</p>}
             <p className="muted">{t.notConfirmed} {result.unmet.map(q => q.label[language]).join(', ')}</p>
           </>
         )}
@@ -490,7 +506,7 @@ export default function HomeScreen() {
               {dot}
               <PeoplePanel
                 language={language}
-                procedure={evaluation.status === 'not-covered' ? null : evaluation.procedure}
+                procedure={evaluation.status === 'not-covered' ? null : answerService.procedure}
                 backend={backend}
                 signedIn={Boolean(session)}
                 onSignIn={() => openView('account')}
@@ -711,7 +727,7 @@ export default function HomeScreen() {
                 <p className="progress">{numbers.format(done)} / {numbers.format(checked.length)}</p>
                 <Road
                   label={t.checklist}
-                  stops={saved.steps.map((step, index) => ({
+                  stops={keptSteps.map((step, index) => ({
                     key: `step-${step.id}`,
                     state: stateOf(index),
                     content: (
@@ -734,6 +750,7 @@ export default function HomeScreen() {
                     ),
                   }))}
                 />
+                {kept && lockNotice(kept, journeyService)}
               </>
             ) : (
               <div className="empty">

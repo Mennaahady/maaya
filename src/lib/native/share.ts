@@ -13,7 +13,8 @@ const TITLE = { en: 'Steps from Ma’aya', ar: 'خطوات من معايا' };
  */
 export function procedureShareText(procedure: Procedure, language: Language): string {
   const source = procedure.sources[0];
-  const steps = procedure.steps.map((step, index) => `${index + 1}. ${step.text[language]}`);
+  // On the locked website only the steps on the screen are passed on.
+  const steps = procedure.steps.filter(step => !step.locked).map((step, index) => `${index + 1}. ${step.text[language]}`);
   return [
     procedure.title[language],
     '',
