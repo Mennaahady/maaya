@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { findGuide } from '@/lib/guides/guides';
+import { findProcedure } from '@/lib/procedures/catalog';
 import { GuideIndex, GuidePage } from './guide-page';
 
 const visa = findGuide('egypt-e-visa')!;
@@ -57,5 +58,34 @@ describe('the guide index', () => {
     expect(screen.queryByText(/being rechecked/)).toBeNull();
     rerender(<GuideIndex now={overdue} />);
     expect(screen.getAllByText(/being rechecked/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('a guide page on the locked website', () => {
+  const residence = findGuide('residence-apply')!;
+  const locked = () => vi.stubEnv('STEPS_NEED_PLUS', '1');
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    ['en', `The other ${residence.steps.length - 1} steps and the fees come with Plus: EGP 60 a month.`, 'Get all steps in Ma’aya', 'Fees', 'What we could not confirm'],
+    ['ar', 'باقي الخطوات', 'كل الخطوات في معايا', 'الرسوم', 'اللي ماقدرناش نتأكد منه'],
+  ] as const)('shows the first step, the lock and the way in, with no fees or gaps (%s)', (lang, sentence, button, fees, unknown) => {
+    locked();
+    const { container } = render(<GuidePage procedure={residence} lang={lang} now={fresh} />);
+    expect([...container.querySelectorAll('ol li')].map(item => item.textContent)).toEqual([residence.steps[0].text[lang]]);
+    expect(container).toHaveTextContent(sentence);
+    expect(screen.getByRole('link', { name: button })).toHaveAttribute('href', '/?scan=guide&open=residence-apply');
+    expect(screen.queryByRole('heading', { name: fees })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: unknown })).not.toBeInTheDocument();
+    expect(container).not.toHaveTextContent(lang === 'en' ? 'not showing one' : 'معندناش رسوم');
+    for (const step of residence.steps.slice(1)) expect(container).not.toHaveTextContent(step.text[lang]);
+  });
+
+  it('leaves the emergency guides whole', () => {
+    locked();
+    const help = findGuide('help-numbers') ?? findProcedure('help-numbers')!;
+    const { container } = render(<GuidePage procedure={help} now={fresh} />);
+    expect(container.querySelectorAll('ol li')).toHaveLength(help.steps.length);
+    expect(container).not.toHaveTextContent('come with Plus');
   });
 });
