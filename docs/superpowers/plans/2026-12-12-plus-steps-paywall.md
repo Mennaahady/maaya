@@ -301,7 +301,7 @@ Exact copy (dates follow `LOCK_FROM`):
 
 ## Release (each step needs the founder)
 
-1. Deploy commit `3bbcb10` (everything except the new wording and notice) with `STEPS_NEED_PLUS` unset. Nothing visible changes. Method: `git archive` into a temporary folder with `.vercel`, then `npx vercel deploy --prod --scope maayaapp`.
+1. Deploy commit `c09288f` (everything except the new wording and notice) with `STEPS_NEED_PLUS` unset. Nothing visible changes. Method: `git archive` into a temporary folder with `.vercel`, then `npx vercel deploy --prod --scope maayaapp`.
 2. The founder pays for one real pass on maayaapp.com with their own card and sees Plus start. If it does not, stop here.
 3. Confirm the lock date. If it is not 20 December, change `LOCK_FROM` and the dated strings. Check whether the phone apps can be downloaded by the public; if not, the founder decides whether the terms may still point to them. Deploy the branch head. It must be live by 13 December for seven days of notice.
 4. Seven days later: run the Task 5 migration in Supabase, add `STEPS_NEED_PLUS=1` to Vercel production, deploy.
