@@ -308,6 +308,19 @@ export default function HomeScreen() {
     setView('help');
   }
 
+  // Arriving from a printed QR code: no sign-up page first, and a poster strip opens its own service. The code
+  // is taken out of the address, so a reload does not jump back to it.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('scan')) return;
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`);
+    passWelcome();
+    const match = findProcedure(params.get('open') ?? '');
+    if (match) openAnswer(match);
+    // Read once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Ticking the last thing to confirm shows the steps, with nothing more to press.
   function confirmCondition(id: string, value: boolean) {
     const next = { ...answers, [id]: value };

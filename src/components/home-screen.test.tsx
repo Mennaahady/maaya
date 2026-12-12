@@ -183,6 +183,18 @@ describe('Ma’aya core experience', () => {
     expect(screen.getByText(/register your family for universal health insurance/i)).toBeInTheDocument();
   });
 
+  it('opens the service a scanned code points to, past the sign-up page', async () => {
+    withAccounts();
+    window.localStorage.removeItem('maaya.welcome.v1');
+    window.history.replaceState(null, '', '/?scan=1&open=national-id-renew');
+    render(<HomeScreen />);
+    expect(await screen.findByRole('button', { name: /ask something else/i })).toBeInTheDocument();
+    expect(screen.queryByText(/join ma.aya/i)).toBeNull();
+    // The code is used once: a reload does not jump back to it.
+    expect(window.location.search).toBe('');
+    window.history.replaceState(null, '', '/');
+  });
+
   it('keeps the topic list when the question fits several services', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
