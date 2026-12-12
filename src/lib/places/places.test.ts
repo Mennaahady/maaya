@@ -101,6 +101,16 @@ describe('classify', () => {
     for (const [tags, kind] of cases) expect(classify(tags)).toBe(kind);
   });
 
+  // Most corner shops in Cairo are tagged as a convenience store on OpenStreetMap, not as a kiosk.
+  it('asks for corner shops under kiosks, and tyre and motorbike repair under mechanics', () => {
+    const box = { south: 29.95, west: 31.2, north: 29.97, east: 31.22 };
+    expect(buildQuery(box, ['kiosk'])).toContain('["shop"~"^(kiosk|convenience)$"]');
+    expect(classify({ shop: 'convenience' })).toBe('kiosk');
+    expect(buildQuery(box, ['mechanic'])).toContain('["shop"~"^(car_repair|tyres|motorcycle_repair)$"]');
+    expect(classify({ shop: 'tyres' })).toBe('mechanic');
+    expect(classify({ shop: 'motorcycle_repair' })).toBe('mechanic');
+  });
+
   it('keeps Fawry ahead of the kind the shop would otherwise be', () => {
     expect(classify({ shop: 'kiosk', name: 'Fawry' })).toBe('fawry');
   });
@@ -112,7 +122,7 @@ describe('classify', () => {
       expect(query).toContain('nwr');
     }
     expect(buildQuery(box, ['plumber'])).toContain('["craft"="plumber"]');
-    expect(buildQuery(box, ['kiosk'])).toContain('["shop"="kiosk"]');
+    expect(buildQuery(box, ['kiosk'])).toContain('kiosk|convenience');
     expect(buildQuery(box, ['school'])).toContain('["amenity"="school"]');
   });
 });

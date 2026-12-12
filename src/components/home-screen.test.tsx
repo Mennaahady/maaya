@@ -433,7 +433,7 @@ describe('Audience choice', () => {
     await user.click(screen.getByRole('button', { name: /explore experiences/i }));
     await user.click(screen.getByRole('button', { name: /find a place near me/i }));
     expect(dropdown(/what are you looking for/i)).toHaveTextContent('Everyday essentials');
-    expect(screen.getByText('Banks and ATMs, Supermarkets and groceries, Pharmacies, Hospitals')).toBeInTheDocument();
+    expect(screen.getByText('Banks and ATMs, Supermarkets and groceries, Kiosks and corner shops, Pharmacies, Hospitals')).toBeInTheDocument();
   });
 });
 

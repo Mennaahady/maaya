@@ -24,6 +24,10 @@ describe('placeIntent', () => {
     ['محتاج كهربائي', 'electrician'],
     ['عايز أودّي ابني للحضانة', 'nursery'],
     ['دكتور سنان', 'clinic'],
+    ['is there a mini market nearby', 'kiosk'],
+    ['corner shops near me', 'kiosk'],
+    ['a convenience store', 'kiosk'],
+    ['فين أقرب ميني ماركت', 'kiosk'],
   ];
   for (const [query, expected] of cases) it(`"${query}" asks for ${expected}`, () => expect(placeIntent(query)).toBe(expected));
 

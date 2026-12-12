@@ -66,7 +66,7 @@ describe('Places view', () => {
     const labels = await optionLabels(userEvent.setup(), /what are you looking for/i);
     expect(labels[0]).toBe('Everyday essentials');
     expect(labels).toHaveLength(22 + 6 + 1);
-    expect(screen.getByText('Banks and ATMs, Supermarkets and groceries, Pharmacies, Hospitals')).toBeInTheDocument();
+    expect(screen.getByText('Banks and ATMs, Supermarkets and groceries, Kiosks and corner shops, Pharmacies, Hospitals')).toBeInTheDocument();
   });
 
   it('filters the list by kind', async () => {

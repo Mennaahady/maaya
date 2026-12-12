@@ -152,6 +152,14 @@ describe('the built directory files', () => {
     expect(problems.slice(0, 20)).toEqual([]);
   });
 
+  // A shop that calls itself a kiosk, a mini market or a بقالة is a corner shop, whatever the dataset filed it as.
+  it('lists shops named as corner shops under kiosks, not under supermarkets', () => {
+    const corner = /(^|[^a-zA-Z؀-ۿ])(كشك|اكشاك|أكشاك|kiosk|ميني ماركت|مينى ماركت|mini ?market|بقالة|بقاله)([^a-zA-Z؀-ۿ]|$)/i;
+    const big = /سوبر|هايبر|super|hyper/i;
+    const wrong = files.flatMap(rowsOf).filter(row => row[1] === 'supermarket' && [row[4], row[5]].some(name => corner.test(String(name)) && !big.test(String(name))));
+    expect(wrong.map(row => String(row[5] || row[4])).slice(0, 10)).toEqual([]);
+  });
+
   it('covers the kinds people ask for, and keeps only a phone number as contact', () => {
     for (const kind of ['school', 'clinic', 'pharmacy', 'mechanic', 'bank', 'hospital', 'plumber', 'electrician', 'kiosk']) expect(index.counts[kind]).toBeGreaterThan(0);
     for (const file of files.slice(0, 40)) for (const row of rowsOf(file)) expect(String(row[6])).toMatch(/^[+\d\s()-]*$/);

@@ -12,12 +12,12 @@ export const isAudience = (value: unknown): value is Audience => typeof value ==
 /** Which kinds of place start switched on in the places view. A starting point only: the person can change it. */
 export const PLACE_DEFAULTS: Record<Audience, PlaceKind[]> = {
   egyptian: ['fawry', 'copy', 'bank', 'office', 'supermarket', 'pharmacy', 'kiosk'],
-  tourist: ['bank', 'supermarket', 'pharmacy', 'hospital'],
-  expat: ['fawry', 'copy', 'bank', 'office', 'supermarket', 'pharmacy', 'school', 'clinic'],
+  tourist: ['bank', 'supermarket', 'kiosk', 'pharmacy', 'hospital'],
+  expat: ['fawry', 'copy', 'bank', 'office', 'supermarket', 'kiosk', 'pharmacy', 'school', 'clinic'],
 };
 
 /** Before a person says who they are: the everyday things most people look for. */
-export const PLACE_DEFAULTS_UNSET: PlaceKind[] = ['fawry', 'copy', 'bank', 'office', 'supermarket', 'pharmacy', 'clinic', 'school'];
+export const PLACE_DEFAULTS_UNSET: PlaceKind[] = ['fawry', 'copy', 'bank', 'office', 'supermarket', 'kiosk', 'pharmacy', 'clinic', 'school'];
 
 export function parseAudience(raw: string | null): Audience | null {
   return isAudience(raw) ? raw : null;

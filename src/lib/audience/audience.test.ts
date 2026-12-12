@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { KeyValueStore } from '@/lib/journey/storage';
-import { AUDIENCE_KEY, AUDIENCES, isAudience, loadAudience, parseAudience, PLACE_DEFAULTS, saveAudience } from './audience';
+import { AUDIENCE_KEY, AUDIENCES, isAudience, loadAudience, parseAudience, PLACE_DEFAULTS, PLACE_DEFAULTS_UNSET, saveAudience } from './audience';
 import { PLACE_KINDS } from '@/lib/places/types';
 
 function fakeStore(initial: Record<string, string> = {}): KeyValueStore & { data: Record<string, string> } {
@@ -22,6 +22,11 @@ describe('audience', () => {
       expect(PLACE_DEFAULTS[audience].length).toBeGreaterThan(0);
       for (const kind of PLACE_DEFAULTS[audience]) expect(PLACE_KINDS).toContain(kind);
     }
+  });
+
+  it('shows kiosks and corner shops in every everyday view, including before anyone says who they are', () => {
+    for (const audience of AUDIENCES) expect(PLACE_DEFAULTS[audience]).toContain('kiosk');
+    expect(PLACE_DEFAULTS_UNSET).toContain('kiosk');
   });
 
   it('saves, loads and clears the choice', () => {

@@ -16,7 +16,7 @@ const FILTERS: Record<PlaceKind, string[]> = {
   post: ['["amenity"="post_office"]'],
   police: ['["amenity"="police"]'],
   supermarket: ['["shop"="supermarket"]'],
-  kiosk: ['["shop"="kiosk"]'],
+  kiosk: ['["shop"~"^(kiosk|convenience)$"]'],
   bakery: ['["shop"="bakery"]'],
   pharmacy: ['["amenity"="pharmacy"]'],
   copy: ['["shop"="copyshop"]', '["shop"="photo"]'],
@@ -30,7 +30,7 @@ const FILTERS: Record<PlaceKind, string[]> = {
   electrician: ['["craft"="electrician"]', '["shop"="electrical"]'],
   carpenter: ['["craft"="carpenter"]'],
   hvac: ['["craft"="hvac"]'],
-  mechanic: ['["shop"="car_repair"]', '["craft"="car_repair"]'],
+  mechanic: ['["shop"~"^(car_repair|tyres|motorcycle_repair)$"]', '["craft"="car_repair"]'],
   fuel: ['["amenity"="fuel"]'],
 };
 
@@ -58,7 +58,7 @@ export function classify(tags: Tags): PlaceKind | null {
   if (amenity === 'post_office') return 'post';
   if (amenity === 'police') return 'police';
   if (shop === 'supermarket') return 'supermarket';
-  if (shop === 'kiosk') return 'kiosk';
+  if (shop === 'kiosk' || shop === 'convenience') return 'kiosk';
   if (shop === 'bakery') return 'bakery';
   if (amenity === 'pharmacy') return 'pharmacy';
   if (shop === 'copyshop' || shop === 'photo') return 'copy';
@@ -72,7 +72,7 @@ export function classify(tags: Tags): PlaceKind | null {
   if (craft === 'electrician' || shop === 'electrical') return 'electrician';
   if (craft === 'carpenter') return 'carpenter';
   if (craft === 'hvac') return 'hvac';
-  if (shop === 'car_repair' || craft === 'car_repair') return 'mechanic';
+  if (['car_repair', 'tyres', 'motorcycle_repair'].includes(shop) || craft === 'car_repair') return 'mechanic';
   if (amenity === 'fuel') return 'fuel';
   return null;
 }

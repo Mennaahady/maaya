@@ -49,7 +49,7 @@ CATEGORIES = {
     'bank': ['bank', 'bank_or_credit_union', 'atm'],
     'post': ['post_office'],
     'police': ['police_station'],
-    'office': ['government_office'],
+    'office': ['government_office', 'courthouse', 'notary_public'],
     'supermarket': ['grocery_store', 'supermarket'],
     'kiosk': ['kiosk', 'convenience_store'],
     'copy': ['printing_service'],
@@ -59,6 +59,11 @@ LOW_CONFIDENCE_KINDS = {'plumber', 'electrician', 'carpenter', 'hvac', 'kiosk', 
 MIN_CONFIDENCE, MIN_CONFIDENCE_LOW = 0.5, 0.3
 # Whole words only: «فوريست» is a pharmaceutical company, not a Fawry point.
 FAWRY = r'(^|[^a-zA-Z؀-ۿ])(fawry|فوري|فورى)([^a-zA-Z؀-ۿ]|$)'
+# A shop that calls itself a kiosk, a mini market or a بقالة is a corner shop, though the dataset files most of them as
+# grocery stores. Whole words only: «شكشك» is a restaurant, not a kiosk. A «سوبر» or «هايبر» one stays a supermarket.
+CORNER = r'(^|[^a-zA-Z؀-ۿ])(ال)?(كشك|اكشاك|أكشاك|kiosk|ميني ماركت|مينى ماركت|mini ?market|بقالة|بقاله)([^a-zA-Z؀-ۿ]|$)'
+BIG = r'(سوبر|هايبر|super|hyper)'
+CORNER_CATEGORIES = "('grocery_store', 'food_and_drink', 'tobacco_shop')"
 ARABIC = re.compile(r'[؀-ۿ]')
 # Places someone asked us to take out, one id per line (the part after "dir-" in the app). Lines starting with # are notes.
 REMOVED = {
@@ -74,10 +79,13 @@ def main():
     con.executemany('INSERT INTO map VALUES (?, ?)', [(cat, kind) for kind, cats in CATEGORIES.items() for cat in cats])
     src = f"s3://overturemaps-us-west-2/release/{RELEASE}/theme=places/type=place/*"
     box = f"bbox.xmin BETWEEN {BOUNDS['west']} AND {BOUNDS['east']} AND bbox.ymin BETWEEN {BOUNDS['south']} AND {BOUNDS['north']}"
+    names = "lower(concat_ws(' | ', p.names.primary, p.names.common['ar'], p.names.common['en']))"
+    corner = f"(p.taxonomy.primary IN {CORNER_CATEGORIES} AND regexp_matches({names}, '{CORNER}') AND NOT regexp_matches({names}, '{BIG}'))"
     rows = con.execute(f"""
         SELECT p.id,
                CASE WHEN regexp_matches(lower(coalesce(p.names.primary, '')), '{FAWRY}')
-                      OR regexp_matches(lower(coalesce(p.brand.names.primary, '')), '{FAWRY}') THEN 'fawry' ELSE m.kind END AS kind,
+                      OR regexp_matches(lower(coalesce(p.brand.names.primary, '')), '{FAWRY}') THEN 'fawry'
+                    WHEN {corner} THEN 'kiosk' ELSE m.kind END AS kind,
                (p.bbox.ymin + p.bbox.ymax) / 2 AS lat, (p.bbox.xmin + p.bbox.xmax) / 2 AS lng,
                p.names.primary AS name, p.names.common['ar'] AS name_ar, p.names.common['en'] AS name_en,
                p.phones[1] AS phone, p.confidence
@@ -85,7 +93,7 @@ def main():
         LEFT JOIN map m ON m.category = p.taxonomy.primary
         WHERE {box}
           AND coalesce(p.operating_status, 'open') = 'open'
-          AND (m.kind IS NOT NULL OR regexp_matches(lower(coalesce(p.names.primary, '')), '{FAWRY}'))
+          AND (m.kind IS NOT NULL OR {corner} OR regexp_matches(lower(coalesce(p.names.primary, '')), '{FAWRY}'))
     """).fetchall()
     print(f'{len(rows)} candidate rows')
 
