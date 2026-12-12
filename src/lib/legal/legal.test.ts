@@ -156,8 +156,7 @@ describe('story credits are disclosed', () => {
     expect(en).toMatch(/no cash value/i);
     expect(en).toMatch(/cannot be moved to another account or sold/i);
     expect(en).toMatch(/removed .* abuse/i);
-    // Steps are behind Plus on the website now, so the promise that is left is the emergency one.
-    expect(en).toMatch(/Emergency numbers, violence at home and harassment help are free everywhere/);
+    expect(en).toMatch(/Nothing that keeps you safe or tells you what to do is behind Plus/);
   });
 
   it('lists the balance among what is deleted with the account, and never says verified', () => {
