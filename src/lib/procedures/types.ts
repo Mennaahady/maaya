@@ -46,6 +46,8 @@ export type Procedure = {
   /** Set on the website's preview of a service: later steps, fees and source notes are left out. */
   locked?: true;
   /** On a preview, what search reads in place of the step sentences: their words and ideas, sorted. */
+  /** On a preview: fees were taken out. A preview without this never had any. */
+  hasFees?: true;
   searchFeatures?: { en: string[]; ar: string[] };
 };
 

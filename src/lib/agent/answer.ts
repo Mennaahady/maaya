@@ -18,8 +18,8 @@ export type AgentAnswer =
   /** The model summarised the passages. `passages` are what it was given, shown so the reader can check. */
   | { kind: 'answer'; text: string; citations: Citation[]; passages: Passage[] }
   /** No model ran. The passages are shown as they are. */
-  /** `plus-needed` and `plus-unchecked` are the locked website's: only the preview passages are given. */
-  | { kind: 'sources-only'; reason: 'no-model' | 'model-error' | 'free-limit' | 'plus-needed' | 'plus-unchecked'; citations: Citation[]; passages: Passage[]; /** With free-limit: how many AI questions a day a free account gets. */ perDay?: number }
+  /** `plus-needed`, `plus-unchecked` and `as-written` are the locked website's: only the preview passages are given. */
+  | { kind: 'sources-only'; reason: 'no-model' | 'model-error' | 'free-limit' | 'plus-needed' | 'plus-unchecked' | 'as-written'; citations: Citation[]; passages: Passage[]; /** With free-limit: how many AI questions a day a free account gets. */ perDay?: number }
   | { kind: 'not-covered' }
   | { kind: 'other-audience' }
   | { kind: 'rejected'; reason: 'empty' | 'too-long' | 'personal-details' | 'bad-answer' | 'refused' };

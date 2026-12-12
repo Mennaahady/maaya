@@ -10852,6 +10852,7 @@
   ],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:add",
@@ -11198,6 +11199,7 @@
   ],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:certificate",
@@ -13376,6 +13378,7 @@
   ],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:appointment",
@@ -13805,6 +13808,7 @@
   ],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:certificate",
@@ -18157,6 +18161,7 @@
   ],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:certificate",
@@ -19678,6 +19683,7 @@
   ],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:appointment",
@@ -20044,6 +20050,7 @@
   ],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:cash-withdrawal",
@@ -20416,6 +20423,7 @@
   ],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:certificate",
@@ -21732,6 +21740,7 @@
   ],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:car",
@@ -23573,6 +23582,7 @@
   ],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:appointment",
@@ -25069,6 +25079,7 @@
   ],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:check",
@@ -25370,6 +25381,7 @@
   ],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:birth",

@@ -67,7 +67,15 @@ describe('AI answers on the locked website', () => {
     const body = await read(post(question), t.deps);
     expect(body.passages[0].procedureId).toBe('harassment-help');
     expect(body.passages.length).toBeGreaterThan(1);
-    expect(body).toEqual(open);
+    expect(body).toEqual({ ...open, reason: 'as-written' });
+    untouched(t);
+  });
+
+  it.each(['violence at home and I need a divorce', 'I was harassed while renewing my residence permit'])('never puts the sales message on a question that needs help too: %s', async question => {
+    const t = setup('none', true);
+    const body = await read(post(question), t.deps);
+    expect(body).toMatchObject({ kind: 'sources-only', reason: 'as-written' });
+    expect(t.lock.spendCredit).not.toHaveBeenCalled();
     untouched(t);
   });
 

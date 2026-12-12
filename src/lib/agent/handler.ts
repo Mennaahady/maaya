@@ -100,9 +100,8 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
       const model = on && deps.complete ? refused : undefined;
       const preview = await answerQuestion({ ...asked, context: '', knowledge: buildKnowledge(procedures.map(previewProcedure), now, money), complete: model, route: model && deps.route });
       if (preview.kind !== 'sources-only') return json(preview);
-      // An emergency question is answered whole, so it never carries a sales message.
-      const first = preview.passages[0]?.procedureId;
-      if (!first || FREE_SERVICE_IDS.includes(first)) return json({ ...preview, reason: 'no-model' });
+      // A question that needs emergency help, even among other things, never carries a sales message.
+      if (preview.passages.length === 0 || preview.passages.some(passage => FREE_SERVICE_IDS.includes(passage.procedureId))) return json({ ...preview, reason: 'as-written' });
       if (plus === 'unknown') return json({ ...preview, reason: 'plus-unchecked' });
       paidByCredit = plus === 'none' && on && Boolean(deps.complete) && await deps.lock.spendCredit(token!);
       if (!paidByCredit) return json({ ...preview, reason: 'plus-needed' });

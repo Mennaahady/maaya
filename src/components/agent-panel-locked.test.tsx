@@ -11,8 +11,8 @@ afterEach(() => { vi.unstubAllGlobals(); window.localStorage.clear(); });
 
 const passage = { id: 'residence-apply:one', procedureId: 'residence-apply', sourceId: 's', kind: 'step' as const, text: { en: 'The first step.', ar: 'أول خطوة.' }, audiences: ['expat' as const] };
 
-async function answerWith(reason: 'plus-needed' | 'plus-unchecked' | 'no-model', signedIn = false) {
-  const body: AgentAnswer = { kind: 'sources-only', reason, citations: [], passages: [passage] };
+async function answerWith(reason: 'plus-needed' | 'plus-unchecked' | 'as-written', signedIn = false, procedureId = 'residence-apply') {
+  const body: AgentAnswer = { kind: 'sources-only', reason, citations: [], passages: [{ ...passage, procedureId }] };
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => body }));
   const onSignIn = vi.fn();
   const user = userEvent.setup();
@@ -26,11 +26,16 @@ async function answerWith(reason: 'plus-needed' | 'plus-unchecked' | 'no-model',
 
 describe('AgentPanel on the locked website', () => {
   it('says the rest comes with Plus and offers the way to it', async () => {
-    const { user, onSignIn } = await answerWith('plus-needed');
+    const { user, onSignIn } = await answerWith('plus-needed', false, 'metro-tickets');
     expect(screen.getByText('The other steps and the fees come with Plus: EGP 60 a month.')).toBeInTheDocument();
     expect(screen.queryByText(/make a free account to ask/i)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Sign in to get Plus' }));
     expect(onSignIn).toHaveBeenCalled();
+  });
+
+  it('does not promise fees for a service that has none', async () => {
+    await answerWith('plus-needed');
+    expect(screen.getByText('The other steps come with Plus: EGP 60 a month.')).toBeInTheDocument();
   });
 
   it('offers Plus to someone signed in', async () => {
@@ -44,8 +49,10 @@ describe('AgentPanel on the locked website', () => {
     expect(screen.queryByRole('button', { name: /plus/i })).not.toBeInTheDocument();
   });
 
-  it('promises a free account nothing more', async () => {
-    await answerWith('no-model');
+  it('promises a free account nothing more, and does not say no AI is connected', async () => {
+    await answerWith('as-written');
+    expect(screen.getByText('This is the checked information as written.')).toBeInTheDocument();
+    expect(screen.queryByText(/no ai is connected/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/make a free account to ask/i)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /ask a follow-up/i })).toBeInTheDocument();
   });

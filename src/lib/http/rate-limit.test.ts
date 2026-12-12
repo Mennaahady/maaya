@@ -90,3 +90,12 @@ describe('settings', () => {
     expect(await allow('a')).toBe(false);
   });
 });
+
+describe('a limit with no daily cap', () => {
+  it('counts each caller only, so one caller cannot use up everyone else’s day', async () => {
+    const rpc = vi.fn(async () => ({ data: true, error: null }));
+    const allow = createSharedLimiter({ scope: 'steps', perMinute: 60, dailyCap: null, secret: 's', client: { rpc } as never });
+    expect(await allow('1.2.3.4')).toBe(true);
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
+});

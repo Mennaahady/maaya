@@ -24,14 +24,14 @@ const source = () => screen.getByRole('heading', { name: /what we read|checked|s
 const shownSteps = () => [...document.querySelectorAll('section.source ol li')].map(item => item.textContent);
 
 beforeEach(() => { window.localStorage.setItem('maaya.welcome.v1', 'seen'); server(403); });
-afterEach(() => { window.localStorage.clear(); window.history.pushState({}, '', '/'); vi.unstubAllGlobals(); vi.mocked(getBackend).mockReturnValue(null); });
+afterEach(() => { vi.useRealTimers(); window.localStorage.clear(); window.history.pushState({}, '', '/'); vi.unstubAllGlobals(); vi.mocked(getBackend).mockReturnValue(null); });
 
 describe('the locked website', () => {
   it('shows the first step, then says the rest comes with Plus', async () => {
     openService('residence-apply');
     render(<HomeScreen />);
     expect(shownSteps()).toEqual([residence.steps[0].text.en]);
-    expect(screen.getByText(`The other ${residence.steps.length - 1} steps and the fees come with Plus: EGP 60 a month.`)).toBeInTheDocument();
+    expect(screen.getByText(`The other ${residence.steps.length - 1} steps come with Plus: EGP 60 a month.`)).toBeInTheDocument();
     expect(document.body.textContent).not.toContain(residence.steps[1].text.en);
   });
 
@@ -40,7 +40,7 @@ describe('the locked website', () => {
     render(<HomeScreen />);
     expect(screen.queryByText(/we have no fee/i)).not.toBeInTheDocument();
     expect(document.querySelector('.fees')).toBeNull();
-    expect(screen.getByText(lockMessage)).toBeInTheDocument();
+    expect(screen.getByText(`The other ${metro.steps.length - 1} steps and the fees come with Plus: EGP 60 a month.`)).toBeInTheDocument();
   });
 
   it('keeps the emergency numbers whole', () => {
@@ -95,5 +95,19 @@ describe('the locked website', () => {
     const text = procedureShareText(previewProcedure(residence), 'en');
     expect(text.match(/^\d+\. /gm)).toHaveLength(1);
     expect(text).not.toMatch(/^\d+\. $/m);
+  });
+});
+
+describe('what the lock promises', () => {
+  it('does not sell steps that are overdue for review, on a saved journey', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2027-03-01T10:00:00Z'));
+    window.localStorage.setItem(JOURNEY_KEY, JSON.stringify({ procedureId: residence.id, checked: residence.steps.map(() => false), checkIns: {} }));
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.click(screen.getAllByRole('button', { name: /my journeys/i })[0]);
+    expect(screen.getByText(/overdue for review/)).toBeInTheDocument();
+    expect(screen.queryByText(lockMessage)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /plus/i })).not.toBeInTheDocument();
   });
 });

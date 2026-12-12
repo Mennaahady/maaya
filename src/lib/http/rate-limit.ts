@@ -18,8 +18,8 @@ export function bucketName(secret: string, scope: string, key: string): string {
 export type SharedLimiterOptions = {
   scope: string;
   perMinute: number;
-  /** Total calls per day across every caller and every server: a cap on what a feature can cost. */
-  dailyCap: number;
+  /** Total calls per day across every caller and every server: a cap on what a feature can cost. Null for a route that costs nothing per call. */
+  dailyCap: number | null;
   secret: string | undefined;
   client: Rpc | null;
   /** The in-memory limit checked first. Defaults to the same per-minute rate. */
@@ -40,6 +40,7 @@ export function createSharedLimiter(options: SharedLimiterOptions): Allow {
       const caller = await options.client.rpc('hit_rate_limit', { p_bucket: bucketName(options.secret, options.scope, key), p_limit: options.perMinute, p_window_seconds: 60 });
       if (caller.error) return true;
       if (caller.data === false) return false;
+      if (options.dailyCap === null) return true;
       const day = await options.client.rpc('hit_rate_limit', { p_bucket: bucketName(options.secret, options.scope, 'daily-cap'), p_limit: options.dailyCap, p_window_seconds: 86_400 });
       if (day.error) return true;
       return day.data !== false;
@@ -63,8 +64,8 @@ export function rateLimitSecret(env: Record<string, string | undefined> = proces
 }
 
 /** The limiter for a route, built from the settings. With no Supabase or no secret it is the per-server limit only. */
-export function rateLimiterFromEnv(scope: string, perMinute: number, defaultDailyCap: number, dailyCapSetting: string, env: Record<string, string | undefined> = process.env): Allow {
+export function rateLimiterFromEnv(scope: string, perMinute: number, defaultDailyCap: number | null, dailyCapSetting: string, env: Record<string, string | undefined> = process.env): Allow {
   const config = parseBackendConfig(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   const client = config ? createClient(config.url, config.anonKey, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
-  return createSharedLimiter({ scope, perMinute, dailyCap: parseLimit(env[dailyCapSetting], defaultDailyCap), secret: rateLimitSecret(env), client });
+  return createSharedLimiter({ scope, perMinute, dailyCap: defaultDailyCap === null ? null : parseLimit(env[dailyCapSetting], defaultDailyCap), secret: rateLimitSecret(env), client });
 }

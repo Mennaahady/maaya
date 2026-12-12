@@ -194,8 +194,9 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
         {answer?.kind === 'answer' && <p className="agent-text" lang={said} dir="auto">{withoutMarks(answer.text, answer.citations)}</p>}
         {answer?.kind === 'sources-only' && (
           <>
-            <p className="notice">{answer.reason === 'plus-needed' ? lockCopy[said].lockedAnswer.replace('{month}', priceLabel('month', said))
+            <p className="notice">{answer.reason === 'plus-needed' ? lockCopy[said][answer.passages.some(passage => findProcedure(passage.procedureId)?.hasFees) ? 'lockedAnswer' : 'lockedAnswerNoFees'].replace('{month}', priceLabel('month', said))
               : answer.reason === 'plus-unchecked' ? lockCopy[said].unchecked
+              : answer.reason === 'as-written' ? lockCopy[said].asWritten
               : answer.reason !== 'free-limit' ? r.sourcesOnly
               : signedIn ? r.freeLimitIn.replace('{month}', priceLabel('month', said)).replace('{year}', priceLabel('year', said))
               : answer.perDay ? r.freeLimitOutCount.replace('{count}', String(answer.perDay)) : r.freeLimitOut}</p>

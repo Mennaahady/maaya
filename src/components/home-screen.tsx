@@ -177,11 +177,17 @@ export default function HomeScreen() {
 
   useCheckInSync(backend, Boolean(session), journey);
   // On the locked website the screens hold previews. These swap in the whole service for someone with Plus.
-  const answerService = useFullProcedure(evaluation && evaluation.status !== 'not-covered' ? evaluation.procedure : null, backend, Boolean(session));
-  const journeyService = useFullProcedure(saved, backend, Boolean(session));
+  const answerService = useFullProcedure(evaluation && evaluation.status !== 'not-covered' ? evaluation.procedure : null, backend, Boolean(session), view);
+  const journeyService = useFullProcedure(saved, backend, Boolean(session), view);
   const lockedCount = (procedure: Procedure) => procedure.steps.filter(step => step.locked).length;
+  /** Set when the steps are overdue for review, by the same rule as the server, whoever is looking. */
+  const overdue = (procedure: Procedure, state: typeof answerService.state) => {
+    const answered = Object.fromEntries(procedure.questions.map(question => [question.id, true]));
+    if (state !== 'stale' && evaluate(procedure, answered, new Date()).status !== 'stale') return null;
+    return t.stale.replace('{date}', formatDate(procedure.sources.map(source => source.checkedAt).sort()[0]));
+  };
   const lockNotice = (procedure: Procedure, service: { state: typeof answerService.state; retry: () => void }) => lockedCount(procedure) > 0 && (
-    <LockedSteps language={language} count={lockedCount(procedure)} state={service.state} signedIn={Boolean(session)} onPlus={backend ? () => openView('account') : undefined} onRetry={service.retry} />
+    <LockedSteps language={language} count={lockedCount(procedure)} state={service.state} signedIn={Boolean(session)} onPlus={backend ? () => openView('account') : undefined} onRetry={service.retry} hasFees={Boolean(procedure.hasFees)} stale={overdue(procedure, service.state)} />
   );
   const credits = useAiCredits(backend, Boolean(session), view);
 

@@ -46,3 +46,12 @@ describe('the preview catalog a website visitor gets', () => {
     await expect(JSON.stringify(preview, null, 1)).toMatchFileSnapshot('./preview-catalog.generated.json');
   });
 });
+
+describe('what a preview says about fees', () => {
+  it('notes that there are fees without saying what they are, and nothing when there are none', () => {
+    const paid = catalog.find(item => !FREE_SERVICE_IDS.includes(item.id) && item.fees.length > 0)!;
+    const unpaid = catalog.find(item => !FREE_SERVICE_IDS.includes(item.id) && item.fees.length === 0)!;
+    expect(previewProcedure(paid)).toMatchObject({ hasFees: true, fees: [] });
+    expect(previewProcedure(unpaid).hasFees).toBeUndefined();
+  });
+});

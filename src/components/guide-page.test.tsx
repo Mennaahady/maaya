@@ -67,7 +67,7 @@ describe('a guide page on the locked website', () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it.each([
-    ['en', `The other ${residence.steps.length - 1} steps and the fees come with Plus: EGP 60 a month.`, 'Get all steps in Ma’aya', 'Fees', 'What we could not confirm'],
+    ['en', `The other ${residence.steps.length - 1} steps come with Plus: EGP 60 a month.`, 'Get all steps in Ma’aya', 'Fees', 'What we could not confirm'],
     ['ar', 'باقي الخطوات', 'كل الخطوات في معايا', 'الرسوم', 'اللي ماقدرناش نتأكد منه'],
   ] as const)('shows the first step, the lock and the way in, with no fees or gaps (%s)', (lang, sentence, button, fees, unknown) => {
     locked();
@@ -79,6 +79,19 @@ describe('a guide page on the locked website', () => {
     expect(screen.queryByRole('heading', { name: unknown })).not.toBeInTheDocument();
     expect(container).not.toHaveTextContent(lang === 'en' ? 'not showing one' : 'معندناش رسوم');
     for (const step of residence.steps.slice(1)) expect(container).not.toHaveTextContent(step.text[lang]);
+  });
+
+  it('does not promise fees for a service that has none', () => {
+    locked();
+    const { container } = render(<GuidePage procedure={visa} now={fresh} />);
+    expect(container).toHaveTextContent(`The other ${visa.steps.length - 1} steps come with Plus: EGP 60 a month.`);
+  });
+
+  it('promises fees only where there are some', () => {
+    locked();
+    const metro = findProcedure('metro-tickets')!;
+    const { container } = render(<GuidePage procedure={metro} now={fresh} />);
+    expect(container).toHaveTextContent(`The other ${metro.steps.length - 1} steps and the fees come with Plus: EGP 60 a month.`);
   });
 
   it('leaves the emergency guides whole', () => {

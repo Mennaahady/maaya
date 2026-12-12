@@ -11,7 +11,7 @@ const backend = { accessToken: async () => 'tok' } as unknown as Backend;
 const answer = (status: number, body: unknown = {}) => async () => Response.json(body, { status });
 afterEach(() => vi.unstubAllGlobals());
 
-const use = (procedure = preview, signedIn = true) => renderHook(props => useFullProcedure(props.procedure, backend, props.signedIn), { initialProps: { procedure, signedIn } });
+const use = (procedure = preview, signedIn = true) => renderHook(props => useFullProcedure(props.procedure, backend, props.signedIn, props.screen), { initialProps: { procedure, signedIn, screen: 'home' } });
 
 describe('a member’s full steps', () => {
   it('asks nothing for a service that is not locked, or for someone signed out', () => {
@@ -32,8 +32,8 @@ describe('a member’s full steps', () => {
     expect(fetcher).toHaveBeenCalledWith('/api/steps?id=residence-apply', { headers: { Authorization: 'Bearer tok' } });
   });
 
-  it.each([401, 403])('is locked when the server answers %i', async status => {
-    vi.stubGlobal('fetch', answer(status));
+  it('is locked when the server says there is no Plus', async () => {
+    vi.stubGlobal('fetch', answer(403));
     const { result } = use();
     await waitFor(() => expect(result.current.state).toBe('locked'));
     expect(result.current.procedure).toBe(preview);
@@ -51,14 +51,38 @@ describe('a member’s full steps', () => {
     await waitFor(() => expect(offline.result.current.state).toBe('failed'));
   });
 
+  it('never sells Plus to someone whose sign-in was not accepted, or could not be read', async () => {
+    vi.stubGlobal('fetch', answer(401));
+    const refused = use();
+    await waitFor(() => expect(refused.result.current.state).toBe('failed'));
+    const noToken = { accessToken: async () => null } as unknown as Backend;
+    const unread = renderHook(() => useFullProcedure(preview, noToken, true, 'home'));
+    await waitFor(() => expect(unread.result.current.state).toBe('failed'));
+  });
+
+  it('asks again after someone who just paid comes back from another screen', async () => {
+    vi.stubGlobal('fetch', answer(403));
+    const hook = use();
+    await waitFor(() => expect(hook.result.current.state).toBe('locked'));
+    vi.stubGlobal('fetch', answer(200, { procedure: full }));
+    hook.rerender({ procedure: preview, signedIn: true, screen: 'account' });
+    await waitFor(() => expect(hook.result.current.state).toBe('full'));
+  });
+
+  it('says so when the steps are overdue for review', async () => {
+    vi.stubGlobal('fetch', answer(409));
+    const { result } = use();
+    await waitFor(() => expect(result.current.state).toBe('stale'));
+  });
+
   it('forgets what it fetched when the person signs out', async () => {
     vi.stubGlobal('fetch', answer(200, { procedure: full }));
     const hook = use();
     await waitFor(() => expect(hook.result.current.state).toBe('full'));
-    hook.rerender({ procedure: preview, signedIn: false });
+    hook.rerender({ procedure: preview, signedIn: false, screen: 'home' });
     expect(hook.result.current).toMatchObject({ state: 'locked', procedure: preview });
     vi.stubGlobal('fetch', answer(403));
-    hook.rerender({ procedure: preview, signedIn: true });
+    hook.rerender({ procedure: preview, signedIn: true, screen: 'home' });
     await waitFor(() => expect(hook.result.current.state).toBe('locked'));
   });
 });

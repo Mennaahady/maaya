@@ -7,7 +7,8 @@ export type FullResult = { ok: true; procedure: Procedure } | { ok: false; reaso
 export async function fetchFullProcedure(id: string, token: string, fetcher: typeof fetch = fetch): Promise<FullResult> {
   try {
     const response = await fetcher(apiUrl(`/api/steps?id=${encodeURIComponent(id)}`), { headers: { Authorization: `Bearer ${token}` } });
-    if (response.status === 401 || response.status === 403) return { ok: false, reason: 'no-plus' };
+    // 401 is a sign-in that was not accepted, which says nothing about Plus: it is a failure to try again.
+    if (response.status === 403) return { ok: false, reason: 'no-plus' };
     if (response.status === 409) return { ok: false, reason: 'stale' };
     if (!response.ok) return { ok: false, reason: 'failed' };
     const { procedure } = (await response.json()) as { procedure?: Procedure };

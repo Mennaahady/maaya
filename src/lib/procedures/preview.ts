@@ -16,6 +16,7 @@ export function previewProcedure(procedure: Procedure): Procedure {
   return {
     ...procedure,
     locked: true,
+    ...(procedure.fees.length > 0 ? { hasFees: true as const } : {}),
     searchFeatures: { en: words('en'), ar: words('ar') },
     steps: procedure.steps.map((step, index) => (index === 0 ? step : { id: step.id, sourceId: step.sourceId, locked: true, text: { en: '', ar: '' } })),
     fees: [],
