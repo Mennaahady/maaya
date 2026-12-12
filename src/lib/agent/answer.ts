@@ -102,11 +102,19 @@ export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
   // Nothing with an ID, phone or email in it goes to a model.
   if (findIssues({ question }).some(issue => issue.severity === 'fix')) return { kind: 'rejected', reason: 'personal-details' };
 
+  // Set when the agent said not covered without reading a single service: the router then gets a say.
+  let unread = false;
   if (input.agent) {
     try {
-      const answered = await runAgent({ question, context: input.context, language: input.language, audience: input.audience, knowledge: input.knowledge, catalog: input.catalog, turn: input.agent, onTrace: input.onAgentTrace });
-      if (answered) return answered;
-      console.error('[agent] loop gave up (status none)');
+      const answered = await runAgent({
+        question, context: input.context, language: input.language, audience: input.audience, knowledge: input.knowledge, catalog: input.catalog, turn: input.agent,
+        onTrace: trace => {
+          unread = trace.outcome === 'not-covered' && trace.opened.length === 0;
+          input.onAgentTrace?.(trace);
+        },
+      });
+      if (answered && !(unread && input.route && input.complete)) return answered;
+      if (!answered) console.error('[agent] loop gave up (status none)');
     } catch (error) {
       // Only the kind of failure is logged, never the question or the error text, which could repeat it. A model
       // that may not be called (today's free question is used) is not a failure: the steps below show the sources.
@@ -123,6 +131,8 @@ export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
   // or fails, the keyword result stands.
   if (input.route && input.complete) {
     const picked = await routeQuestion({ question, knowledge: input.knowledge, catalog: input.catalog, route: input.route, onPicked: input.onRoute });
+    // A second opinion only counts when the router names a service: keywords alone do not overrule the agent.
+    if (unread && picked.length === 0) return { kind: 'not-covered' };
     if (picked.length > 0) found = retrieveFor(input.knowledge, picked, input.audience);
   }
   if (found.status === 'none') return { kind: 'not-covered' };

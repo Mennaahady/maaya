@@ -199,6 +199,31 @@ describe('answerQuestion with the agent', () => {
     expect(onAgentTrace).toHaveBeenCalledWith({ opened: [SERVICE], searches: 0, turns: 2, outcome: 'answer' });
   });
 
+  describe('a second opinion when the agent says not covered without reading anything', () => {
+    const unread = () => script(say(NOT_COVERED_MARK), say(NOT_COVERED_MARK)).turn;
+    const picks = (text: string): Complete => async () => ({ text, refused: false });
+
+    it('answers from the service the router picks', async () => {
+      const complete = vi.fn(workflow);
+      const result = await answerQuestion({ ...base, agent: unread(), route: picks(JSON.stringify([SERVICE])), complete });
+      expect(result).toMatchObject({ kind: 'answer', text: `From the workflow [${SOURCE}].` });
+      expect(complete).toHaveBeenCalledOnce();
+    });
+
+    it('stays not covered, with no answering call, when the router picks nothing', async () => {
+      const complete = vi.fn(workflow);
+      expect(await answerQuestion({ ...base, agent: unread(), route: picks('[]'), complete })).toEqual({ kind: 'not-covered' });
+      expect(complete).not.toHaveBeenCalled();
+    });
+
+    it('is not asked when the agent read a service before saying not covered', async () => {
+      const route = vi.fn(picks(JSON.stringify([SERVICE])));
+      const { turn } = script(message('tool_use', call('t', 'open_service', { id: SERVICE })), say(NOT_COVERED_MARK));
+      expect(await answerQuestion({ ...base, agent: turn, route, complete: workflow })).toEqual({ kind: 'not-covered' });
+      expect(route).not.toHaveBeenCalled();
+    });
+  });
+
   it('never sends a question with personal details to the agent', async () => {
     const agent = vi.fn();
     expect(await answerQuestion({ ...base, question: 'my number is 01012345678', agent })).toEqual({ kind: 'rejected', reason: 'personal-details' });
