@@ -19,6 +19,3 @@ export const priceText = (pass: PassId): string => (PASSES[pass].minor / 100).to
 /** The price as a person reads it: EGP 60 or ٦٠ ج.م. */
 export const priceLabel = (pass: PassId, language: 'en' | 'ar' = 'en'): string =>
   new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en', { style: 'currency', currency: CURRENCY, maximumFractionDigits: 0 }).format(PASSES[pass].minor / 100);
-
-/** How much less a month costs on the 12-month pass than on single months, in whole percent. */
-export const yearSavingPercent = (): number => Math.round((1 - PASSES.year.minor / 12 / PASSES.month.minor) * 100);

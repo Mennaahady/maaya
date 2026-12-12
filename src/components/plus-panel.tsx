@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { Backend } from '@/lib/backend/backend';
 import type { Language } from '@/lib/i18n/direction';
 import { isNative } from '@/lib/native/platform';
-import { PASSES, priceLabel, yearSavingPercent, type PassId } from '@/lib/plus/passes';
+import { PASSES, priceLabel, type PassId } from '@/lib/plus/passes';
 import { startCheckout } from '@/lib/plus/client';
 import { plusCopy } from './plus-copy';
 
@@ -49,7 +49,6 @@ export function PlusPanel({ language, backend }: Props) {
       {until.state === 'failed' && <p className="notice fix" role="alert">{t.loadFailed}</p>}
       {active && <p className="notice" role="status">{t.active.replace('{date}', dateText(active, language))}</p>}
       {!active && <p>{t.lead}</p>}
-      <p className="hint">{t.free}</p>
       {native ? (
         <p className="hint">{t.native}</p>
       ) : (
@@ -61,8 +60,6 @@ export function PlusPanel({ language, backend }: Props) {
               </button>
             ))}
           </div>
-          <p className="hint">{t.save.replace('{percent}', new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en').format(yearSavingPercent()))}</p>
-          <p className="hint">{t.how}</p>
         </>
       )}
       {note && <p className="notice" role="status">{note}</p>}

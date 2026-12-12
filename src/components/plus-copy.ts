@@ -1,9 +1,9 @@
 import type { Language } from '@/lib/i18n/direction';
 
 export type PlusCopy = {
-  title: string; lead: string; free: string; statusOn: string; statusFree: string;
-  active: string; month: string; year: string; save: string;
-  how: string; native: string; opening: string;
+  title: string; lead: string; statusOn: string; statusFree: string;
+  active: string; month: string; year: string;
+  native: string; opening: string;
   needSignIn: string; unavailable: string; busy: string; loadFailed: string;
   doneTitle: string; doneBody: string; doneCheck: string; doneBack: string;
 };
@@ -14,12 +14,9 @@ export const plusCopy: Record<Language, PlusCopy> = {
     statusOn: 'On',
     statusFree: 'Free plan',
     lead: 'Every step and fee on the website, and as many AI questions as you like.',
-    free: 'Emergency help is free everywhere. The steps in the phone apps are free for now.',
     active: 'Plus is on until {date}.',
     month: '1 month',
     year: '12 months',
-    save: 'about {percent}% less a month',
-    how: 'One payment by card on Kashier’s secure page, in Egyptian pounds. It does not renew by itself, and Ma’aya never sees or keeps your card.',
     native: 'Plus is bought on the website, maayaapp.com. Buy it there with the same account and it works here too.',
     opening: 'Opening the payment page…',
     needSignIn: 'Sign in again, then try once more.',
@@ -36,12 +33,9 @@ export const plusCopy: Record<Language, PlusCopy> = {
     statusOn: 'شغّال',
     statusFree: 'الباقة المجانية',
     lead: 'كل الخطوات والرسوم على الموقع، وأسئلة ذكاء اصطناعي من غير حد.',
-    free: 'المساعدة في الطوارئ مجانية في كل مكان. والخطوات في تطبيقات الموبايل مجانية حاليًا.',
     active: 'Plus شغّال لحد {date}.',
     month: 'شهر',
     year: '١٢ شهر',
-    save: 'أرخص حوالي {percent}٪ في الشهر',
-    how: 'دفعة واحدة بالكارت في صفحة Kashier الآمنة، بالجنيه المصري. مابتتجدّدش لوحدها، ومعايا مابيشوفش كارتك ولا بيحتفظ بيه.',
     native: 'Plus بيتشترى من الموقع maayaapp.com. اشتريه من هناك بنفس الحساب وهيشتغل هنا كمان.',
     opening: 'بفتح صفحة الدفع…',
     needSignIn: 'سجّل دخول تاني وجرّب مرة كمان.',

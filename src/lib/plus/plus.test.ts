@@ -5,7 +5,7 @@ import { handleAgentRequest } from '@/lib/agent/handler';
 import { accessFromAnswer, createModelAccess, freePerDay, signedOutPerDay } from './access';
 import { handleCheckout } from './checkout';
 import { createSession, kashierConfig, pickSessionUrl, signatureText, verifySignature } from './kashier';
-import { isPass, priceLabel, priceText, yearSavingPercent } from './passes';
+import { isPass, priceLabel, priceText } from './passes';
 import { handleWebhook, type Order, type WebhookStore } from './webhook';
 
 const API_KEY = 'payment-api-key';
@@ -18,8 +18,6 @@ describe('passes', () => {
     expect(priceText('year')).toBe('600.00');
     expect(priceLabel('month')).toMatch(/^EGP\s?60$/);
     expect(priceLabel('year')).toMatch(/^EGP\s?600$/);
-    // 600 for 12 months is 50 a month, against 60 for one month.
-    expect(yearSavingPercent()).toBe(17);
     expect(isPass('year')).toBe(true);
     expect(isPass('lifetime')).toBe(false);
     expect(isPass('toString')).toBe(false);
