@@ -19,7 +19,7 @@ describe('the guide routes', () => {
   it('gives each guide a title, a plain description that makes no claim of its own, and its own address as canonical', async () => {
     vi.stubEnv('SITE_URL', 'https://maaya.example');
     const metadata = await generateMetadata({ params: Promise.resolve({ id: 'egypt-e-visa' }) });
-    expect(metadata.title).toBe('Egypt e-Visa application · Ma’aya');
+    expect(metadata.title).toBe('Egypt e-Visa: how to apply online · Ma’aya');
     expect(String(metadata.description)).toContain('not a government service');
     expect(String(metadata.description)).not.toMatch(/verified/i);
     expect(metadata.alternates?.canonical).toBe('https://maaya.example/guides/egypt-e-visa');

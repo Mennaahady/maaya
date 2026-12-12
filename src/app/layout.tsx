@@ -11,8 +11,8 @@ const ui = Cairo({ subsets: ['arabic', 'latin'], weight: ['400', '600', '700', '
 const hand = Aref_Ruqaa({ subsets: ['arabic', 'latin'], weight: ['400', '700'], variable: '--font-hand', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'Ma’aya | Real life in Egypt, figured out together',
-  description: 'A friendly guide to finding a clear next step for everyday life in Egypt.',
+  title: 'Ma’aya | Visa, residency and paperwork help for foreigners in Egypt',
+  description: 'Free guide for people new to Cairo: residence permit, visa extension, customs, SIM card and driving licence steps, in English and Arabic.',
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

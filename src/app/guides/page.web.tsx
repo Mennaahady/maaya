@@ -5,8 +5,8 @@ import { siteUrl } from '@/lib/http/site';
 const site = siteUrl();
 
 export const metadata: Metadata = {
-  title: 'Egypt guides for visitors and residents · Ma’aya',
-  description: 'Plain steps for visas, residence, customs and other everyday paperwork in Egypt. Ma’aya is not a government service.',
+  title: 'Living in Egypt as a foreigner: visa and residency guides · Ma’aya',
+  description: 'Moving to Cairo or visiting Egypt: visa extension, residence permit, customs, SIM card and driving licence steps. Ma’aya is not a government service.',
   ...(site ? { alternates: { canonical: `${site}/guides` } } : {}),
 };
 

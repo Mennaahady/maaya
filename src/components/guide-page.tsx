@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { guideProcedures, guideState } from '@/lib/guides/guides';
+import { SEARCH_META } from '@/lib/guides/search-meta';
 import { categoryLabel } from '@/lib/procedures/categories';
 import type { Procedure } from '@/lib/procedures/types';
 import { copy } from './home-copy';
@@ -23,6 +24,7 @@ export function GuidePage({ procedure, now = new Date() }: { procedure: Procedur
       <p className="back"><Link href="/guides">All guides for visitors and residents</Link></p>
       <article lang="en" dir="ltr" className="legal-version" aria-labelledby="guide-title">
         <h1 id="guide-title">{procedure.title.en}</h1>
+        {SEARCH_META[procedure.id] && <p>{SEARCH_META[procedure.id].description}</p>}
         <p className="lede dark">{categoryLabel(procedure.category).en}. Covers: {covers}. {NOT_GOVERNMENT}</p>
         {state.kind === 'steps' ? (
           <>
@@ -63,8 +65,8 @@ export function GuideIndex({ now = new Date() }: { now?: Date }) {
     <main className="legal-page">
       <p className="back"><Link href="/">Back to Ma’aya</Link></p>
       <article lang="en" dir="ltr" className="legal-version" aria-labelledby="guides-title">
-        <h1 id="guides-title">Egypt guides for visitors and people living here</h1>
-        <p className="lede dark">Plain steps for visas, residence, customs and other everyday paperwork. {NOT_GOVERNMENT}</p>
+        <h1 id="guides-title">Egypt guides for tourists, expats and foreigners living here</h1>
+        <p className="lede dark">Plain steps for Egypt visas, residence permits, customs, SIM cards, driving licences and other everyday paperwork. {NOT_GOVERNMENT}</p>
         <ul>
           {guideProcedures().map(procedure => (
             <li key={procedure.id}>
