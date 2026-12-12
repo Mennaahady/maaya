@@ -487,7 +487,7 @@ export default function HomeScreen() {
     choose(id);
     setBrowseOpen(true);
     // The browse list shows again on this press, so scroll once it is drawn.
-    requestAnimationFrame(() => document.getElementById('browse')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    requestAnimationFrame(() => document.getElementById('browse')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
   }
 
   const placeAsked = placeIntent(question);
