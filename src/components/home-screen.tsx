@@ -314,9 +314,12 @@ export default function HomeScreen() {
     const params = new URLSearchParams(window.location.search);
     if (!params.has('scan')) return;
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`);
+    // The address is only known in the browser, so what it asks for is applied after the first render.
+    /* eslint-disable react-hooks/set-state-in-effect */
     passWelcome();
     const match = findProcedure(params.get('open') ?? '');
     if (match) openAnswer(match);
+    /* eslint-enable react-hooks/set-state-in-effect */
     // Read once, on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
