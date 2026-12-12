@@ -156,7 +156,7 @@ Every response carries `Cache-Control: no-store`; no error body contains step te
 
 - [ ] **Step 2: Write the failing hook tests:** an unlocked procedure is `open` with no fetch; signed out is `locked` with no fetch; 200 gives `full`; 401 and 403 give `locked`; 503 and a network error give `failed`, and `retry()` fetches again; after `signedIn` turns false the result is the preview again.
 - [ ] **Step 3:** Run both files. Expected: FAIL.
-- [ ] **Step 4: Implement.** Rate limit with `rateLimiterFromEnv('steps', 60, 5000, 'STEPS_DAILY_LIMIT')`. Staleness uses `evaluate` with all questions answered. The hook keeps fetched services in memory only and clears them when `signedIn` turns false.
+- [ ] **Step 4: Implement.** Rate limit each caller with `rateLimiterFromEnv('steps', 60, null, '')`: no shared daily cap (changed after review). Staleness uses `evaluate` with all questions answered. The hook keeps fetched services in memory only and clears them when `signedIn` turns false.
 - [ ] **Step 5:** Run both files. Expected: PASS.
 - [ ] **Step 6: Commit** `feat: members fetch a full service`
 
@@ -301,9 +301,9 @@ Exact copy (dates follow `LOCK_FROM`):
 
 ## Release (each step needs the founder)
 
-1. Deploy Tasks 1 to 6 with `STEPS_NEED_PLUS` unset. Nothing visible changes. Method: `git archive` into a temporary folder with `.vercel`, then `npx vercel deploy --prod --scope maayaapp`.
+1. Deploy commit `3bbcb10` (everything except the new wording and notice) with `STEPS_NEED_PLUS` unset. Nothing visible changes. Method: `git archive` into a temporary folder with `.vercel`, then `npx vercel deploy --prod --scope maayaapp`.
 2. The founder pays for one real pass on maayaapp.com with their own card and sees Plus start. If it does not, stop here.
-3. Confirm the lock date. If it is not 20 December, change `LOCK_FROM` and the dated strings. Check whether the phone apps can be downloaded by the public; if not, the founder decides whether the terms may still point to them. Deploy Task 7.
+3. Confirm the lock date. If it is not 20 December, change `LOCK_FROM` and the dated strings. Check whether the phone apps can be downloaded by the public; if not, the founder decides whether the terms may still point to them. Deploy the branch head. It must be live by 13 December for seven days of notice.
 4. Seven days later: run the Task 5 migration in Supabase, add `STEPS_NEED_PLUS=1` to Vercel production, deploy.
 5. Run `LOCKED_SITE=https://maayaapp.com npx vitest run src/lib/procedures/locked-build.test.ts`. Then, signed in as the founder with Plus, open one service and see every step; open `help-numbers` signed out and see every step.
 6. To undo: remove `STEPS_NEED_PLUS` and deploy.

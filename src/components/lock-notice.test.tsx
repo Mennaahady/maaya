@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { creditsCopy } from '@/components/credits-copy';
 import { SEARCH_META } from '@/lib/guides/search-meta';
 import { SEARCH_META_AR } from '@/lib/guides/search-meta-ar';
-import { terms } from '@/lib/legal/content';
+import { privacy, terms } from '@/lib/legal/content';
 import { isNative } from '@/lib/native/platform';
 import { LockNotice } from './lock-notice';
 
@@ -41,5 +42,14 @@ describe('what the words promise once the website is locked', () => {
     for (const meta of [...Object.values(SEARCH_META), ...Object.values(SEARCH_META_AR)]) {
       expect(`${meta.title} ${meta.description}`).not.toMatch(/\bprices?\b|\bfees?\b|أسعار|رسوم/i);
     }
+  });
+});
+
+describe('free AI questions on the website after the date', () => {
+  it('are not promised in the privacy text, the terms or the story credit words', () => {
+    const words = JSON.stringify([privacy, terms, creditsCopy.en.earn]);
+    expect(words).not.toContain('Each day you get a few free AI questions');
+    expect(words).not.toContain('They are used after your free question of the day');
+    expect(JSON.stringify(privacy)).toContain('on maayaapp.com until 20 December 2026');
   });
 });

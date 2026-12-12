@@ -27,7 +27,7 @@ export const creditsCopy: Record<Language, CreditsCopy> = {
   en: {
     title: 'Extra AI questions',
     balance: count => `You have ${count} extra AI ${count === 1 ? 'question' : 'questions'} banked.`,
-    earn: 'When you share a story and a person at Ma’aya reads it and publishes it, you get extra free AI questions. They are used after your free question of the day.',
+    earn: 'When you share a story and a person at Ma’aya reads it and publishes it, you get extra free AI questions. Where you have a free question of the day, they are used after it. On the website, each one gives you one full answer.',
     chipTitle: count => (count === 0 ? 'No extra AI questions yet. Add your story to earn some.' : `${creditsCopy.en.balance(count)} Add a story to earn more.`),
     chipLabel: 'extra AI',
     chipAdd: 'Add story',
@@ -35,7 +35,7 @@ export const creditsCopy: Record<Language, CreditsCopy> = {
   ar: {
     title: 'أسئلة ذكاء اصطناعي زيادة',
     balance: arabicBalance,
-    earn: 'لما تشارك حكاية وشخص من معايا يراجعها وينشرها، بتاخد أسئلة ذكاء اصطناعي مجانية زيادة. بتتستخدم بعد سؤالك المجاني بتاع اليوم.',
+    earn: 'لما تشارك حكاية وشخص من معايا يراجعها وينشرها، بتاخد أسئلة ذكاء اصطناعي مجانية زيادة. لو ليك سؤال مجاني في اليوم، بتتستخدم بعده. وعلى الموقع، كل سؤال منها بيديك إجابة كاملة واحدة.',
     chipTitle: count => (count === 0 ? 'لسه معاك صفر أسئلة زيادة. ضيف حكايتك وخد أسئلة مجانية.' : `${arabicBalance(count)} ضيف حكاية تانية وخد أكتر.`),
     chipLabel: 'ذكاء زيادة',
     chipAdd: 'ضيف حكايتك',
