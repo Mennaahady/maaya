@@ -1,5 +1,8 @@
 import { isAudience, type Audience } from '@/lib/audience/audience';
+import { APP_ORIGINS } from '@/lib/http/cors';
+import type { PlusState } from '@/lib/plus/access';
 import { catalog } from '@/lib/procedures/catalog';
+import { FREE_SERVICE_IDS, previewProcedure } from '@/lib/procedures/preview';
 import type { Procedure } from '@/lib/procedures/types';
 import { buildKnowledge } from '@/lib/sources/knowledge';
 import { answerLanguage } from './answer-language';
@@ -40,6 +43,8 @@ export type HandlerDeps = {
   accountPerDay?: number;
   catalog?: Procedure[];
   now?: () => Date;
+  /** Set only on a locked website, where a full answer needs Plus or a story credit. */
+  lock?: { plus(token: string): Promise<PlusState>; spendCredit(token: string): Promise<boolean> };
 };
 
 const BODY_MAX = 8192;
@@ -72,6 +77,40 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
     if ((await (decision ??= deps.access(request))) === 'limit') { limited = true; throw new ModelUnavailable('free AI question used'); }
   };
   const on = deps.enabled !== false;
+  const now = deps.now?.() ?? new Date();
+  const asked = {
+    question,
+    // A question written in Arabic letters is answered in Arabic, whatever language the app is showing.
+    language: answerLanguage(question, language),
+    audience: (audience ?? null) as Audience | null,
+    catalog: procedures,
+    onRoute: deps.onRoute,
+  };
+
+  // On a locked website, someone without Plus is answered from the preview, with no answering model. The phone apps
+  // are free and are answered as before; a script can claim to be one, and the apps carry everything anyway.
+  let paidByCredit = false;
+  const origin = request.headers.get('origin');
+  if (deps.lock && !(origin && APP_ORIGINS.includes(origin))) {
+    const token = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
+    const plus: PlusState = token ? await deps.lock.plus(token) : 'signed-out';
+    if (plus !== 'active') {
+      // The router may still pick services by meaning. Writing an answer is what is refused.
+      const refused: Complete = async () => { throw new ModelUnavailable('locked'); };
+      const model = on && deps.complete ? refused : undefined;
+      const preview = await answerQuestion({ ...asked, context: '', knowledge: buildKnowledge(procedures.map(previewProcedure), now, money), complete: model, route: model && deps.route });
+      if (preview.kind !== 'sources-only') return json(preview);
+      // An emergency question is answered whole, so it never carries a sales message.
+      const first = preview.passages[0]?.procedureId;
+      if (!first || FREE_SERVICE_IDS.includes(first)) return json({ ...preview, reason: 'no-model' });
+      if (plus === 'unknown') return json({ ...preview, reason: 'plus-unchecked' });
+      paidByCredit = plus === 'none' && on && Boolean(deps.complete) && await deps.lock.spendCredit(token!);
+      if (!paidByCredit) return json({ ...preview, reason: 'plus-needed' });
+    }
+  }
+  // A story credit has already paid for this question, so no free question is used for it.
+  if (paidByCredit) decision = Promise.resolve('credit' as const);
+
   const complete: Complete | undefined = !on || !deps.complete ? undefined : async prompt => {
     await mayCall();
     return deps.complete!(prompt);
@@ -81,17 +120,12 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
     return deps.agent!(turn);
   };
   const answer = await answerQuestion({
-    question,
-    // A question written in Arabic letters is answered in Arabic, whatever language the app is showing.
-    language: answerLanguage(question, language),
+    ...asked,
     // The previous question and the steps marked done let a follow-up carry on where the person stopped.
     context: buildContext({ previous, progress }, procedures),
-    audience: (audience ?? null) as Audience | null,
-    knowledge: buildKnowledge(procedures, deps.now?.() ?? new Date(), money),
-    catalog: procedures,
+    knowledge: buildKnowledge(procedures, now, money),
     complete,
     route: complete && deps.route,
-    onRoute: deps.onRoute,
     agent,
     onAgentTrace: deps.onAgentTrace,
   });

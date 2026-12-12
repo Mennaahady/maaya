@@ -10,7 +10,7 @@ import { giveAiConsent, loadAiConsent, withdrawAiConsent, type AiConsent } from 
 import { apiUrl } from '@/lib/http/api-base';
 import { deviceStore } from '@/lib/journey/storage';
 import type { Audience } from '@/lib/audience/audience';
-import { catalog, findProcedure } from '@/lib/procedures/app-catalog';
+import { STEPS_LOCKED, catalog, findProcedure } from '@/lib/procedures/app-catalog';
 import { matchProcedures } from '@/lib/procedures/evaluate';
 import type { Progress } from '@/lib/agent/context';
 import { partnersFor, type Partner } from '@/lib/partners/partners';
@@ -18,6 +18,8 @@ import { PartnerCard } from './partner-card';
 import { priceLabel } from '@/lib/plus/passes';
 import type { Language } from '@/lib/i18n/direction';
 import { agentCopy } from './agent-copy';
+import { lockCopy } from './lock-copy';
+import { isNative } from '@/lib/native/platform';
 import { ReportButton } from './report-button';
 
 type State = { status: 'idle' } | { status: 'loading' } | { status: 'done'; answer: AgentAnswer; language: Language; asked: string } | { status: 'error'; rateLimited: boolean };
@@ -192,10 +194,13 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
         {answer?.kind === 'answer' && <p className="agent-text" lang={said} dir="auto">{withoutMarks(answer.text, answer.citations)}</p>}
         {answer?.kind === 'sources-only' && (
           <>
-            <p className="notice">{answer.reason !== 'free-limit' ? r.sourcesOnly
+            <p className="notice">{answer.reason === 'plus-needed' ? lockCopy[said].lockedAnswer.replace('{month}', priceLabel('month', said))
+              : answer.reason === 'plus-unchecked' ? lockCopy[said].unchecked
+              : answer.reason !== 'free-limit' ? r.sourcesOnly
               : signedIn ? r.freeLimitIn.replace('{month}', priceLabel('month', said)).replace('{year}', priceLabel('year', said))
               : answer.perDay ? r.freeLimitOutCount.replace('{count}', String(answer.perDay)) : r.freeLimitOut}</p>
             {answer.reason === 'free-limit' && answer.passages.length > 0 && <p className="hint">{r.freeLimitSteps}</p>}
+            {answer.reason === 'plus-needed' && onSignIn && <p><button type="button" className="btn" onClick={onSignIn}>{signedIn ? lockCopy[said].get : lockCopy[said].signIn}</button></p>}
             {answer.reason === 'free-limit' && onSignIn && <p><button type="button" className="btn ghost" onClick={onSignIn}>{signedIn ? r.seePlus : r.signInForMore}</button></p>}
             {[...new Set(answer.passages.map(passage => passage.procedureId))].map(id => (
               <div key={id} className="agent-group" lang={said} dir={said === 'ar' ? 'rtl' : 'ltr'}>
@@ -213,9 +218,10 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
             <PartnerCard partner={partner} language={said} place="answer" />
           </div>
         ))}
-        {answered && !(answer?.kind === 'sources-only' && answer.reason === 'free-limit') && (
+        {answered && !(answer?.kind === 'sources-only' && (answer.reason === 'free-limit' || answer.reason === 'plus-needed')) && (
           // Without an account the free question is used: the way on is a free account, not another question.
-          !signedIn && onSignIn && backend ? (
+          // The locked website gives a free account no more answers, so it does not say it does.
+          !signedIn && onSignIn && backend && !(STEPS_LOCKED && !isNative()) ? (
             <div className="agent-follow" lang={said}>
               <p className="hint">{r.keepGoing}</p>
               <button type="button" className="btn" onClick={onSignIn}>{r.signInForMore}</button>

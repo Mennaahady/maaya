@@ -1,0 +1,52 @@
+/** The answer box on the website with the lock on. */
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { AgentAnswer } from '@/lib/agent/answer';
+import { fakeBackend } from '@/test/fake-backend';
+import { AgentPanel } from './agent-panel';
+
+vi.mock('@/lib/procedures/app-catalog', () => import('@/lib/procedures/app-catalog.preview'));
+afterEach(() => { vi.unstubAllGlobals(); window.localStorage.clear(); });
+
+const passage = { id: 'residence-apply:one', procedureId: 'residence-apply', sourceId: 's', kind: 'step' as const, text: { en: 'The first step.', ar: 'أول خطوة.' }, audiences: ['expat' as const] };
+
+async function answerWith(reason: 'plus-needed' | 'plus-unchecked' | 'no-model', signedIn = false) {
+  const body: AgentAnswer = { kind: 'sources-only', reason, citations: [], passages: [passage] };
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => body }));
+  const onSignIn = vi.fn();
+  const user = userEvent.setup();
+  render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} signedIn={signedIn} onSignIn={onSignIn} />);
+  await user.type(screen.getByLabelText(/your question/i), 'residence permit');
+  await user.click(screen.getByRole('checkbox', { name: /i agree that my question is sent/i }));
+  await user.click(screen.getByRole('button', { name: /^ask$/i }));
+  await screen.findByText('The first step.');
+  return { user, onSignIn };
+}
+
+describe('AgentPanel on the locked website', () => {
+  it('says the rest comes with Plus and offers the way to it', async () => {
+    const { user, onSignIn } = await answerWith('plus-needed');
+    expect(screen.getByText('The other steps and the fees come with Plus: EGP 60 a month.')).toBeInTheDocument();
+    expect(screen.queryByText(/make a free account to ask/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Sign in to get Plus' }));
+    expect(onSignIn).toHaveBeenCalled();
+  });
+
+  it('offers Plus to someone signed in', async () => {
+    await answerWith('plus-needed', true);
+    expect(screen.getByRole('button', { name: 'Get Plus' })).toBeInTheDocument();
+  });
+
+  it('says it could not check Plus, and does not sell it', async () => {
+    await answerWith('plus-unchecked', true);
+    expect(screen.getByText('Could not check your Plus. Try again.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /plus/i })).not.toBeInTheDocument();
+  });
+
+  it('promises a free account nothing more', async () => {
+    await answerWith('no-model');
+    expect(screen.queryByText(/make a free account to ask/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /ask a follow-up/i })).toBeInTheDocument();
+  });
+});

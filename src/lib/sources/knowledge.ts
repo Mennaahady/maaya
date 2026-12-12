@@ -42,7 +42,8 @@ export function buildKnowledge(catalog: Procedure[], now: Date = new Date(), mon
     }
 
     for (const step of procedure.steps) {
-      if (usable.has(step.sourceId)) knowledge.passages.push({ id: `${procedure.id}:${step.id}`, procedureId: procedure.id, sourceId: step.sourceId, kind: 'step', text: step.text, audiences: procedure.audiences });
+      // A locked step of a preview has no text, and must not become a passage.
+      if (!step.locked && usable.has(step.sourceId)) knowledge.passages.push({ id: `${procedure.id}:${step.id}`, procedureId: procedure.id, sourceId: step.sourceId, kind: 'step', text: step.text, audiences: procedure.audiences });
     }
     for (const fee of procedure.fees) {
       if (!usable.has(fee.sourceId)) continue;

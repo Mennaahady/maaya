@@ -67,6 +67,19 @@ export function plusCheckFromEnv(env: Env = process.env): (token: string) => Pro
   };
 }
 
+/** Spends one story credit of the person behind a token. False when they have none, or the database is in trouble. */
+export function spendCreditFromEnv(env: Env = process.env): (token: string) => Promise<boolean> {
+  const config = parseBackendConfig(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  if (!config) return async () => false;
+  return async token => {
+    const client = createClient(config.url, config.anonKey, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
+    try {
+      const { data, error } = await client.rpc('spend_ai_credit');
+      return !error && data === true;
+    } catch { return false; }
+  };
+}
+
 /** AI_FREE_PER_DAY: how many AI questions each person gets free a day. 1 unless set. "unlimited" switches the limit off. */
 export function freePerDay(env: Env = process.env): number | 'unlimited' {
   const value = env.AI_FREE_PER_DAY?.trim().toLowerCase();
