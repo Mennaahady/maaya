@@ -84,6 +84,8 @@ const PHRASINGS: [string, string[]][] = [
   ['فاتورة الكهربا', ['electricity-bill']],
   ['عايز نت في البيت', ['home-internet-new']],
   ['عايز اسجل موبايل من بره', ['phone-registration']],
+  ['عايز اسجل موبايل جاي من بره', ['phone-registration']],
+  ['عايز اسجل التليفون اللي جاي من برا', ['phone-registration']],
   ['مصاريف المدرسة', ['school-fees-pay']],
   ['رقم الجلوس', ['exam-seat-number']],
   ['معادلة الشهادة', ['degree-equivalence']],
