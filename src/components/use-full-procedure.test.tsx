@@ -11,21 +11,21 @@ const backend = { accessToken: async () => 'tok' } as unknown as Backend;
 const answer = (status: number, body: unknown = {}) => async () => Response.json(body, { status });
 afterEach(() => vi.unstubAllGlobals());
 
-const use = (procedure = preview, signedIn = true) => renderHook(props => useFullProcedure(props.procedure, backend, props.signedIn, props.screen), { initialProps: { procedure, signedIn, screen: 'home' } });
+const draw = (procedure = preview, signedIn = true) => renderHook(props => useFullProcedure(props.procedure, backend, props.signedIn, props.screen), { initialProps: { procedure, signedIn, screen: 'home' } });
 
 describe('a member’s full steps', () => {
   it('asks nothing for a service that is not locked, or for someone signed out', () => {
     const fetcher = vi.fn();
     vi.stubGlobal('fetch', fetcher);
-    expect(use(full).result.current).toMatchObject({ state: 'open', procedure: full });
-    expect(use(preview, false).result.current).toMatchObject({ state: 'locked', procedure: preview });
+    expect(draw(full).result.current).toMatchObject({ state: 'open', procedure: full });
+    expect(draw(preview, false).result.current).toMatchObject({ state: 'locked', procedure: preview });
     expect(fetcher).not.toHaveBeenCalled();
   });
 
   it('fetches the whole service with the sign-in token', async () => {
     const fetcher = vi.fn(answer(200, { procedure: full }));
     vi.stubGlobal('fetch', fetcher);
-    const { result } = use();
+    const { result } = draw();
     expect(result.current.state).toBe('loading');
     await waitFor(() => expect(result.current.state).toBe('full'));
     expect(result.current.procedure).toEqual(full);
@@ -34,26 +34,26 @@ describe('a member’s full steps', () => {
 
   it('is locked when the server says there is no Plus', async () => {
     vi.stubGlobal('fetch', answer(403));
-    const { result } = use();
+    const { result } = draw();
     await waitFor(() => expect(result.current.state).toBe('locked'));
     expect(result.current.procedure).toBe(preview);
   });
 
   it('says it failed, never that Plus is needed, when the server or the network is in trouble, and tries again', async () => {
     vi.stubGlobal('fetch', answer(503));
-    const { result } = use();
+    const { result } = draw();
     await waitFor(() => expect(result.current.state).toBe('failed'));
     vi.stubGlobal('fetch', answer(200, { procedure: full }));
     act(() => result.current.retry());
     await waitFor(() => expect(result.current.state).toBe('full'));
     vi.stubGlobal('fetch', async () => { throw new TypeError('offline'); });
-    const offline = use();
+    const offline = draw();
     await waitFor(() => expect(offline.result.current.state).toBe('failed'));
   });
 
   it('never sells Plus to someone whose sign-in was not accepted, or could not be read', async () => {
     vi.stubGlobal('fetch', answer(401));
-    const refused = use();
+    const refused = draw();
     await waitFor(() => expect(refused.result.current.state).toBe('failed'));
     const noToken = { accessToken: async () => null } as unknown as Backend;
     const unread = renderHook(() => useFullProcedure(preview, noToken, true, 'home'));
@@ -62,7 +62,7 @@ describe('a member’s full steps', () => {
 
   it('asks again after someone who just paid comes back from another screen', async () => {
     vi.stubGlobal('fetch', answer(403));
-    const hook = use();
+    const hook = draw();
     await waitFor(() => expect(hook.result.current.state).toBe('locked'));
     vi.stubGlobal('fetch', answer(200, { procedure: full }));
     hook.rerender({ procedure: preview, signedIn: true, screen: 'account' });
@@ -71,13 +71,13 @@ describe('a member’s full steps', () => {
 
   it('says so when the steps are overdue for review', async () => {
     vi.stubGlobal('fetch', answer(409));
-    const { result } = use();
+    const { result } = draw();
     await waitFor(() => expect(result.current.state).toBe('stale'));
   });
 
   it('forgets what it fetched when the person signs out', async () => {
     vi.stubGlobal('fetch', answer(200, { procedure: full }));
-    const hook = use();
+    const hook = draw();
     await waitFor(() => expect(hook.result.current.state).toBe('full'));
     hook.rerender({ procedure: preview, signedIn: false, screen: 'home' });
     expect(hook.result.current).toMatchObject({ state: 'locked', procedure: preview });
