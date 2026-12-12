@@ -112,6 +112,41 @@ describe('search understands Franco (Arabic in Latin letters)', () => {
   }
 });
 
+describe('search answers health insurance however it is asked', () => {
+  // Every spelling must put the health insurance service first, and none may drag in the pension and job insurance pages.
+  const asked: [string, 'en' | 'ar'][] = [
+    ['ayez a3mel ta2meen se7y', 'en'],
+    ['3ayez a3mel ta2meen se7y', 'en'],
+    ['ta2meen se7y', 'en'],
+    ['ta2meen sa7y', 'en'],
+    ['ta2meen seha', 'en'],
+    ['medical insurance', 'en'],
+    ['I want medical insurance', 'en'],
+    ['health insurance', 'en'],
+    ['عايز اعمل تأمين صحي', 'ar'],
+    ['تأمين طبي', 'ar'],
+    ['عايز تأمين طبي', 'ar'],
+  ];
+  for (const [query, language] of asked) {
+    it(`"${query}"`, () => {
+      const ids = top(query, language);
+      expect(ids[0]).toBe('health-insurance-family');
+      expect(ids).not.toContain('social-insurance-number');
+      expect(ids).not.toContain('new-job-insurance');
+      expect(ids).not.toContain('pensions-view');
+    });
+  }
+
+  it('still sends social insurance and pension questions to the insurance pages, not to health cover', () => {
+    expect(top('social insurance number')).not.toContain('health-insurance-family');
+    expect(top('معاش')).not.toContain('health-insurance-family');
+  });
+
+  it('shows every kind of insurance for a bare "ta2meen", which means insurance of any kind', () => {
+    expect(top('ta2meen')).toEqual(expect.arrayContaining(['social-insurance-number', 'health-insurance-family']));
+  });
+});
+
 describe('search finds help for violence at home and harassment, in everyday words', () => {
   const cases: [string, 'en' | 'ar', string][] = [
     ['جوزي بيضربني', 'ar', 'domestic-violence-help'],
