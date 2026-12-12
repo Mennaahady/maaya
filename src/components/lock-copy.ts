@@ -13,6 +13,8 @@ export const lockCopy = {
     retry: 'Try again',
     loading: 'Loading your steps…',
     unchecked: 'Could not check your Plus. Try again.',
+    // The date is LOCK_FROM in words.
+    notice: 'From 20 December, the full steps on this website need Plus. Emergency help stays free.',
   },
   ar: {
     locked: 'باقي الخطوات ({n}) والرسوم مع Plus: {month} في الشهر.',
@@ -26,5 +28,6 @@ export const lockCopy = {
     retry: 'جرّب تاني',
     loading: 'بنحمّل خطواتك…',
     unchecked: 'معرفناش نتأكد من اشتراكك. جرّب تاني.',
+    notice: 'من ٢٠ ديسمبر، الخطوات كاملة على الموقع محتاجة Plus. المساعدة في الطوارئ هتفضل مجانية.',
   },
 } as const;

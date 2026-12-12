@@ -18,6 +18,7 @@ import { CreditsChip } from './credits-chip';
 import { useAiCredits } from './use-ai-credits';
 import { StepCheckIn } from './step-checkin';
 import { LockedSteps } from './locked-steps';
+import { LockNotice } from './lock-notice';
 import { useFullProcedure } from './use-full-procedure';
 import { PlacesView } from './places-view';
 import { AgentPanel } from './agent-panel';
@@ -588,6 +589,7 @@ export default function HomeScreen() {
         <OfflineNotice language={language} />
         {view === 'home' && !joining && (
           <div className="view home" aria-live="polite">
+            <LockNotice language={language} />
             <section className="hero">
               <div className="hero-copy">
                 {session?.firstName && <p className="hello" dir="auto">{accountCopy[language].hello.replace('{name}', session.firstName)}</p>}

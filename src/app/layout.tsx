@@ -12,7 +12,7 @@ const hand = Aref_Ruqaa({ subsets: ['arabic', 'latin'], weight: ['400', '700'], 
 
 export const metadata: Metadata = {
   title: 'Ma’aya | Visa, residency and paperwork help for foreigners in Egypt',
-  description: 'Free guide for people new to Cairo: residence permit, visa extension, customs, SIM card and driving licence steps, in English and Arabic.',
+  description: 'Guide for people new to Cairo: residence permit, visa extension, customs, SIM card and driving licence steps, in English and Arabic.',
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
