@@ -2,6 +2,8 @@
 /**
  * The proof that a locked website sends no locked text. It is skipped unless told what to read:
  *   LOCKED_BUILD_DIR=<a folder built with STEPS_NEED_PLUS=1>   or   LOCKED_SITE=https://maayaapp.com
+ * and, the other way round, that the phone apps lose nothing:
+ *   NATIVE_BUILD_DIR=<a folder where `npm run build:native` ran>
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,6 +13,7 @@ import { previewProcedure } from './preview';
 
 const folder = process.env.LOCKED_BUILD_DIR;
 const site = process.env.LOCKED_SITE?.replace(/\/$/, '');
+const phone = process.env.NATIVE_BUILD_DIR;
 
 /** The longest stretch of a sentence that no build step or HTML page would escape. */
 const stretch = (text: string) => text.split(/["'\\`&<>\n]/).sort((a, b) => b.length - a.length)[0] ?? '';
@@ -55,5 +58,18 @@ describe.skipIf(!folder && !site)('a locked website', () => {
     for (const text of controls) expect(scripts.includes(text), `the open first step was not found: ${text}`).toBe(true);
     const found = locked.filter(item => all.includes(item.text)).map(item => `${item.service}: ${item.text}`);
     expect(found.slice(0, 10), `${found.length} locked passages reach a visitor`).toEqual([]);
+  }, 120000);
+});
+
+describe.skipIf(!phone)('the phone app build', () => {
+  it('carries every later step, fee and source note', () => {
+    // Some sentences are put together when the app runs, so no build holds them whole. Those written out in the
+    // catalog's own files must all be there.
+    const source = decoded(files(join(process.cwd(), 'src', 'lib', 'procedures'), /(?<!\.test)\.ts$/).join('\n'));
+    const written = locked.filter(item => source.includes(item.text));
+    expect(written.length).toBeGreaterThan(1000);
+    const scripts = decoded(files(join(phone!, 'out'), /\.js$/).join('\n'));
+    const missing = written.filter(item => !scripts.includes(item.text)).map(item => `${item.service}: ${item.text}`);
+    expect(missing.slice(0, 10), `${missing.length} of ${written.length} passages are missing`).toEqual([]);
   }, 120000);
 });
