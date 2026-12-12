@@ -49,6 +49,24 @@ export function createModelAccess(deps: AccessDeps): (request: Request) => Promi
   };
 }
 
+export type PlusState = 'active' | 'none' | 'signed-out' | 'unknown';
+
+/** What `plus_until` said. Trouble is told apart from "no Plus", so a member is never asked to buy it again. */
+export function plusStateFromAnswer({ data, error, status }: { data: unknown; error: { code?: string } | null; status: number }): PlusState {
+  if (error) return status === 401 || error.code === '28000' || String(error.code).startsWith('PGRST30') ? 'signed-out' : 'unknown';
+  return typeof data === 'string' ? 'active' : 'none';
+}
+
+/** Whether the person behind a sign-in token has Plus now. It uses up no free question. */
+export function plusCheckFromEnv(env: Env = process.env): (token: string) => Promise<PlusState> {
+  const config = parseBackendConfig(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  if (!config) return async () => 'unknown';
+  return async token => {
+    const client = createClient(config.url, config.anonKey, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
+    try { return plusStateFromAnswer(await client.rpc('plus_until')); } catch { return 'unknown'; }
+  };
+}
+
 /** AI_FREE_PER_DAY: how many AI questions each person gets free a day. 1 unless set. "unlimited" switches the limit off. */
 export function freePerDay(env: Env = process.env): number | 'unlimited' {
   const value = env.AI_FREE_PER_DAY?.trim().toLowerCase();
