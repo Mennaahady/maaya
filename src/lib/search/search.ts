@@ -112,7 +112,9 @@ function indexFor(catalog: Procedure[], language: Language): Index {
     add(procedure.title[language], WEIGHT.title);
     add(procedure.keywords[language].join(' ; '), WEIGHT.keywords);
     add(categoryLabel(procedure.category)[language], WEIGHT.topic);
-    add(procedure.steps.map(step => step.text[language]).join(' . '), WEIGHT.steps);
+    // A preview has no step sentences to read: it carries what was found in them.
+    if (procedure.searchFeatures) for (const feature of procedure.searchFeatures[language]) map.set(feature, Math.max(map.get(feature) ?? 0, WEIGHT.steps));
+    else add(procedure.steps.map(step => step.text[language]).join(' . '), WEIGHT.steps);
     return map;
   });
   const df = new Map<string, number>();

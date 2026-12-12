@@ -20,7 +20,7 @@ export type Source = {
 };
 
 /** One claim shown to the user. Every step names the source it comes from. */
-export type Step = { id: string; text: Localized; sourceId: string };
+export type Step = { id: string; text: Localized; sourceId: string; /** Its text is left out of the website's preview: it comes with Plus. */ locked?: true };
 
 /** An official fee. It must name the source that states it; the source's check date and review-by day apply. */
 export type Fee = { id: string; label: Localized; amountEgp: number; unit?: Localized; sourceId: string };
@@ -43,6 +43,10 @@ export type Procedure = {
   fees: Fee[];
   /** Things the sources do not establish, shown so nobody assumes them. */
   notEstablished: Localized[];
+  /** Set on the website's preview of a service: later steps, fees and source notes are left out. */
+  locked?: true;
+  /** On a preview, what search reads in place of the step sentences: their words and ideas, sorted. */
+  searchFeatures?: { en: string[]; ar: string[] };
 };
 
 export type Answers = Record<string, boolean>;
