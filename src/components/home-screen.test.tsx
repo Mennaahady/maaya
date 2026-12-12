@@ -172,6 +172,26 @@ describe('Ma’aya core experience', () => {
     expect(screen.getByText(/nothing we have checked matches/i)).toBeInTheDocument();
   });
 
+  it('opens the service at once when the question matches exactly one', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.type(screen.getByRole('textbox', { name: /start with what.s on your mind/i }), 'ayez a3mel ta2meen se7y');
+    await user.click(screen.getByRole('button', { name: /find my next step/i }));
+    // The service itself, not the list of topics to pick from, and nothing is sent to the AI.
+    expect(screen.queryByText(/what kind of paperwork/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /ask something else/i })).toBeInTheDocument();
+    expect(screen.getByText(/register your family for universal health insurance/i)).toBeInTheDocument();
+  });
+
+  it('keeps the topic list when the question fits several services', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await user.type(screen.getByRole('textbox', { name: /start with what.s on your mind/i }), 'ta2meen');
+    await user.click(screen.getByRole('button', { name: /find my next step/i }));
+    expect(screen.getByText(/what kind of paperwork/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /ask something else/i })).toBeNull();
+  });
+
   it('withholds the steps and says why once the source is overdue for review', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2027-01-05T10:00:00Z'));

@@ -263,6 +263,14 @@ export default function HomeScreen() {
     setEvaluation(null);
   }
 
+  // The ask box at the top. A question that fits exactly one service opens that service, as a tap on a suggestion does.
+  // Several fits, none, or a place named alongside: the assistant screen, which can narrow it down or answer in words.
+  function submitQuestion() {
+    const matches = matchProcedures(catalog, question, language);
+    if (matches.length === 1 && !placeIntent(question)) return openAnswer(matches[0]);
+    openView('help');
+  }
+
   // What someone ticked for one procedure must not count for another, so a new choice starts with no answers.
   function choose(id: string) {
     setSelected(id);
@@ -550,7 +558,7 @@ export default function HomeScreen() {
                 </h1>
                 <RoadScene pauseLabel={t.pauseRoad} />
               </div>
-              <form className="ask" onSubmit={e => { e.preventDefault(); openView('help'); }}>
+              <form className="ask" onSubmit={e => { e.preventDefault(); submitQuestion(); }}>
                 <div className="voice"><span className="note-tag">{t.aiTag}</span></div>
                 <label htmlFor="question">{t.ask}</label>
                 {ideas.length > 0 && (
