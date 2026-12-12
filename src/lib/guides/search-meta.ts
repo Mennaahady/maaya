@@ -35,4 +35,6 @@ export const SEARCH_META: Record<string, { title: string; description: string }>
   'domestic-violence-help': { title: 'Domestic violence help in Egypt: numbers and steps', description: 'Violence at home in Egypt: emergency numbers and where to get help.' },
   'harassment-help': { title: 'Sexual harassment in Egypt: how to report it', description: 'What counts as sexual harassment in Egypt, and how to report it.' },
   'phone-registration': { title: 'Egypt phone registration for a phone from abroad', description: 'Register a phone brought from abroad in Egypt and pay its fees.' },
+  'metro-tickets': { title: 'Cairo metro ticket prices', description: 'What a Cairo metro ticket costs by number of stations, with the reduced fares.' },
+  'metro-subscription': { title: 'Cairo metro subscription card: prices and how to get one', description: 'How to get a Cairo metro subscription: the papers, the offices and the prices.' },
 };
