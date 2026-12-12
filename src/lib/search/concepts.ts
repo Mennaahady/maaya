@@ -15,6 +15,7 @@ export const CONCEPTS: Concept[] = [
   { id: 'car', en: ['3arabeya', '3arabiya', '3arabia', '3arabity', '3arabeyti', 'car', 'vehicle', 'automobile', 'motorcycle', 'motorbike', 'scooter', 'plate', 'plates'], ar: ['عربيه', 'سياره', 'مركبه', 'موتوسيكل', 'دراجه', 'عربيتي', 'سيارتي', 'لوحه', 'لوحات'] },
   { id: 'licence', en: ['rokhsa', 'ro5sa', 'rokhset', 'ro5set', 'rokhsety', 'licence', 'license', 'registration', 'permit'], ar: ['رخصه', 'رخص', 'ترخيص'] },
   { id: 'driving', en: ['sewa2a', 'ewada', '2eyada', 'qyada', 'driving', 'driver', 'drivers', 'drive'], ar: ['قياده', 'سواقه', 'سواق', 'سايق', 'اسوق'] },
+  { id: 'metro', en: ['metro ticket', 'metro tickets', 'subway ticket', 'underground ticket', 'metro', 'subway', 'underground'], ar: ['مترو'] },
   { id: 'idcard', en: ['beta2a', 'bata2a', 'beta2ty', 'betaka', 'ra2am 2awmy', 'id', 'identity', 'national id', 'id card', 'identity card', 'beta2et', 'betaket', 'beta2et ra2am 2awmy', 'betaka ra2am 2awmy'], ar: ['بطاقه', 'الرقم القومي', 'رقم قومي', 'هويه', 'بطاقتي', 'البطاقه الشخصيه'] },
   { id: 'baby', en: ['baby', 'newborn', 'infant', 'newly born', 'just had a baby', 'new baby'], ar: ['مولود', 'مولوده', 'رضيع', 'رضيعه', 'بيبي', 'عيل جديد', 'طفل جديد', 'ولدت', 'اتولد', 'اتولدت'] },
   { id: 'birth', en: ['register my newborn baby', 'register my newborn', 'register a newborn', 'register newborn', 'shahadet milad', 'milad', 'birth', 'born', 'birth certificate', 'register my baby', 'register a baby', 'register the baby'], ar: ['ميلاد', 'ولاده', 'شهاده ميلاد', 'اسجل المولود', 'اسجل الطفل', 'تسجيل مولود'] },

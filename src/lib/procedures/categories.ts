@@ -7,6 +7,7 @@ export const CATEGORIES = [
   { id: 'benefits', label: { en: 'Ration card and insurance', ar: 'التموين والتأمينات' } },
   { id: 'work', label: { en: 'Jobs and hiring', ar: 'الشغل والتعيين' } },
   { id: 'driving', label: { en: 'Cars and driving', ar: 'السيارات والقيادة' } },
+  { id: 'transport', label: { en: 'Metro and public transport', ar: 'المترو والمواصلات' } },
   { id: 'legal', label: { en: 'Power of attorney and notary', ar: 'التوكيلات والتوثيق' } },
   { id: 'property', label: { en: 'Property', ar: 'العقارات' } },
   { id: 'utilities', label: { en: 'Phone, water and electricity', ar: 'التليفون والمياه والكهرباء' } },

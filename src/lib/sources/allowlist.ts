@@ -174,6 +174,12 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     addedBy: 'Ma’aya founder',
     reviewedAt: '2026-12-11',
   },
+  {
+    host: 'cairometro.gov.eg',
+    publisher: { en: 'Egyptian Company for Metro Management and Operation', ar: 'الشركة المصرية لإدارة وتشغيل مترو الأنفاق' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-12',
+  },
 ];
 
 /** True when the URL is https and its host is a trusted host or a subdomain of one. */
