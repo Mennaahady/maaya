@@ -4,7 +4,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { getDirection, type Language } from '@/lib/i18n/direction';
 import { browserLanguages, loadLanguage, saveLanguage } from '@/lib/i18n/language-choice';
-import { catalog, findProcedure } from '@/lib/procedures/catalog';
+import { catalog, findProcedure } from '@/lib/procedures/app-catalog';
 import { CATEGORIES, type CategoryId } from '@/lib/procedures/categories';
 import { evaluate, matchProcedures } from '@/lib/procedures/evaluate';
 import type { Answers, Evaluation, Procedure } from '@/lib/procedures/types';

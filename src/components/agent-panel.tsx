@@ -10,7 +10,7 @@ import { giveAiConsent, loadAiConsent, withdrawAiConsent, type AiConsent } from 
 import { apiUrl } from '@/lib/http/api-base';
 import { deviceStore } from '@/lib/journey/storage';
 import type { Audience } from '@/lib/audience/audience';
-import { catalog, findProcedure } from '@/lib/procedures/catalog';
+import { catalog, findProcedure } from '@/lib/procedures/app-catalog';
 import { matchProcedures } from '@/lib/procedures/evaluate';
 import type { Progress } from '@/lib/agent/context';
 import { partnersFor, type Partner } from '@/lib/partners/partners';

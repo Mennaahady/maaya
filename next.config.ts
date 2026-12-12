@@ -9,11 +9,15 @@ import type { NextConfig } from 'next';
 //
 // Without it the app builds for a Node host such as Vercel, with the API routes.
 const nativeBuild = process.env.MAAYA_NATIVE_BUILD === '1';
+// STEPS_NEED_PLUS=1 locks the website: its screens get the preview copy of the catalog, so later steps and fees are
+// never sent to a browser. The phone app build above always carries the whole catalog.
+const lockSteps = process.env.STEPS_NEED_PLUS === '1';
 
 const nextConfig: NextConfig = nativeBuild
   ? { output: 'export', trailingSlash: true, images: { unoptimized: true }, pageExtensions: ['tsx', 'jsx'] }
   : {
       pageExtensions: ['web.tsx', 'tsx', 'ts', 'jsx', 'js'],
+      ...(lockSteps ? { turbopack: { resolveAlias: { '@/lib/procedures/app-catalog': './src/lib/procedures/app-catalog.preview.ts' } } } : {}),
       // Only the live website may be listed by a search engine. Test copies and a developer's machine are kept out.
       async headers() {
         const noindex = { key: 'X-Robots-Tag', value: 'noindex, nofollow' };

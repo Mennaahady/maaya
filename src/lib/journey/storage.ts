@@ -1,4 +1,4 @@
-import { findProcedure } from '@/lib/procedures/catalog';
+import { findProcedure } from '@/lib/procedures/app-catalog';
 import { NOTE_MAX, type CheckIn } from '@/lib/checkins/checkin';
 
 /** The one journey a person is following, kept on their own device. */
