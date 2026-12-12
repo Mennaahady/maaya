@@ -80,7 +80,7 @@ describe('matchProcedures', () => {
 
 describe('findProcedure', () => {
   it('finds by id and returns null for unknown ids', () => {
-    expect(findProcedure(poa.id)).toBe(poa);
+    expect(findProcedure(poa.id)).toBe(catalog.find(procedure => procedure.id === poa.id));
     expect(findProcedure('nope')).toBeNull();
   });
 });

@@ -8,6 +8,7 @@ import { CATEGORIES } from './categories';
 import { evaluate, validateCatalog } from './evaluate';
 import { ministryProcedures } from './ministries';
 import { places } from './hours';
+import { RENEWALS } from './renewals';
 
 const HOURS_SOURCES = new Set(places.flatMap(place => place.sources.map(source => source.id)));
 
@@ -42,7 +43,10 @@ describe('services added on 3 December', () => {
         // The ten portal pages were read again on 6 December 2026. The ministry pages were last read on 3 December.
         const portal = PORTAL_ADDED.includes(id);
         // The lost-passport section was read on 7 December, and the administration's own office page on 11 December.
-        if (source.id.startsWith('moi-passports-headquarters')) {
+        const round = RENEWALS.find(item => item.ids.includes(source.id));
+        if (round) {
+          expect([source.checkedAt, source.reviewBy]).toEqual([round.checkedAt, round.reviewBy]);
+        } else if (source.id.startsWith('moi-passports-headquarters')) {
           expect([source.checkedAt, source.reviewBy]).toEqual(['2026-12-11', '2027-01-10']);
         } else {
           expect(source.checkedAt).toBe(portal ? '2026-12-06' : source.id.startsWith('moi-passport-loss') ? '2026-12-07' : '2026-12-03');
@@ -71,8 +75,7 @@ describe('services added on 3 December', () => {
       const procedure = get(id);
       const answers = Object.fromEntries(procedure.questions.map(question => [question.id, true]));
       expect(evaluate(procedure, answers, FRESH, procedure.audiences[0]).status, id).toBe('supported');
-      const staleFrom = PORTAL_ADDED.includes(id) ? '2027-01-06T00:00:00Z' : '2027-01-03T00:00:00Z';
-      expect(evaluate(procedure, answers, new Date(staleFrom), procedure.audiences[0]).status, id).toBe('stale');
+      expect(evaluate(procedure, answers, new Date('2027-02-01T00:00:00Z'), procedure.audiences[0]).status, id).toBe('stale');
     }
   });
 

@@ -6,7 +6,7 @@ import { GuideIndex, GuidePage } from './guide-page';
 
 const visa = findGuide('egypt-e-visa')!;
 const fresh = new Date('2026-12-09T10:00:00Z');
-const overdue = new Date('2027-01-05T10:00:00Z');
+const overdue = new Date('2027-02-01T10:00:00Z');
 
 describe('a guide page', () => {
   it('shows the steps with who they cover, what is not known, the date they were read, and that this is not the government', () => {
@@ -15,7 +15,7 @@ describe('a guide page', () => {
     expect(screen.getByText('I’m visiting Egypt and I’m not an Egyptian citizen')).toBeInTheDocument();
     expect(container.querySelectorAll('ol li')).toHaveLength(visa.steps.length);
     expect(screen.getByText('The fee amount')).toBeInTheDocument();
-    expect(container).toHaveTextContent('1 December 2026');
+    expect(container).toHaveTextContent('12 December 2026');
     expect(container).toHaveTextContent('not a government service');
   });
 
@@ -34,7 +34,7 @@ describe('a guide page', () => {
   it('withholds the steps once a source is overdue, and says when it was last checked', () => {
     const { container } = render(<GuidePage procedure={visa} now={overdue} />);
     expect(container.querySelector('ol')).toBeNull();
-    expect(container).toHaveTextContent('1 December 2026');
+    expect(container).toHaveTextContent('12 December 2026');
     expect(container).toHaveTextContent('overdue for review');
   });
 

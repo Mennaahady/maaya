@@ -36,7 +36,7 @@ describe('what the ministry says about a police report for a lost document', () 
   it('cites a trusted page, dated that day, for each of these claims', () => {
     for (const id of ['passport-replacement', 'driving-licence-lost', 'vehicle-licence-lost']) {
       const procedure = get(id);
-      const added = procedure.sources.filter(source => source.checkedAt === '2026-12-07');
+      const added = procedure.sources.filter(source => source.id.endsWith('2026-12-07'));
       expect(added.length, id).toBeGreaterThan(0);
       for (const source of added) expect(isTrustedUrl(source.url), source.url).toBe(true);
       for (const step of procedure.steps) expect(procedure.sources.map(source => source.id), `${id} ${step.id}`).toContain(step.sourceId);
