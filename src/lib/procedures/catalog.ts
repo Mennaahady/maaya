@@ -8,6 +8,7 @@ import { withHours } from './hours';
 import { withRenewals } from './renewals';
 import { phoneProcedures } from './phones';
 import { transportProcedures } from './transport';
+import { dailyCoverage20261212 } from './daily-20261212';
 import type { Procedure } from './types';
 
 /**
@@ -728,6 +729,6 @@ export const residencePermitAppointment: Procedure = {
   ],
 };
 
-export const catalog: Procedure[] = withRenewals(withHours([remoteGeneralPoaCases, egyptEVisa, rationCardReplacement, rationCardActivation, helpNumbers, customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck, residencePermitAppointment, ...digitalEgyptProcedures, ...ministryProcedures, ...otherSiteProcedures, ...workProcedures, ...moreTopicProcedures, ...addedSiteProcedures, ...phoneProcedures, ...transportProcedures]));
+export const catalog: Procedure[] = withRenewals(withHours([remoteGeneralPoaCases, egyptEVisa, rationCardReplacement, rationCardActivation, helpNumbers, customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck, residencePermitAppointment, ...digitalEgyptProcedures, ...ministryProcedures, ...otherSiteProcedures, ...workProcedures, ...moreTopicProcedures, ...addedSiteProcedures, ...phoneProcedures, ...transportProcedures, ...dailyCoverage20261212]));
 
 export const findProcedure = (id: string): Procedure | null => catalog.find(procedure => procedure.id === id) ?? null;

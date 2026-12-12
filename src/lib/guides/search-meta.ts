@@ -37,4 +37,7 @@ export const SEARCH_META: Record<string, { title: string; description: string }>
   'phone-registration': { title: 'Egypt phone registration for a phone from abroad', description: 'Register a phone brought from abroad in Egypt.' },
   'metro-tickets': { title: 'Cairo metro tickets: how fares work', description: 'How a Cairo metro ticket is priced: by the number of stations you travel.' },
   'metro-subscription': { title: 'Cairo metro subscription card: how to get one', description: 'How to get a Cairo metro subscription: the papers and the offices.' },
+  'nationality-foreign-wife': { title: 'Egyptian citizenship for the foreign wife of an Egyptian', description: 'Who applies and what to bring for Egyptian nationality through marriage.' },
+  'nationality-egyptian-mother': { title: 'Egyptian nationality through an Egyptian mother', description: 'For children of an Egyptian mother and a foreign father: who applies and what to bring.' },
+  'passport-offices-cairo': { title: 'Cairo passport offices: which one serves your area', description: 'Which passports section in Cairo to apply at, by the address on your national ID card.' },
 };

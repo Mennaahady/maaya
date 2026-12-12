@@ -33,4 +33,7 @@ export const SEARCH_META_AR: Record<string, { title: string; description: string
   'phone-registration': { title: 'تسجيل الموبايل في الجمارك المصرية', description: 'تسجيل موبايل جاي من برّه في الجمارك.' },
   'metro-tickets': { title: 'تذاكر مترو القاهرة: السعر بيتحسب إزاي', description: 'سعر تذكرة المترو بيتحسب حسب عدد المحطات.' },
   'metro-subscription': { title: 'اشتراك مترو القاهرة: الأوراق وطريقة الاستخراج', description: 'طريقة استخراج اشتراك المترو: الورق والمكاتب.' },
+  'nationality-foreign-wife': { title: 'الجنسية المصرية للزوجة الأجنبية', description: 'مين يقدّم وإيه الورق المطلوب للجنسية المصرية بالزواج.' },
+  'nationality-egyptian-mother': { title: 'الجنسية المصرية لأولاد الأم المصرية', description: 'لأولاد الأم المصرية من أب أجنبي: مين يقدّم وإيه الورق المطلوب.' },
+  'passport-offices-cairo': { title: 'أقسام جوازات القاهرة: أنهي قسم تابع لمنطقتك', description: 'قسم الجوازات اللي تقدّم فيه حسب العنوان في بطاقة الرقم القومي.' },
 };
