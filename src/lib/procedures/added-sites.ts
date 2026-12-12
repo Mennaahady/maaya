@@ -574,12 +574,25 @@ const elbaladComplaintsHours: Source = {
   ...READ_11,
 };
 
+// Free legal consultations for survivors, from an NGO's own newsletter (read 12 December 2026, no day shown on it).
+const ecwrMohamek: Source = {
+  id: 'ecwr-mohamek-newsletter-2026-12-12',
+  publisher: L('Egyptian Center for Women’s Rights (an NGO)', 'المركز المصري لحقوق المرأة (منظمة أهلية)'),
+  title: L('Mohamek newsletter, November 2025', 'نشرة محامك، نوفمبر 2025'),
+  url: 'https://ecwronline.org/wp-content/uploads/2025/12/Mohamek-newsletter-Nov.-2025-English.pdf',
+  scope: L('That the organisation lists free legal consultations for survivors of violence and harassment, and the phone numbers for them. It does not establish the working hours, or that the lines are answered at all times.', 'إن المنظمة كاتبة استشارات قانونية مجانية للناجيات من العنف والتحرش، وأرقام التليفون ليها. المعلومات دي مش بتحدد مواعيد العمل ولا إن الخطوط بترد في أي وقت.'),
+  publishedDate: null,
+  checkedAt: '2026-12-12', reviewBy: '2027-01-11', owner: 'Ma’aya founder (reviewer to be assigned)',
+};
+
 const complaintsOffice = [...steps(unwomenComplaintsOffice, [
   ['complaints-office', 'The National Council for Women’s Women’s Complaints Office gives legal and psychological support to women facing any form of violence, helps with the legal steps and takes complaints. You can reach it on the hotline 15115, on WhatsApp at 01007525600, through the council’s website, or at one of its branches around Egypt.', 'مكتب شكاوى المرأة في المجلس القومي للمرأة بيقدم دعم قانوني ونفسي لأي ست بتتعرض لأي نوع من العنف، وبيساعدها في الإجراءات القانونية وبياخد شكوتها. توصليله على الخط الساخن 15115، أو واتساب 01007525600، أو من موقع المجلس، أو في أي فرع من فروعه في المحافظات.'],
   ['referral', 'The office can file a report with the Public Prosecution or refer your case to the Ministry of Interior or the Ministry of Justice, and it works with volunteer lawyers who support women in court.', 'المكتب ممكن يقدم بلاغ للنيابة العامة أو يحول حالتك لوزارة الداخلية أو وزارة العدل، وبيشتغل مع محامين متطوعين بيساندوا الستات في المحاكم.'],
   ['report-early', 'Reporting early helps: the later a case is reported, the harder it is to gather evidence and what witnesses saw.', 'البلاغ بدري بيفرق: كل ما البلاغ يتأخر، كل ما يبقى أصعب تجميع الأدلة وشهادة الشهود.'],
 ]), ...steps(elbaladComplaintsHours, [
   ['hours', 'The 15115 line answers every day from 9 a.m. to 9 p.m. Outside those hours, if you are in danger, call 122.', 'خط 15115 بيرد كل يوم من 9 الصبح لـ 9 بالليل. بره المواعيد دي، لو إنتي في خطر، كلمي 122.'],
+]), ...steps(ecwrMohamek, [
+  ['free-consultation', 'The Egyptian Center for Women’s Rights, with the Mohamek legal platform, is listed as offering free legal consultations to survivors of violence and harassment. The numbers listed are 01061496144, 01066854655 and 0225242141, and 01061496144 is also on WhatsApp.', 'المركز المصري لحقوق المرأة، مع منصة محامك القانونية، مكتوب إنه بيقدم استشارات قانونية مجانية للناجيات من العنف والتحرش. الأرقام المكتوبة 01061496144 و01066854655 و0225242141، ورقم 01061496144 عليه واتساب كمان.'],
 ])];
 
 const specialUnits = steps(sisHumanRights, [
@@ -595,7 +608,7 @@ export const domesticViolenceHelp = procedure({
     ar: ['عنف أسري', 'عنف منزلي', 'عنف في البيت', 'جوزي بيضربني', 'العنف ضد المرأة'],
   },
   audiences: ['egyptian', 'expat', 'tourist'],
-  sources: [moiNumbers, unwomenComplaintsOffice, elbaladComplaintsHours, elbaladPoliceReportNow, elbaladPoliceReportSteps, ppoCitizenServices, fcdoEgyptSafety, sisHumanRights, unicefChildHelpline, egyptBeijingReport, sisShelterCount, unwomenShelters],
+  sources: [moiNumbers, unwomenComplaintsOffice, elbaladComplaintsHours, ecwrMohamek, elbaladPoliceReportNow, elbaladPoliceReportSteps, ppoCitizenServices, fcdoEgyptSafety, sisHumanRights, unicefChildHelpline, egyptBeijingReport, sisShelterCount, unwomenShelters],
   steps: [
     ...emergencyFirst('danger'),
     ...complaintsOffice,
@@ -619,7 +632,7 @@ export const harassmentHelp = procedure({
     ar: ['التحرش', 'تحرش جنسي', 'اتعرضت لتحرش', 'تحرش في الشارع', 'تحرش على النت'],
   },
   audiences: ['egyptian', 'expat', 'tourist'],
-  sources: [moiNumbers, unwomenLawMapping, sisHumanRights, unwomenComplaintsOffice, elbaladComplaintsHours, elbaladHarassmentReport, elbaladPoliceReportNow, elbaladPoliceReportSteps, ppoCitizenServices, fcdoEgyptSafety, egyptBeijingReport],
+  sources: [moiNumbers, unwomenLawMapping, sisHumanRights, unwomenComplaintsOffice, elbaladComplaintsHours, ecwrMohamek, elbaladHarassmentReport, elbaladPoliceReportNow, elbaladPoliceReportSteps, ppoCitizenServices, fcdoEgyptSafety, egyptBeijingReport],
   steps: [
     ...emergencyFirst('danger'),
     ...steps(unwomenLawMapping, [

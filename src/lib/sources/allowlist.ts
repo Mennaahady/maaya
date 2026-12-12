@@ -127,6 +127,12 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     reviewedAt: '2026-12-10',
   },
   {
+    host: 'ecwronline.org',
+    publisher: { en: 'Egyptian Center for Women’s Rights (an NGO)', ar: 'المركز المصري لحقوق المرأة (منظمة أهلية)' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-12',
+  },
+  {
     host: 'unwomen.org',
     publisher: { en: 'UN Women', ar: 'هيئة الأمم المتحدة للمرأة' },
     addedBy: 'Ma’aya founder',
