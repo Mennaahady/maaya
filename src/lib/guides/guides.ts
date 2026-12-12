@@ -24,7 +24,8 @@ export function guideState(procedure: Procedure, now: Date): GuideState {
   return { kind: 'stale', checkedAt: stale.map(source => source.checkedAt).sort()[0] };
 }
 
-/** The pages for the sitemap: the index, and each guide that has steps to show today. */
+/** The pages for the sitemap: the index, and each guide that has steps to show today, then the same in Arabic. */
 export function guidePaths(now: Date): string[] {
-  return ['/guides', ...guideProcedures().filter(procedure => guideState(procedure, now).kind === 'steps').map(procedure => `/guides/${procedure.id}`)];
+  const english = ['/guides', ...guideProcedures().filter(procedure => guideState(procedure, now).kind === 'steps').map(procedure => `/guides/${procedure.id}`)];
+  return [...english, ...english.map(path => `/ar${path}`)];
 }

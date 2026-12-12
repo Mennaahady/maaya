@@ -31,11 +31,17 @@ describe('guides for people who are not Egyptian', () => {
     expect(fresh[0]).toBe('/guides');
     expect(fresh).toContain('/guides/egypt-e-visa');
     const overdue = guidePaths(day('2030-01-01'));
-    expect(overdue).toEqual(['/guides']);
+    expect(overdue).toEqual(['/guides', '/ar/guides']);
+  });
+
+  it('puts the Arabic page of every listed guide in the sitemap too', () => {
+    const paths = guidePaths(day('2026-12-09'));
+    const english = paths.filter(path => !path.startsWith('/ar/'));
+    expect(paths.filter(path => path.startsWith('/ar/'))).toEqual(english.map(path => `/ar${path}`));
   });
 
   it('only ever lists guides that exist in the catalog', () => {
     const known = new Set(catalog.map(procedure => procedure.id));
-    for (const path of guidePaths(day('2026-12-09')).slice(1)) expect(known.has(path.replace('/guides/', ''))).toBe(true);
+    for (const path of guidePaths(day('2026-12-09')).filter(path => !path.endsWith('/guides'))) expect(known.has(path.replace(/^(\/ar)?\/guides\//, ''))).toBe(true);
   });
 });
