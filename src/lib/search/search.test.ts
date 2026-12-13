@@ -226,8 +226,9 @@ describe('search answers electricity in a word or two', () => {
     it(`"${query}"`, () => expect(expected).toContain(top(query, language)[0]));
   }
 
-  it('still says nothing about water or gas, which no page covers', () => {
-    for (const query of ['water bill', 'gas bill', 'فاتورة المية']) expect(top(query)).toEqual([]);
+  it('answers the water bill with the water bill, and says nothing about a gas bill', () => {
+    for (const query of ['water bill', 'فاتورة المية']) expect(top(query)[0]).toBe('water-bill');
+    expect(top('gas bill')).toEqual([]);
   });
 
   it('says nothing about putting the meter in your own name, which no page covers', () => {
@@ -253,7 +254,7 @@ describe('search does not guess', () => {
   });
 
   it('says nothing about topics no readable page covers, rather than a neighbouring service', () => {
-    for (const query of ['how do I pay my water bill', 'how do I pay property tax']) expect(top(query)).toEqual([]);
+    for (const query of ['how do I pay my gas bill', 'how do I pay property tax']) expect(top(query)).toEqual([]);
   });
 
   it('answers a passport renewal with the passport pages, not another renewal', () => {

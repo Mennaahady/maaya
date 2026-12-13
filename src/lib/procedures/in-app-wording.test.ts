@@ -18,7 +18,7 @@ const ARABIC = /(الصفحة(?! الأولى)|صفحة (الخدمة|الركا
  */
 describe('the store description names every site that was read', () => {
   const [english, arabic] = readFileSync(join(process.cwd(), 'docs/STORE_LISTING.md'), 'utf8').split('## العربية');
-  const hosts = [...new Set(catalog.flatMap(procedure => procedure.sources.map(source => new URL(source.url).hostname.replace(/^www\./, ''))))];
+  const hosts = [...new Set(catalog.flatMap(procedure => procedure.sources.filter(source => source.url.startsWith('https://')).map(source => new URL(source.url).hostname.replace(/^www\./, ''))))];
 
   for (const host of hosts) {
     it(host, () => {

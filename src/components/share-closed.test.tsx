@@ -48,7 +48,7 @@ describe('sharing while there are no accounts', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ kind: 'not-covered' }) }));
     const user = userEvent.setup();
     render(<HomeScreen />);
-    await user.type(screen.getByLabelText(copy.en.ask), 'Get electricity and water in my name');
+    await user.type(screen.getByLabelText(copy.en.ask), 'Transfer the electricity meter to my name');
     await user.click(screen.getByRole('button', { name: copy.en.go }));
 
     expect(await screen.findByText(agentCopy.en.notCovered)).toBeInTheDocument();

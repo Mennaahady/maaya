@@ -9,6 +9,7 @@ import { evaluate, validateCatalog } from './evaluate';
 import { ministryProcedures } from './ministries';
 import { places } from './hours';
 import { RENEWALS } from './renewals';
+import { PAPER_SOURCES } from './gaps-papers';
 
 const HOURS_SOURCES = new Set(places.flatMap(place => place.sources.map(source => source.id)));
 
@@ -40,6 +41,8 @@ describe('services added on 3 December', () => {
         expect(isTrustedUrl(source.url), source.url).toBe(true);
         // Opening hours (hours.ts) were read on 11 December, apart from the service itself.
         if (HOURS_SOURCES.has(source.id)) continue;
+        // The missing papers (gaps-papers.ts) were read on 13 December.
+        if (PAPER_SOURCES.has(source.id)) continue;
         // The ten portal pages were read again on 6 December 2026. The ministry pages were last read on 3 December.
         const portal = PORTAL_ADDED.includes(id);
         // The lost-passport section was read on 7 December, and the administration's own office page on 11 December.

@@ -166,7 +166,7 @@ describe('Ma’aya core experience', () => {
     window.history.replaceState(null, '', '/');
 
     render(<HomeScreen />);
-    await user.type(screen.getByRole('textbox', { name: /start with what.s on your mind/i }), 'Get electricity and water in my name');
+    await user.type(screen.getByRole('textbox', { name: /start with what.s on your mind/i }), 'Transfer the electricity meter to my name');
     await user.click(screen.getByRole('button', { name: /find my next step/i }));
     expect(screen.getByRole('radio', { name: /something else/i })).toBeChecked();
     expect(screen.getByText(/nothing we have checked matches/i)).toBeInTheDocument();
@@ -519,7 +519,7 @@ describe('Topics', () => {
     await openHelp(user);
     const names = await optionLabels(user, /pick a topic/i);
     expect(names.indexOf('Visas and residence')).toBeLessThan(names.indexOf('Cars and driving'));
-    expect(names.indexOf('Customs and baggage')).toBeLessThan(names.indexOf('ID and civil records'));
+    expect(names.indexOf('Customs and baggage')).toBeLessThan(names.indexOf('Military service'));
     fireEvent.change(screen.getByRole('combobox', { name: /language/i }), { target: { value: 'ar' } });
     expect(await optionLabels(user, /اختار الموضوع/)).toContain('السيارات والقيادة');
   });

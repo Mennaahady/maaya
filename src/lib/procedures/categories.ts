@@ -10,7 +10,7 @@ export const CATEGORIES = [
   { id: 'transport', label: { en: 'Metro and public transport', ar: 'المترو والمواصلات' } },
   { id: 'legal', label: { en: 'Power of attorney and notary', ar: 'التوكيلات والتوثيق' } },
   { id: 'property', label: { en: 'Property', ar: 'العقارات' } },
-  { id: 'utilities', label: { en: 'Phone, water and electricity', ar: 'التليفون والمياه والكهرباء' } },
+  { id: 'utilities', label: { en: 'Phone, water, electricity and gas', ar: 'التليفون والمياه والكهرباء والغاز' } },
   { id: 'military', label: { en: 'Military service', ar: 'التجنيد' } },
   { id: 'education', label: { en: 'Education', ar: 'التعليم' } },
   { id: 'visiting', label: { en: 'Visas and residence', ar: 'التأشيرات والإقامة' } },

@@ -86,7 +86,9 @@ OFFICIAL SOURCES INCLUDE
 • Public Prosecution: https://www.ppo.gov.eg
 • University admission coordination: https://tansik.digital.gov.eg
 • Ministry of Defence conscription department: https://tagned.mod.gov.eg
-• Holding Company for Water and Wastewater: https://www.hcww.com.eg
+• Holding Company for Water and Wastewater: https://dsp.hcww.com.eg
+• Ministries: https://mfa.gov.eg https://moss.gov.eg https://pod.mohp.gov.eg
+• Office notices (photos)
 • Supreme Council of Universities, equivalence: https://equ.scu.eg
 • Ministry of Labour: https://www.labour.gov.eg
 • Social insurance organisation: https://www.nosi.gov.eg
@@ -191,7 +193,9 @@ Support: support@maayaapp.com
 • النيابة العامة: https://www.ppo.gov.eg
 • مكتب التنسيق: https://tansik.digital.gov.eg
 • وزارة الدفاع، إدارة التجنيد: https://tagned.mod.gov.eg
-• القابضة لمياه الشرب والصرف الصحي: https://www.hcww.com.eg
+• القابضة لمياه الشرب والصرف الصحي: https://dsp.hcww.com.eg
+• وزارات: https://mfa.gov.eg https://moss.gov.eg https://pod.mohp.gov.eg
+• لوحات المكاتب (صور)
 • المجلس الأعلى للجامعات، المعادلات: https://equ.scu.eg
 • وزارة العمل: https://www.labour.gov.eg
 • الهيئة القومية للتأمين الاجتماعي: https://www.nosi.gov.eg

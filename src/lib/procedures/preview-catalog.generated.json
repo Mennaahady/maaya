@@ -3265,6 +3265,26 @@
      "en": "",
      "ar": ""
     }
+   },
+   {
+    "id": "cso-card-papers-2026-12-13",
+    "title": {
+     "en": "About the sector: documents, fees and times for the national ID card",
+     "ar": "عن القطاع: مستندات ورسوم ومدد بطاقة الرقم القومي"
+    },
+    "publisher": {
+     "en": "Ministry of Interior, civil status sector",
+     "ar": "وزارة الداخلية، قطاع الأحوال المدنية"
+    },
+    "url": "https://cso.moi.gov.eg/about",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
    }
   ],
   "steps": [
@@ -3302,27 +3322,43 @@
      "en": "",
      "ar": ""
     }
+   },
+   {
+    "id": "outlet-papers",
+    "sourceId": "cso-card-papers-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
    }
   ],
   "fees": [],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:certificate",
+    "c:check",
     "c:idcard",
     "c:lost",
     "c:new",
     "w:accept",
     "w:address",
     "w:card",
+    "w:civil",
     "w:condition",
     "w:deliver",
+    "w:detail",
     "w:digital",
     "w:doe",
+    "w:form",
     "w:list",
     "w:lost",
     "w:national",
+    "w:office",
+    "w:only",
     "w:open",
     "w:portal",
     "w:replace",
@@ -3332,30 +3368,42 @@
     "w:sign",
     "w:term",
     "w:thi",
+    "w:tick",
+    "w:unchang",
     "x:card",
     "x:document",
     "x:issue",
     "x:lost",
-    "x:national"
+    "x:national",
+    "x:paper",
+    "x:statu"
    ],
    "ar": [
+    "c:certificate",
     "c:idcard",
     "c:lost",
     "w:احكام",
+    "w:استمار",
     "w:افتح",
     "w:بتطلعل",
     "w:بتعمل",
     "w:بدل",
     "w:بطاق",
     "w:بواب",
+    "w:بياناه",
     "w:خدمه",
     "w:دخول",
+    "w:رقم",
     "w:رقمي",
     "w:سجل",
     "w:شروط",
     "w:علي",
     "w:فاقد",
+    "w:فيها",
+    "w:قومي",
     "w:لعنوان",
+    "w:متعلم",
+    "w:مدني",
     "w:مستندات",
     "w:مصر",
     "w:مطلوب",
@@ -3365,10 +3413,12 @@
     "w:وافق",
     "w:وبتوصل",
     "w:وبعدين",
+    "w:ولو",
     "x:رقم",
     "x:فاقد",
     "x:قومي",
-    "x:لبطاق"
+    "x:لبطاق",
+    "x:ورق"
    ]
   }
  },
@@ -3416,6 +3466,26 @@
      "en": "",
      "ar": ""
     }
+   },
+   {
+    "id": "cso-card-papers-2026-12-13",
+    "title": {
+     "en": "About the sector: documents, fees and times for the national ID card",
+     "ar": "عن القطاع: مستندات ورسوم ومدد بطاقة الرقم القومي"
+    },
+    "publisher": {
+     "en": "Ministry of Interior, civil status sector",
+     "ar": "وزارة الداخلية، قطاع الأحوال المدنية"
+    },
+    "url": "https://cso.moi.gov.eg/about",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
    }
   ],
   "steps": [
@@ -3453,27 +3523,43 @@
      "en": "",
      "ar": ""
     }
+   },
+   {
+    "id": "outlet-papers",
+    "sourceId": "cso-card-papers-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
    }
   ],
   "fees": [],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:certificate",
+    "c:check",
     "c:damaged",
     "c:idcard",
     "c:new",
     "w:accept",
     "w:address",
     "w:card",
+    "w:civil",
     "w:condition",
     "w:damag",
     "w:deliver",
+    "w:detail",
     "w:digital",
     "w:doe",
+    "w:form",
     "w:list",
     "w:national",
+    "w:office",
+    "w:only",
     "w:open",
     "w:portal",
     "w:replace",
@@ -3483,29 +3569,42 @@
     "w:sign",
     "w:term",
     "w:thi",
+    "w:tick",
+    "w:unchang",
     "x:card",
     "x:damag",
     "x:document",
     "x:issue",
-    "x:national"
+    "x:national",
+    "x:paper",
+    "x:statu"
    ],
    "ar": [
+    "c:certificate",
     "c:damaged",
     "c:idcard",
     "w:احكام",
+    "w:استمار",
     "w:افتح",
     "w:بتطلعل",
     "w:بتعمل",
     "w:بدل",
     "w:بطاق",
     "w:بواب",
+    "w:بياناه",
+    "w:تالف",
     "w:خدمه",
     "w:دخول",
+    "w:رقم",
     "w:رقمي",
     "w:سجل",
     "w:شروط",
     "w:علي",
+    "w:فيها",
+    "w:قومي",
     "w:لعنوان",
+    "w:متعلم",
+    "w:مدني",
     "w:مستندات",
     "w:مصر",
     "w:مطلوب",
@@ -3515,10 +3614,12 @@
     "w:وافق",
     "w:وبتوصل",
     "w:وبعدين",
+    "w:ولو",
     "x:تالف",
     "x:رقم",
     "x:قومي",
-    "x:لبطاق"
+    "x:لبطاق",
+    "x:ورق"
    ]
   }
  },
@@ -5890,6 +5991,26 @@
     }
    },
    {
+    "id": "traffic-licence-replacement-2026-12-13",
+    "title": {
+     "en": "Replacement for a lost or damaged vehicle licence",
+     "ar": "خدمة الحصول على بدل فاقد أو تالف لرخص تسيير المركبات"
+    },
+    "publisher": {
+     "en": "Ministry of Interior, traffic portal",
+     "ar": "وزارة الداخلية، بوابة المرور"
+    },
+    "url": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=6",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
     "id": "elwatan-traffic-unit-hours-2026-12-11",
     "publisher": {
      "en": "El Watan (a news site)",
@@ -5994,6 +6115,24 @@
     }
    },
    {
+    "id": "traffic-papers",
+    "sourceId": "traffic-licence-replacement-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "plates",
+    "sourceId": "traffic-licence-replacement-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
     "id": "hours-traffic",
     "sourceId": "elwatan-traffic-unit-hours-2026-12-11",
     "locked": true,
@@ -6020,10 +6159,13 @@
     "c:car",
     "c:certificate",
     "c:check",
+    "c:customs",
+    "c:damaged",
     "c:fine",
     "c:idcard",
     "c:licence",
     "c:lost",
+    "c:pay",
     "c:police",
     "w:2025",
     "w:agree",
@@ -6031,6 +6173,7 @@
     "w:certificate",
     "w:clearance",
     "w:clos",
+    "w:collect",
     "w:count",
     "w:day",
     "w:declaration",
@@ -6039,7 +6182,11 @@
     "w:digital",
     "w:doe",
     "w:even",
+    "w:fee",
+    "w:fill",
+    "w:form",
     "w:friday",
+    "w:hand",
     "w:holiday",
     "w:hour",
     "w:licence",
@@ -6047,6 +6194,7 @@
     "w:lost",
     "w:morn",
     "w:must",
+    "w:national",
     "w:number",
     "w:official",
     "w:online",
@@ -6054,6 +6202,7 @@
     "w:original",
     "w:other",
     "w:place",
+    "w:plate",
     "w:police",
     "w:portal",
     "w:public",
@@ -6067,6 +6216,7 @@
     "w:service",
     "w:shift",
     "w:shorter",
+    "w:show",
     "w:sign",
     "w:station",
     "w:they",
@@ -6075,13 +6225,17 @@
     "w:unit",
     "w:valid",
     "w:vehicle",
+    "w:withdrawn",
     "x:certificate",
     "x:check",
     "x:copy",
+    "x:damag",
+    "x:declare",
     "x:fine",
     "x:licence",
     "x:lost",
     "x:national",
+    "x:pay",
     "x:permit",
     "x:plate",
     "x:police",
@@ -6090,9 +6244,11 @@
    "ar": [
     "c:car",
     "c:certificate",
+    "c:damaged",
     "c:idcard",
     "c:licence",
     "c:lost",
+    "c:pay",
     "c:police",
     "w:2025",
     "w:اجازات",
@@ -6103,9 +6259,11 @@
     "w:افتح",
     "w:اقرار",
     "w:اقصر",
+    "w:انها",
     "w:اونلاين",
     "w:ايام",
     "w:باقي",
+    "w:ببطاق",
     "w:بتبق",
     "w:بتختلف",
     "w:بتخلي",
@@ -6130,49 +6288,63 @@
     "w:ذمه",
     "w:رخصه",
     "w:رسمي",
+    "w:رسوم",
     "w:رقمي",
     "w:رمضان",
     "w:ساري",
     "w:سبت",
     "w:سجل",
+    "w:شخصيه",
     "w:شرطه",
     "w:صباحي",
     "w:صبح",
+    "w:ضاعت",
     "w:ضهر",
+    "w:طلب",
     "w:علي",
     "w:فاتح",
     "w:فاسال",
     "w:فاقد",
     "w:فتره",
     "w:فقد",
+    "w:قدم",
     "w:قسم",
     "w:كانت",
     "w:كتير",
     "w:كمان",
     "w:لما",
+    "w:لوحات",
     "w:محضر",
     "w:مختص",
     "w:مركبه",
     "w:مرور",
     "w:مسائي",
+    "w:مسحوب",
     "w:مصر",
     "w:معاك",
     "w:معدني",
     "w:مقام",
     "w:مكان",
+    "w:منك",
     "w:مواعيد",
     "w:موافقه",
+    "w:نموذج",
+    "w:واثبت",
+    "w:واستلم",
     "w:وبتقوم",
     "w:وبعدين",
     "w:وحات",
     "w:وحدات",
     "w:وحده",
+    "w:وسلم",
     "w:وشهاد",
     "w:وفي",
     "w:ومش",
     "w:يكون",
     "w:يوم",
+    "x:ادفع",
     "x:بطاق",
+    "x:تالف",
     "x:رخصه",
     "x:رقم",
     "x:شرطه",
@@ -6181,6 +6353,7 @@
     "x:ضاعت",
     "x:فاقد",
     "x:فقد",
+    "x:فقدت",
     "x:قومي",
     "x:لرخص",
     "x:لوحات",
@@ -6230,6 +6403,26 @@
      "en": "",
      "ar": ""
     }
+   },
+   {
+    "id": "traffic-licence-replacement-2026-12-13",
+    "title": {
+     "en": "Replacement for a lost or damaged vehicle licence",
+     "ar": "خدمة الحصول على بدل فاقد أو تالف لرخص تسيير المركبات"
+    },
+    "publisher": {
+     "en": "Ministry of Interior, traffic portal",
+     "ar": "وزارة الداخلية، بوابة المرور"
+    },
+    "url": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=6",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
    }
   ],
   "steps": [
@@ -6267,6 +6460,24 @@
      "en": "",
      "ar": ""
     }
+   },
+   {
+    "id": "traffic-papers",
+    "sourceId": "traffic-licence-replacement-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "plates",
+    "sourceId": "traffic-licence-replacement-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
    }
   ],
   "fees": [],
@@ -6276,52 +6487,109 @@
    "en": [
     "c:car",
     "c:certificate",
+    "c:customs",
     "c:damaged",
+    "c:idcard",
     "c:licence",
+    "c:lost",
+    "c:pay",
+    "c:police",
+    "w:collect",
     "w:damag",
+    "w:department",
     "w:digital",
     "w:doe",
+    "w:fee",
+    "w:fill",
+    "w:form",
+    "w:hand",
     "w:licence",
     "w:list",
+    "w:lost",
+    "w:number",
     "w:open",
     "w:portal",
     "w:replace",
     "w:replacement",
+    "w:report",
     "w:requir",
     "w:service",
+    "w:show",
     "w:sign",
+    "w:station",
     "w:thi",
+    "w:traffic",
     "w:vehicle",
+    "w:withdrawn",
     "x:damag",
+    "x:declare",
     "x:document",
     "x:licence",
+    "x:lost",
+    "x:national",
+    "x:pay",
+    "x:plate",
+    "x:police",
     "x:vehicle"
    ],
    "ar": [
     "c:car",
     "c:damaged",
+    "c:idcard",
     "c:licence",
+    "c:lost",
+    "c:pay",
+    "c:police",
     "w:افتح",
+    "w:اقرار",
+    "w:انها",
     "w:بتخلي",
     "w:بتعمل",
     "w:بدل",
+    "w:بلغ",
     "w:بواب",
+    "w:تالف",
     "w:تقدم",
     "w:خدمه",
     "w:دخول",
+    "w:رخصه",
+    "w:رسوم",
     "w:رقمي",
     "w:سجل",
+    "w:شخصيه",
+    "w:طلب",
     "w:علي",
+    "w:قدم",
+    "w:قسم",
+    "w:كمان",
+    "w:مختص",
     "w:مركبه",
+    "w:مرور",
     "w:مستندات",
+    "w:مسحوب",
     "w:مصر",
     "w:مطلوب",
+    "w:معدني",
     "w:مفيش",
     "w:مكان",
     "w:مكتوب",
+    "w:منك",
+    "w:نموذج",
+    "w:واثبت",
+    "w:واستلم",
+    "w:وسلم",
+    "w:ومش",
+    "x:ادفع",
+    "x:ببطاق",
     "x:تالف",
     "x:رخصه",
+    "x:رقم",
+    "x:شرطه",
+    "x:ضاعت",
+    "x:فقدت",
+    "x:قومي",
     "x:لرخص",
+    "x:لوحات",
     "x:مركب"
    ]
   }
@@ -11408,6 +11676,26 @@
     "checkedAt": "2026-12-12",
     "reviewBy": "2027-01-11",
     "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "elbalad-minor-travel-2026-12-13",
+    "title": {
+     "en": "When a minor is stopped from travelling",
+     "ar": "منع سفر القاصر"
+    },
+    "publisher": {
+     "en": "Sada El Balad, a news site",
+     "ar": "صدى البلد، موقع إخباري"
+    },
+    "url": "https://www.elbalad.news/6057017",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2023-12-31",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
    }
   ],
   "steps": [
@@ -11445,6 +11733,15 @@
      "en": "",
      "ar": ""
     }
+   },
+   {
+    "id": "attend",
+    "sourceId": "elbalad-minor-travel-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
    }
   ],
   "notEstablished": [],
@@ -11453,13 +11750,16 @@
    "en": [
     "c:check",
     "c:licence",
+    "c:new",
     "c:passport",
     "c:travel",
     "w:administration",
     "w:adult",
     "w:affair",
     "w:age",
+    "w:agree",
     "w:alone",
+    "w:attend",
     "w:check",
     "w:egyptian",
     "w:father",
@@ -11486,10 +11786,13 @@
     "w:reason",
     "w:receive",
     "w:relationship",
+    "w:report",
     "w:request",
     "w:sibl",
+    "w:sign",
     "w:somalia",
     "w:south",
+    "w:statement",
     "w:sudan",
     "w:their",
     "w:they",
@@ -11500,7 +11803,8 @@
     "x:check",
     "x:passport",
     "x:permit",
-    "x:travel"
+    "x:travel",
+    "x:travell"
    ],
    "ar": [
     "c:passport",
@@ -11511,26 +11815,33 @@
     "w:ادار",
     "w:اردن",
     "w:اشقاء",
+    "w:اقرار",
     "w:اقل",
     "w:الاب",
     "w:الام",
     "w:الجد",
+    "w:امر",
     "w:امره",
     "w:اول",
     "w:بتستقبل",
     "w:بديوان",
     "w:بيتفحص",
+    "w:بيحضر",
+    "w:بيمض",
     "w:تصريح",
     "w:جده",
     "w:جنوبي",
+    "w:حسب",
     "w:خارجي",
     "w:سفر",
+    "w:سفره",
     "w:سنه",
     "w:سودان",
     "w:صومال",
     "w:ضابط",
     "w:طلب",
     "w:عامه",
+    "w:علي",
     "w:غين",
     "w:فحص",
     "w:قاصر",
@@ -11543,6 +11854,8 @@
     "w:مبررات",
     "w:محتاجين",
     "w:مصريين",
+    "w:منشور",
+    "w:موافق",
     "w:هيسافر",
     "w:واندونيسيا",
     "w:وجورجيا",
@@ -11553,6 +11866,7 @@
     "w:ولي",
     "w:وليبيا",
     "w:وماليزيا",
+    "w:وولي",
     "w:يسافر",
     "x:جوازات",
     "x:سفر",
@@ -13390,6 +13704,7 @@
    "en": [
     "c:appointment",
     "c:electricity",
+    "c:gas",
     "c:idcard",
     "c:utilities",
     "w:111",
@@ -13402,7 +13717,6 @@
     "w:day",
     "w:delivery",
     "w:front",
-    "w:gas",
     "w:installation",
     "w:line",
     "w:may",
@@ -13421,6 +13735,7 @@
     "w:valid",
     "w:water",
     "x:electricity",
+    "x:gas",
     "x:national",
     "x:reservation",
     "x:utility"
@@ -13428,6 +13743,7 @@
    "ar": [
     "c:appointment",
     "c:electricity",
+    "c:gas",
     "c:idcard",
     "c:utilities",
     "w:mywe",
@@ -14345,6 +14661,7 @@
     "السودان",
     "جاي من السودان",
     "ميعاد المفوضية أونلاين",
+    "احجز ميعاد المفوضية",
     "تسجيل السودانيين"
    ]
   },
@@ -15270,6 +15587,476 @@
     "x:وجوازات",
     "x:ورقه",
     "x:وورق"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "new-hire-papers",
+  "category": "work",
+  "title": {
+   "en": "Hiring papers: what to bring and where to get them",
+   "ar": "مسوغات التعيين: الورق وتطلعه منين"
+  },
+  "keywords": {
+   "en": [
+    "new job papers",
+    "new hire papers",
+    "mosawghat el ta3yeen"
+   ],
+   "ar": [
+    "مسوغات التعيين",
+    "ورق التعيين"
+   ]
+  },
+  "audiences": [
+   "egyptian"
+  ],
+  "sources": [
+   {
+    "id": "elbalad-hiring-notice-2026-12-13",
+    "publisher": {
+     "en": "Sada El Balad, a news site",
+     "ar": "صدى البلد، موقع إخباري"
+    },
+    "title": {
+     "en": "A Ministry of Labour job notice and its hiring papers",
+     "ar": "إعلان وظائف من وزارة العمل ومسوغات التعيين"
+    },
+    "url": "https://www.elbalad.news/7195429",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-11-26",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "digital-egypt-birth-certificate-copy-2026-12-06",
+    "title": {
+     "en": "Digital Egypt: Birth certificate (computerised, second copy or later)",
+     "ar": "مصر الرقمية: شهادة الميلاد (مميكنة، نسخة تانية أو أكتر)"
+    },
+    "publisher": {
+     "en": "Digital Egypt portal",
+     "ar": "بوابة مصر الرقمية"
+    },
+    "url": "https://digital.gov.eg/categories/terms/%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D9%85%D9%8A%D9%84%D8%A7%D8%AF",
+    "publishedDate": null,
+    "checkedAt": "2026-12-12",
+    "reviewBy": "2027-01-11",
+    "owner": "Ma’aya founder (reviewer to be assigned)",
+    "scope": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "digital-egypt-criminal-record-certificate-2026-12-06",
+    "title": {
+     "en": "Digital Egypt: Criminal record certificate (computerised)",
+     "ar": "مصر الرقمية: طلب إصدار صحيفة حالة جنائية مميكنة"
+    },
+    "publisher": {
+     "en": "Digital Egypt portal",
+     "ar": "بوابة مصر الرقمية"
+    },
+    "url": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%B5%D8%AD%D9%8A%D9%81%D8%A9-%D8%AD%D8%A7%D9%84%D8%A9-%D8%AC%D9%86%D8%A7%D8%A6%D9%8A%D8%A9-%D9%85%D9%85%D9%8A%D9%83%D9%86%D8%A9",
+    "publishedDate": null,
+    "checkedAt": "2026-12-12",
+    "reviewBy": "2027-01-11",
+    "owner": "Ma’aya founder (reviewer to be assigned)",
+    "scope": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "labour-job-seekers-2026-12-08",
+    "title": {
+     "en": "Ministry of Labour: registering to work",
+     "ar": "وزارة العمل: تسجيل راغبي العمل"
+    },
+    "publisher": {
+     "en": "Ministry of Labour",
+     "ar": "وزارة العمل"
+    },
+    "url": "https://www.labour.gov.eg/ar/%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA/%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86%D9%8A%D9%86/%D8%A7%D9%84%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D9%88%D9%85%D8%B9%D9%84%D9%88%D9%85%D8%A7%D8%AA-%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D8%B9%D9%85%D9%84/",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-12",
+    "reviewBy": "2027-01-11",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "elbalad-form-111-2026-12-10",
+    "publisher": {
+     "en": "Sada El Balad (a news site)",
+     "ar": "صدى البلد (موقع إخباري)"
+    },
+    "title": {
+     "en": "Form 111 online: the price and where to buy it",
+     "ar": "استخراج نموذج 111 أونلاين.. السعر وأماكن شرائه"
+    },
+    "url": "https://www.elbalad.news/7124116",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-09-29",
+    "checkedAt": "2026-12-10",
+    "reviewBy": "2027-01-09",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "tagned-exemption-request-2026-12-13",
+    "title": {
+     "en": "Getting an exemption certificate",
+     "ar": "إستخراج شهادة الإعفاء"
+    },
+    "publisher": {
+     "en": "Ministry of Defence, conscription department",
+     "ar": "وزارة الدفاع، إدارة التجنيد والتعبئة"
+    },
+    "url": "https://tagned.mod.gov.eg/16militaryServiceExemptionC.aspx",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "nosi-private-worker-2026-12-10",
+    "title": {
+     "en": "Social insurance: insuring a private sector worker",
+     "ar": "التأمينات: التأمين على عامل بالقطاع الخاص"
+    },
+    "publisher": {
+     "en": "National Organization for Social Insurance",
+     "ar": "الهيئة القومية للتأمين الاجتماعي"
+    },
+    "url": "https://www.nosi.gov.eg/ar/Services/Pages/Info/%D8%A7%D9%84%D8%AA%D8%A3%D9%85%D9%8A%D9%86-%D8%B9%D9%84%D9%89-%D8%B9%D8%A7%D9%85%D9%84-%D8%A8%D8%A7%D9%84%D9%82%D8%B7%D8%A7%D8%B9-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5.aspx",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-10",
+    "reviewBy": "2027-01-09",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "ask",
+    "text": {
+     "en": "Employers ask for different papers, so ask yours for its list. As one example, a Ministry of Labour job notice in November 2026 asked for the papers below.",
+     "ar": "كل جهة بتطلب ورق مختلف، فاسأل جهة شغلك على قائمتها. كمثال، إعلان وظائف من وزارة العمل في نوفمبر 2026 طلب الورق ده."
+    },
+    "sourceId": "elbalad-hiring-notice-2026-12-13"
+   },
+   {
+    "id": "copies",
+    "sourceId": "elbalad-hiring-notice-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "rest",
+    "sourceId": "elbalad-hiring-notice-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "birth",
+    "sourceId": "digital-egypt-birth-certificate-copy-2026-12-06",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "record",
+    "sourceId": "digital-egypt-criminal-record-certificate-2026-12-06",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "kaab",
+    "sourceId": "labour-job-seekers-2026-12-08",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "number",
+    "sourceId": "labour-job-seekers-2026-12-08",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "form111",
+    "sourceId": "elbalad-form-111-2026-12-10",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "military",
+    "sourceId": "tagned-exemption-request-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "after",
+    "sourceId": "nosi-private-worker-2026-12-10",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:appointment",
+    "c:birth",
+    "c:certificate",
+    "c:check",
+    "c:health-insurance",
+    "c:idcard",
+    "c:insurance",
+    "c:licence",
+    "c:medical-111",
+    "c:military",
+    "c:police",
+    "c:university",
+    "w:105",
+    "w:111",
+    "w:19806",
+    "w:2026",
+    "w:address",
+    "w:already",
+    "w:amal",
+    "w:below",
+    "w:buy",
+    "w:card",
+    "w:certificate",
+    "w:choose",
+    "w:civil",
+    "w:collect",
+    "w:company",
+    "w:computeris",
+    "w:copy",
+    "w:criminal",
+    "w:deliver",
+    "w:different",
+    "w:digital",
+    "w:directorate",
+    "w:employer",
+    "w:employment",
+    "w:example",
+    "w:exemption",
+    "w:fill",
+    "w:finish",
+    "w:form",
+    "w:free",
+    "w:hour",
+    "w:insurance",
+    "w:its",
+    "w:kaab",
+    "w:labour",
+    "w:list",
+    "w:medical",
+    "w:military",
+    "w:ministry",
+    "w:must",
+    "w:national",
+    "w:notice",
+    "w:november",
+    "w:number",
+    "w:office",
+    "w:order",
+    "w:original",
+    "w:personal",
+    "w:photo",
+    "w:portal",
+    "w:position",
+    "w:post",
+    "w:printout",
+    "w:qualification",
+    "w:recent",
+    "w:record",
+    "w:register",
+    "w:registration",
+    "w:request",
+    "w:sent",
+    "w:six",
+    "w:social",
+    "w:stamp",
+    "w:three",
+    "w:two",
+    "w:website",
+    "w:week",
+    "x:111",
+    "x:birth",
+    "x:book",
+    "x:certificate",
+    "x:conscription",
+    "x:copy",
+    "x:criminal",
+    "x:exam",
+    "x:fingerprint",
+    "x:form",
+    "x:health",
+    "x:insurance",
+    "x:military",
+    "x:national",
+    "x:paper",
+    "x:registration",
+    "x:service",
+    "x:social",
+    "x:statu"
+   ],
+   "ar": [
+    "c:appointment",
+    "c:birth",
+    "c:certificate",
+    "c:check",
+    "c:customs",
+    "c:health-insurance",
+    "c:idcard",
+    "c:insurance",
+    "c:medical-111",
+    "c:military",
+    "c:police",
+    "c:university",
+    "w:105",
+    "w:111",
+    "w:19806",
+    "w:2026",
+    "w:احوال",
+    "w:اسبوعين",
+    "w:اشتري",
+    "w:اصل",
+    "w:اطلب",
+    "w:اعفاء",
+    "w:ببلاش",
+    "w:بتطلب",
+    "w:بريد",
+    "w:بصماه",
+    "w:بعض",
+    "w:بمديري",
+    "w:بواب",
+    "w:بيخلص",
+    "w:تامن",
+    "w:تامينات",
+    "w:تبع",
+    "w:تجنيد",
+    "w:تستلم",
+    "w:تشغيل",
+    "w:تكون",
+    "w:تملا",
+    "w:جهه",
+    "w:حديث",
+    "w:خلال",
+    "w:رقم",
+    "w:رقمي",
+    "w:ساعه",
+    "w:سجل",
+    "w:شخصي",
+    "w:شركه",
+    "w:شغل",
+    "w:شغلك",
+    "w:شهاد",
+    "w:صور",
+    "w:طلب",
+    "w:علي",
+    "w:عليك",
+    "w:عمل",
+    "w:عنوان",
+    "w:فاسال",
+    "w:فيش",
+    "w:قائمه",
+    "w:كعب",
+    "w:كمثال",
+    "w:لشهاد",
+    "w:متسجل",
+    "w:مختلف",
+    "w:مدني",
+    "w:مصر",
+    "w:مكاتب",
+    "w:مكتب",
+    "w:مميكن",
+    "w:موجه",
+    "w:موقع",
+    "w:نموذج",
+    "w:نوفمبر",
+    "w:واختار",
+    "w:وبرنت",
+    "w:وبعدين",
+    "w:وتختم",
+    "w:وتوصل",
+    "w:وخلي",
+    "w:ورق",
+    "w:وزار",
+    "w:وصور",
+    "w:وظائف",
+    "w:وللرجال",
+    "w:وموقف",
+    "w:ويجيل",
+    "x:111",
+    "x:احجز",
+    "x:اعلان",
+    "x:بطاق",
+    "x:بطاقه",
+    "x:تامين",
+    "x:تامينات",
+    "x:تجنيد",
+    "x:جنائ",
+    "x:خدمه",
+    "x:صحي",
+    "x:عسكري",
+    "x:كشف",
+    "x:مؤهل",
+    "x:ميلاد",
+    "x:نسخه",
+    "x:ورق",
+    "x:ورقم",
+    "x:وشهاد",
+    "x:وفيش",
+    "x:ونموذج"
    ]
   }
  },
@@ -16859,6 +17646,26 @@
     "owner": "Ma’aya founder (reviewer to be assigned)"
    },
    {
+    "id": "elbalad-residence-conditions-2026-12-13",
+    "title": {
+     "en": "Residence conditions for foreigners",
+     "ar": "شروط الإقامة للأجانب"
+    },
+    "publisher": {
+     "en": "Sada El Balad, a news site",
+     "ar": "صدى البلد، موقع إخباري"
+    },
+    "url": "https://www.elbalad.news/5993198",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2023-11-09",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
     "id": "moi-passports-hours-2026-12-11",
     "publisher": {
      "en": "Ministry of Interior, passports, emigration and nationality",
@@ -16943,6 +17750,15 @@
     }
    },
    {
+    "id": "housing",
+    "sourceId": "elbalad-residence-conditions-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
     "id": "hours-passports",
     "sourceId": "moi-passports-hours-2026-12-11",
     "locked": true,
@@ -16957,8 +17773,11 @@
   "searchFeatures": {
    "en": [
     "c:appointment",
+    "c:electricity-bill",
     "c:fine",
+    "c:lease",
     "c:new",
+    "c:notary",
     "c:passport",
     "c:renew",
     "c:residence",
@@ -16967,6 +17786,7 @@
     "c:visa-extension",
     "w:0227956301",
     "w:10th",
+    "w:2023",
     "w:2025",
     "w:6th",
     "w:abbasiya",
@@ -16986,6 +17806,7 @@
     "w:chang",
     "w:clos",
     "w:company",
+    "w:contract",
     "w:currency",
     "w:dabaa",
     "w:day",
@@ -17021,6 +17842,8 @@
     "w:kom",
     "w:leave",
     "w:licens",
+    "w:list",
+    "w:live",
     "w:luxor",
     "w:main",
     "w:mansoura",
@@ -17035,14 +17858,20 @@
     "w:open",
     "w:optional",
     "w:other",
+    "w:owner",
+    "w:ownership",
     "w:passport",
     "w:phone",
     "w:port",
     "w:pound",
     "w:premium",
+    "w:proof",
     "w:public",
     "w:ramadan",
     "w:receipt",
+    "w:recent",
+    "w:register",
+    "w:report",
     "w:residence",
     "w:said",
     "w:saturday",
@@ -17073,10 +17902,16 @@
     "w:year",
     "w:zagazig",
     "x:appointment",
+    "x:bill",
     "x:book",
+    "x:electricity",
+    "x:estate",
     "x:fine",
+    "x:lease",
     "x:overstay",
     "x:passport",
+    "x:real",
+    "x:registry",
     "x:renewal",
     "x:residence",
     "x:return",
@@ -17086,10 +17921,13 @@
    "ar": [
     "c:appointment",
     "c:cash-withdrawal",
+    "c:electricity-bill",
     "c:fine",
     "c:idcard",
+    "c:lease",
     "c:licence",
     "c:new",
+    "c:notary",
     "c:passport",
     "c:phone-registration",
     "c:renew",
@@ -17098,7 +17936,9 @@
     "c:visa",
     "c:visa-extension",
     "w:0227956301",
+    "w:2023",
     "w:2025",
+    "w:اثبات",
     "w:اجاز",
     "w:اجازات",
     "w:اجانب",
@@ -17122,6 +17962,8 @@
     "w:بعوث",
     "w:بنك",
     "w:بورسعيد",
+    "w:بيذكر",
+    "w:بيقدم",
     "w:بيكون",
     "w:تاني",
     "w:تجريب",
@@ -17135,7 +17977,9 @@
     "w:جنيه",
     "w:جوازات",
     "w:جيزه",
+    "w:حديث",
     "w:حره",
+    "w:خبر",
     "w:خدمات",
     "w:خدمه",
     "w:خميس",
@@ -17154,6 +17998,7 @@
     "w:ساري",
     "w:سبت",
     "w:سبتمبر",
+    "w:سكن",
     "w:سنه",
     "w:سويس",
     "w:سياح",
@@ -17172,6 +18017,7 @@
     "w:عباسي",
     "w:عريش",
     "w:عطلات",
+    "w:عقد",
     "w:علاج",
     "w:علي",
     "w:عمل",
@@ -17190,6 +18036,7 @@
     "w:ليها",
     "w:مؤقه",
     "w:ماتزيدش",
+    "w:مالك",
     "w:مسبق",
     "w:مصر",
     "w:مصري",
@@ -17198,6 +18045,7 @@
     "w:معد",
     "w:مقابل",
     "w:مقر",
+    "w:ملكي",
     "w:مميز",
     "w:منصور",
     "w:مواعيد",
@@ -17218,6 +18066,7 @@
     "w:يوم",
     "x:اطلع",
     "x:اقام",
+    "x:ايجار",
     "x:بطاق",
     "x:تاشير",
     "x:تجديد",
@@ -17225,12 +18074,18 @@
     "x:تليفون",
     "x:جديد",
     "x:جوازات",
+    "x:شهر",
     "x:صراف",
+    "x:عقار",
+    "x:عقد",
     "x:عوده",
     "x:غير",
+    "x:كهربا",
     "x:لحجز",
+    "x:موثق",
     "x:ميعاد",
-    "x:وغرامات"
+    "x:وغرامات",
+    "x:وفاتور"
    ]
   }
  },
@@ -18176,6 +19031,7 @@
     "c:child",
     "c:commercial-register",
     "c:customs",
+    "c:hospital",
     "c:insurance",
     "c:licence",
     "c:marriage",
@@ -18248,7 +19104,6 @@
     "w:health",
     "w:higher",
     "w:hiv",
-    "w:hospital",
     "w:hour",
     "w:investment",
     "w:issu",
@@ -18324,6 +19179,7 @@
     "x:children",
     "x:commercial",
     "x:hajj",
+    "x:hospital",
     "x:inquiry",
     "x:insurance",
     "x:marri",
@@ -18346,6 +19202,7 @@
     "c:check",
     "c:child",
     "c:commercial-register",
+    "c:hospital",
     "c:idcard",
     "c:insurance",
     "c:licence",
@@ -18470,7 +19327,6 @@
     "w:مديري",
     "w:مركزي",
     "w:مساعدين",
-    "w:مستشف",
     "w:مصدق",
     "w:مصر",
     "w:مصري",
@@ -18537,6 +19393,7 @@
     "x:عربي",
     "x:عمل",
     "x:غير",
+    "x:مستشف",
     "x:واولاد",
     "x:وكشف",
     "x:وموثق"
@@ -21970,6 +22827,46 @@
     "checkedAt": "2026-12-10",
     "reviewBy": "2027-01-09",
     "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "cso-card-papers-2026-12-13",
+    "title": {
+     "en": "About the sector: documents, fees and times for the national ID card",
+     "ar": "عن القطاع: مستندات ورسوم ومدد بطاقة الرقم القومي"
+    },
+    "publisher": {
+     "en": "Ministry of Interior, civil status sector",
+     "ar": "وزارة الداخلية، قطاع الأحوال المدنية"
+    },
+    "url": "https://cso.moi.gov.eg/about",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "elbalad-id-renewal-2026-12-13",
+    "title": {
+     "en": "Renewing the national ID card",
+     "ar": "تجديد بطاقة الرقم القومي"
+    },
+    "publisher": {
+     "en": "Sada El Balad, a news site",
+     "ar": "صدى البلد، موقع إخباري"
+    },
+    "url": "https://www.elbalad.news/7094668",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-09-03",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
    }
   ],
   "steps": [
@@ -22034,17 +22931,50 @@
      "en": "",
      "ar": ""
     }
+   },
+   {
+    "id": "old-card",
+    "sourceId": "elbalad-id-renewal-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "change-papers",
+    "sourceId": "cso-card-papers-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "times",
+    "sourceId": "cso-card-papers-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
    }
   ],
   "notEstablished": [],
   "locked": true,
+  "hasFees": true,
   "searchFeatures": {
    "en": [
     "c:birth",
     "c:certificate",
     "c:check",
+    "c:customs",
+    "c:electricity",
+    "c:emergency",
+    "c:gas",
     "c:idcard",
     "c:new",
+    "c:notary",
     "c:pay",
     "c:renew",
     "c:update",
@@ -22062,36 +22992,55 @@
     "w:card",
     "w:centre",
     "w:chang",
+    "w:change",
     "w:civil",
     "w:collect",
+    "w:contract",
+    "w:data",
     "w:day",
+    "w:declaration",
+    "w:degree",
     "w:deliver",
     "w:detail",
     "w:document",
     "w:end",
     "w:fawry",
+    "w:fill",
+    "w:form",
+    "w:fourth",
     "w:governorate",
     "w:greater",
+    "w:hand",
     "w:hour",
+    "w:immediate",
     "w:issu",
     "w:liv",
     "w:live",
     "w:mastercard",
     "w:month",
     "w:national",
+    "w:office",
     "w:once",
     "w:online",
     "w:order",
+    "w:ordinary",
     "w:other",
     "w:outside",
     "w:over",
     "w:pass",
+    "w:phone",
     "w:photo",
     "w:photograph",
+    "w:prov",
+    "w:prove",
     "w:question",
     "w:reach",
+    "w:receipt",
     "w:registry",
+    "w:relative",
+    "w:renew",
     "w:replac",
+    "w:same",
     "w:sector",
     "w:service",
     "w:seven",
@@ -22102,28 +23051,40 @@
     "w:they",
     "w:those",
     "w:three",
+    "w:tick",
     "w:under",
     "w:valid",
+    "w:whose",
     "w:year",
     "x:birth",
     "x:card",
     "x:certificate",
     "x:change",
     "x:document",
+    "x:electricity",
     "x:expir",
+    "x:gas",
     "x:national",
+    "x:notaris",
     "x:paid",
     "x:renew",
     "x:statu",
+    "x:urgent",
     "x:visa"
    ],
    "ar": [
     "c:appointment",
     "c:birth",
     "c:damaged",
+    "c:electricity",
+    "c:gas",
     "c:idcard",
+    "c:idcard-renew",
     "c:lost",
     "c:new",
+    "c:notary",
+    "c:phone-registration",
+    "c:renew",
     "c:residence",
     "c:telecom",
     "c:travel",
@@ -22137,19 +23098,27 @@
     "w:ادار",
     "w:استخراج",
     "w:استفسار",
+    "w:استمار",
+    "w:اقرار",
     "w:اقل",
     "w:اكتر",
+    "w:املا",
     "w:انتهاء",
     "w:اونلاين",
+    "w:ايصال",
     "w:باي",
+    "w:بتاخد",
     "w:بتتدفع",
     "w:بتتسلم",
     "w:بتثبت",
     "w:بدل",
     "w:بطاق",
+    "w:بعقد",
     "w:بنك",
     "w:بيان",
+    "w:بيانات",
     "w:بيتصلوا",
+    "w:بيثبت",
     "w:بيك",
     "w:تابع",
     "w:تاريخ",
@@ -22165,6 +23134,9 @@
     "w:تلات",
     "w:خدمه",
     "w:خلال",
+    "w:درجه",
+    "w:رابع",
+    "w:رقم",
     "w:روح",
     "w:ساري",
     "w:ساعه",
@@ -22175,14 +23147,18 @@
     "w:سنين",
     "w:شهور",
     "w:طلبات",
+    "w:عادي",
     "w:عباسي",
+    "w:علم",
     "w:علي",
     "w:عنوان",
     "w:فوري",
     "w:قاهر",
     "w:قطاع",
+    "w:قومي",
     "w:كبري",
     "w:لانه",
+    "w:لتغيير",
     "w:لحد",
     "w:لمحل",
     "w:ماستركارد",
@@ -22192,31 +23168,49 @@
     "w:مرات",
     "w:مردتش",
     "w:مركز",
+    "w:مستعجل",
+    "w:مستند",
     "w:مستندات",
+    "w:معا",
+    "w:مكتب",
     "w:موجود",
     "w:مينفعش",
+    "w:نفس",
+    "w:و24",
     "w:و72",
     "w:وبتتجدد",
+    "w:وسلم",
     "w:ولو",
     "w:ومعا",
+    "w:وهات",
+    "w:يثبت",
     "w:يحددوا",
     "w:يعدي",
+    "w:يوم",
     "x:استخراج",
     "x:انترنت",
     "x:بره",
     "x:بطاق",
     "x:تالف",
+    "x:تجديد",
     "x:تغيير",
+    "x:تليفون",
+    "x:جديد",
     "x:رقم",
     "x:شهاد",
+    "x:غاز",
     "x:غير",
     "x:فاقد",
     "x:فيزا",
     "x:قومي",
+    "x:كهربا",
     "x:مصر",
     "x:مقيم",
+    "x:منتهي",
+    "x:موثق",
     "x:ميعاد",
-    "x:ميلاد"
+    "x:ميلاد",
+    "x:وبطاقه"
    ]
   }
  },
@@ -22423,6 +23417,7 @@
     "c:check",
     "c:customs",
     "c:electricity",
+    "c:gas",
     "c:idcard",
     "c:licence",
     "c:passport",
@@ -22466,7 +23461,6 @@
     "w:foreign",
     "w:foreigner",
     "w:full",
-    "w:gas",
     "w:hour",
     "w:hous",
     "w:includ",
@@ -22528,6 +23522,7 @@
     "x:document",
     "x:electricity",
     "x:fingerprint",
+    "x:gas",
     "x:licence",
     "x:national",
     "x:paper",
@@ -22544,6 +23539,7 @@
     "c:birth",
     "c:electricity-bill",
     "c:emergency",
+    "c:gas",
     "c:idcard",
     "c:licence",
     "c:passport",
@@ -23596,6 +24592,7 @@
     "c:certificate",
     "c:customs",
     "c:health-insurance",
+    "c:hospital",
     "c:idcard",
     "c:insurance",
     "c:medical-111",
@@ -23615,7 +24612,6 @@
     "w:form",
     "w:fully",
     "w:health",
-    "w:hospital",
     "w:medical",
     "w:office",
     "w:online",
@@ -23632,6 +24628,7 @@
     "x:exam",
     "x:form",
     "x:health",
+    "x:hospital",
     "x:insurance",
     "x:national"
    ],
@@ -23640,6 +24637,7 @@
     "c:certificate",
     "c:check",
     "c:health-insurance",
+    "c:hospital",
     "c:idcard",
     "c:medical-111",
     "w:105",
@@ -23665,8 +24663,6 @@
     "w:لجنه",
     "w:لشئون",
     "w:مختوم",
-    "w:مستشف",
-    "w:مستشفيات",
     "w:معاك",
     "w:مكاتب",
     "w:منها",
@@ -23687,6 +24683,8 @@
     "x:صوره",
     "x:قومي",
     "x:كشف",
+    "x:مستشف",
+    "x:مستشفيات",
     "x:ميعاد",
     "x:نموذج"
    ]
@@ -26767,6 +27765,5820 @@
     "x:مصر",
     "x:وبره",
     "x:وتجديد"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "school-foreign-child",
+  "category": "education",
+  "title": {
+   "en": "Enrol a non-Egyptian child in school",
+   "ar": "التقديم في المدرسة لطفل مش مصري"
+  },
+  "keywords": {
+   "en": [
+    "enrol my child in school",
+    "enrol my kids",
+    "enroll my child",
+    "non egyptian child school",
+    "refugee school",
+    "public school for refugees",
+    "wafedeen",
+    "madrasa"
+   ],
+   "ar": [
+    "طالب وافد",
+    "الوافدين",
+    "مدرسة للأجانب",
+    "أولاد اللاجئين في المدارس",
+    "مدرسة واحنا أجانب"
+   ]
+  },
+  "audiences": [
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "unhcr-egypt-education-2026-12-13",
+    "title": {
+     "en": "UNHCR Egypt: education",
+     "ar": "المفوضية في مصر: التعليم"
+    },
+    "publisher": {
+     "en": "UNHCR, the United Nations refugee agency",
+     "ar": "المفوضية السامية للأمم المتحدة لشؤون اللاجئين"
+    },
+    "url": "https://help.unhcr.org/egypt/education_ar/",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-foreign-pupils-2026-12-13",
+    "title": {
+     "en": "The ministry’s rules for non-Egyptian pupils in government and private schools",
+     "ar": "وزارة التعليم تحدد ضوابط التحاق الطلاب الوافدين بالمدارس الحكومية والخاصة"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2023/11/28/%D8%A7%D9%84%D8%AF%D9%88%D9%84%D8%A9-%D8%AA%D8%AF%D8%B9%D9%85-%D8%A7%D9%84%D8%B7%D9%84%D8%A7%D8%A8-%D8%A7%D9%84%D9%84%D8%A7%D8%AC%D8%A6%D9%8A%D9%86-%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85-%D8%AA%D8%AD%D8%AF%D8%AF-%D8%B6%D9%88%D8%A7%D8%A8%D8%B7-%D8%A7%D9%84%D8%AA%D8%AD%D8%A7%D9%82-%D8%A7%D9%84%D8%B7%D9%84%D8%A7%D8%A8/6390394",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2023-11-28",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-first-primary-2027-2026-12-13",
+    "title": {
+     "en": "Applications open for first primary, school year 2026/2027",
+     "ar": "وزارة التعليم تفتح باب التقدم لأولى ابتدائي"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2026/5/29/%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85-%D8%AA%D9%81%D8%AA%D8%AD-%D8%A8%D8%A7%D8%A8-%D8%A7%D9%84%D8%AA%D9%82%D8%AF%D9%85-%D9%84%D8%A3%D9%88%D9%84%D9%89-%D8%A7%D8%A8%D8%AA%D8%AF%D8%A7%D8%A6%D9%89-%D9%84%D8%B9%D8%A7%D9%85-2027-%D8%A3%D9%88%D9%84/7431696",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-05-29",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "where-young",
+    "text": {
+     "en": "For kindergarten and first primary, a non-Egyptian child’s parent hands the papers to the educational administration, not the online portal. The administration reviews them and tells schools who is accepted.",
+     "ar": "في رياض الأطفال وأولى ابتدائي، ولي أمر الطالب الوافد بيقدم الورق للإدارة التعليمية مش على البوابة الإلكترونية. الإدارة بتراجعه وتبلغ المدارس بالمقبولين."
+    },
+    "sourceId": "youm7-first-primary-2027-2026-12-13"
+   },
+   {
+    "id": "private-first",
+    "sourceId": "youm7-foreign-pupils-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "government-exceptions",
+    "sourceId": "youm7-foreign-pupils-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "refugees",
+    "sourceId": "unhcr-egypt-education-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "office",
+    "sourceId": "unhcr-egypt-education-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "documents",
+    "sourceId": "unhcr-egypt-education-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "placement",
+    "sourceId": "unhcr-egypt-education-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "no-residence",
+    "sourceId": "unhcr-egypt-education-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "never-studied",
+    "sourceId": "unhcr-egypt-education-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "grants",
+    "sourceId": "unhcr-egypt-education-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:add",
+    "c:certificate",
+    "c:child",
+    "c:customs",
+    "c:licence",
+    "c:new",
+    "c:passport",
+    "c:residence",
+    "c:school",
+    "w:2014",
+    "w:abbasiya",
+    "w:accept",
+    "w:accredit",
+    "w:administration",
+    "w:affair",
+    "w:age",
+    "w:among",
+    "w:announc",
+    "w:arriv",
+    "w:asylum",
+    "w:card",
+    "w:catholic",
+    "w:certificate",
+    "w:child",
+    "w:children",
+    "w:condition",
+    "w:course",
+    "w:decision",
+    "w:depend",
+    "w:each",
+    "w:education",
+    "w:educational",
+    "w:egyptian",
+    "w:exception",
+    "w:expect",
+    "w:first",
+    "w:foot",
+    "w:free",
+    "w:generally",
+    "w:government",
+    "w:grant",
+    "w:group",
+    "w:hand",
+    "w:immigration",
+    "w:join",
+    "w:jordanian",
+    "w:june",
+    "w:kindergarten",
+    "w:letter",
+    "w:libyan",
+    "w:literacy",
+    "w:live",
+    "w:ministry",
+    "w:nationality",
+    "w:never",
+    "w:nine",
+    "w:non",
+    "w:number",
+    "w:office",
+    "w:older",
+    "w:online",
+    "w:open",
+    "w:other",
+    "w:parent",
+    "w:permit",
+    "w:place",
+    "w:placement",
+    "w:political",
+    "w:portal",
+    "w:primary",
+    "w:private",
+    "w:pupil",
+    "w:recognis",
+    "w:refugee",
+    "w:register",
+    "w:relief",
+    "w:residence",
+    "w:review",
+    "w:same",
+    "w:saudi",
+    "w:school",
+    "w:score",
+    "w:seeker",
+    "w:service",
+    "w:show",
+    "w:south",
+    "w:stamp",
+    "w:student",
+    "w:study",
+    "w:sudanese",
+    "w:syrian",
+    "w:test",
+    "w:than",
+    "w:them",
+    "w:thi",
+    "w:two",
+    "w:under",
+    "w:unhcr",
+    "w:valid",
+    "w:went",
+    "w:whose",
+    "w:year",
+    "w:yemeni",
+    "w:yet",
+    "x:certificate",
+    "x:child",
+    "x:children",
+    "x:join",
+    "x:paper",
+    "x:passport",
+    "x:permit",
+    "x:residence",
+    "x:school"
+   ],
+   "ar": [
+    "c:appointment",
+    "c:certificate",
+    "c:child",
+    "c:passport",
+    "c:residence",
+    "c:school",
+    "w:2014",
+    "w:ابتدائ",
+    "w:اجئين",
+    "w:ادار",
+    "w:اداره",
+    "w:اردنيين",
+    "w:استثناء",
+    "w:اصل",
+    "w:اغاث",
+    "w:اقام",
+    "w:اقدم",
+    "w:اكبر",
+    "w:السن",
+    "w:الكتروني",
+    "w:امر",
+    "w:اميه",
+    "w:اول",
+    "w:اولي",
+    "w:باقي",
+    "w:بتتعلن",
+    "w:بتراجع",
+    "w:بتقدم",
+    "w:بنفس",
+    "w:بها",
+    "w:بواب",
+    "w:بياخد",
+    "w:بيقدم",
+    "w:بيلتحق",
+    "w:بيمتحن",
+    "w:بيه",
+    "w:تبع",
+    "w:تحديد",
+    "w:تسعه",
+    "w:تطلب",
+    "w:تعليم",
+    "w:تعليمي",
+    "w:توصلوا",
+    "w:جنسيات",
+    "w:جنسيه",
+    "w:حسب",
+    "w:حكوم",
+    "w:حكومي",
+    "w:خاصه",
+    "w:خطاب",
+    "w:دخلش",
+    "w:رقم",
+    "w:رياض",
+    "w:ساري",
+    "w:سعوديين",
+    "w:سكنك",
+    "w:سنتين",
+    "w:سنه",
+    "w:سودانيين",
+    "w:سوريين",
+    "w:سياسيين",
+    "w:شؤون",
+    "w:شروط",
+    "w:شهاد",
+    "w:طالب",
+    "w:طريق",
+    "w:طفل",
+    "w:طلاب",
+    "w:عباسي",
+    "w:علي",
+    "w:فئات",
+    "w:فيه",
+    "w:قدم",
+    "w:قرار",
+    "w:كاثوليكي",
+    "w:لاجئين",
+    "w:لبعض",
+    "w:لجوء",
+    "w:لحد",
+    "w:لسه",
+    "w:ليبيين",
+    "w:ليهم",
+    "w:متاح",
+    "w:متوقع",
+    "w:مجان",
+    "w:مجموع",
+    "w:محو",
+    "w:مختوم",
+    "w:مدارس",
+    "w:مدرس",
+    "w:مدرسي",
+    "w:مستو",
+    "w:مسجل",
+    "w:مسجلين",
+    "w:مصر",
+    "w:مصريين",
+    "w:مطلوب",
+    "w:معترف",
+    "w:معتمدين",
+    "w:مفوضي",
+    "w:مفيش",
+    "w:مقبولين",
+    "w:مكان",
+    "w:مكتب",
+    "w:منازل",
+    "w:منح",
+    "w:منهم",
+    "w:هات",
+    "w:هيئه",
+    "w:واختم",
+    "w:وافد",
+    "w:والل",
+    "w:واول",
+    "w:وبعدين",
+    "w:وبكارت",
+    "w:وتبلغ",
+    "w:وجنوب",
+    "w:وخد",
+    "w:وروح",
+    "w:وزار",
+    "w:وطالب",
+    "w:ولي",
+    "w:ومعندكش",
+    "w:وهو",
+    "w:يبين",
+    "w:يدخل",
+    "w:يمنيين",
+    "w:يونيو",
+    "x:اطفال",
+    "x:اقام",
+    "x:تصريح",
+    "x:جوازات",
+    "x:طفل",
+    "x:مدرس",
+    "x:ميعاد",
+    "x:واولاد",
+    "x:ورق",
+    "x:وشهاد"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "pension-survivors",
+  "category": "benefits",
+  "title": {
+   "en": "Claim a relative’s pension (survivors’ pension)",
+   "ar": "صرف معاش حد متوفي للورثة المستحقين"
+  },
+  "keywords": {
+   "en": [
+    "survivors pension",
+    "widow pension",
+    "deceased pension",
+    "inherit a pension",
+    "ma3ash el wareth"
+   ],
+   "ar": [
+    "معاش الوفاة",
+    "معاش المتوفي",
+    "معاش أرملة",
+    "معاش الأرملة",
+    "ابويا اتوفى معاشه",
+    "نصرف معاشه",
+    "معاش الأيتام"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "nosi-survivors-pension-2026-12-13",
+    "title": {
+     "en": "Paying the pension of those entitled after a death",
+     "ar": "صرف معاش المستحقين للوفاة"
+    },
+    "publisher": {
+     "en": "National Organization for Social Insurance",
+     "ar": "الهيئة القومية للتأمين الاجتماعي"
+    },
+    "url": "https://www.nosi.gov.eg/ar/Services/Pages/Info/%D8%B5%D8%B1%D9%81-%D9%85%D8%B9%D8%A7%D8%B4-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%AD%D9%82%D9%8A%D9%86-%D9%84%D9%84%D9%88%D9%81%D8%A7%D8%A9.aspx",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "nosi-law-148-2019-2026-12-13",
+    "title": {
+     "en": "Social insurance and pensions law 148 of 2019",
+     "ar": "قانون التأمينات الاجتماعية والمعاشات رقم 148 لسنة 2019"
+    },
+    "publisher": {
+     "en": "National Organization for Social Insurance",
+     "ar": "الهيئة القومية للتأمين الاجتماعي"
+    },
+    "url": "https://www.nosi.gov.eg/ar/Lists/NOSILibrary/2-12-2019%20%D9%83%D8%AA%D8%A7%D8%A8%20%D8%A7%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF.pdf",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "who",
+    "text": {
+     "en": "Those who can be entitled: the widow or widower, sons, daughters, parents, brothers and sisters, if they meet the conditions on the date of death. It is paid from the first of the month of death.",
+     "ar": "المستحقين: الأرملة أو الزوج، والأبناء والبنات، والوالدين، والإخوة والأخوات، لو الشروط متوفرة يوم الوفاة. بيتصرف من أول شهر الوفاة."
+    },
+    "sourceId": "nosi-survivors-pension-2026-12-13"
+   },
+   {
+    "id": "spouse",
+    "sourceId": "nosi-survivors-pension-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "children",
+    "sourceId": "nosi-survivors-pension-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "apply",
+    "sourceId": "nosi-survivors-pension-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "documents",
+    "sourceId": "nosi-survivors-pension-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "working",
+    "sourceId": "nosi-survivors-pension-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "deadline",
+    "sourceId": "nosi-law-148-2019-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "time",
+    "sourceId": "nosi-law-148-2019-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:add",
+    "c:birth",
+    "c:certificate",
+    "c:child",
+    "c:customs",
+    "c:death",
+    "c:idcard",
+    "c:insurance",
+    "c:marriage",
+    "c:pay",
+    "c:school",
+    "c:university",
+    "w:all",
+    "w:brother",
+    "w:claim",
+    "w:complete",
+    "w:condition",
+    "w:date",
+    "w:daughter",
+    "w:day",
+    "w:death",
+    "w:declaration",
+    "w:document",
+    "w:earn",
+    "w:else",
+    "w:entitl",
+    "w:file",
+    "w:final",
+    "w:first",
+    "w:five",
+    "w:form",
+    "w:four",
+    "w:graduate",
+    "w:its",
+    "w:later",
+    "w:law",
+    "w:longer",
+    "w:marri",
+    "w:meet",
+    "w:month",
+    "w:must",
+    "w:number",
+    "w:office",
+    "w:once",
+    "w:other",
+    "w:over",
+    "w:paid",
+    "w:parent",
+    "w:plu",
+    "w:proven",
+    "w:qualification",
+    "w:region",
+    "w:request",
+    "w:rul",
+    "w:settle",
+    "w:sharia",
+    "w:she",
+    "w:sister",
+    "w:statement",
+    "w:student",
+    "w:their",
+    "w:they",
+    "w:those",
+    "w:unable",
+    "w:under",
+    "w:week",
+    "w:widow",
+    "w:widower",
+    "w:year",
+    "w:yet",
+    "x:add",
+    "x:birth",
+    "x:certificate",
+    "x:children",
+    "x:copy",
+    "x:daughter",
+    "x:death",
+    "x:died",
+    "x:document",
+    "x:insurance",
+    "x:marri",
+    "x:marriage",
+    "x:national",
+    "x:paid",
+    "x:pay",
+    "x:pension",
+    "x:school",
+    "x:social",
+    "x:son",
+    "x:university"
+   ],
+   "ar": [
+    "c:add",
+    "c:birth",
+    "c:child",
+    "c:death",
+    "c:insurance",
+    "c:marriage",
+    "c:notary",
+    "c:university",
+    "c:update",
+    "w:ابناء",
+    "w:اجره",
+    "w:اخوات",
+    "w:اخوه",
+    "w:اربع",
+    "w:ارمل",
+    "w:اسابيع",
+    "w:اشتغلش",
+    "w:اعلام",
+    "w:اقل",
+    "w:اول",
+    "w:باي",
+    "w:بحكم",
+    "w:بطاقات",
+    "w:بكل",
+    "w:بنات",
+    "w:بيان",
+    "w:بيتصرف",
+    "w:بيدي",
+    "w:تاميني",
+    "w:تاني",
+    "w:تستحق",
+    "w:ثابت",
+    "w:حقوق",
+    "w:خريج",
+    "w:خلال",
+    "w:خمس",
+    "w:روح",
+    "w:زوج",
+    "w:سنه",
+    "w:سنين",
+    "w:شرعي",
+    "w:شروط",
+    "w:شغال",
+    "w:شهر",
+    "w:صرف",
+    "w:طالب",
+    "w:طلب",
+    "w:عاجز",
+    "w:علي",
+    "w:فوق",
+    "w:قانون",
+    "w:قبله",
+    "w:قدم",
+    "w:قيد",
+    "w:كامل",
+    "w:كان",
+    "w:كسب",
+    "w:كمان",
+    "w:لحد",
+    "w:لسه",
+    "w:مايكونش",
+    "w:متجوز",
+    "w:متوفر",
+    "w:مستحقين",
+    "w:مستنداه",
+    "w:ملهمش",
+    "w:منطق",
+    "w:نموذج",
+    "w:نهائ",
+    "w:هات",
+    "w:واحد",
+    "w:واكتر",
+    "w:والدين",
+    "w:وبيان",
+    "w:وخمس",
+    "w:وشهادات",
+    "w:وصور",
+    "w:وفاه",
+    "w:وقت",
+    "w:وقدم",
+    "w:يستحق",
+    "w:يستحقوا",
+    "w:يكون",
+    "w:يوم",
+    "x:ابن",
+    "x:بنت",
+    "x:تامين",
+    "x:تامينات",
+    "x:جواز",
+    "x:رقم",
+    "x:شهاد",
+    "x:ضيف",
+    "x:غير",
+    "x:مؤهل",
+    "x:معاش",
+    "x:موثق",
+    "x:ميلاد",
+    "x:وفاه"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "pension-old-age",
+  "category": "benefits",
+  "title": {
+   "en": "Claim your old-age pension",
+   "ar": "صرف معاش الشيخوخة"
+  },
+  "keywords": {
+   "en": [
+    "old age pension",
+    "retirement pension",
+    "claim my pension",
+    "when i retire",
+    "retiring",
+    "ma3ash"
+   ],
+   "ar": [
+    "معاش الشيخوخة",
+    "المعاش المبكر",
+    "سن المعاش",
+    "طلعت على المعاش",
+    "اصرف معاشي"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "nosi-law-148-2019-2026-12-13",
+    "title": {
+     "en": "Social insurance and pensions law 148 of 2019",
+     "ar": "قانون التأمينات الاجتماعية والمعاشات رقم 148 لسنة 2019"
+    },
+    "publisher": {
+     "en": "National Organization for Social Insurance",
+     "ar": "الهيئة القومية للتأمين الاجتماعي"
+    },
+    "url": "https://www.nosi.gov.eg/ar/Lists/NOSILibrary/2-12-2019%20%D9%83%D8%AA%D8%A7%D8%A8%20%D8%A7%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF.pdf",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "elwatan-retirement-steps-2026-12-13",
+    "title": {
+     "en": "Steps for private-sector employees to get a pension at retirement age",
+     "ar": "خطوات الحصول على المعاش بعد الوصول للسن القانونية"
+    },
+    "publisher": {
+     "en": "El Watan, a news site",
+     "ar": "الوطن، موقع إخباري"
+    },
+    "url": "https://www.elwatannews.com/news/details/7391863",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2024-06-20",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "age",
+    "text": {
+     "en": "The law sets the old-age age at 60 for some groups of insured people and 65 for others, rising in steps to 65 for all from July 2040.",
+     "ar": "القانون محدد سن الشيخوخة 60 سنة لبعض فئات المؤمن عليهم و65 لفئات تانية، وبيزيد تدريجيًا لحد 65 للكل من يوليو 2040."
+    },
+    "sourceId": "nosi-law-148-2019-2026-12-13"
+   },
+   {
+    "id": "contributions",
+    "sourceId": "nosi-law-148-2019-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "form-6",
+    "sourceId": "elwatan-retirement-steps-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "claim-deadline",
+    "sourceId": "nosi-law-148-2019-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "claim-time",
+    "sourceId": "nosi-law-148-2019-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:insurance",
+    "c:pay",
+    "w:180",
+    "w:2040",
+    "w:actual",
+    "w:age",
+    "w:all",
+    "w:claim",
+    "w:complete",
+    "w:contribution",
+    "w:end",
+    "w:five",
+    "w:form",
+    "w:four",
+    "w:group",
+    "w:hand",
+    "w:its",
+    "w:july",
+    "w:keep",
+    "w:later",
+    "w:law",
+    "w:least",
+    "w:month",
+    "w:office",
+    "w:old",
+    "w:once",
+    "w:other",
+    "w:plu",
+    "w:private",
+    "w:record",
+    "w:request",
+    "w:ris",
+    "w:sector",
+    "w:service",
+    "w:settle",
+    "w:step",
+    "w:week",
+    "w:year",
+    "x:copy",
+    "x:document",
+    "x:insur",
+    "x:insurance",
+    "x:paid",
+    "x:pay",
+    "x:social"
+   ],
+   "ar": [
+    "c:certificate",
+    "c:insurance",
+    "w:180",
+    "w:2040",
+    "w:احتفظ",
+    "w:اربع",
+    "w:اسابيع",
+    "w:اسبوع",
+    "w:استمار",
+    "w:اشترا",
+    "w:اقل",
+    "w:انتهاء",
+    "w:بكل",
+    "w:بيتسجل",
+    "w:بيتصرف",
+    "w:بيدي",
+    "w:تاني",
+    "w:تدريجيا",
+    "w:خاص",
+    "w:خدمه",
+    "w:خلال",
+    "w:خمس",
+    "w:سنه",
+    "w:سنين",
+    "w:شهر",
+    "w:شيخوخ",
+    "w:صرف",
+    "w:طلب",
+    "w:علي",
+    "w:فئات",
+    "w:فعلي",
+    "w:قانون",
+    "w:قبله",
+    "w:قدم",
+    "w:قطاع",
+    "w:كامل",
+    "w:لبعض",
+    "w:لحد",
+    "w:لفئات",
+    "w:للكل",
+    "w:لمكتب",
+    "w:مؤمن",
+    "w:محدد",
+    "w:مده",
+    "w:مستنداه",
+    "w:و65",
+    "w:وبتتسلم",
+    "w:وبيزيد",
+    "w:وخمس",
+    "w:وقت",
+    "w:يكون",
+    "w:يوليو",
+    "x:بنسخه",
+    "x:تامينات"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "state-treatment",
+  "category": "benefits",
+  "title": {
+   "en": "Get treatment at state expense",
+   "ar": "العلاج على نفقة الدولة"
+  },
+  "keywords": {
+   "en": [
+    "treatment at state expense",
+    "state funded treatment",
+    "free treatment government",
+    "cannot afford treatment",
+    "3elag 3ala nafa2et el dawla"
+   ],
+   "ar": [
+    "نفقة الدولة",
+    "علاج على نفقة الدولة",
+    "قرار علاج",
+    "علاج مجاني"
+   ]
+  },
+  "audiences": [
+   "egyptian"
+  ],
+  "sources": [
+   {
+    "id": "elwatan-state-treatment-2026-12-13",
+    "title": {
+     "en": "Questions and answers on treatment at state expense",
+     "ar": "س و ج: العلاج على نفقة الدولة والمستندات المطلوبة"
+    },
+    "publisher": {
+     "en": "El Watan, a news site",
+     "ar": "الوطن، موقع إخباري"
+    },
+    "url": "https://www.elwatannews.com/news/details/7774976",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2025-01-08",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "elbalad-state-treatment-2026-12-13",
+    "title": {
+     "en": "Treatment at state expense in 2026: steps and conditions",
+     "ar": "العلاج على نفقة الدولة 2026: خطوات استخراج القرارات والشروط"
+    },
+    "publisher": {
+     "en": "Sada El Balad, a news site",
+     "ar": "صدى البلد، موقع إخباري"
+    },
+    "url": "https://elbalad.news/7172160",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-11-08",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "who",
+    "text": {
+     "en": "It is for Egyptian patients with no health insurance, public or private.",
+     "ar": "للمرضى المصريين اللي معندهمش تأمين صحي، حكومي أو خاص."
+    },
+    "sourceId": "elwatan-state-treatment-2026-12-13"
+   },
+   {
+    "id": "where",
+    "sourceId": "elwatan-state-treatment-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "documents",
+    "sourceId": "elwatan-state-treatment-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "hand-in",
+    "sourceId": "elwatan-state-treatment-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "reply",
+    "sourceId": "elbalad-state-treatment-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "hotline",
+    "sourceId": "elbalad-state-treatment-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:check",
+    "c:customs",
+    "c:emergency",
+    "c:health-insurance",
+    "c:hospital",
+    "c:idcard",
+    "c:insurance",
+    "c:university",
+    "w:105",
+    "w:between",
+    "w:committee",
+    "w:council",
+    "w:day",
+    "w:department",
+    "w:diagnosi",
+    "w:doctor",
+    "w:egyptian",
+    "w:expense",
+    "w:hand",
+    "w:letter",
+    "w:medical",
+    "w:month",
+    "w:older",
+    "w:only",
+    "w:patient",
+    "w:plan",
+    "w:private",
+    "w:public",
+    "w:reply",
+    "w:report",
+    "w:send",
+    "w:stamp",
+    "w:state",
+    "w:support",
+    "w:test",
+    "w:than",
+    "w:them",
+    "w:three",
+    "w:treatment",
+    "w:two",
+    "w:week",
+    "x:copy",
+    "x:health",
+    "x:hospital",
+    "x:hotline",
+    "x:insurance",
+    "x:national",
+    "x:paper",
+    "x:statu",
+    "x:university"
+   ],
+   "ar": [
+    "c:certificate",
+    "c:health-insurance",
+    "c:hospital",
+    "c:idcard",
+    "c:university",
+    "w:105",
+    "w:ابحاث",
+    "w:اتنشر",
+    "w:اسبوع",
+    "w:الا",
+    "w:الخط",
+    "w:الرد",
+    "w:انه",
+    "w:بتناظر",
+    "w:بحيث",
+    "w:بياخد",
+    "w:بيبعه",
+    "w:تشخيص",
+    "w:تقرير",
+    "w:تلات",
+    "w:ثلاثي",
+    "w:حكوم",
+    "w:خاص",
+    "w:خطاب",
+    "w:داله",
+    "w:دوله",
+    "w:روح",
+    "w:ساخن",
+    "w:سلم",
+    "w:شهور",
+    "w:طبيه",
+    "w:طلب",
+    "w:علاج",
+    "w:علي",
+    "w:فيه",
+    "w:لجنه",
+    "w:لحوال",
+    "w:لقسم",
+    "w:متوديش",
+    "w:مجالس",
+    "w:مختوم",
+    "w:مرضي",
+    "w:مريض",
+    "w:مصريين",
+    "w:معندهمش",
+    "w:موقف",
+    "w:نفقه",
+    "w:هات",
+    "w:وخطه",
+    "w:ورق",
+    "w:وصور",
+    "w:وهو",
+    "w:يعديش",
+    "w:يومين",
+    "x:بطاق",
+    "x:تامين",
+    "x:جامع",
+    "x:صحي",
+    "x:مستشف",
+    "x:ورق"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "marriage-foreign-wife",
+  "category": "papers",
+  "title": {
+   "en": "Marry a foreign woman in Egypt (Egyptian groom)",
+   "ar": "جواز المصري من أجنبية: الورق المطلوب"
+  },
+  "keywords": {
+   "en": [
+    "marry a foreigner",
+    "marry a foreign woman",
+    "marry a foreign girl",
+    "foreign bride",
+    "marriage to a foreigner",
+    "get married to a foreigner",
+    "atgawez agnabeya"
+   ],
+   "ar": [
+    "زواج الأجانب",
+    "اتجوز أجنبية",
+    "الزواج من أجنبية",
+    "جواز من أجنبية",
+    "عروسة أجنبية"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat",
+   "tourist"
+  ],
+  "sources": [
+   {
+    "id": "notice-foreigners-marriage-2026-12-13",
+    "title": {
+     "en": "Papers required for a marriage involving a foreigner",
+     "ar": "الأوراق المطلوبة لزواج الأجانب"
+    },
+    "publisher": {
+     "en": "The office for marriages with foreigners",
+     "ar": "مكتب توثيق زواج الأجانب"
+    },
+    "url": "notice:foreigners-marriage-office",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-foreigners-office-moved-2026-12-13",
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "title": {
+     "en": "The office for marriages with foreigners reopens after moving",
+     "ar": "مكتب توثيق زواج الأجانب يستقبل جمهوره بعد نقله"
+    },
+    "url": "https://www.youm7.com/story/2025/5/7/%D9%85%D9%83%D8%AA%D8%A8-%D8%AA%D9%88%D8%AB%D9%8A%D9%82-%D8%B2%D9%88%D8%A7%D8%AC-%D8%A7%D9%84%D8%A3%D8%AC%D8%A7%D9%86%D8%A8-%D9%8A%D8%B3%D8%AA%D9%82%D8%A8%D9%84-%D8%AC%D9%85%D9%87%D9%88%D8%B1%D9%87-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA-%D8%A7%D9%84%D9%85%D9%82%D8%A8%D9%84-%D8%A8%D8%B9%D8%AF-%D9%86%D9%82%D9%84%D9%87/6977321",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2025-05-07",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "office",
+    "text": {
+     "en": "Since May 2025 the office for marriages with foreigners has been in the New Administrative Capital: building 52, second neighbourhood, third residential district.",
+     "ar": "من مايو 2025 مكتب توثيق زواج الأجانب في العاصمة الإدارية الجديدة: العمارة 52، المجاورة التانية، الحي السكني التالت."
+    },
+    "sourceId": "youm7-foreigners-office-moved-2026-12-13"
+   },
+   {
+    "id": "embassy",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "passport",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "medical",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "witnesses",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "groom",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "libya",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:birth",
+    "c:certificate",
+    "c:check",
+    "c:customs",
+    "c:hospital",
+    "c:idcard",
+    "c:marriage",
+    "c:new",
+    "c:passport",
+    "c:residence",
+    "c:travel",
+    "w:2025",
+    "w:administrative",
+    "w:affair",
+    "w:build",
+    "w:capital",
+    "w:card",
+    "w:centre",
+    "w:certificate",
+    "w:couple",
+    "w:district",
+    "w:each",
+    "w:egyptian",
+    "w:embassy",
+    "w:first",
+    "w:five",
+    "w:foreign",
+    "w:foreigner",
+    "w:government",
+    "w:head",
+    "w:health",
+    "w:her",
+    "w:his",
+    "w:issu",
+    "w:legalis",
+    "w:libyan",
+    "w:marital",
+    "w:marriage",
+    "w:may",
+    "w:medical",
+    "w:ministry",
+    "w:must",
+    "w:neighbourhood",
+    "w:objection",
+    "w:office",
+    "w:personal",
+    "w:photo",
+    "w:pre",
+    "w:religion",
+    "w:residence",
+    "w:residential",
+    "w:second",
+    "w:she",
+    "w:show",
+    "w:since",
+    "w:third",
+    "w:two",
+    "w:valid",
+    "w:witnesse",
+    "x:abroad",
+    "x:birth",
+    "x:certificate",
+    "x:check",
+    "x:hospital",
+    "x:marriage",
+    "x:national",
+    "x:passport",
+    "x:residence",
+    "x:statu"
+   ],
+   "ar": [
+    "c:birth",
+    "c:certificate",
+    "c:hospital",
+    "c:idcard",
+    "c:marriage",
+    "c:new",
+    "c:notary",
+    "c:passport",
+    "c:residence",
+    "c:travel",
+    "w:2025",
+    "w:اجانب",
+    "w:اجتماعي",
+    "w:اداري",
+    "w:ارجعوا",
+    "w:اسال",
+    "w:الحي",
+    "w:اول",
+    "w:بخصوص",
+    "w:تالت",
+    "w:تاني",
+    "w:تتصدق",
+    "w:تجيب",
+    "w:حاله",
+    "w:حكوم",
+    "w:خارجي",
+    "w:ديان",
+    "w:رئيس",
+    "w:زواج",
+    "w:زوجين",
+    "w:ساري",
+    "w:سفار",
+    "w:سفاره",
+    "w:سكني",
+    "w:شخصي",
+    "w:شهادتين",
+    "w:شهود",
+    "w:صحي",
+    "w:صور",
+    "w:طالع",
+    "w:طبي",
+    "w:طرفين",
+    "w:عاصم",
+    "w:عدم",
+    "w:عروس",
+    "w:عريس",
+    "w:علي",
+    "w:عمار",
+    "w:فحص",
+    "w:فيها",
+    "w:لرئيس",
+    "w:ليبي",
+    "w:مايو",
+    "w:مجاور",
+    "w:مركز",
+    "w:مصدق",
+    "w:مصر",
+    "w:مصري",
+    "w:مقبلين",
+    "w:مكتب",
+    "w:ممانع",
+    "w:هاتوا",
+    "w:هناك",
+    "w:وبعدين",
+    "w:وفيه",
+    "w:ومبين",
+    "w:يجيب",
+    "x:اقام",
+    "x:بره",
+    "x:بطاقه",
+    "x:توثيق",
+    "x:جديد",
+    "x:جواز",
+    "x:زواج",
+    "x:سفر",
+    "x:شهاد",
+    "x:مستشف",
+    "x:مصر",
+    "x:مكتب",
+    "x:ميلاد",
+    "x:وشهاد"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "marriage-foreign-husband",
+  "category": "papers",
+  "title": {
+   "en": "Marry a foreign man in Egypt (Egyptian bride)",
+   "ar": "جواز المصرية من أجنبي: الورق المطلوب"
+  },
+  "keywords": {
+   "en": [
+    "marry a foreign man",
+    "marry an american",
+    "foreign groom",
+    "egyptian woman marry foreigner",
+    "atgawez agnaby"
+   ],
+   "ar": [
+    "اتجوز أجنبي",
+    "أتجوز أمريكاني",
+    "الزواج من أجنبي",
+    "جواز من أجنبي",
+    "عريس أجنبي"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat",
+   "tourist"
+  ],
+  "sources": [
+   {
+    "id": "notice-foreigners-marriage-2026-12-13",
+    "title": {
+     "en": "Papers required for a marriage involving a foreigner",
+     "ar": "الأوراق المطلوبة لزواج الأجانب"
+    },
+    "publisher": {
+     "en": "The office for marriages with foreigners",
+     "ar": "مكتب توثيق زواج الأجانب"
+    },
+    "url": "notice:foreigners-marriage-office",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-foreigners-office-moved-2026-12-13",
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "title": {
+     "en": "The office for marriages with foreigners reopens after moving",
+     "ar": "مكتب توثيق زواج الأجانب يستقبل جمهوره بعد نقله"
+    },
+    "url": "https://www.youm7.com/story/2025/5/7/%D9%85%D9%83%D8%AA%D8%A8-%D8%AA%D9%88%D8%AB%D9%8A%D9%82-%D8%B2%D9%88%D8%A7%D8%AC-%D8%A7%D9%84%D8%A3%D8%AC%D8%A7%D9%86%D8%A8-%D9%8A%D8%B3%D8%AA%D9%82%D8%A8%D9%84-%D8%AC%D9%85%D9%87%D9%88%D8%B1%D9%87-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA-%D8%A7%D9%84%D9%85%D9%82%D8%A8%D9%84-%D8%A8%D8%B9%D8%AF-%D9%86%D9%82%D9%84%D9%87/6977321",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2025-05-07",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-exception-nationalities-2026-12-13",
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "title": {
+     "en": "Papers for two foreigners marrying, and who needs an exception",
+     "ar": "الأوراق المطلوبة لزواج الأجنبية من أجنبي، ومين محتاج استثناء"
+    },
+    "url": "https://www.youm7.com/story/2025/7/12/%D8%A7%D9%84%D8%A3%D9%88%D8%B1%D8%A7%D9%82-%D8%A7%D9%84%D9%85%D8%B7%D9%84%D9%88%D8%A8%D8%A9-%D9%84%D8%B2%D9%88%D8%A7%D8%AC-%D8%A7%D9%84%D8%A3%D8%AC%D9%86%D8%A8%D9%8A%D8%A9-%D9%85%D9%86-%D8%A3%D8%AC%D9%86%D8%A8%D9%8A-%D8%AF%D8%A7%D8%AE%D9%84-%D9%85%D8%B5%D8%B1-%D8%A8%D8%A7%D9%84%D8%B9%D8%A7%D8%B5%D9%85%D8%A9-%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D9%8A%D8%A9/7053317",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2025-07-12",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "office",
+    "text": {
+     "en": "Since May 2025 the office for marriages with foreigners has been in the New Administrative Capital: building 52, second neighbourhood, third residential district.",
+     "ar": "من مايو 2025 مكتب توثيق زواج الأجانب في العاصمة الإدارية الجديدة: العمارة 52، المجاورة التانية، الحي السكني التالت."
+    },
+    "sourceId": "youm7-foreigners-office-moved-2026-12-13"
+   },
+   {
+    "id": "embassy",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "passport",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "medical",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "witnesses",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "bride",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "christian",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "libya-jordan",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "exception",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "nationalities",
+    "sourceId": "youm7-exception-nationalities-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:birth",
+    "c:certificate",
+    "c:check",
+    "c:child",
+    "c:customs",
+    "c:death",
+    "c:divorce",
+    "c:hospital",
+    "c:idcard",
+    "c:lost",
+    "c:marriage",
+    "c:new",
+    "c:passport",
+    "c:residence",
+    "c:travel",
+    "c:wife",
+    "w:2025",
+    "w:above",
+    "w:address",
+    "w:administrative",
+    "w:affair",
+    "w:age",
+    "w:american",
+    "w:among",
+    "w:approval",
+    "w:attend",
+    "w:austrian",
+    "w:bride",
+    "w:british",
+    "w:build",
+    "w:canadian",
+    "w:cannot",
+    "w:capital",
+    "w:card",
+    "w:cathedral",
+    "w:centre",
+    "w:certificate",
+    "w:christian",
+    "w:computeris",
+    "w:couple",
+    "w:date",
+    "w:difference",
+    "w:directorate",
+    "w:district",
+    "w:each",
+    "w:egyptian",
+    "w:embassy",
+    "w:exception",
+    "w:first",
+    "w:five",
+    "w:foreign",
+    "w:foreigner",
+    "w:former",
+    "w:goe",
+    "w:government",
+    "w:groom",
+    "w:head",
+    "w:health",
+    "w:her",
+    "w:his",
+    "w:impediment",
+    "w:income",
+    "w:instead",
+    "w:issu",
+    "w:item",
+    "w:jordanian",
+    "w:legalis",
+    "w:libyan",
+    "w:marital",
+    "w:marriage",
+    "w:may",
+    "w:medical",
+    "w:ministry",
+    "w:must",
+    "w:neighbourhood",
+    "w:none",
+    "w:number",
+    "w:objection",
+    "w:office",
+    "w:only",
+    "w:personal",
+    "w:photo",
+    "w:place",
+    "w:plu",
+    "w:pre",
+    "w:ramse",
+    "w:record",
+    "w:religion",
+    "w:request",
+    "w:residential",
+    "w:second",
+    "w:security",
+    "w:she",
+    "w:show",
+    "w:since",
+    "w:statement",
+    "w:street",
+    "w:sworn",
+    "w:them",
+    "w:third",
+    "w:tunisian",
+    "w:two",
+    "w:valid",
+    "w:widow",
+    "w:witnesse",
+    "x:abroad",
+    "x:birth",
+    "x:certificate",
+    "x:check",
+    "x:children",
+    "x:death",
+    "x:divorc",
+    "x:divorce",
+    "x:hospital",
+    "x:husband",
+    "x:marriage",
+    "x:miss",
+    "x:national",
+    "x:passport",
+    "x:residence",
+    "x:statu"
+   ],
+   "ar": [
+    "c:birth",
+    "c:certificate",
+    "c:death",
+    "c:divorce",
+    "c:hospital",
+    "c:idcard",
+    "c:marriage",
+    "c:new",
+    "c:notary",
+    "c:passport",
+    "c:residence",
+    "c:travel",
+    "w:2025",
+    "w:ابناء",
+    "w:اجانب",
+    "w:اجتماعي",
+    "w:اداري",
+    "w:ارجعوا",
+    "w:اردن",
+    "w:ارمل",
+    "w:استثناء",
+    "w:اقرار",
+    "w:الحي",
+    "w:امريكي",
+    "w:امن",
+    "w:اول",
+    "w:بتدي",
+    "w:بتروح",
+    "w:بريطاني",
+    "w:بعض",
+    "w:بند",
+    "w:بيلزم",
+    "w:تالت",
+    "w:تاني",
+    "w:تتصدق",
+    "w:تجيب",
+    "w:تعمل",
+    "w:تونسي",
+    "w:حاله",
+    "w:حكوم",
+    "w:خارجي",
+    "w:خلو",
+    "w:دخل",
+    "w:ديان",
+    "w:رمسيس",
+    "w:زواج",
+    "w:زوج",
+    "w:زوجين",
+    "w:سابق",
+    "w:ساري",
+    "w:سفار",
+    "w:سفارات",
+    "w:سفاره",
+    "w:سكني",
+    "w:شارع",
+    "w:شخصي",
+    "w:شهاد",
+    "w:شهادتين",
+    "w:شهود",
+    "w:صحي",
+    "w:صور",
+    "w:طالع",
+    "w:طبي",
+    "w:طرفين",
+    "w:طلب",
+    "w:عاصم",
+    "w:عدم",
+    "w:عروس",
+    "w:عريس",
+    "w:علي",
+    "w:عمار",
+    "w:فارق",
+    "w:فحص",
+    "w:فوق",
+    "w:فيه",
+    "w:فيها",
+    "w:قيد",
+    "w:كاتدرائي",
+    "w:كندي",
+    "w:لرئيس",
+    "w:ليبي",
+    "w:مايو",
+    "w:مجاور",
+    "w:مديري",
+    "w:مركز",
+    "w:مسيح",
+    "w:مصدق",
+    "w:مصر",
+    "w:مصري",
+    "w:مفيش",
+    "w:مقبلين",
+    "w:مكتب",
+    "w:ممانع",
+    "w:مميكن",
+    "w:منها",
+    "w:مهنه",
+    "w:موافق",
+    "w:موانع",
+    "w:ناقص",
+    "w:نمساوي",
+    "w:هاتوا",
+    "w:هناك",
+    "w:هيحضر",
+    "w:وبعدين",
+    "w:وتاريخ",
+    "w:وعدد",
+    "w:وفيه",
+    "w:وقيد",
+    "w:ولو",
+    "w:ومبين",
+    "w:ومحل",
+    "w:يتكتب",
+    "w:يجيب",
+    "w:يقدم",
+    "x:اقام",
+    "x:بره",
+    "x:بطاقه",
+    "x:توثيق",
+    "x:جديد",
+    "x:جواز",
+    "x:زواج",
+    "x:سفر",
+    "x:شهاد",
+    "x:طلاق",
+    "x:مستشف",
+    "x:مصر",
+    "x:مطلق",
+    "x:مكتب",
+    "x:ميلاد",
+    "x:وشهاد",
+    "x:وفاه"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "marriage-two-foreigners",
+  "category": "papers",
+  "title": {
+   "en": "Two foreigners marrying in Egypt",
+   "ar": "جواز أجنبي من أجنبية في مصر"
+  },
+  "keywords": {
+   "en": [
+    "two foreigners marry",
+    "foreigners getting married in egypt",
+    "we are both foreigners marriage",
+    "destination marriage"
+   ],
+   "ar": [
+    "أجنبي من أجنبية",
+    "جواز اتنين أجانب",
+    "أجانب يتجوزوا في مصر"
+   ]
+  },
+  "audiences": [
+   "expat",
+   "tourist"
+  ],
+  "sources": [
+   {
+    "id": "notice-foreigners-marriage-2026-12-13",
+    "title": {
+     "en": "Papers required for a marriage involving a foreigner",
+     "ar": "الأوراق المطلوبة لزواج الأجانب"
+    },
+    "publisher": {
+     "en": "The office for marriages with foreigners",
+     "ar": "مكتب توثيق زواج الأجانب"
+    },
+    "url": "notice:foreigners-marriage-office",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-foreigners-office-moved-2026-12-13",
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "title": {
+     "en": "The office for marriages with foreigners reopens after moving",
+     "ar": "مكتب توثيق زواج الأجانب يستقبل جمهوره بعد نقله"
+    },
+    "url": "https://www.youm7.com/story/2025/5/7/%D9%85%D9%83%D8%AA%D8%A8-%D8%AA%D9%88%D8%AB%D9%8A%D9%82-%D8%B2%D9%88%D8%A7%D8%AC-%D8%A7%D9%84%D8%A3%D8%AC%D8%A7%D9%86%D8%A8-%D9%8A%D8%B3%D8%AA%D9%82%D8%A8%D9%84-%D8%AC%D9%85%D9%87%D9%88%D8%B1%D9%87-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA-%D8%A7%D9%84%D9%85%D9%82%D8%A8%D9%84-%D8%A8%D8%B9%D8%AF-%D9%86%D9%82%D9%84%D9%87/6977321",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2025-05-07",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "office",
+    "text": {
+     "en": "Since May 2025 the office for marriages with foreigners has been in the New Administrative Capital: building 52, second neighbourhood, third residential district.",
+     "ar": "من مايو 2025 مكتب توثيق زواج الأجانب في العاصمة الإدارية الجديدة: العمارة 52، المجاورة التانية، الحي السكني التالت."
+    },
+    "sourceId": "youm7-foreigners-office-moved-2026-12-13"
+   },
+   {
+    "id": "embassy",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "passport",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "medical",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "witnesses",
+    "sourceId": "notice-foreigners-marriage-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:check",
+    "c:customs",
+    "c:hospital",
+    "c:marriage",
+    "c:new",
+    "c:passport",
+    "c:residence",
+    "c:travel",
+    "w:2025",
+    "w:administrative",
+    "w:affair",
+    "w:arrival",
+    "w:build",
+    "w:capital",
+    "w:centre",
+    "w:certificate",
+    "w:couple",
+    "w:district",
+    "w:each",
+    "w:egyptian",
+    "w:embassy",
+    "w:five",
+    "w:foreign",
+    "w:foreigner",
+    "w:government",
+    "w:health",
+    "w:issu",
+    "w:legalis",
+    "w:marital",
+    "w:marriage",
+    "w:may",
+    "w:medical",
+    "w:ministry",
+    "w:must",
+    "w:neighbourhood",
+    "w:objection",
+    "w:office",
+    "w:personal",
+    "w:photo",
+    "w:pre",
+    "w:residential",
+    "w:second",
+    "w:show",
+    "w:since",
+    "w:third",
+    "w:tourist",
+    "w:two",
+    "w:valid",
+    "w:witnesse",
+    "x:abroad",
+    "x:certificate",
+    "x:check",
+    "x:hospital",
+    "x:marriage",
+    "x:passport",
+    "x:residence",
+    "x:statu"
+   ],
+   "ar": [
+    "c:certificate",
+    "c:hospital",
+    "c:marriage",
+    "c:new",
+    "c:notary",
+    "c:passport",
+    "c:residence",
+    "c:travel",
+    "w:2025",
+    "w:اجانب",
+    "w:اجتماعي",
+    "w:اداري",
+    "w:الحي",
+    "w:تالت",
+    "w:تاني",
+    "w:تتصدق",
+    "w:حاله",
+    "w:حكوم",
+    "w:خارجي",
+    "w:زواج",
+    "w:زوجين",
+    "w:ساري",
+    "w:سفار",
+    "w:سفاره",
+    "w:سكني",
+    "w:سياحي",
+    "w:شخصي",
+    "w:شهادتين",
+    "w:شهود",
+    "w:صحي",
+    "w:صور",
+    "w:طالع",
+    "w:طبي",
+    "w:عاصم",
+    "w:عدم",
+    "w:علي",
+    "w:عمار",
+    "w:فحص",
+    "w:فيكم",
+    "w:فيها",
+    "w:لكل",
+    "w:مايو",
+    "w:مجاور",
+    "w:مركز",
+    "w:مصدق",
+    "w:مصر",
+    "w:مصري",
+    "w:مقبلين",
+    "w:ممانع",
+    "w:هاتوا",
+    "w:هناك",
+    "w:واحد",
+    "w:وبعدين",
+    "w:وصول",
+    "w:وفيه",
+    "w:ومبين",
+    "w:ياكد",
+    "w:يجيب",
+    "x:اقام",
+    "x:بره",
+    "x:توثيق",
+    "x:جديد",
+    "x:جواز",
+    "x:زواج",
+    "x:سفر",
+    "x:شهاد",
+    "x:مستشف",
+    "x:مصر",
+    "x:مكتب"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "marriage-exception",
+  "category": "papers",
+  "title": {
+   "en": "Marriage exception request (istithna) to marry a foreign man",
+   "ar": "طلب استثناء عقد الزواج من أجنبي"
+  },
+  "keywords": {
+   "en": [
+    "marriage exception",
+    "istithna",
+    "istisna",
+    "estesna",
+    "age difference marriage foreigner",
+    "25 years age difference"
+   ],
+   "ar": [
+    "استثناء الزواج",
+    "طلب استثناء",
+    "استثناء عقود الزواج",
+    "فرق السن في جواز الأجنبي"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat",
+   "tourist"
+  ],
+  "sources": [
+   {
+    "id": "notice-ramses-exception-2026-12-13",
+    "title": {
+     "en": "Papers required for an exception to the marriage contract conditions",
+     "ar": "الأوراق المطلوبة لاستثناء عقود الزواج"
+    },
+    "publisher": {
+     "en": "Real estate registry office, 57 Ramses Street, Cairo",
+     "ar": "مكتب الشهر العقاري، 57 شارع رمسيس"
+    },
+    "url": "notice:ramses-registry-office",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "notice-foreigners-marriage-2026-12-13",
+    "title": {
+     "en": "Papers required for a marriage involving a foreigner",
+     "ar": "الأوراق المطلوبة لزواج الأجانب"
+    },
+    "publisher": {
+     "en": "The office for marriages with foreigners",
+     "ar": "مكتب توثيق زواج الأجانب"
+    },
+    "url": "notice:foreigners-marriage-office",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-exception-nationalities-2026-12-13",
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "title": {
+     "en": "Papers for two foreigners marrying, and who needs an exception",
+     "ar": "الأوراق المطلوبة لزواج الأجنبية من أجنبي، ومين محتاج استثناء"
+    },
+    "url": "https://www.youm7.com/story/2025/7/12/%D8%A7%D9%84%D8%A3%D9%88%D8%B1%D8%A7%D9%82-%D8%A7%D9%84%D9%85%D8%B7%D9%84%D9%88%D8%A8%D8%A9-%D9%84%D8%B2%D9%88%D8%A7%D8%AC-%D8%A7%D9%84%D8%A3%D8%AC%D9%86%D8%A8%D9%8A%D8%A9-%D9%85%D9%86-%D8%A3%D8%AC%D9%86%D8%A8%D9%8A-%D8%AF%D8%A7%D8%AE%D9%84-%D9%85%D8%B5%D8%B1-%D8%A8%D8%A7%D9%84%D8%B9%D8%A7%D8%B5%D9%85%D8%A9-%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D9%8A%D8%A9/7053317",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2025-07-12",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "when",
+    "text": {
+     "en": "It is needed for an Egyptian woman marrying a foreign man when he cannot attend, there is an age difference, or his embassy certificate is missing a required item.",
+     "ar": "بيلزم للمصرية اللي هتتجوز أجنبي لو هو مش هيحضر، أو فيه فارق سن، أو شهادة سفارته ناقصها بند مطلوب."
+    },
+    "sourceId": "notice-foreigners-marriage-2026-12-13"
+   },
+   {
+    "id": "who-nationalities",
+    "sourceId": "youm7-exception-nationalities-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "request",
+    "sourceId": "notice-ramses-exception-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "embassy",
+    "sourceId": "notice-ramses-exception-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "passport",
+    "sourceId": "notice-ramses-exception-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "bride",
+    "sourceId": "notice-ramses-exception-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "earlier",
+    "sourceId": "notice-ramses-exception-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "urfi",
+    "sourceId": "notice-ramses-exception-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "age",
+    "sourceId": "notice-ramses-exception-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "absent",
+    "sourceId": "notice-ramses-exception-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "attend",
+    "sourceId": "notice-ramses-exception-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "islam",
+    "sourceId": "notice-ramses-exception-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "free",
+    "sourceId": "notice-ramses-exception-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:birth",
+    "c:certificate",
+    "c:check",
+    "c:customs",
+    "c:death",
+    "c:divorce",
+    "c:idcard",
+    "c:lost",
+    "c:marriage",
+    "c:notary",
+    "c:passport",
+    "c:poa",
+    "c:wife",
+    "w:000",
+    "w:address",
+    "w:advance",
+    "w:affair",
+    "w:age",
+    "w:agent",
+    "w:agree",
+    "w:among",
+    "w:approval",
+    "w:arabic",
+    "w:attend",
+    "w:austria",
+    "w:azhar",
+    "w:bank",
+    "w:bear",
+    "w:britain",
+    "w:canada",
+    "w:cannot",
+    "w:certifi",
+    "w:certificate",
+    "w:confirm",
+    "w:consent",
+    "w:consulate",
+    "w:contract",
+    "w:conversion",
+    "w:copy",
+    "w:country",
+    "w:declaration",
+    "w:deferr",
+    "w:deposit",
+    "w:difference",
+    "w:doe",
+    "w:dowry",
+    "w:eagle",
+    "w:egyptian",
+    "w:either",
+    "w:embassy",
+    "w:exception",
+    "w:father",
+    "w:fee",
+    "w:file",
+    "w:financial",
+    "w:foreign",
+    "w:foreigner",
+    "w:form",
+    "w:former",
+    "w:groom",
+    "w:group",
+    "w:her",
+    "w:him",
+    "w:his",
+    "w:investment",
+    "w:islam",
+    "w:item",
+    "w:legalis",
+    "w:made",
+    "w:man",
+    "w:marry",
+    "w:match",
+    "w:ministry",
+    "w:money",
+    "w:more",
+    "w:muslim",
+    "w:must",
+    "w:name",
+    "w:national",
+    "w:nationality",
+    "w:notaris",
+    "w:notarisation",
+    "w:office",
+    "w:only",
+    "w:original",
+    "w:place",
+    "w:pound",
+    "w:procedure",
+    "w:ramse",
+    "w:receipt",
+    "w:religion",
+    "w:request",
+    "w:requir",
+    "w:she",
+    "w:show",
+    "w:social",
+    "w:speak",
+    "w:stamp",
+    "w:state",
+    "w:statement",
+    "w:statu",
+    "w:street",
+    "w:sworn",
+    "w:than",
+    "w:their",
+    "w:them",
+    "w:they",
+    "w:translation",
+    "w:translator",
+    "w:tunisia",
+    "w:two",
+    "w:unit",
+    "w:unregister",
+    "w:urfi",
+    "w:well",
+    "w:whose",
+    "w:widow",
+    "w:woman",
+    "w:year",
+    "x:attorney",
+    "x:birth",
+    "x:certificate",
+    "x:copy",
+    "x:death",
+    "x:died",
+    "x:divorce",
+    "x:husband",
+    "x:marri",
+    "x:marriage",
+    "x:marry",
+    "x:miss",
+    "x:national",
+    "x:notaris",
+    "x:passport",
+    "x:power",
+    "x:statu"
+   ],
+   "ar": [
+    "c:birth",
+    "c:car",
+    "c:certificate",
+    "c:death",
+    "c:divorce",
+    "c:idcard",
+    "c:marriage",
+    "c:notary",
+    "c:passport",
+    "c:poa",
+    "c:update",
+    "w:اجتماعي",
+    "w:اجراءات",
+    "w:اجنب",
+    "w:ارمل",
+    "w:ازهر",
+    "w:استثمار",
+    "w:استثناء",
+    "w:اسلام",
+    "w:اسم",
+    "w:اشهار",
+    "w:اصل",
+    "w:اقرار",
+    "w:اكتر",
+    "w:السن",
+    "w:الف",
+    "w:امريكا",
+    "w:اهلي",
+    "w:ايداع",
+    "w:ايصال",
+    "w:باسم",
+    "w:بتدي",
+    "w:بختم",
+    "w:بلد",
+    "w:بمبلغ",
+    "w:بموافقه",
+    "w:بند",
+    "w:بنك",
+    "w:بيتطلب",
+    "w:بيجيد",
+    "w:بيقدم",
+    "w:بيلزم",
+    "w:بين",
+    "w:تاكيد",
+    "w:ترجم",
+    "w:تقدم",
+    "w:توكيل",
+    "w:جنسي",
+    "w:جنيه",
+    "w:جواز",
+    "w:حاله",
+    "w:خارجي",
+    "w:دها",
+    "w:ديان",
+    "w:رسوم",
+    "w:رمسيس",
+    "w:زوج",
+    "w:سابق",
+    "w:سفاره",
+    "w:سفره",
+    "w:سنه",
+    "w:شارع",
+    "w:شهاد",
+    "w:شهادات",
+    "w:صور",
+    "w:صورتين",
+    "w:طلب",
+    "w:عرفي",
+    "w:عروس",
+    "w:عريس",
+    "w:عقد",
+    "w:علي",
+    "w:عنوان",
+    "w:فارق",
+    "w:فرق",
+    "w:فيكم",
+    "w:فيه",
+    "w:فيهم",
+    "w:قنصلي",
+    "w:مؤخر",
+    "w:مالي",
+    "w:مترجم",
+    "w:مجموع",
+    "w:مصدق",
+    "w:مصري",
+    "w:مطابق",
+    "w:مطلوب",
+    "w:معاه",
+    "w:معتمد",
+    "w:مقدم",
+    "w:مكتب",
+    "w:منها",
+    "w:موافق",
+    "w:موثق",
+    "w:ناقص",
+    "w:نسر",
+    "w:نمسا",
+    "w:نموذج",
+    "w:هاتوا",
+    "w:هتتجوز",
+    "w:هيحضر",
+    "w:وبريطانيا",
+    "w:وبيتعمل",
+    "w:وتونس",
+    "w:وشهاد",
+    "w:وصور",
+    "w:وصورتين",
+    "w:وعلم",
+    "w:وفي",
+    "w:وفيه",
+    "w:وكندا",
+    "w:ولو",
+    "w:ومحل",
+    "w:ومعا",
+    "w:ومن",
+    "w:ووالد",
+    "w:يحضروا",
+    "w:يقدم",
+    "w:يقروا",
+    "w:ييجي",
+    "x:اتجوزت",
+    "x:بطاق",
+    "x:بطاقه",
+    "x:توثيق",
+    "x:توكيل",
+    "x:جواز",
+    "x:سفر",
+    "x:شهاد",
+    "x:طلاق",
+    "x:عربي",
+    "x:غير",
+    "x:لجواز",
+    "x:متوف",
+    "x:موثق",
+    "x:ميلاد",
+    "x:وفاه",
+    "x:وكيل"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "military-certificate",
+  "category": "military",
+  "title": {
+   "en": "Get your military service status certificate (exemption or replacement)",
+   "ar": "شهادة الموقف من التجنيد: الإعفاء أو بدل الفاقد"
+  },
+  "keywords": {
+   "en": [
+    "military service certificate",
+    "military exemption",
+    "army certificate",
+    "lost military certificate",
+    "shahadet el gaysh",
+    "e3fa2 men el gaysh"
+   ],
+   "ar": [
+    "شهادة التجنيد",
+    "شهادة الجيش",
+    "إعفاء من التجنيد",
+    "إعفاء من الجيش",
+    "شهادة تأدية الخدمة العسكرية",
+    "الموقف من التجنيد",
+    "وحيد والده"
+   ]
+  },
+  "audiences": [
+   "egyptian"
+  ],
+  "sources": [
+   {
+    "id": "tagned-certificates-2026-12-13",
+    "title": {
+     "en": "Certificates and forms the conscription department gives",
+     "ar": "الشهادات والنماذج التي تقدمها إدارة التجنيد"
+    },
+    "publisher": {
+     "en": "Ministry of Defence, conscription department",
+     "ar": "وزارة الدفاع، إدارة التجنيد والتعبئة"
+    },
+    "url": "https://tagned.mod.gov.eg/392cetificate.aspx",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "tagned-exemption-request-2026-12-13",
+    "title": {
+     "en": "Getting an exemption certificate",
+     "ar": "إستخراج شهادة الإعفاء"
+    },
+    "publisher": {
+     "en": "Ministry of Defence, conscription department",
+     "ar": "وزارة الدفاع، إدارة التجنيد والتعبئة"
+    },
+    "url": "https://tagned.mod.gov.eg/16militaryServiceExemptionC.aspx",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "tagned-exemption-cases-2026-12-13",
+    "title": {
+     "en": "Cases of exemption from military service",
+     "ar": "حالات الإعفاء من الخدمة العسكرية"
+    },
+    "publisher": {
+     "en": "Ministry of Defence, conscription department",
+     "ar": "وزارة الدفاع، إدارة التجنيد والتعبئة"
+    },
+    "url": "https://tagned.mod.gov.eg/16militaryServiceExemption.aspx",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "tagned-over-thirty-2026-12-13",
+    "title": {
+     "en": "Passing the age of thirty without settling military status",
+     "ar": "تخطي سن الثلاثين دون تحديد الموقف"
+    },
+    "publisher": {
+     "en": "Ministry of Defence, conscription department",
+     "ar": "وزارة الدفاع، إدارة التجنيد والتعبئة"
+    },
+    "url": "https://tagned.mod.gov.eg/19militaryServiceOverAge.aspx",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-lost-military-certificate-2026-12-13",
+    "title": {
+     "en": "Replacing a lost certificate of military service",
+     "ar": "بدل فاقد شهادة تأدية الخدمة العسكرية"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/Article/NewsPrint/4201381",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2019-04-10",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "kinds",
+    "text": {
+     "en": "The certificates are: final exemption, temporary exemption, on call, not reached in turn, and exception.",
+     "ar": "الشهادات هي: الإعفاء النهائي، والإعفاء المؤقت، وتحت الطلب، ولم يصبه الدور، والاستثناء."
+    },
+    "sourceId": "tagned-certificates-2026-12-13"
+   },
+   {
+    "id": "register",
+    "sourceId": "tagned-exemption-request-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "follow",
+    "sourceId": "tagned-exemption-request-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "final",
+    "sourceId": "tagned-exemption-cases-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "temporary",
+    "sourceId": "tagned-exemption-cases-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "papers",
+    "sourceId": "tagned-exemption-cases-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "over-thirty",
+    "sourceId": "tagned-over-thirty-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "lost",
+    "sourceId": "youm7-lost-military-certificate-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:add",
+    "c:birth",
+    "c:certificate",
+    "c:check",
+    "c:child",
+    "c:customs",
+    "c:death",
+    "c:divorce",
+    "c:family",
+    "c:fine",
+    "c:idcard",
+    "c:lost",
+    "c:marriage",
+    "c:military",
+    "c:pay",
+    "c:police",
+    "w:000",
+    "w:15499",
+    "w:2019",
+    "w:area",
+    "w:background",
+    "w:being",
+    "w:both",
+    "w:card",
+    "w:case",
+    "w:certificate",
+    "w:choose",
+    "w:civil",
+    "w:collect",
+    "w:complet",
+    "w:conscription",
+    "w:copy",
+    "w:cost",
+    "w:directorate",
+    "w:earn",
+    "w:entitl",
+    "w:exception",
+    "w:exemption",
+    "w:extra",
+    "w:family",
+    "w:father",
+    "w:file",
+    "w:final",
+    "w:finally",
+    "w:first",
+    "w:form",
+    "w:goe",
+    "w:imprisonment",
+    "w:include",
+    "w:keep",
+    "w:law",
+    "w:line",
+    "w:liv",
+    "w:may",
+    "w:medically",
+    "w:military",
+    "w:mother",
+    "w:national",
+    "w:never",
+    "w:number",
+    "w:office",
+    "w:only",
+    "w:paper",
+    "w:parent",
+    "w:past",
+    "w:photo",
+    "w:pound",
+    "w:prosecution",
+    "w:prov",
+    "w:provider",
+    "w:reach",
+    "w:reason",
+    "w:record",
+    "w:register",
+    "w:report",
+    "w:request",
+    "w:security",
+    "w:service",
+    "w:settl",
+    "w:sheet",
+    "w:site",
+    "w:size",
+    "w:stamp",
+    "w:standard",
+    "w:statu",
+    "w:temporary",
+    "w:they",
+    "w:thirty",
+    "w:told",
+    "w:turn",
+    "w:type",
+    "w:unfit",
+    "w:upload",
+    "w:visit",
+    "w:voice",
+    "w:while",
+    "w:white",
+    "w:widow",
+    "x:birth",
+    "x:certificate",
+    "x:check",
+    "x:conscription",
+    "x:copy",
+    "x:criminal",
+    "x:death",
+    "x:died",
+    "x:divorc",
+    "x:document",
+    "x:family",
+    "x:fine",
+    "x:include",
+    "x:lost",
+    "x:marriage",
+    "x:military",
+    "x:national",
+    "x:paper",
+    "x:pay",
+    "x:police",
+    "x:service",
+    "x:son",
+    "x:statu"
+   ],
+   "ar": [
+    "c:birth",
+    "c:certificate",
+    "c:check",
+    "c:child",
+    "c:death",
+    "c:divorce",
+    "c:fine",
+    "c:idcard",
+    "c:lost",
+    "c:marriage",
+    "c:medical-111",
+    "c:military",
+    "c:police",
+    "c:update",
+    "w:15499",
+    "w:2019",
+    "w:3000",
+    "w:ابن",
+    "w:اتنين",
+    "w:ارمل",
+    "w:استثناء",
+    "w:استلام",
+    "w:اضافي",
+    "w:اعفاء",
+    "w:الاف",
+    "w:الحي",
+    "w:الخط",
+    "w:امن",
+    "w:اول",
+    "w:بائ",
+    "w:بحجم",
+    "w:برسوم",
+    "w:برقم",
+    "w:بصور",
+    "w:بطاق",
+    "w:بنوع",
+    "w:بيروح",
+    "w:بيضا",
+    "w:بيقول",
+    "w:بيه",
+    "w:تابع",
+    "w:تادي",
+    "w:تجاوز",
+    "w:تجنيد",
+    "w:تجيب",
+    "w:تدفع",
+    "w:ترفع",
+    "w:تروح",
+    "w:تلاتين",
+    "w:ثلاثين",
+    "w:جند",
+    "w:جنيه",
+    "w:حالاه",
+    "w:حبس",
+    "w:خبر",
+    "w:خدمه",
+    "w:خلفي",
+    "w:دال",
+    "w:دور",
+    "w:رقم",
+    "w:روح",
+    "w:سبب",
+    "w:سجل",
+    "w:سجلات",
+    "w:شهاد",
+    "w:شهادات",
+    "w:صوه",
+    "w:طلاقا",
+    "w:طلب",
+    "w:عائل",
+    "w:عدم",
+    "w:عديت",
+    "w:عسكري",
+    "w:علي",
+    "w:غير",
+    "w:فيه",
+    "w:قادر",
+    "w:قانون",
+    "w:قسم",
+    "w:قيد",
+    "w:كارني",
+    "w:كسب",
+    "w:ل10",
+    "w:لابي",
+    "w:لامه",
+    "w:لمكتب",
+    "w:مؤقت",
+    "w:محدد",
+    "w:محضر",
+    "w:مدني",
+    "w:مديري",
+    "w:مرفقات",
+    "w:مستحق",
+    "w:مستند",
+    "w:مكان",
+    "w:منطق",
+    "w:موضوع",
+    "w:موقع",
+    "w:نهائ",
+    "w:نهائيا",
+    "w:نياب",
+    "w:واحتفظ",
+    "w:واختار",
+    "w:واختم",
+    "w:والد",
+    "w:والدين",
+    "w:والل",
+    "w:وبصور",
+    "w:وبطاق",
+    "w:وبعدين",
+    "w:وتحت",
+    "w:وحيد",
+    "w:ورق",
+    "w:ورقي",
+    "w:وروح",
+    "w:وشهادات",
+    "w:ولم",
+    "w:ومعا",
+    "w:ومن",
+    "w:وهو",
+    "w:يصبه",
+    "w:يطلبوا",
+    "x:ابن",
+    "x:بفيش",
+    "x:تجنيد",
+    "x:جنائ",
+    "x:خدمه",
+    "x:رقم",
+    "x:زواج",
+    "x:صوره",
+    "x:ضاعت",
+    "x:طبيه",
+    "x:عسكري",
+    "x:غرام",
+    "x:غير",
+    "x:قومي",
+    "x:كشف",
+    "x:لبطاق",
+    "x:لشهاد",
+    "x:لياق",
+    "x:متوف",
+    "x:مطلق",
+    "x:موقف",
+    "x:ميلاد",
+    "x:ورق",
+    "x:وشهاد",
+    "x:وفاه",
+    "x:وقسيم"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "water-new-connection",
+  "category": "utilities",
+  "title": {
+   "en": "Connect water to a home (new water meter)",
+   "ar": "توصيل المياه وتركيب عداد مياه جديد"
+  },
+  "keywords": {
+   "en": [
+    "new water meter",
+    "water connection",
+    "connect water",
+    "water to my flat",
+    "3adad maya",
+    "tarkib 3adad el maya"
+   ],
+   "ar": [
+    "عداد مياه",
+    "عداد المياه",
+    "توصيل مياه",
+    "توصيل المياه",
+    "تركيب عداد المياه"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "hcww-new-connection-2026-12-13",
+    "title": {
+     "en": "Connecting drinking water for the first time (homes)",
+     "ar": "توصيل خدمة مياه الشرب (عداد رئيسي) أول مرة"
+    },
+    "publisher": {
+     "en": "Holding Company for Water and Wastewater",
+     "ar": "الشركة القابضة لمياه الشرب والصرف الصحي"
+    },
+    "url": "https://www.hcww.com.eg/%D8%AA%D9%88%D8%B5%D9%8A%D9%84-%D8%AE%D8%AF%D9%85%D8%A9-%D9%85%D9%8A%D8%A7%D9%87-%D8%A7%D9%84%D8%B4%D8%B1%D8%A8-%D8%B9%D8%AF%D8%A7%D8%AF-%D8%B1%D8%A6%D9%8A%D8%B3%D9%8A-%D8%A3%D9%88%D9%84-%D9%85",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "who",
+    "text": {
+     "en": "This is for homes in buildings the district has approved.",
+     "ar": "ده للمباني السكنية الصادر لها موافقة من الحي المختص."
+    },
+    "sourceId": "hcww-new-connection-2026-12-13"
+   },
+   {
+    "id": "papers",
+    "sourceId": "hcww-new-connection-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "apply",
+    "sourceId": "hcww-new-connection-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "estimate",
+    "sourceId": "hcww-new-connection-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "time",
+    "sourceId": "hcww-new-connection-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:cash-withdrawal",
+    "c:customs",
+    "c:electricity",
+    "c:idcard",
+    "c:licence",
+    "c:new",
+    "c:pay",
+    "w:approv",
+    "w:approval",
+    "w:building",
+    "w:centre",
+    "w:collect",
+    "w:company",
+    "w:contract",
+    "w:customer",
+    "w:day",
+    "w:digg",
+    "w:district",
+    "w:drawing",
+    "w:email",
+    "w:estimate",
+    "w:fee",
+    "w:file",
+    "w:fill",
+    "w:given",
+    "w:inspect",
+    "w:inspection",
+    "w:instalment",
+    "w:neighbour",
+    "w:occupy",
+    "w:own",
+    "w:phone",
+    "w:place",
+    "w:proof",
+    "w:receipt",
+    "w:recent",
+    "w:request",
+    "w:service",
+    "w:sign",
+    "w:sketch",
+    "w:technician",
+    "w:thi",
+    "w:water",
+    "w:whole",
+    "x:cash",
+    "x:electricity",
+    "x:national",
+    "x:pay",
+    "x:permit"
+   ],
+   "ar": [
+    "c:electricity",
+    "c:idcard",
+    "c:pay",
+    "c:phone-registration",
+    "c:utilities",
+    "w:اجمال",
+    "w:اداري",
+    "w:استلم",
+    "w:الحي",
+    "w:املا",
+    "w:بشرك",
+    "w:بيعاين",
+    "w:تصاريح",
+    "w:تنفيذ",
+    "w:جار",
+    "w:جهه",
+    "w:حديث",
+    "w:حفر",
+    "w:حياز",
+    "w:خدمه",
+    "w:رسومات",
+    "w:سكني",
+    "w:صادر",
+    "w:طلب",
+    "w:عقد",
+    "w:عمل",
+    "w:عملاء",
+    "w:فني",
+    "w:فيه",
+    "w:قسط",
+    "w:قيمه",
+    "w:لها",
+    "w:مبان",
+    "w:مختص",
+    "w:مده",
+    "w:مركز",
+    "w:معاين",
+    "w:مقايس",
+    "w:مكان",
+    "w:ملف",
+    "w:ملكي",
+    "w:موافق",
+    "w:مياه",
+    "w:نقدي",
+    "w:هات",
+    "w:هندسي",
+    "w:وادفع",
+    "w:وامض",
+    "w:وايصال",
+    "w:وايميل",
+    "w:ورقم",
+    "w:وسند",
+    "w:وطلع",
+    "w:وكروك",
+    "w:وموافق",
+    "w:يوم",
+    "x:بطاق",
+    "x:تليفون",
+    "x:رقم",
+    "x:قومي",
+    "x:كهربا",
+    "x:مياه",
+    "x:وادفع"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "water-name-change",
+  "category": "utilities",
+  "title": {
+   "en": "Put the water meter in your name",
+   "ar": "نقل عداد المياه باسمك"
+  },
+  "keywords": {
+   "en": [
+    "water in my name",
+    "water meter in my name",
+    "transfer water meter",
+    "water account name"
+   ],
+   "ar": [
+    "عداد المياه باسمي",
+    "نقل ملكية عداد المياه",
+    "تغيير اسم عداد المياه",
+    "وصل المياه باسمي"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "hcww-name-change-2026-12-13",
+    "title": {
+     "en": "Moving the water account and meter to another name",
+     "ar": "نقل ملكية الاشتراك و العداد"
+    },
+    "publisher": {
+     "en": "Holding Company for Water and Wastewater",
+     "ar": "الشركة القابضة لمياه الشرب والصرف الصحي"
+    },
+    "url": "https://www.hcww.com.eg/%D9%86%D9%82%D9%84-%D9%85%D9%84%D9%83%D9%8A%D8%A9-%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83-%D9%88-%D8%A7%D9%84%D8%B9%D8%AF%D8%A7%D8%AF",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2022-07-21",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "papers",
+    "text": {
+     "en": "Bring: the new customer’s national ID, proof of ownership or occupancy, an official waiver or notarised power of attorney from the old customer, a copy of the last bill and the latest meter reading.",
+     "ar": "هات: بطاقة العميل الجديد، وسند الملكية أو الحيازة، وتنازل رسمي أو توكيل موثق من العميل السابق، وصورة آخر فاتورة، وآخر قراءة للعداد."
+    },
+    "sourceId": "hcww-name-change-2026-12-13"
+   },
+   {
+    "id": "heirs",
+    "sourceId": "hcww-name-change-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "apply",
+    "sourceId": "hcww-name-change-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "time",
+    "sourceId": "hcww-name-change-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:add",
+    "c:certificate",
+    "c:customs",
+    "c:electricity-bill",
+    "c:idcard",
+    "c:new",
+    "c:notary",
+    "c:pay",
+    "c:poa",
+    "w:account",
+    "w:agreement",
+    "w:all",
+    "w:bill",
+    "w:contract",
+    "w:customer",
+    "w:day",
+    "w:declaration",
+    "w:fill",
+    "w:form",
+    "w:front",
+    "w:given",
+    "w:heir",
+    "w:inheritance",
+    "w:inspection",
+    "w:last",
+    "w:latest",
+    "w:member",
+    "w:money",
+    "w:must",
+    "w:name",
+    "w:notaris",
+    "w:occupancy",
+    "w:official",
+    "w:old",
+    "w:owed",
+    "w:ownership",
+    "w:proof",
+    "w:service",
+    "w:settl",
+    "w:share",
+    "w:sign",
+    "w:staff",
+    "w:their",
+    "w:them",
+    "w:waiver",
+    "x:add",
+    "x:attorney",
+    "x:copy",
+    "x:meter",
+    "x:national",
+    "x:notaris",
+    "x:pay",
+    "x:power",
+    "x:read"
+   ],
+   "ar": [
+    "c:add",
+    "c:electricity-bill",
+    "c:idcard",
+    "c:new",
+    "c:notary",
+    "c:poa",
+    "c:utilities",
+    "w:اخر",
+    "w:اسم",
+    "w:اعلام",
+    "w:امضي",
+    "w:املا",
+    "w:ايام",
+    "w:باقي",
+    "w:بيمض",
+    "w:تتسدد",
+    "w:تنازل",
+    "w:توكيل",
+    "w:حياز",
+    "w:خدمه",
+    "w:رسمي",
+    "w:سابق",
+    "w:طلب",
+    "w:عقد",
+    "w:عمل",
+    "w:عملاء",
+    "w:عميل",
+    "w:فاتور",
+    "w:قدام",
+    "w:قديم",
+    "w:لصالح",
+    "w:مده",
+    "w:مديوني",
+    "w:معاين",
+    "w:ملكي",
+    "w:منهم",
+    "w:موثق",
+    "w:موظف",
+    "w:هات",
+    "w:هتتكتب",
+    "w:واحد",
+    "w:واخر",
+    "w:وبتدفع",
+    "w:وتنازل",
+    "w:وراث",
+    "w:ورثه",
+    "w:وسند",
+    "w:وصور",
+    "x:بطاق",
+    "x:توكيل",
+    "x:جديد",
+    "x:ضيف",
+    "x:عداد",
+    "x:فاتور",
+    "x:قراء",
+    "x:موثق"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "water-bill",
+  "category": "utilities",
+  "title": {
+   "en": "Pay the water bill",
+   "ar": "دفع فاتورة المياه"
+  },
+  "keywords": {
+   "en": [
+    "water bill",
+    "pay water",
+    "fatoret el maya",
+    "fatoret el mayya"
+   ],
+   "ar": [
+    "فاتورة المياه",
+    "فاتورة الميه",
+    "ادفع المياه",
+    "استعلام فاتورة المياه"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "hcww-digital-platform-2026-12-13",
+    "title": {
+     "en": "The digital platform for water services",
+     "ar": "المنصة الرقمية لخدمات مياه الشرب والصرف الصحي"
+    },
+    "publisher": {
+     "en": "Holding Company for Water and Wastewater",
+     "ar": "الشركة القابضة لمياه الشرب والصرف الصحي"
+    },
+    "url": "https://dsp.hcww.com.eg/",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "platform",
+    "text": {
+     "en": "The water company’s digital platform looks up and pays bills, including through Fawry, after you sign in with your mobile number.",
+     "ar": "المنصة الرقمية لشركة المياه فيها الاستعلام ودفع الفواتير، ومنها عن طريق فوري، بعد ما تدخل برقم موبايلك."
+    },
+    "sourceId": "hcww-digital-platform-2026-12-13"
+   },
+   {
+    "id": "more",
+    "sourceId": "hcww-digital-platform-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:check",
+    "c:pay",
+    "c:utilities",
+    "w:125",
+    "w:bill",
+    "w:company",
+    "w:complaint",
+    "w:digital",
+    "w:fawry",
+    "w:includ",
+    "w:mobile",
+    "w:number",
+    "w:platform",
+    "w:reading",
+    "w:short",
+    "w:sign",
+    "w:water",
+    "x:meter",
+    "x:pay"
+   ],
+   "ar": [
+    "c:check",
+    "c:customs",
+    "c:electricity-bill",
+    "c:pay",
+    "c:utilities",
+    "w:125",
+    "w:برقم",
+    "w:تدخل",
+    "w:تسجيل",
+    "w:رقم",
+    "w:رقمي",
+    "w:شكاو",
+    "w:طريق",
+    "w:فواتير",
+    "w:فوري",
+    "w:فيها",
+    "w:كمان",
+    "w:لشرك",
+    "w:مختصر",
+    "w:منصه",
+    "w:وفي",
+    "w:ومن",
+    "x:استعلام",
+    "x:عداد",
+    "x:قراء",
+    "x:موبايل",
+    "x:مياه",
+    "x:ودفع"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "gas-new-connection",
+  "category": "utilities",
+  "title": {
+   "en": "Connect natural gas to a home",
+   "ar": "توصيل الغاز الطبيعي للبيت"
+  },
+  "keywords": {
+   "en": [
+    "natural gas connection",
+    "connect gas",
+    "gas to my flat",
+    "gas meter",
+    "tawsil el ghaz"
+   ],
+   "ar": [
+    "توصيل الغاز",
+    "الغاز الطبيعي",
+    "عداد الغاز",
+    "تعاقد الغاز"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "youm7-gas-contract-2026-12-13",
+    "title": {
+     "en": "Paying for a home gas connection in instalments, and the contract papers",
+     "ar": "تقسيط الغاز للمنازل والأوراق المطلوبة للتعاقد"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2025/4/2/%D8%A3%D9%87%D9%85-%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%88%D9%85%D8%A7%D8%AA-%D8%B9%D9%86-%D8%AA%D9%82%D8%B3%D9%8A%D8%B7-%D8%A7%D9%84%D8%BA%D8%A7%D8%B2-%D9%84%D9%84%D9%85%D9%86%D8%A7%D8%B2%D9%84-%D9%88%D8%A7%D9%84%D8%A3%D9%88%D8%B1%D8%A7%D9%82-%D8%A7%D9%84%D9%85%D8%B7%D9%84%D9%88%D8%A8%D8%A9-%D9%84%D9%84%D8%AA%D8%B9%D8%A7%D9%82%D8%AF-%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/6940069",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2025-04-02",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "papers",
+    "text": {
+     "en": "Bring your lease or ownership papers (with the original to show), a recent electricity receipt in your name, and your national ID or passport with a copy.",
+     "ar": "هات عقد الإيجار أو مستندات الملكية (والأصل للاطلاع)، وإيصال كهربا حديث باسمك، وبطاقتك أو جواز السفر وصورة."
+    },
+    "sourceId": "youm7-gas-contract-2026-12-13"
+   },
+   {
+    "id": "apply",
+    "sourceId": "youm7-gas-contract-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "instalments",
+    "sourceId": "youm7-gas-contract-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:customs",
+    "c:electricity",
+    "c:gas",
+    "c:idcard",
+    "c:lease",
+    "c:passport",
+    "c:pay",
+    "w:area",
+    "w:bill",
+    "w:collect",
+    "w:company",
+    "w:contract",
+    "w:depend",
+    "w:down",
+    "w:instalment",
+    "w:interest",
+    "w:monthly",
+    "w:name",
+    "w:original",
+    "w:over",
+    "w:ownership",
+    "w:receipt",
+    "w:recent",
+    "w:report",
+    "w:serve",
+    "w:seven",
+    "w:show",
+    "w:sign",
+    "w:six",
+    "w:year",
+    "x:copy",
+    "x:electricity",
+    "x:gas",
+    "x:lease",
+    "x:national",
+    "x:paper",
+    "x:passport",
+    "x:payment"
+   ],
+   "ar": [
+    "c:electricity",
+    "c:gas",
+    "c:idcard",
+    "c:lease",
+    "c:passport",
+    "c:update",
+    "c:utilities",
+    "w:اتعاقد",
+    "w:اتنشر",
+    "w:اصل",
+    "w:اطلاع",
+    "w:باسم",
+    "w:بتخدم",
+    "w:بيتحصل",
+    "w:تقسيط",
+    "w:حديث",
+    "w:حسب",
+    "w:سبع",
+    "w:سنين",
+    "w:شركه",
+    "w:شهري",
+    "w:علي",
+    "w:فوايد",
+    "w:فيه",
+    "w:مستندات",
+    "w:مقدم",
+    "w:ملكي",
+    "w:منطقه",
+    "w:هات",
+    "w:وايصال",
+    "w:وصور",
+    "x:ايجار",
+    "x:جواز",
+    "x:سفر",
+    "x:عقد",
+    "x:غاز",
+    "x:غير",
+    "x:فاتور",
+    "x:كهربا",
+    "x:وبطاقه"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "gas-name-change",
+  "category": "utilities",
+  "title": {
+   "en": "Put the gas meter in your name",
+   "ar": "نقل عداد الغاز باسمك"
+  },
+  "keywords": {
+   "en": [
+    "gas in my name",
+    "gas meter in my name",
+    "gas account name",
+    "transfer gas meter"
+   ],
+   "ar": [
+    "عداد الغاز باسمي",
+    "نقل ملكية عداد الغاز",
+    "تغيير اسم عداد الغاز"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "elwatan-gas-name-2026-12-13",
+    "title": {
+     "en": "Moving a home gas meter to your name online",
+     "ar": "انقل ملكية عداد الغاز الطبيعي المنزلي باسمك أونلاين"
+    },
+    "publisher": {
+     "en": "El Watan, a news site",
+     "ar": "الوطن، موقع إخباري"
+    },
+    "url": "https://www.elwatannews.com/news/details/7584114",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2024-09-28",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "company",
+    "text": {
+     "en": "Apply on the website of the gas company for your area, with its meter transfer form.",
+     "ar": "قدم على موقع شركة الغاز اللي تبع منطقتك، بطلب نقل ملكية العداد."
+    },
+    "sourceId": "elwatan-gas-name-2026-12-13"
+   },
+   {
+    "id": "papers",
+    "sourceId": "elwatan-gas-name-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:gas",
+    "c:idcard",
+    "c:new",
+    "c:passport",
+    "c:utilities",
+    "c:utility-transfer",
+    "w:area",
+    "w:attach",
+    "w:company",
+    "w:form",
+    "w:its",
+    "w:name",
+    "w:old",
+    "w:owner",
+    "w:receipt",
+    "w:recent",
+    "w:waiver",
+    "w:website",
+    "x:copy",
+    "x:gas",
+    "x:meter",
+    "x:passport",
+    "x:transfer",
+    "x:utility"
+   ],
+   "ar": [
+    "c:certificate",
+    "c:gas",
+    "c:idcard",
+    "c:marriage",
+    "c:new",
+    "c:utilities",
+    "c:utility-transfer",
+    "w:ارفق",
+    "w:اصلي",
+    "w:باسم",
+    "w:بطلب",
+    "w:تبع",
+    "w:حديث",
+    "w:شركه",
+    "w:علي",
+    "w:قدم",
+    "w:مالك",
+    "w:مرافق",
+    "w:منطقه",
+    "w:موقع",
+    "w:وايصال",
+    "w:وتنازل",
+    "x:بطاق",
+    "x:جديد",
+    "x:جواز",
+    "x:صوره",
+    "x:عداد",
+    "x:غاز",
+    "x:ملكي",
+    "x:نقل"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "lease-registration",
+  "category": "property",
+  "title": {
+   "en": "Register a rental contract at the notary (lease date)",
+   "ar": "توثيق عقد الإيجار وإثبات تاريخه في الشهر العقاري"
+  },
+  "keywords": {
+   "en": [
+    "register rental contract",
+    "register my lease",
+    "rent contract notary",
+    "lease date",
+    "rental agreement",
+    "tawtheeq 3a2d el egar"
+   ],
+   "ar": [
+    "عقد إيجار",
+    "إثبات تاريخ",
+    "توثيق عقد الإيجار",
+    "تسجيل عقد الإيجار",
+    "الصيغة التنفيذية"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "rern-lease-date-2026-12-13",
+    "title": {
+     "en": "Proving the date of a rental contract",
+     "ar": "اثبات تاريخ على عقد إيجار"
+    },
+    "publisher": {
+     "en": "Ministry of Justice, real estate publicity and notarisation sector",
+     "ar": "وزارة العدل، قطاع الشهر العقاري والتوثيق"
+    },
+    "url": "https://rern.gov.eg/service-details/7003fa15-b9be-4402-8351-3edf131531f0",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "rern-lease-enforceable-2026-12-13",
+    "title": {
+     "en": "A rental contract with the enforcement formula",
+     "ar": "عقد إيجار مذيل بالصيغة التنفيذية"
+    },
+    "publisher": {
+     "en": "Ministry of Justice, real estate publicity and notarisation sector",
+     "ar": "وزارة العدل، قطاع الشهر العقاري والتوثيق"
+    },
+    "url": "https://rern.gov.eg/service-details/0aa2a70e-354d-4975-97ea-7e2924f56026",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "bring",
+    "text": {
+     "en": "Bring the original rental contract, your national ID (a foreigner brings a passport with a residence valid on the contract’s date, and a translator if needed) and a phone number. A representative proves their capacity.",
+     "ar": "هات أصل عقد الإيجار، وبطاقتك (والأجنبي جواز سفره وإقامة سارية في تاريخ العقد، ومترجم لو محتاج)، ورقم تليفون. والوكيل يثبت صفته."
+    },
+    "sourceId": "rern-lease-date-2026-12-13"
+   },
+   {
+    "id": "book",
+    "sourceId": "rern-lease-date-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "finish",
+    "sourceId": "rern-lease-date-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "enforceable",
+    "sourceId": "rern-lease-enforceable-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "hasFees": true,
+  "searchFeatures": {
+   "en": [
+    "c:appointment",
+    "c:customs",
+    "c:idcard",
+    "c:lease",
+    "c:notary",
+    "c:passport",
+    "c:pay",
+    "c:police",
+    "c:residence",
+    "w:app",
+    "w:attend",
+    "w:both",
+    "w:branch",
+    "w:capacity",
+    "w:contract",
+    "w:date",
+    "w:digital",
+    "w:directly",
+    "w:electronically",
+    "w:enforce",
+    "w:enforcement",
+    "w:fee",
+    "w:foreigner",
+    "w:formula",
+    "w:further",
+    "w:head",
+    "w:law",
+    "w:number",
+    "w:office",
+    "w:original",
+    "w:other",
+    "w:phone",
+    "w:proportional",
+    "w:prove",
+    "w:rental",
+    "w:representative",
+    "w:review",
+    "w:sign",
+    "w:spot",
+    "w:stamp",
+    "w:their",
+    "w:translator",
+    "w:valid",
+    "x:appointment",
+    "x:book",
+    "x:fingerprint",
+    "x:landlord",
+    "x:lease",
+    "x:national",
+    "x:notaris",
+    "x:passport",
+    "x:pay",
+    "x:residence",
+    "x:tenant"
+   ],
+   "ar": [
+    "c:add",
+    "c:appointment",
+    "c:idcard",
+    "c:lease",
+    "c:marriage",
+    "c:phone-registration",
+    "c:poa",
+    "c:residence",
+    "c:update",
+    "w:اتنين",
+    "w:اجنب",
+    "w:اصل",
+    "w:بتدفع",
+    "w:بيختم",
+    "w:تاريخ",
+    "w:تطبيق",
+    "w:تنفيذي",
+    "w:حسب",
+    "w:رسم",
+    "w:رقم",
+    "w:رقمي",
+    "w:ساري",
+    "w:سفره",
+    "w:صفه",
+    "w:صيغه",
+    "w:عقد",
+    "w:قانون",
+    "w:كترونيا",
+    "w:مؤجر",
+    "w:مراجع",
+    "w:مسبق",
+    "w:مصر",
+    "w:مكاتب",
+    "w:مكتب",
+    "w:نسبي",
+    "w:هات",
+    "w:وتبصم",
+    "w:وتمض",
+    "w:ورئيس",
+    "w:ورقم",
+    "w:وعلي",
+    "w:وفي",
+    "w:ومترجم",
+    "w:ويوثقو",
+    "w:يثبت",
+    "w:يحضروا",
+    "x:احجز",
+    "x:اضاف",
+    "x:ايجار",
+    "x:تليفون",
+    "x:جواز",
+    "x:حجز",
+    "x:عقد",
+    "x:غير",
+    "x:مستاجر",
+    "x:واقام",
+    "x:وبطاقه",
+    "x:وكيل"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "divorce-steps",
+  "category": "papers",
+  "title": {
+   "en": "Divorce and khula: the steps",
+   "ar": "الطلاق والخلع: الخطوات"
+  },
+  "keywords": {
+   "en": [
+    "how to get a divorce",
+    "file for divorce",
+    "i want a divorce",
+    "khula",
+    "khol3",
+    "talaq"
+   ],
+   "ar": [
+    "الخلع",
+    "ارفع قضية طلاق",
+    "عايزة اتطلق",
+    "عايز اطلق",
+    "إجراءات الطلاق"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "youm7-divorce-court-2026-12-13",
+    "title": {
+     "en": "How divorce works in the Family Court",
+     "ar": "كيف يتم الطلاق في محكمة الأسرة"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2026/1/22/%D8%AD%D9%8A%D9%86-%D8%AA%D9%86%D8%AA%D9%87%D9%89-%D8%A7%D9%84%D9%85%D9%88%D8%AF%D8%A9-%D9%88%D8%AA%D8%A8%D8%AF%D8%A3-%D8%A7%D9%84%D8%AD%D9%82%D9%88%D9%82-%D9%83%D9%8A%D9%81-%D9%8A%D8%AA%D9%85-%D8%A7%D9%84%D8%B7%D9%84%D8%A7%D9%82-%D9%81%D9%89-%D9%85%D8%AD%D9%83%D9%85%D8%A9/7274362",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-01-22",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "elwatan-khula-2026-12-13",
+    "title": {
+     "en": "Khula: how it works",
+     "ar": "إجراءات الخلع"
+    },
+    "publisher": {
+     "en": "El Watan, a news site",
+     "ar": "الوطن، موقع إخباري"
+    },
+    "url": "https://www.elwatannews.com/news/details/8240970",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-03-08",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "elwatan-register-divorce-2026-12-13",
+    "title": {
+     "en": "Registering a divorce ruling",
+     "ar": "تسجيل حكم الطلاق"
+    },
+    "publisher": {
+     "en": "El Watan, a news site",
+     "ar": "الوطن، موقع إخباري"
+    },
+    "url": "https://www.elwatannews.com/news/details/6460304",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2023-03-03",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "settlement",
+    "text": {
+     "en": "A court divorce starts at the family dispute settlement office. If reconciliation fails, it gives a certificate saying so.",
+     "ar": "الطلاق عن طريق المحكمة بيبدأ بمكتب تسوية المنازعات الأسرية. ولو مفيش صلح بيديك شهادة بعدم التسوية."
+    },
+    "sourceId": "youm7-divorce-court-2026-12-13"
+   },
+   {
+    "id": "file",
+    "sourceId": "youm7-divorce-court-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "khula",
+    "sourceId": "elwatan-khula-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "register",
+    "sourceId": "elwatan-register-divorce-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:divorce",
+    "c:family",
+    "c:idcard",
+    "c:marriage",
+    "c:new",
+    "c:wife",
+    "w:advance",
+    "w:appeal",
+    "w:bailiff",
+    "w:certificate",
+    "w:civil",
+    "w:claim",
+    "w:computeris",
+    "w:court",
+    "w:deferr",
+    "w:deposit",
+    "w:dispute",
+    "w:divorce",
+    "w:dowry",
+    "w:enforcement",
+    "w:fail",
+    "w:family",
+    "w:file",
+    "w:formula",
+    "w:ground",
+    "w:hand",
+    "w:harm",
+    "w:issu",
+    "w:khula",
+    "w:lawyer",
+    "w:letter",
+    "w:maintenance",
+    "w:month",
+    "w:notice",
+    "w:office",
+    "w:official",
+    "w:prov",
+    "w:quot",
+    "w:reconciliation",
+    "w:registry",
+    "w:return",
+    "w:rul",
+    "w:settlement",
+    "w:sign",
+    "w:six",
+    "x:certificate",
+    "x:copy",
+    "x:divorce",
+    "x:document",
+    "x:family",
+    "x:marriage",
+    "x:paper",
+    "x:wife"
+   ],
+   "ar": [
+    "c:certificate",
+    "c:divorce",
+    "c:family",
+    "c:idcard",
+    "c:marriage",
+    "c:police",
+    "c:wife",
+    "w:استئناف",
+    "w:اسري",
+    "w:بانذار",
+    "w:بترد",
+    "w:بعدم",
+    "w:بمكتب",
+    "w:بياخد",
+    "w:بيبدا",
+    "w:بيدي",
+    "w:ترفع",
+    "w:تسوي",
+    "w:تطلع",
+    "w:تقدر",
+    "w:تنفيذي",
+    "w:تودع",
+    "w:حكم",
+    "w:حوال",
+    "w:خلع",
+    "w:دعوي",
+    "w:راي",
+    "w:رسمي",
+    "w:سبب",
+    "w:سجل",
+    "w:شهور",
+    "w:صداق",
+    "w:صلح",
+    "w:صيغه",
+    "w:ضرر",
+    "w:طريق",
+    "w:طلاق",
+    "w:عدم",
+    "w:عده",
+    "w:علي",
+    "w:مؤخر",
+    "w:متعه",
+    "w:محام",
+    "w:محضر",
+    "w:محكم",
+    "w:مدني",
+    "w:مفيش",
+    "w:مقدم",
+    "w:مميكن",
+    "w:منازعات",
+    "w:موقع",
+    "w:وبتتنازل",
+    "w:وثيق",
+    "w:وخطاب",
+    "w:وسلم",
+    "w:وشهاد",
+    "w:وفي",
+    "w:ولو",
+    "w:ومستندات",
+    "w:ونفق",
+    "x:اسره",
+    "x:بطاق",
+    "x:جواز",
+    "x:زوجه",
+    "x:شهاد",
+    "x:صوره",
+    "x:طلاق",
+    "x:وصحيف"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "inheritance-declaration",
+  "category": "papers",
+  "title": {
+   "en": "Get an inheritance declaration",
+   "ar": "استخراج إعلام الوراثة"
+  },
+  "keywords": {
+   "en": [
+    "inheritance declaration",
+    "inheritance certificate",
+    "heirs",
+    "e3lam wersa",
+    "e3lam el weratha"
+   ],
+   "ar": [
+    "إعلام الوراثة",
+    "إعلام وراثة",
+    "الميراث",
+    "الورثة",
+    "تقسيم التركة"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "youm7-inheritance-steps-2026-12-13",
+    "title": {
+     "en": "The inheritance declaration: the steps",
+     "ar": "إعلام الوراثة: خطوات استخراجه"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2026/8/22/%D8%A5%D8%B9%D9%84%D8%A7%D9%85-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D8%AB%D8%A9-%D9%85%D9%81%D8%AA%D8%A7%D8%AD-%D8%AA%D9%82%D8%B3%D9%8A%D9%85-%D8%A7%D9%84%D8%AA%D8%B1%D9%83%D8%A9-%D9%88%D8%A5%D8%AB%D8%A8%D8%A7%D8%AA-%D8%A3%D9%86%D8%B5%D8%A8%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%AB%D8%A9-3-%D8%AE%D8%B7%D9%88%D8%A7%D8%AA/7519551",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-08-22",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "apply",
+    "text": {
+     "en": "One heir applies to the Family Court with the dead person’s name and date of death and the heirs’ details.",
+     "ar": "واحد من الورثة يقدم طلب لمحكمة الأسرة باسم المتوفي وتاريخ الوفاة وبيانات الورثة."
+    },
+    "sourceId": "youm7-inheritance-steps-2026-12-13"
+   },
+   {
+    "id": "papers",
+    "sourceId": "youm7-inheritance-steps-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "hearing",
+    "sourceId": "youm7-inheritance-steps-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "later",
+    "sourceId": "youm7-inheritance-steps-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:death",
+    "c:family",
+    "c:idcard",
+    "w:all",
+    "w:applicant",
+    "w:attend",
+    "w:court",
+    "w:date",
+    "w:death",
+    "w:declaration",
+    "w:detail",
+    "w:divide",
+    "w:doe",
+    "w:estate",
+    "w:extract",
+    "w:hear",
+    "w:heard",
+    "w:heir",
+    "w:itself",
+    "w:name",
+    "w:notifi",
+    "w:official",
+    "w:other",
+    "w:share",
+    "w:their",
+    "w:they",
+    "w:witnesse",
+    "w:year",
+    "x:certificate",
+    "x:copy",
+    "x:dead",
+    "x:death",
+    "x:family",
+    "x:national",
+    "x:paper"
+   ],
+   "ar": [
+    "c:appointment",
+    "c:certificate",
+    "c:death",
+    "c:family",
+    "c:idcard",
+    "w:اصل",
+    "w:اعلام",
+    "w:باسم",
+    "w:باقي",
+    "w:بتسمع",
+    "w:بيتعلنوا",
+    "w:بيحدد",
+    "w:بيقسم",
+    "w:تركه",
+    "w:جلسه",
+    "w:رسمي",
+    "w:سنين",
+    "w:شهود",
+    "w:طلب",
+    "w:كلهم",
+    "w:لمحكم",
+    "w:محكم",
+    "w:مقدم",
+    "w:نفسه",
+    "w:واحد",
+    "w:واسماء",
+    "w:وانصبه",
+    "w:وبيانات",
+    "w:وتاريخ",
+    "w:ورثه",
+    "w:وصور",
+    "w:وفاه",
+    "w:ومش",
+    "w:وهو",
+    "w:يتطلب",
+    "w:يحضروا",
+    "w:يقدم",
+    "w:ينفع",
+    "x:اسره",
+    "x:بطاق",
+    "x:بميعاد",
+    "x:شهاد",
+    "x:متوف",
+    "x:مستخرج",
+    "x:ورق",
+    "x:وفاه"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "company-foreigner",
+  "category": "work",
+  "title": {
+   "en": "Open a company in Egypt as a foreigner",
+   "ar": "تأسيس شركة في مصر للأجانب"
+  },
+  "keywords": {
+   "en": [
+    "open a business",
+    "start a business",
+    "open a company",
+    "set up a company",
+    "company formation",
+    "business as a foreigner",
+    "foreign investor"
+   ],
+   "ar": [
+    "تأسيس شركة",
+    "افتح شركة",
+    "أأسس شركة",
+    "افتح مشروع",
+    "مستثمر أجنبي"
+   ]
+  },
+  "audiences": [
+   "expat",
+   "tourist"
+  ],
+  "sources": [
+   {
+    "id": "sis-online-incorporation-2026-12-13",
+    "title": {
+     "en": "Registering a new company online with the investment authority",
+     "ar": "التسجيل الإلكتروني للشركات الجديدة في هيئة الاستثمار"
+    },
+    "publisher": {
+     "en": "State Information Service",
+     "ar": "الهيئة العامة للاستعلامات"
+    },
+    "url": "https://sis.gov.eg/en/media-center/news/egypt-launches-electronic-registration-of-new-companies-starting-with-damietta-for-green-ammonia/",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2023-08-09",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-company-documents-2026-12-13",
+    "title": {
+     "en": "Documents to form a company with the investment authority",
+     "ar": "المستندات المطلوبة لتأسيس شركة في هيئة الاستثمار"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2023/8/22/%D8%A7%D8%B9%D8%B1%D9%81-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%86%D8%AF%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%B7%D9%84%D9%88%D8%A8%D8%A9-%D9%84%D8%AA%D8%A3%D8%B3%D9%8A%D8%B3-%D8%B4%D8%B1%D9%83%D8%A9-%D8%B9%D8%A8%D8%B1-%D9%85%D9%86%D8%B5%D8%A9-%D8%A7%D9%84%D9%87%D9%8A%D8%A6%D8%A9-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9-%D9%84%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1/6279195",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2023-08-22",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "sis-investor-residence-2026-12-13",
+    "title": {
+     "en": "One-year residence for foreign investors",
+     "ar": "إقامة سنة للمستثمرين الأجانب"
+    },
+    "publisher": {
+     "en": "State Information Service",
+     "ar": "الهيئة العامة للاستعلامات"
+    },
+    "url": "https://sis.gov.eg/en/media-center/news/interior-ministry-grants-foreign-investors-one-year-residence/",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2023-05-20",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "residence",
+    "text": {
+     "en": "A foreign investor setting up a business can get residence for one year, not for tourism, renewable for six months or a year through the investment authority (GAFI).",
+     "ar": "المستثمر الأجنبي اللي بيأسس مشروع يقدر ياخد إقامة سنة لغير السياحة، تتجدد ست شهور أو سنة عن طريق الهيئة العامة للاستثمار."
+    },
+    "sourceId": "sis-investor-residence-2026-12-13"
+   },
+   {
+    "id": "name",
+    "sourceId": "youm7-company-documents-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "capital",
+    "sourceId": "youm7-company-documents-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "papers",
+    "sourceId": "youm7-company-documents-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "lawyer",
+    "sourceId": "youm7-company-documents-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "approval",
+    "sourceId": "youm7-company-documents-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "signature",
+    "sourceId": "sis-online-incorporation-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "online",
+    "sourceId": "sis-online-incorporation-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "result",
+    "sourceId": "sis-online-incorporation-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:commercial-register",
+    "c:customs",
+    "c:insurance",
+    "c:new",
+    "c:passport",
+    "c:pay",
+    "c:poa",
+    "c:residence",
+    "c:tax-card",
+    "w:000",
+    "w:account",
+    "w:activity",
+    "w:address",
+    "w:adviser",
+    "w:agent",
+    "w:another",
+    "w:approval",
+    "w:authority",
+    "w:bank",
+    "w:board",
+    "w:body",
+    "w:business",
+    "w:capital",
+    "w:central",
+    "w:centre",
+    "w:certificate",
+    "w:certify",
+    "w:choose",
+    "w:clear",
+    "w:company",
+    "w:complete",
+    "w:confus",
+    "w:contract",
+    "w:courier",
+    "w:create",
+    "w:deposit",
+    "w:document",
+    "w:egp",
+    "w:electronic",
+    "w:electronically",
+    "w:enter",
+    "w:first",
+    "w:foreign",
+    "w:form",
+    "w:found",
+    "w:full",
+    "w:gafi",
+    "w:information",
+    "w:investment",
+    "w:investor",
+    "w:lawyer",
+    "w:least",
+    "w:legal",
+    "w:manager",
+    "w:misr",
+    "w:month",
+    "w:name",
+    "w:number",
+    "w:online",
+    "w:other",
+    "w:owner",
+    "w:prior",
+    "w:renewable",
+    "w:residence",
+    "w:rest",
+    "w:service",
+    "w:sett",
+    "w:shareholder",
+    "w:sign",
+    "w:signature",
+    "w:six",
+    "w:stamp",
+    "w:system",
+    "w:tourism",
+    "w:trust",
+    "w:type",
+    "w:upload",
+    "w:valid",
+    "w:year",
+    "x:attorney",
+    "x:certificate",
+    "x:commercial",
+    "x:document",
+    "x:insurance",
+    "x:issue",
+    "x:number",
+    "x:passport",
+    "x:pay",
+    "x:power",
+    "x:register",
+    "x:residence",
+    "x:social",
+    "x:tax"
+   ],
+   "ar": [
+    "c:certificate",
+    "c:commercial-register",
+    "c:insurance",
+    "c:marriage",
+    "c:pay",
+    "c:poa",
+    "c:residence",
+    "c:tax-card",
+    "c:update",
+    "w:اجنب",
+    "w:ادار",
+    "w:استثمار",
+    "w:اسم",
+    "w:اغراض",
+    "w:اقل",
+    "w:الف",
+    "w:امضي",
+    "w:اول",
+    "w:اونلاين",
+    "w:ايجيبت",
+    "w:باقي",
+    "w:بتحدد",
+    "w:بتكمل",
+    "w:بريد",
+    "w:بنك",
+    "w:بياسس",
+    "w:بيصدق",
+    "w:تاسيس",
+    "w:تاني",
+    "w:تباس",
+    "w:تتجدد",
+    "w:ترست",
+    "w:تعريف",
+    "w:تعمل",
+    "w:توقيع",
+    "w:جنيه",
+    "w:جهات",
+    "w:جواز",
+    "w:حساب",
+    "w:خدمات",
+    "w:خدها",
+    "w:راس",
+    "w:ساري",
+    "w:سفرك",
+    "w:سنه",
+    "w:سياح",
+    "w:شخص",
+    "w:شركه",
+    "w:شكل",
+    "w:شهاد",
+    "w:شهور",
+    "w:طريق",
+    "w:طلع",
+    "w:عامه",
+    "w:عدم",
+    "w:عقد",
+    "w:علي",
+    "w:عنوان",
+    "w:غرض",
+    "w:قانون",
+    "w:كترون",
+    "w:كترونيا",
+    "w:كله",
+    "w:لصاحب",
+    "w:مال",
+    "w:محام",
+    "w:مدير",
+    "w:مركز",
+    "w:مساهمين",
+    "w:مسبق",
+    "w:مستثمر",
+    "w:مستثمرين",
+    "w:مستشار",
+    "w:مستندات",
+    "w:مشروع",
+    "w:مصر",
+    "w:معتمد",
+    "w:مقاص",
+    "w:منظوم",
+    "w:موافق",
+    "w:نشاط",
+    "w:هات",
+    "w:هيئه",
+    "w:واحد",
+    "w:واختار",
+    "w:وارفع",
+    "w:وبعدين",
+    "w:وتطلع",
+    "w:ودخل",
+    "w:ودع",
+    "w:ومجلس",
+    "w:ومستندات",
+    "w:ونماذج",
+    "w:وهات",
+    "w:ياخد",
+    "w:يقدر",
+    "w:يقدم",
+    "x:اقام",
+    "x:تامين",
+    "x:تجار",
+    "x:جواز",
+    "x:رقم",
+    "x:سجل",
+    "x:شهاد",
+    "x:ضريب",
+    "x:لغير",
+    "x:وادفع",
+    "x:واقام",
+    "x:وتوكيل",
+    "x:وكيل"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "mfa-attestation",
+  "category": "legal",
+  "title": {
+   "en": "Get a document attested by the Foreign Ministry",
+   "ar": "تصديق مستند من وزارة الخارجية"
+  },
+  "keywords": {
+   "en": [
+    "attest a document",
+    "attestation",
+    "apostille",
+    "tasdeeq",
+    "foreign ministry stamp",
+    "authenticate a certificate"
+   ],
+   "ar": [
+    "تصديق الخارجية",
+    "تصديقات الخارجية",
+    "مكتب التصديقات",
+    "أصدق الشهادة",
+    "تصديق الشهادة"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "mfa-attestation-2026-12-13",
+    "title": {
+     "en": "Dealing with the attestation offices",
+     "ar": "اجراءات التعامل مع مكاتب التصديقات"
+    },
+    "publisher": {
+     "en": "Ministry of Foreign Affairs",
+     "ar": "وزارة الخارجية"
+    },
+    "url": "https://www.mfa.gov.eg/ar/RatificationOffices/AuthenticationProcedure",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-attestation-offices-2026-12-13",
+    "title": {
+     "en": "Some attestation offices work longer hours",
+     "ar": "مد العمل في بعض مكاتب التصديقات"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2026/6/8/%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%AE%D8%A7%D8%B1%D8%AC%D9%8A%D8%A9-%D9%85%D8%AF-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D9%81%D9%8A-%D8%A8%D8%B9%D8%B6-%D9%85%D9%83%D8%A7%D8%AA%D8%A8-%D8%A7%D9%84%D8%AA%D8%B5%D8%AF%D9%8A%D9%82%D8%A7%D8%AA-%D9%84%D9%84%D8%AA%D9%8A%D8%B3%D9%8A%D8%B1-%D8%B9%D9%84%D9%89/7441971",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-06-08",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "civil",
+    "text": {
+     "en": "First get the approval your document needs. Birth, death, marriage, divorce, family and individual records: Civil Status (Abbasiya, Giza by Cairo Mall, City Stars, the Tagamoa registry, or your governorate’s accredited registry).",
+     "ar": "الأول خد الاعتماد اللي مستندك محتاجه. شهادات الميلاد والوفاة والجواز والطلاق والقيد العائلي والفردي: الأحوال المدنية (العباسية، الجيزة جنب كايرو مول، سيتي ستارز، سجل التجمع، أو السجل المعتمد في محافظتك)."
+    },
+    "sourceId": "mfa-attestation-2026-12-13"
+   },
+   {
+    "id": "notary",
+    "sourceId": "mfa-attestation-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "justice",
+    "sourceId": "mfa-attestation-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "degrees",
+    "sourceId": "mfa-attestation-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "record",
+    "sourceId": "mfa-attestation-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "abroad",
+    "sourceId": "mfa-attestation-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "translation",
+    "sourceId": "mfa-attestation-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "office",
+    "sourceId": "mfa-attestation-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "late",
+    "sourceId": "youm7-attestation-offices-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "hasFees": true,
+  "searchFeatures": {
+   "en": [
+    "c:birth",
+    "c:certificate",
+    "c:check",
+    "c:death",
+    "c:divorce",
+    "c:family",
+    "c:lease",
+    "c:marriage",
+    "c:new",
+    "c:notary",
+    "c:poa",
+    "c:police",
+    "c:sell",
+    "c:travel",
+    "c:university",
+    "w:6th",
+    "w:abbasiya",
+    "w:accredit",
+    "w:ahm",
+    "w:approval",
+    "w:attest",
+    "w:attestation",
+    "w:both",
+    "w:branch",
+    "w:charg",
+    "w:city",
+    "w:civil",
+    "w:consulate",
+    "w:contract",
+    "w:country",
+    "w:court",
+    "w:death",
+    "w:declaration",
+    "w:degree",
+    "w:document",
+    "w:education",
+    "w:egyptian",
+    "w:electronic",
+    "w:embassy",
+    "w:employer",
+    "w:estate",
+    "w:experience",
+    "w:faculty",
+    "w:fee",
+    "w:first",
+    "w:foreign",
+    "w:general",
+    "w:giza",
+    "w:government",
+    "w:governorate",
+    "w:heliopoli",
+    "w:higher",
+    "w:individual",
+    "w:inheritance",
+    "w:institute",
+    "w:issu",
+    "w:justice",
+    "w:letter",
+    "w:mall",
+    "w:merryland",
+    "w:ministry",
+    "w:minya",
+    "w:mohandessin",
+    "w:october",
+    "w:office",
+    "w:open",
+    "w:orabi",
+    "w:original",
+    "w:place",
+    "w:private",
+    "w:prosecution",
+    "w:publicity",
+    "w:real",
+    "w:record",
+    "w:registry",
+    "w:ruling",
+    "w:same",
+    "w:san",
+    "w:saturday",
+    "w:secretary",
+    "w:smouha",
+    "w:star",
+    "w:stefano",
+    "w:street",
+    "w:sunday",
+    "w:tagamoa",
+    "w:thursday",
+    "w:translation",
+    "w:university",
+    "x:abroad",
+    "x:attorney",
+    "x:birth",
+    "x:certificate",
+    "x:criminal",
+    "x:death",
+    "x:divorce",
+    "x:document",
+    "x:estate",
+    "x:family",
+    "x:marriage",
+    "x:paper",
+    "x:power",
+    "x:real",
+    "x:registry",
+    "x:rent",
+    "x:sale",
+    "x:statu",
+    "x:university"
+   ],
+   "ar": [
+    "c:birth",
+    "c:death",
+    "c:divorce",
+    "c:lease",
+    "c:marriage",
+    "c:new",
+    "c:notary",
+    "c:poa",
+    "c:police",
+    "c:sell",
+    "c:travel",
+    "c:university",
+    "c:update",
+    "w:اتنين",
+    "w:احد",
+    "w:احكام",
+    "w:احمد",
+    "w:احوال",
+    "w:اصل",
+    "w:اعتماد",
+    "w:اقرارات",
+    "w:اكتوبر",
+    "w:الكتروني",
+    "w:امين",
+    "w:اول",
+    "w:بعدين",
+    "w:بمصر",
+    "w:تجمع",
+    "w:ترجم",
+    "w:تصديقات",
+    "w:تعليم",
+    "w:جامعات",
+    "w:جنب",
+    "w:جهات",
+    "w:جهه",
+    "w:جيزه",
+    "w:حكومي",
+    "w:خارجي",
+    "w:خاصه",
+    "w:خبره",
+    "w:خميس",
+    "w:دوله",
+    "w:رسم",
+    "w:روح",
+    "w:سبت",
+    "w:ستارز",
+    "w:ستيفانو",
+    "w:سجل",
+    "w:سفار",
+    "w:سيه",
+    "w:شغال",
+    "w:شهادات",
+    "w:صبح",
+    "w:صدق",
+    "w:طالع",
+    "w:عائل",
+    "w:عالي",
+    "w:عام",
+    "w:عباسي",
+    "w:عدل",
+    "w:عراب",
+    "w:علي",
+    "w:عليا",
+    "w:فردي",
+    "w:فرعي",
+    "w:قنصلي",
+    "w:قيد",
+    "w:كايرو",
+    "w:لمكتب",
+    "w:ليل",
+    "w:محا",
+    "w:محافظه",
+    "w:مدني",
+    "w:مريلاند",
+    "w:مستند",
+    "w:مصر",
+    "w:مصري",
+    "w:معاهد",
+    "w:معتمد",
+    "w:مكاتب",
+    "w:مكتب",
+    "w:منيا",
+    "w:مهندسين",
+    "w:مول",
+    "w:نفس",
+    "w:نياب",
+    "w:هناك",
+    "w:واشهارات",
+    "w:وبعدين",
+    "w:وترجم",
+    "w:وراث",
+    "w:وزار",
+    "w:وسان",
+    "w:وسموح",
+    "w:وشهادات",
+    "w:وعقود",
+    "w:وفاه",
+    "w:ومستندات",
+    "x:ايجار",
+    "x:بره",
+    "x:بيع",
+    "x:توكيلات",
+    "x:جامع",
+    "x:جديد",
+    "x:جنائي",
+    "x:جواز",
+    "x:حاله",
+    "x:شهر",
+    "x:صحيف",
+    "x:طلاق",
+    "x:عقار",
+    "x:غير",
+    "x:مصر",
+    "x:ميلاد",
+    "x:وفاه"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "disability-card",
+  "category": "benefits",
+  "title": {
+   "en": "Get the disability card (integrated services card)",
+   "ar": "استخراج بطاقة الخدمات المتكاملة لذوي الإعاقة"
+  },
+  "keywords": {
+   "en": [
+    "disability card",
+    "integrated services card",
+    "disability id",
+    "disabled card"
+   ],
+   "ar": [
+    "بطاقة الإعاقة",
+    "بطاقة الخدمات المتكاملة",
+    "كارت الإعاقة",
+    "ذوي الهمم",
+    "ذوي الإعاقة"
+   ]
+  },
+  "audiences": [
+   "egyptian"
+  ],
+  "sources": [
+   {
+    "id": "moss-disability-card-2026-12-13",
+    "title": {
+     "en": "The disability proof and integrated services card",
+     "ar": "بطاقة إثبات الإعاقة والخدمات المتكاملة"
+    },
+    "publisher": {
+     "en": "Ministry of Social Solidarity",
+     "ar": "وزارة التضامن الاجتماعي"
+    },
+    "url": "https://www.moss.gov.eg/%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA/%D8%A7%D9%84%D8%A3%D8%B4%D8%AE%D8%A7%D8%B5-%D8%B0%D9%88%D9%8A-%D8%A7%D9%84%D8%A7%D8%B9%D8%A7%D9%82%D8%A9/%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%A5%D8%AB%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%A5%D8%B9%D8%A7%D9%82%D8%A9-%D9%88%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%AA%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9-%D9%84%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D9%88%D8%A7%D9%84%D8%AA%D9%88%D8%AC%D9%8A%D9%87/",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "mohp-disability-exam-2026-12-13",
+    "title": {
+     "en": "The national disability register: medical exam",
+     "ar": "السجل القومى للإعاقة: منظومة الكشف الطبى"
+    },
+    "publisher": {
+     "en": "Ministry of Health and Population",
+     "ar": "وزارة الصحة والسكان"
+    },
+    "url": "https://pod.mohp.gov.eg/Invst.aspx",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "who",
+    "text": {
+     "en": "It is for people with any kind of disability, chronic illness included, who qualify after a medical and a functional assessment.",
+     "ar": "البطاقة لأي نوع إعاقة، ومنها الأمراض المزمنة، لمن يستحق طبيًا ووظيفيًا بعد الكشف والتقييم."
+    },
+    "sourceId": "moss-disability-card-2026-12-13"
+   },
+   {
+    "id": "book",
+    "sourceId": "moss-disability-card-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "tests",
+    "sourceId": "mohp-disability-exam-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "result",
+    "sourceId": "moss-disability-card-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "papers",
+    "sourceId": "moss-disability-card-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "pay",
+    "sourceId": "moss-disability-card-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "collect",
+    "sourceId": "moss-disability-card-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "hasFees": true,
+  "searchFeatures": {
+   "en": [
+    "c:appointment",
+    "c:birth",
+    "c:certificate",
+    "c:check",
+    "c:child",
+    "c:customs",
+    "c:idcard",
+    "c:new",
+    "c:pay",
+    "c:university",
+    "w:20912",
+    "w:8888",
+    "w:account",
+    "w:accredit",
+    "w:address",
+    "w:affair",
+    "w:assessment",
+    "w:background",
+    "w:bank",
+    "w:body",
+    "w:branch",
+    "w:card",
+    "w:chronic",
+    "w:code",
+    "w:collect",
+    "w:disability",
+    "w:exam",
+    "w:fawry",
+    "w:fee",
+    "w:four",
+    "w:functional",
+    "w:government",
+    "w:health",
+    "w:illness",
+    "w:includ",
+    "w:integrat",
+    "w:issu",
+    "w:kind",
+    "w:live",
+    "w:medical",
+    "w:message",
+    "w:ministry",
+    "w:month",
+    "w:nasser",
+    "w:office",
+    "w:original",
+    "w:pass",
+    "w:photo",
+    "w:qualify",
+    "w:receipt",
+    "w:register",
+    "w:rehabilitation",
+    "w:report",
+    "w:result",
+    "w:same",
+    "w:scan",
+    "w:service",
+    "w:six",
+    "w:social",
+    "w:solidarity",
+    "w:test",
+    "w:text",
+    "w:website",
+    "w:white",
+    "x:birth",
+    "x:book",
+    "x:certificate",
+    "x:check",
+    "x:child",
+    "x:copy",
+    "x:exam",
+    "x:pay"
+   ],
+   "ar": [
+    "c:appointment",
+    "c:birth",
+    "c:check",
+    "c:child",
+    "c:idcard",
+    "c:medical-111",
+    "c:pay",
+    "w:20912",
+    "w:8888",
+    "w:ابحاث",
+    "w:اجتماع",
+    "w:اجتماعي",
+    "w:احجز",
+    "w:ادار",
+    "w:اشعه",
+    "w:اصل",
+    "w:اعاق",
+    "w:امراض",
+    "w:بخلفي",
+    "w:بطاق",
+    "w:بوزار",
+    "w:بيضا",
+    "w:تابع",
+    "w:تاهيل",
+    "w:تحاليل",
+    "w:تحويل",
+    "w:تضامن",
+    "w:تطلع",
+    "w:تقييم",
+    "w:تكون",
+    "w:جهه",
+    "w:حساب",
+    "w:حكومي",
+    "w:خدمات",
+    "w:خلال",
+    "w:رسال",
+    "w:رسوم",
+    "w:روح",
+    "w:سجل",
+    "w:شهور",
+    "w:صحه",
+    "w:صور",
+    "w:طبيا",
+    "w:ظهر",
+    "w:علي",
+    "w:فرع",
+    "w:فوري",
+    "w:قومي",
+    "w:كشف",
+    "w:كود",
+    "w:لاي",
+    "w:لبنك",
+    "w:لسكن",
+    "w:لما",
+    "w:لمكتب",
+    "w:لمن",
+    "w:متكامل",
+    "w:مزمن",
+    "w:معتمد",
+    "w:موقع",
+    "w:ناصر",
+    "w:نتيج",
+    "w:نفس",
+    "w:نوع",
+    "w:هات",
+    "w:هتوصل",
+    "w:وايصال",
+    "w:وتستلم",
+    "w:وصور",
+    "w:وظيف",
+    "w:ولو",
+    "w:ومن",
+    "w:ووظيفيا",
+    "w:يستحق",
+    "x:احجز",
+    "x:ادفع",
+    "x:استعلم",
+    "x:بطاق",
+    "x:شهاد",
+    "x:طبي",
+    "x:طفل",
+    "x:كشف",
+    "x:ميعاد",
+    "x:ميلاد"
    ]
   }
  }

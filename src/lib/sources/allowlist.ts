@@ -180,10 +180,38 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     addedBy: 'Ma’aya founder',
     reviewedAt: '2026-12-12',
   },
+  {
+    host: 'mfa.gov.eg',
+    publisher: { en: 'Ministry of Foreign Affairs', ar: 'وزارة الخارجية' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-13',
+  },
+  {
+    host: 'moss.gov.eg',
+    publisher: { en: 'Ministry of Social Solidarity', ar: 'وزارة التضامن الاجتماعي' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-13',
+  },
+  {
+    host: 'mohp.gov.eg',
+    publisher: { en: 'Ministry of Health and Population', ar: 'وزارة الصحة والسكان' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-13',
+  },
 ];
 
 /** True when the URL is https and its host is a trusted host or a subdomain of one. */
+/**
+ * Paper notices of required documents posted at government offices, photographed by the founder (copies in
+ * docs/source-photos). They have no web address, so each one is named here, like a trusted site.
+ */
+export const TRUSTED_NOTICES: string[] = [
+  'notice:ramses-registry-office',
+  'notice:foreigners-marriage-office',
+];
+
 export function isTrustedUrl(url: string): boolean {
+  if (TRUSTED_NOTICES.includes(url)) return true;
   let parsed: URL;
   try { parsed = new URL(url); } catch { return false; }
   if (parsed.protocol !== 'https:') return false;

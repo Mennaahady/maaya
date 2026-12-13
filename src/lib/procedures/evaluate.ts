@@ -1,3 +1,4 @@
+import { TRUSTED_NOTICES } from '@/lib/sources/allowlist';
 import type { Audience } from '@/lib/audience/audience';
 import { searchProcedures } from '@/lib/search/search';
 import type { Answers, Evaluation, Procedure } from './types';
@@ -58,7 +59,7 @@ export function validateCatalog(catalog: Procedure[]): string[] {
       if (source.publishedDate !== null && !ISO_DAY.test(source.publishedDate)) problems.push(`${label}: publishedDate must be an ISO date or null`);
       if (ISO_DAY.test(source.checkedAt) && ISO_DAY.test(source.reviewBy) && source.reviewBy < source.checkedAt) problems.push(`${label}: reviewBy is before checkedAt`);
       if (!source.owner.trim()) problems.push(`${label}: needs an owner`);
-      if (!source.url.startsWith('https://')) problems.push(`${label}: url must be https`);
+      if (!source.url.startsWith('https://') && !TRUSTED_NOTICES.includes(source.url)) problems.push(`${label}: url must be https`);
       if (!source.scope.en || !source.scope.ar) problems.push(`${label}: scope needs English and Arabic`);
     }
 

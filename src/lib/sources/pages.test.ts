@@ -8,7 +8,8 @@ describe('sourcePages', () => {
     const urls = pages.map(page => page.url);
     expect(new Set(urls).size).toBe(urls.length);
     for (const procedure of catalog) {
-      for (const source of procedure.sources) {
+      // A notice photographed at an office is not a page.
+      for (const source of procedure.sources.filter(item => item.url.startsWith('https://'))) {
         expect(pages.find(page => page.url === source.url)?.procedures).toContain(procedure.id);
       }
     }

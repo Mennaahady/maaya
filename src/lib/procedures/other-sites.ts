@@ -211,7 +211,7 @@ export const sudaneseRegistrationAppointment = procedure({
   title: L('Sudanese in Egypt: ask UNHCR for a first registration appointment online', 'للسودانيين في مصر: طلب ميعاد تسجيل أول مع المفوضية أونلاين'),
   keywords: {
     en: ['sudanese', 'sudan', 'fled sudan', 'from sudan', 'sudanese registration appointment', 'online appointment unhcr'],
-    ar: ['سوداني', 'سودانيين', 'السودان', 'جاي من السودان', 'ميعاد المفوضية أونلاين', 'تسجيل السودانيين'],
+    ar: ['سوداني', 'سودانيين', 'السودان', 'جاي من السودان', 'ميعاد المفوضية أونلاين', 'احجز ميعاد المفوضية', 'تسجيل السودانيين'],
   },
   audiences: ['expat'],
   sources: [sudaneseInfoPage, sudaneseStartPage, sudaneseAfterPage],
