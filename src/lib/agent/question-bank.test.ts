@@ -25,6 +25,10 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'انا مصرية وجوزي اجنبي ازاي ولادي ياخدوا الجنسية المصرية', ['nationality-egyptian-mother']],
   ['egyptian', 'ar', 'عايز اطلع فيش جنائي', ['criminal-record-certificate']],
   ['egyptian', 'en', 'I need a police clearance certificate for a job abroad', ['criminal-record-certificate']],
+  ['egyptian', 'en', 'I live abroad and want a second nationality, can I keep my Egyptian one?', ['foreign-nationality-permission']],
+  ['egyptian', 'ar', 'ازاي اطلع شهادة الجنسية المصرية', ['nationality-certificate']],
+  ['egyptian', 'ar', 'اخدت الجنسية الالمانية ازاي ارجع الجنسية المصرية', ['foreign-nationality-permission']],
+  ['egyptian', 'ar', 'عايز احول فلوس لحد', ['instapay']],
   // Passport and travel
   ['egyptian', 'ar', 'عايز اطلع باسبور لاول مرة', ['passport-new']],
   ['egyptian', 'ar', 'الباسبور ضاع وانا مسافر', ['passport-replacement']],
@@ -34,6 +38,7 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'تصريح سفر للزوجة', ['travel-declaration-wife']],
   ['egyptian', 'ar', 'عايز اسافر وانا لسه ماخلصتش الجيش', ['military-travel-permit']],
   ['egyptian', 'ar', 'تأجيل التجنيد عشان الدراسة', ['military-study-deferment']],
+  ['egyptian', 'ar', 'محتاج شهادة تحركات من الجوازات', ['movements-certificate']],
   // Ration card
   ['egyptian', 'ar', 'بطاقة التموين ضاعت', ['ration-card-replacement']],
   ['egyptian', 'ar', 'عايز اضيف مراتي على بطاقة التموين', ['ration-add-family']],
@@ -176,7 +181,8 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   // Money and banking
   ['expat', 'en', 'how do I open a bank account in Egypt as a foreigner', ['bank-account-open']],
   ['tourist', 'en', 'where can I exchange dollars to Egyptian pounds', []],
-  ['egyptian', 'ar', 'ازاي اعمل محفظة انستاباي', []],
+  ['egyptian', 'ar', 'ازاي اعمل محفظة انستاباي', ['instapay']],
+  ['expat', 'en', 'what is the daily limit on InstaPay?', ['instapay']],
   ['expat', 'en', 'my bank did not answer my complaint, can I complain to the central bank?', ['bank-complaint']],
   ['egyptian', 'ar', 'عايز اعمل شكوى ضد البنك عشان خصم مني فلوس', ['bank-complaint']],
   // Business and taxes

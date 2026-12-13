@@ -65,4 +65,7 @@ export const SEARCH_META: Record<string, { title: string; description: string }>
   'telecom-complaint': { title: 'Complain about a mobile or internet company in Egypt', description: 'Complain to the company first, then call 155. How long it takes.' },
   'study-foreigner': { title: 'Study at an Egyptian university as a foreigner', description: 'Applying on Study in Egypt: the documents and steps.' },
   'bank-complaint': { title: 'How to complain about a bank in Egypt', description: 'Complain to the bank first, the 15 working day limits, and when to go to the Central Bank.' },
+  'movements-certificate': { title: 'Movements certificate: your entries to and exits from Egypt', description: 'Who can get one, where to apply and the papers to bring.' },
+  'nationality-certificate': { title: 'Egyptian nationality certificate', description: 'Proving Egyptian nationality: the form and the photos to bring.' },
+  'instapay': { title: 'InstaPay in Egypt: instant transfers and limits', description: 'What the app does, the banks that take part and the transfer limits.' },
 };

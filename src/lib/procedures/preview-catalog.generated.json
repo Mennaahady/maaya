@@ -36970,5 +36970,1177 @@
     "x:نسخه"
    ]
   }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "movements-certificate",
+  "category": "travel",
+  "title": {
+   "en": "Certificate of your entries to and exits from Egypt (movements certificate)",
+   "ar": "شهادة التحركات (دخولك وخروجك من مصر)"
+  },
+  "keywords": {
+   "en": [
+    "movements certificate",
+    "entry and exit certificate",
+    "certificate of entries and exits",
+    "entry and exit record",
+    "proof of entry and exit dates",
+    "shahadet ta7arokat",
+    "shahadet el ta7arokat"
+   ],
+   "ar": [
+    "شهادة تحركات",
+    "شهادة التحركات",
+    "تحركات",
+    "شهادة دخول وخروج",
+    "شهادة بالدخول والخروج",
+    "سجل السفر",
+    "إثبات السفر"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "moi-movements-certificate-2026-12-13",
+    "title": {
+     "en": "Passports administration: movements certificates for different bodies",
+     "ar": "الجوازات: شهادات التحركات اللي بتتقدم لجهات مختلفة"
+    },
+    "publisher": {
+     "en": "Ministry of Interior, passports, emigration and nationality",
+     "ar": "وزارة الداخلية، الجوازات والهجرة والجنسية"
+    },
+    "url": "https://moi.gov.eg/passports/certificate/index/1",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "what",
+    "text": {
+     "en": "The passports administration issues a certificate of your entries to and exits from Egypt, from the records it holds, for you to hand to an official body.",
+     "ar": "الجوازات بتطلع شهادة بدخولك وخروجك من مصر من السجلات اللي عندها، عشان تقدمها لجهة رسمية."
+    },
+    "sourceId": "moi-movements-certificate-2026-12-13"
+   },
+   {
+    "id": "foreigners",
+    "sourceId": "moi-movements-certificate-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "where",
+    "sourceId": "moi-movements-certificate-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "papers",
+    "sourceId": "moi-movements-certificate-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "who",
+    "sourceId": "moi-movements-certificate-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "military",
+    "sourceId": "moi-movements-certificate-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "court",
+    "sourceId": "moi-movements-certificate-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "hasFees": true,
+  "searchFeatures": {
+   "en": [
+    "c:add",
+    "c:certificate",
+    "c:child",
+    "c:customs",
+    "c:idcard",
+    "c:licence",
+    "c:new",
+    "c:passport",
+    "c:poa",
+    "c:residence",
+    "c:school",
+    "c:university",
+    "w:administration",
+    "w:affair",
+    "w:application",
+    "w:arm",
+    "w:attorney",
+    "w:authority",
+    "w:body",
+    "w:capital",
+    "w:central",
+    "w:certificate",
+    "w:clearly",
+    "w:court",
+    "w:deal",
+    "w:defence",
+    "w:department",
+    "w:enroll",
+    "w:entry",
+    "w:exit",
+    "w:father",
+    "w:first",
+    "w:force",
+    "w:foreigner",
+    "w:general",
+    "w:government",
+    "w:governorate",
+    "w:hand",
+    "w:headquarter",
+    "w:his",
+    "w:hold",
+    "w:legal",
+    "w:letter",
+    "w:ministry",
+    "w:monitor",
+    "w:mother",
+    "w:nam",
+    "w:official",
+    "w:only",
+    "w:organisation",
+    "w:outside",
+    "w:passport",
+    "w:period",
+    "w:permit",
+    "w:power",
+    "w:prosecution",
+    "w:public",
+    "w:receive",
+    "w:record",
+    "w:region",
+    "w:registration",
+    "w:request",
+    "w:right",
+    "w:section",
+    "w:special",
+    "w:taken",
+    "w:they",
+    "w:thi",
+    "w:true",
+    "w:visit",
+    "x:add",
+    "x:attorney",
+    "x:card",
+    "x:certificate",
+    "x:copy",
+    "x:issue",
+    "x:passport",
+    "x:permit",
+    "x:power",
+    "x:registration",
+    "x:residence",
+    "x:school",
+    "x:son",
+    "x:university"
+   ],
+   "ar": [
+    "c:add",
+    "c:certificate",
+    "c:child",
+    "c:idcard",
+    "c:passport",
+    "c:poa",
+    "c:residence",
+    "c:school",
+    "c:travel",
+    "c:university",
+    "w:اجنب",
+    "w:ادار",
+    "w:اذن",
+    "w:اصل",
+    "w:بتتقبل",
+    "w:بتطلع",
+    "w:بدخول",
+    "w:بره",
+    "w:بنفس",
+    "w:تجيب",
+    "w:تسجيل",
+    "w:تصريح",
+    "w:تعامل",
+    "w:تقدم",
+    "w:تنظيم",
+    "w:توكيل",
+    "w:جهات",
+    "w:جهه",
+    "w:جوازات",
+    "w:حكومي",
+    "w:خاص",
+    "w:خطاب",
+    "w:دته",
+    "w:دفاع",
+    "w:ديوان",
+    "w:رايح",
+    "w:رسمي",
+    "w:ساري",
+    "w:سجلات",
+    "w:شؤون",
+    "w:شهاد",
+    "w:صراح",
+    "w:طالبا",
+    "w:طبق",
+    "w:طلب",
+    "w:طلبات",
+    "w:عاصم",
+    "w:عام",
+    "w:عامه",
+    "w:عند",
+    "w:عنك",
+    "w:فيه",
+    "w:قانوني",
+    "w:قدم",
+    "w:قسم",
+    "w:قوات",
+    "w:لادار",
+    "w:لجهه",
+    "w:لهيئ",
+    "w:محافظ",
+    "w:محكم",
+    "w:مده",
+    "w:مراقب",
+    "w:مركزي",
+    "w:مسلح",
+    "w:مصر",
+    "w:مطلوب",
+    "w:معاه",
+    "w:مقيد",
+    "w:منك",
+    "w:منها",
+    "w:نياب",
+    "w:هات",
+    "w:واستلام",
+    "w:والد",
+    "w:وتقديم",
+    "w:وخروج",
+    "w:وزار",
+    "w:وللمنطق",
+    "w:ولو",
+    "w:ومعا",
+    "w:ويتقدم",
+    "w:ياخد",
+    "w:يزور",
+    "w:يقدر",
+    "x:ابن",
+    "x:اقام",
+    "x:باسبور",
+    "x:بطاق",
+    "x:توكيل",
+    "x:جامع",
+    "x:جوازات",
+    "x:سفر",
+    "x:شهاد",
+    "x:صوره",
+    "x:ضيف",
+    "x:مدرس"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "foreign-nationality-permission",
+  "category": "papers",
+  "title": {
+   "en": "Taking another nationality as an Egyptian, and getting Egyptian nationality back",
+   "ar": "إذن التجنس بجنسية أجنبية للمصري، ورد الجنسية المصرية"
+  },
+  "keywords": {
+   "en": [
+    "second nationality",
+    "another nationality",
+    "foreign nationality",
+    "second passport",
+    "keep my egyptian nationality",
+    "keep egyptian nationality",
+    "lose my egyptian nationality",
+    "give up egyptian nationality",
+    "renounce egyptian nationality",
+    "get my egyptian nationality back",
+    "restore egyptian nationality",
+    "permission to naturalise",
+    "permission to naturalize",
+    "gensya tanya",
+    "gensya agnabeya",
+    "eltagannos"
+   ],
+   "ar": [
+    "جنسية تانية",
+    "جنسية ثانية",
+    "جنسية أجنبية",
+    "التجنس بجنسية أجنبية",
+    "إذن التجنس",
+    "إذن بالتجنس",
+    "الاحتفاظ بالجنسية المصرية",
+    "احتفظ بالجنسية المصرية",
+    "أخسر الجنسية المصرية",
+    "التنازل عن الجنسية المصرية",
+    "رد الجنسية المصرية",
+    "استرجاع الجنسية المصرية",
+    "ترجع الجنسية المصرية",
+    "ارجع الجنسية المصرية",
+    "أرجع الجنسية المصرية",
+    "ارجع جنسيتي المصرية",
+    "gensyty el masreya"
+   ]
+  },
+  "audiences": [
+   "egyptian"
+  ],
+  "sources": [
+   {
+    "id": "moi-nationality-section-2026-12-13",
+    "title": {
+     "en": "Passports administration: nationality services",
+     "ar": "الجوازات: في مجال الجنسية"
+    },
+    "publisher": {
+     "en": "Ministry of Interior, passports, emigration and nationality",
+     "ar": "وزارة الداخلية، الجوازات والهجرة والجنسية"
+    },
+    "url": "https://moi.gov.eg/passports/nationality/index2/0",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "where",
+    "text": {
+     "en": "Apply on the form made for it at the nationality section of the passports administration, or at an Egyptian consulate outside Egypt, yourself or through someone with a special power of attorney for passports and nationality.",
+     "ar": "قدّم على النموذج المعد لكده في قسم الجنسية بالجوازات، أو في قنصلية مصرية بره، بنفسك أو بوكيل معاه توكيل خاص بالجوازات والجنسية."
+    },
+    "sourceId": "moi-nationality-section-2026-12-13"
+   },
+   {
+    "id": "two-kinds",
+    "sourceId": "moi-nationality-section-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "keep-papers",
+    "sourceId": "moi-nationality-section-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "keep-military",
+    "sourceId": "moi-nationality-section-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "keep-decision",
+    "sourceId": "moi-nationality-section-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "drop-papers",
+    "sourceId": "moi-nationality-section-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "drop-decision",
+    "sourceId": "moi-nationality-section-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "keep-later",
+    "sourceId": "moi-nationality-section-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "restore",
+    "sourceId": "moi-nationality-section-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "restore-decision",
+    "sourceId": "moi-nationality-section-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "hasFees": true,
+  "searchFeatures": {
+   "en": [
+    "c:add",
+    "c:birth",
+    "c:certificate",
+    "c:customs",
+    "c:idcard",
+    "c:lost",
+    "c:military",
+    "c:passport",
+    "c:poa",
+    "w:actually",
+    "w:address",
+    "w:administration",
+    "w:agent",
+    "w:already",
+    "w:approv",
+    "w:attorney",
+    "w:card",
+    "w:case",
+    "w:consulate",
+    "w:copy",
+    "w:day",
+    "w:decision",
+    "w:department",
+    "w:dual",
+    "w:egyptian",
+    "w:exemption",
+    "w:father",
+    "w:fee",
+    "w:foreign",
+    "w:form",
+    "w:gazette",
+    "w:grandfather",
+    "w:hold",
+    "w:interior",
+    "w:issu",
+    "w:keep",
+    "w:kind",
+    "w:los",
+    "w:made",
+    "w:may",
+    "w:military",
+    "w:minister",
+    "w:month",
+    "w:movement",
+    "w:national",
+    "w:nationality",
+    "w:official",
+    "w:outside",
+    "w:passport",
+    "w:past",
+    "w:permission",
+    "w:power",
+    "w:proof",
+    "w:publish",
+    "w:restor",
+    "w:same",
+    "w:section",
+    "w:special",
+    "w:stamp",
+    "w:three",
+    "w:true",
+    "w:two",
+    "w:valid",
+    "w:year",
+    "w:yourself",
+    "x:add",
+    "x:attorney",
+    "x:birth",
+    "x:card",
+    "x:certificate",
+    "x:conscription",
+    "x:copy",
+    "x:lose",
+    "x:military",
+    "x:passport",
+    "x:power",
+    "x:service"
+   ],
+   "ar": [
+    "c:add",
+    "c:birth",
+    "c:certificate",
+    "c:idcard",
+    "c:lost",
+    "c:marriage",
+    "c:military",
+    "c:nationality-back",
+    "c:passport",
+    "c:poa",
+    "c:update",
+    "w:اتوافق",
+    "w:اثبات",
+    "w:اجنب",
+    "w:اجنبي",
+    "w:احتفاظ",
+    "w:اخر",
+    "w:اذن",
+    "w:اصل",
+    "w:اعفاء",
+    "w:الجد",
+    "w:انك",
+    "w:بتتطلب",
+    "w:بتوكيل",
+    "w:برد",
+    "w:بره",
+    "w:بعض",
+    "w:بنفس",
+    "w:بيصدر",
+    "w:بيقدم",
+    "w:تاخد",
+    "w:تتنازل",
+    "w:تجنيد",
+    "w:تحتفظ",
+    "w:تحركات",
+    "w:تطلب",
+    "w:تقدر",
+    "w:تقدم",
+    "w:تقديم",
+    "w:تنازل",
+    "w:توكيل",
+    "w:جريد",
+    "w:جنسي",
+    "w:جواز",
+    "w:جوازات",
+    "w:حالات",
+    "w:خاص",
+    "w:خدت",
+    "w:خلال",
+    "w:داخلي",
+    "w:دخلت",
+    "w:دمغات",
+    "w:رسمي",
+    "w:رسوم",
+    "w:ساري",
+    "w:سنه",
+    "w:سنين",
+    "w:شهور",
+    "w:طبق",
+    "w:علي",
+    "w:غير",
+    "w:فعلا",
+    "w:قدم",
+    "w:قرار",
+    "w:قسم",
+    "w:قنصلي",
+    "w:لادار",
+    "w:مزدوج",
+    "w:مصري",
+    "w:معاه",
+    "w:معد",
+    "w:موجه",
+    "w:ميلاد",
+    "w:نفس",
+    "w:نموذج",
+    "w:نوعين",
+    "w:هات",
+    "w:والد",
+    "w:وبتعتبر",
+    "w:وبطاق",
+    "w:وبيتنشر",
+    "w:وتحتفظ",
+    "w:وزار",
+    "w:وزير",
+    "w:وشهاد",
+    "w:وصور",
+    "w:وقت",
+    "w:وكيل",
+    "w:ولو",
+    "w:يثبت",
+    "w:يوم",
+    "x:بطاق",
+    "x:بوكيل",
+    "x:تجنيد",
+    "x:توكيل",
+    "x:جنسي",
+    "x:جواز",
+    "x:جوازات",
+    "x:شهاد",
+    "x:صوره",
+    "x:ضيف",
+    "x:غير",
+    "x:فقد",
+    "x:فقدت",
+    "x:ميلاد",
+    "x:وشهاد"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "nationality-certificate",
+  "category": "papers",
+  "title": {
+   "en": "Proving Egyptian nationality and getting a nationality certificate",
+   "ar": "إثبات الجنسية المصرية وشهادة الجنسية"
+  },
+  "keywords": {
+   "en": [
+    "nationality certificate",
+    "certificate of nationality",
+    "egyptian nationality certificate",
+    "prove egyptian nationality",
+    "proof of egyptian nationality",
+    "proving nationality",
+    "shahadet gensya",
+    "shahadet el gensya",
+    "esbat gensya"
+   ],
+   "ar": [
+    "شهادة الجنسية",
+    "شهادة جنسية",
+    "شهادة الجنسية المصرية",
+    "إثبات الجنسية",
+    "إثبات الجنسية المصرية",
+    "اثبات جنسية"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "moi-nationality-section-2026-12-13",
+    "title": {
+     "en": "Passports administration: nationality services",
+     "ar": "الجوازات: في مجال الجنسية"
+    },
+    "publisher": {
+     "en": "Ministry of Interior, passports, emigration and nationality",
+     "ar": "وزارة الداخلية، الجوازات والهجرة والجنسية"
+    },
+    "url": "https://moi.gov.eg/passports/nationality/index2/0",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "form",
+    "text": {
+     "en": "Apply to prove Egyptian nationality on the form made for it, with the documents asked for under the nationality laws in force over time, from decree-law 19 of 1929 to law 26 of 1975.",
+     "ar": "قدّم طلب إثبات الجنسية المصرية على النموذج المعد لكده، بالمستندات المطلوبة حسب قوانين الجنسية المتتالية، من المرسوم بقانون 19 لسنة 1929 لحد القانون 26 لسنة 1975."
+    },
+    "sourceId": "moi-nationality-section-2026-12-13"
+   },
+   {
+    "id": "ancestors",
+    "sourceId": "moi-nationality-section-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "certificate",
+    "sourceId": "moi-nationality-section-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "where",
+    "sourceId": "moi-nationality-section-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "hasFees": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:customs",
+    "c:passport",
+    "w:1914",
+    "w:1929",
+    "w:1975",
+    "w:administration",
+    "w:ancestor",
+    "w:between",
+    "w:certificate",
+    "w:consulate",
+    "w:decree",
+    "w:document",
+    "w:egyptian",
+    "w:fee",
+    "w:force",
+    "w:form",
+    "w:law",
+    "w:liv",
+    "w:made",
+    "w:nationality",
+    "w:outside",
+    "w:over",
+    "w:photo",
+    "w:prove",
+    "w:recent",
+    "w:request",
+    "w:section",
+    "w:show",
+    "w:under",
+    "x:certificate",
+    "x:document",
+    "x:passport"
+   ],
+   "ar": [
+    "c:certificate",
+    "c:passport",
+    "w:1914",
+    "w:1929",
+    "w:1975",
+    "w:اثبات",
+    "w:اصول",
+    "w:بتتقدم",
+    "w:بتثبت",
+    "w:بره",
+    "w:بقانون",
+    "w:جنسي",
+    "w:حديث",
+    "w:حسب",
+    "w:شهاد",
+    "w:صور",
+    "w:طلب",
+    "w:طلبات",
+    "w:عايشين",
+    "w:علي",
+    "w:فتره",
+    "w:قانون",
+    "w:قدم",
+    "w:قوانين",
+    "w:كانوا",
+    "w:كمان",
+    "w:لحد",
+    "w:لسنه",
+    "w:لقسم",
+    "w:لقنصلي",
+    "w:متتالي",
+    "w:مرسوم",
+    "w:مستندات",
+    "w:مصر",
+    "w:مصري",
+    "w:مطلوب",
+    "w:معد",
+    "w:نموذج",
+    "w:هات",
+    "w:ورسم",
+    "w:ولو",
+    "x:جوازات",
+    "x:شهاد"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "instapay",
+  "category": "papers",
+  "title": {
+   "en": "InstaPay and instant transfers between banks",
+   "ar": "إنستاباي والتحويل اللحظي بين البنوك"
+  },
+  "keywords": {
+   "en": [
+    "instapay",
+    "insta pay",
+    "instant payment network",
+    "instant transfer",
+    "instant bank transfer",
+    "ipn",
+    "instapay limit",
+    "transfer limit",
+    "send money instantly",
+    "transfer money",
+    "send money to egypt"
+   ],
+   "ar": [
+    "انستاباي",
+    "انستا باي",
+    "إنستاباي",
+    "إنستا باي",
+    "انستاباى",
+    "شبكة المدفوعات اللحظية",
+    "المدفوعات اللحظية",
+    "تحويل لحظي",
+    "التحويل اللحظي",
+    "حد التحويل",
+    "احول فلوس",
+    "أحول فلوس",
+    "تحويل فلوس",
+    "ابعت فلوس",
+    "أبعت فلوس"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "cbe-instant-payment-network-2026-12-13",
+    "title": {
+     "en": "Central Bank of Egypt: the instant payment network",
+     "ar": "البنك المركزي المصري: شبكة المدفوعات اللحظية"
+    },
+    "publisher": {
+     "en": "Central Bank of Egypt",
+     "ar": "البنك المركزي المصري"
+    },
+    "url": "https://www.cbe.org.eg/ar/payment-systems-and-services/instant-payment-network",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2025-02-02",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "network",
+    "text": {
+     "en": "The instant payment network links all the banks working in Egypt. It started on 22 March 2022 and works around the clock, every day, holidays included.",
+     "ar": "شبكة المدفوعات اللحظية بتربط كل البنوك اللي شغالة في مصر. بدأت في 22 مارس 2022 وشغالة 24 ساعة كل يوم، حتى في الإجازات الرسمية."
+    },
+    "sourceId": "cbe-instant-payment-network-2026-12-13"
+   },
+   {
+    "id": "app",
+    "sourceId": "cbe-instant-payment-network-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "banks",
+    "sourceId": "cbe-instant-payment-network-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "send",
+    "sourceId": "cbe-instant-payment-network-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "more",
+    "sourceId": "cbe-instant-payment-network-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "limits",
+    "sourceId": "cbe-instant-payment-network-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "remittances",
+    "sourceId": "cbe-instant-payment-network-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:bank-account",
+    "c:check",
+    "c:loan",
+    "c:pay",
+    "c:telecom",
+    "c:transfer",
+    "w:000",
+    "w:120",
+    "w:2022",
+    "w:400",
+    "w:account",
+    "w:agricole",
+    "w:alexandria",
+    "w:all",
+    "w:among",
+    "w:amount",
+    "w:app",
+    "w:arrive",
+    "w:bank",
+    "w:banque",
+    "w:bill",
+    "w:caire",
+    "w:card",
+    "w:cib",
+    "w:citibank",
+    "w:clock",
+    "w:code",
+    "w:company",
+    "w:country",
+    "w:credit",
+    "w:day",
+    "w:development",
+    "w:different",
+    "w:dit",
+    "w:donate",
+    "w:each",
+    "w:egp",
+    "w:egyptian",
+    "w:emirate",
+    "w:every",
+    "w:exchange",
+    "w:holiday",
+    "w:hous",
+    "w:hsbc",
+    "w:includ",
+    "w:instant",
+    "w:instantly",
+    "w:instapay",
+    "w:limit",
+    "w:link",
+    "w:liv",
+    "w:march",
+    "w:misr",
+    "w:mobile",
+    "w:money",
+    "w:month",
+    "w:national",
+    "w:nbd",
+    "w:network",
+    "w:offer",
+    "w:other",
+    "w:own",
+    "w:part",
+    "w:partner",
+    "w:per",
+    "w:phone",
+    "w:qnb",
+    "w:register",
+    "w:send",
+    "w:short",
+    "w:statement",
+    "w:their",
+    "w:them",
+    "w:thi",
+    "w:top",
+    "w:transfer",
+    "w:wallet",
+    "x:account",
+    "x:balance",
+    "x:bank",
+    "x:check",
+    "x:credit",
+    "x:internet",
+    "x:pay",
+    "x:payment",
+    "x:transfer"
+   ],
+   "ar": [
+    "c:cash-withdrawal",
+    "c:check",
+    "c:customs",
+    "c:telecom",
+    "w:000",
+    "w:2022",
+    "w:ائتمان",
+    "w:اتش",
+    "w:اجازات",
+    "w:اجريكول",
+    "w:اسكان",
+    "w:اسكندري",
+    "w:الكتروني",
+    "w:امارات",
+    "w:انستابا",
+    "w:اهلي",
+    "w:بتربط",
+    "w:بتقدم",
+    "w:بدات",
+    "w:بره",
+    "w:بلين",
+    "w:بنك",
+    "w:بنكي",
+    "w:بنوك",
+    "w:بيشتغل",
+    "w:تجار",
+    "w:تحول",
+    "w:تحويل",
+    "w:تربط",
+    "w:تطبيق",
+    "w:تطلب",
+    "w:تعمير",
+    "w:تقدر",
+    "w:توصل",
+    "w:جنيه",
+    "w:حتي",
+    "w:حدود",
+    "w:حساب",
+    "w:حسابات",
+    "w:حساباه",
+    "w:خدمات",
+    "w:خلال",
+    "w:دبي",
+    "w:دولي",
+    "w:رسمي",
+    "w:رصيد",
+    "w:ساعه",
+    "w:شبكه",
+    "w:شغال",
+    "w:شهر",
+    "w:علي",
+    "w:فلوس",
+    "w:فواتير",
+    "w:قاهر",
+    "w:قطر",
+    "w:كروت",
+    "w:كمان",
+    "w:كود",
+    "w:لحسابات",
+    "w:لحظي",
+    "w:لحظيا",
+    "w:لكل",
+    "w:مارس",
+    "w:مبلغ",
+    "w:متسجل",
+    "w:متعاون",
+    "w:محافظ",
+    "w:مختصر",
+    "w:مختلف",
+    "w:مدفوعات",
+    "w:مشتركين",
+    "w:مصر",
+    "w:مصري",
+    "w:مصريين",
+    "w:معين",
+    "w:منهم",
+    "w:موبايل",
+    "w:و120",
+    "w:و400",
+    "w:وبنك",
+    "w:وتبعت",
+    "w:وتتبرع",
+    "w:وتدفع",
+    "w:وتشحن",
+    "w:وتشوف",
+    "w:وتطبيق",
+    "w:وتقدر",
+    "w:وسيه",
+    "w:وشركات",
+    "w:وشغال",
+    "w:وطني",
+    "w:وكريد",
+    "w:يبعتوا",
+    "w:يقدروا",
+    "w:يوم",
+    "x:انترنت",
+    "x:رصيد",
+    "x:صراف",
+    "x:موبايل",
+    "x:وكشف"
+   ]
+  }
  }
 ]
