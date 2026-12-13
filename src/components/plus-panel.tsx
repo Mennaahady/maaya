@@ -20,6 +20,8 @@ export function PlusPanel({ language, backend }: Props) {
   const [note, setNote] = useState<string | null>(null);
   const [working, setWorking] = useState<PassId | null>(null);
   const native = isNative();
+  // Someone with Plus is not asked to pay: the passes show only when they ask to add time.
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -51,7 +53,9 @@ export function PlusPanel({ language, backend }: Props) {
       {!active && <p>{t.lead}</p>}
       {native ? (
         <p className="hint">{t.native}</p>
-      ) : (
+      ) : active && !adding ? (
+        <button type="button" className="btn ghost" onClick={() => setAdding(true)}>{t.more}</button>
+      ) : until.state !== 'loading' && (
         <>
           <div className="actions" role="group" aria-label={t.title}>
             {(Object.keys(PASSES) as PassId[]).map(pass => (

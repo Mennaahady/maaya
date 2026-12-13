@@ -2,7 +2,7 @@ import type { Language } from '@/lib/i18n/direction';
 
 export type PlusCopy = {
   title: string; lead: string; statusOn: string; statusFree: string;
-  active: string; month: string; year: string;
+  active: string; more: string; month: string; year: string;
   native: string; opening: string;
   needSignIn: string; unavailable: string; busy: string; loadFailed: string;
   doneTitle: string; doneBody: string; doneCheck: string; doneBack: string;
@@ -14,7 +14,8 @@ export const plusCopy: Record<Language, PlusCopy> = {
     statusOn: 'On',
     statusFree: 'Free plan',
     lead: 'Every step and fee on the website, and as many AI questions as you like.',
-    active: 'Plus is on until {date}.',
+    active: 'Plus is on until {date}. Nothing to pay.',
+    more: 'Add more time',
     month: '1 month',
     year: '12 months',
     native: 'Plus is bought on the website, maayaapp.com. Buy it there with the same account and it works here too.',
@@ -33,7 +34,8 @@ export const plusCopy: Record<Language, PlusCopy> = {
     statusOn: 'شغّال',
     statusFree: 'الباقة المجانية',
     lead: 'كل الخطوات والرسوم على الموقع، وأسئلة ذكاء اصطناعي من غير حد.',
-    active: 'Plus شغّال لحد {date}.',
+    active: 'Plus شغّال لحد {date}. مفيش حاجة تدفعها.',
+    more: 'زوّد مدة',
     month: 'شهر',
     year: '١٢ شهر',
     native: 'Plus بيتشترى من الموقع maayaapp.com. اشتريه من هناك بنفس الحساب وهيشتغل هنا كمان.',

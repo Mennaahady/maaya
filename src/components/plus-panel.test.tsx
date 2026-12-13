@@ -22,7 +22,16 @@ describe('PlusPanel', () => {
 
   it('says when Plus ends for someone who has it', async () => {
     render(<PlusPanel language="en" backend={fakeBackend({ plusUntil: vi.fn().mockResolvedValue({ ok: true, value: '2027-12-09T10:00:00Z' }) })} />);
-    expect(await screen.findByRole('status')).toHaveTextContent(/Plus is on until 9 December 2027/);
+    expect(await screen.findByRole('status')).toHaveTextContent(/Plus is on until 9 December 2027\. Nothing to pay\./);
+  });
+
+  it('asks a member for no money until they choose to add time', async () => {
+    render(<PlusPanel language="en" backend={fakeBackend({ plusUntil: vi.fn().mockResolvedValue({ ok: true, value: '2027-12-09T10:00:00Z' }) })} />);
+    const more = await screen.findByRole('button', { name: 'Add more time' });
+    expect(screen.queryByRole('button', { name: /EGP/ })).not.toBeInTheDocument();
+    await userEvent.click(more);
+    expect(screen.getByRole('button', { name: /1 month · EGP\s?60/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /12 months · EGP\s?600/ })).toBeInTheDocument();
   });
 
   it('does not claim Plus when it could not be checked', async () => {
