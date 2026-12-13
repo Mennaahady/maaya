@@ -239,6 +239,24 @@ describe('Place directory', () => {
     expect(screen.queryByRole('button', { name: /show [0-9]+ more/i })).not.toBeInTheDocument();
   });
 
+  it('does not let one busy kind push the others off the first screen', async () => {
+    const user = userEvent.setup();
+    const pharmacies = Array.from({ length: 100 }, (_, i) => ['m' + i, 'pharmacy', 30.0444 + i * 0.00002, 31.2357, 'Pharmacy ' + i, '', '', 80]);
+    // Six kiosks, every one of them farther than the fortieth pharmacy.
+    const kiosks = Array.from({ length: 6 }, (_, i) => ['k' + i, 'kiosk', 30.0484 + i * 0.0002, 31.2357, 'Kiosk ' + i, '', '', 80]);
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url === '/places/index.json') return { ok: true, status: 200, json: async () => index };
+      if (url.startsWith('/places/tiles/')) return { ok: true, status: 200, json: async () => [...pharmacies, ...kiosks] };
+      return { ok: true, status: 200, json: async () => ({ elements: [] }) };
+    }));
+    render(<PlacesView language="en" audience="egyptian" onBack={() => {}} />);
+    await user.click(screen.getByRole('button', { name: /find places here/i }));
+    await screen.findByText('Pharmacy 0');
+    expect(screen.getAllByText(/^Kiosk [0-9]+$/)).toHaveLength(6);
+    expect(screen.getAllByText(/^Pharmacy [0-9]+$/)).toHaveLength(34);
+    expect(screen.getByText(/showing 40 of 106, with the closest of each kind/i)).toBeInTheDocument();
+  });
+
   it('says the directory covers Greater Cairo when the map is somewhere else', async () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string) => (url === '/places/index.json' ? { ok: true, status: 200, json: async () => ({ ...index, bounds: { south: 10, west: 10, north: 11, east: 11 } }) } : { ok: true, status: 200, json: async () => ({ elements: [] }) })));
     const user = userEvent.setup();

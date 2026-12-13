@@ -27,6 +27,7 @@ export type PlacesCopy = {
   fromOsm: string;
   showMore: string;
   showing: string;
+  showingMixed: string;
   fromDirectory: string;
   call: string;
   outsideDirectory: string;
@@ -103,6 +104,7 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     fromOsm: 'From OpenStreetMap. Not checked by us.',
     showMore: 'Show {n} more',
     showing: 'Showing the closest {shown} of {total}.',
+    showingMixed: 'Showing {shown} of {total}, with the closest of each kind.',
     fromDirectory: 'From Overture Maps open data. Not checked by us, so call before you go.',
     call: 'Call',
     outsideDirectory: 'The place directory covers Greater Cairo. Here you only see OpenStreetMap places, which are fewer.',
@@ -176,6 +178,7 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     fromOsm: 'من OpenStreetMap. إحنا مراجعناهوش.',
     showMore: 'اعرض {n} كمان',
     showing: 'بتشوف أقرب {shown} من {total}.',
+    showingMixed: 'بتشوف {shown} من {total}، وفيهم الأقرب من كل نوع.',
     fromDirectory: 'من بيانات Overture Maps المفتوحة. إحنا مراجعناهاش، فاتصل قبل ما تروح.',
     call: 'اتصل',
     outsideDirectory: 'دليل الأماكن بيغطي القاهرة الكبرى. هنا بتشوف أماكن OpenStreetMap بس، وهي أقل.',

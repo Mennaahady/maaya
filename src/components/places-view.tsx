@@ -8,6 +8,7 @@ import { PLACE_DEFAULTS, PLACE_DEFAULTS_UNSET, type Audience } from '@/lib/audie
 import { getPosition } from '@/lib/native/location';
 import { bboxAround, directionsUrl, distanceMeters, formatDistance, isValidPoint } from '@/lib/places/geo';
 import { fetchDirectory, mergePlaces } from '@/lib/places/directory';
+import { firstPage } from '@/lib/places/first-page';
 import { fetchPlaces } from '@/lib/places/overpass';
 import { rankPlaces, summarizeRatings, verdictOf, type PlaceRatingReport, type RankMode, type RatingSummary } from '@/lib/reviews/ratings';
 import type { PlaceChoice } from '@/lib/places/intent';
@@ -236,7 +237,8 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
     [all, origin, summaries, rankMode, anyRated],
   );
 
-  const shown = useMemo(() => sorted.slice(0, limit), [sorted, limit]);
+  const shown = useMemo(() => firstPage(sorted, limit), [sorted, limit]);
+  const mixed = useMemo(() => new Set(all.map(place => place.kind)).size > 1, [all]);
 
   const nameOf = (place: Place) => (language === 'ar' ? place.nameAr ?? place.nameEn : place.nameEn ?? place.nameAr) ?? t.unnamed;
   /** What people's ratings of a place add up to, said here so nobody has to look anywhere else. */
@@ -348,7 +350,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
           )}
           {sorted.length > shown.length && (
             <div className="show-more">
-              <p className="hint">{t.showing.replace('{shown}', numbers.format(shown.length)).replace('{total}', numbers.format(sorted.length))}</p>
+              <p className="hint">{(mixed ? t.showingMixed : t.showing).replace('{shown}', numbers.format(shown.length)).replace('{total}', numbers.format(sorted.length))}</p>
               <button type="button" className="btn ghost" onClick={() => setLimit(current => current + PAGE)}>{t.showMore.replace('{n}', numbers.format(Math.min(PAGE, sorted.length - shown.length)))}</button>
             </div>
           )}
