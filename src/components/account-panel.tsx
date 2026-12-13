@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Backend, Session } from '@/lib/backend/backend';
 import { isEmail } from '@/lib/backend/backend';
 import type { Language } from '@/lib/i18n/direction';
 import { authRedirect } from '@/lib/native/platform';
+import { inSocialBrowser } from '@/lib/native/in-app-browser';
 import { accountCopy } from './account-copy';
 import { RoadScene } from './ahwa/road-scene';
 import { copy } from './home-copy';
@@ -44,8 +45,14 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
   const [step, setStep] = useState<Step>('idle');
   const [confirming, setConfirming] = useState(false);
 
+  // Read after the first render, so the server and the browser draw the same page.
+  const [inApp, setInApp] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setInApp(inSocialBrowser()), []);
+
   const redirect = authRedirect();
-  const methods = offeredMethods();
+  // Google refuses to sign anyone in from the browser inside another app.
+  const methods = offeredMethods().filter(method => !(inApp && method === 'google'));
   const byEmail = methods.includes('email');
 
   async function sendLink(event: React.FormEvent) {
@@ -115,6 +122,7 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
 
         <section className="account-signin" aria-labelledby="signin-title">
           <h3 id="signin-title">{t.signInTitle}</h3>
+          {inApp && <p className="notice">{t.openInBrowser}</p>}
           {byEmail && (
             <form onSubmit={sendLink} noValidate>
               <div className="field">
@@ -130,7 +138,7 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
             {methods.includes('apple') && <button type="button" className="btn" onClick={() => provider('apple')}>{t.apple}</button>}
             {methods.includes('google') && <button type="button" className="btn" onClick={() => provider('google')}>{t.google}</button>}
           </div>
-          {!byEmail && <p className="hint">{t.sameButton}</p>}
+          {!byEmail && methods.length > 0 && <p className="hint">{t.sameButton}</p>}
           <button type="button" className="btn ghost join-skip" onClick={onBack}>{t.skip}</button>
           <p className="hint">{t.collects}</p>
         </section>

@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { countsVisits } from '@/lib/http/switches';
-import { VisitCounter, VISIT_SCRIPT } from './visit-counter';
+import { countScreen, VisitCounter, VISIT_SCRIPT } from './visit-counter';
 
 type Event = { type: 'pageview'; url: string };
 type Queue = Window & { va?: unknown; vaq?: unknown[][] };
@@ -22,7 +22,23 @@ describe('counting visits to the website', () => {
     expect(VISIT_SCRIPT.startsWith('/')).toBe(true);
   });
 
-  it('never sends what follows the page address: sign-in codes, tokens or the screen name', () => {
+  const views = () => (queue().vaq ?? []).filter(call => call[0] === 'pageview').map(call => (call[1] as { path: string }).path);
+
+  it('counts the page itself, then each app screen by its name only, turning the host’s own tracking off', () => {
+    render(<VisitCounter />);
+    countScreen('places');
+    expect((scripts()[0] as HTMLScriptElement).dataset.disableAutoTrack).toBe('1');
+    expect(views()).toEqual([window.location.pathname, '/screen/places']);
+  });
+
+  it('strips addresses even for a screen counted before the counter is on the page', () => {
+    countScreen('welcome');
+    expect(queue().vaq![0]![0]).toBe('beforeSend');
+    render(<VisitCounter />);
+    expect(queue().vaq!.filter(call => call[0] === 'beforeSend')).toHaveLength(1);
+  });
+
+  it('never sends what follows the page address: sign-in codes or tokens', () => {
     render(<VisitCounter />);
     const [name, beforeSend] = queue().vaq![0] as [string, (event: Event) => Event];
     expect(name).toBe('beforeSend');

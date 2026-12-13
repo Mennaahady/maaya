@@ -1,10 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getBackend } from '@/lib/backend';
 import { emptyDraft } from '@/lib/share/draft';
 import { fakeBackend } from '@/test/fake-backend';
+import { CHROME_ANDROID, INSTAGRAM } from '@/test/user-agents';
 import { accountCopy } from './account-copy';
 import { copy } from './home-copy';
 import HomeScreen from './home-screen';
@@ -13,7 +14,9 @@ import { shareCopy } from './share-copy';
 
 vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
 
-afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); vi.mocked(getBackend).mockReturnValue(null); });
+afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); vi.mocked(getBackend).mockReturnValue(null); vi.restoreAllMocks(); });
+
+const browsing = (agent: string) => vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(agent);
 
 const t = accountCopy.en;
 const signedOut = () => vi.mocked(getBackend).mockReturnValue(fakeBackend());
@@ -91,6 +94,51 @@ describe('the sign-up page', () => {
       for (const key of ['joinTitle', 'skip', 'sameButton', 'hello', 'providerRetry'] as const) expect(accountCopy[language][key]).toBeTruthy();
       expect(accountCopy[language].hello).toContain('{name}');
     }
+  });
+});
+
+describe('a visitor inside Facebook or Instagram', () => {
+  it('lands in the app, with no sign-up page in the way', async () => {
+    browsing(INSTAGRAM);
+    signedOut();
+    render(<HomeScreen />);
+    expect(await screen.findByRole('button', { name: /^account$/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: copy.en.title })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: t.joinTitle })).not.toBeInTheDocument();
+  });
+
+  it('is told to open a real browser when they ask to sign in', async () => {
+    const user = userEvent.setup();
+    browsing(INSTAGRAM);
+    signedOut();
+    render(<HomeScreen />);
+    await user.click(await screen.findByRole('button', { name: /^account$/i }));
+    expect(await screen.findByText(t.openInBrowser)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: t.google })).not.toBeInTheDocument();
+  });
+
+  it('changes nothing for a visitor in Chrome', async () => {
+    browsing(CHROME_ANDROID);
+    signedOut();
+    render(<HomeScreen />);
+    expect(await signUpHeading()).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: t.google })).toBeInTheDocument();
+    expect(screen.queryByText(t.openInBrowser)).not.toBeInTheDocument();
+  });
+});
+
+describe('counting the screens people open', () => {
+  const counted = () => ((window as Window & { vaq?: unknown[][] }).vaq ?? []).filter(call => call[0] === 'pageview').map(call => (call[1] as { path: string }).path);
+  beforeEach(() => { const page = window as Window & { va?: unknown; vaq?: unknown[] }; delete page.va; delete page.vaq; });
+
+  it('counts the sign-up page, getting past it, and each screen after', async () => {
+    const user = userEvent.setup();
+    signedOut();
+    render(<HomeScreen />);
+    await user.click(await screen.findByRole('button', { name: t.skip }));
+    await user.click(screen.getByRole('button', { name: /^account$/i }));
+    await signUpHeading();
+    expect(counted()).toEqual(['/screen/welcome', '/screen/home', '/screen/account']);
   });
 });
 

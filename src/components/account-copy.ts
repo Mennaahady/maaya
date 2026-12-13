@@ -4,6 +4,7 @@ export type AccountCopy = {
   title: string;
   joinTitle: string;
   sameButton: string;
+  openInBrowser: string;
   skip: string;
   hello: string;
   providerRetry: string;
@@ -51,6 +52,7 @@ export const accountCopy: Record<Language, AccountCopy> = {
     title: 'Your account',
     joinTitle: 'Join Ma’aya',
     sameButton: 'New or coming back, it is the same button.',
+    openInBrowser: 'Google sign-in does not work in the browser inside Facebook, Instagram and other apps. To sign in, open maayaapp.com in Chrome or Safari: tap the menu (⋯) at the top, then choose to open in your browser.',
     skip: 'Look around first',
     hello: 'Hi, {name}',
     providerRetry: 'Sign-in did not start. Try again.',
@@ -96,6 +98,7 @@ export const accountCopy: Record<Language, AccountCopy> = {
     title: 'حسابك',
     joinTitle: 'انضم لمعايا',
     sameButton: 'جديد أو راجع، نفس الزرار.',
+    openInBrowser: 'تسجيل الدخول بجوجل مش بيشتغل في المتصفح اللي جوه فيسبوك وإنستجرام وغيرهم. عشان تسجّل، افتح maayaapp.com في Chrome أو Safari: دوس على القايمة (⋯) فوق، واختار تفتح في المتصفح.',
     skip: 'اتفرج الأول',
     hello: 'أهلاً يا {name}',
     providerRetry: 'الدخول ماابتداش. جرّب تاني.',

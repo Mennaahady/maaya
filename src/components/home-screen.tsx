@@ -26,6 +26,8 @@ import { placeIntent, type PlaceChoice } from '@/lib/places/intent';
 import { groupOf } from '@/lib/places/types';
 import { placesCopy } from './places-copy';
 import { AccountPanel } from './account-panel';
+import { inSocialBrowser } from '@/lib/native/in-app-browser';
+import { countScreen } from './visit-counter';
 import { PeoplePanel } from './people-panel';
 import { OfflineNotice } from './offline-notice';
 import { MoreBelow } from './more-below';
@@ -120,12 +122,21 @@ export default function HomeScreen() {
   // Starts as passed, so the server and a returning visitor draw the app straight away.
   const [welcomed, setWelcomed] = useState(true);
   useEffect(() => {
+    // Inside another app's browser nobody can sign in with Google, so the sign-up page would only be a wall there.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (deviceStore()?.getItem(WELCOME_KEY) !== 'seen') setWelcomed(false);
+    if (!inSocialBrowser() && deviceStore()?.getItem(WELCOME_KEY) !== 'seen') setWelcomed(false);
   }, []);
   const passWelcome = () => { deviceStore()?.setItem(WELCOME_KEY, 'seen'); setWelcomed(true); };
   // The sign-up page stands alone: first thing for a new visitor, and wherever the account is asked for while signed out.
   const joining = Boolean(backend) && !session && (view === 'account' || (view === 'home' && !welcomed && sessionKnown));
+  // Which screens people open. The first, the home screen, is already counted as the page itself.
+  const screenName = !joining ? view : view === 'account' ? 'account' : 'welcome';
+  const counted = useRef<string>('home');
+  useEffect(() => {
+    if (counted.current === screenName) return;
+    counted.current = screenName;
+    countScreen(screenName);
+  }, [screenName]);
   // Read on the Partners screen, and on the help screen, where a partner whose topics fit the answer shows under it.
   const partners = usePartners(view === 'partners' || view === 'help');
   // A follow-up typed before buying Plus is sent once Plus has started.
