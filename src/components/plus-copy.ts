@@ -2,7 +2,7 @@ import type { Language } from '@/lib/i18n/direction';
 
 export type PlusCopy = {
   title: string; lead: string; statusOn: string; statusFree: string;
-  active: string; more: string; month: string; year: string;
+  active: string; more: string; haveCode: string; codeLabel: string; useCode: string; codeUsedUp: string; codeAlready: string; codeInvalid: string; codeFailed: string; month: string; year: string;
   native: string; opening: string;
   needSignIn: string; unavailable: string; busy: string; loadFailed: string;
   doneTitle: string; doneBody: string; doneCheck: string; doneBack: string;
@@ -16,6 +16,13 @@ export const plusCopy: Record<Language, PlusCopy> = {
     lead: 'Every step and fee on the website, and as many AI questions as you like.',
     active: 'Plus is on until {date}. Nothing to pay.',
     more: 'Add more time',
+    haveCode: 'I have a code',
+    codeLabel: 'Your code',
+    useCode: 'Use code',
+    codeUsedUp: 'All the places for this code are taken.',
+    codeAlready: 'You have already used this code.',
+    codeInvalid: 'That code did not work. Check the letters.',
+    codeFailed: 'Could not check the code. Try again.',
     month: '1 month',
     year: '12 months',
     native: 'Plus is bought on the website, maayaapp.com. Buy it there with the same account and it works here too.',
@@ -36,6 +43,13 @@ export const plusCopy: Record<Language, PlusCopy> = {
     lead: 'كل الخطوات والرسوم على الموقع، وأسئلة ذكاء اصطناعي من غير حد.',
     active: 'Plus شغّال لحد {date}. مفيش حاجة تدفعها.',
     more: 'زوّد مدة',
+    haveCode: 'معايا كود',
+    codeLabel: 'الكود',
+    useCode: 'استخدم الكود',
+    codeUsedUp: 'كل الأماكن في الكود ده خلصت.',
+    codeAlready: 'إنت استخدمت الكود ده قبل كده.',
+    codeInvalid: 'الكود ده مانفعش. راجع الحروف.',
+    codeFailed: 'معرفناش نتأكد من الكود. جرّب تاني.',
     month: 'شهر',
     year: '١٢ شهر',
     native: 'Plus بيتشترى من الموقع maayaapp.com. اشتريه من هناك بنفس الحساب وهيشتغل هنا كمان.',

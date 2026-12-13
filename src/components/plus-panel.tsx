@@ -22,6 +22,23 @@ export function PlusPanel({ language, backend }: Props) {
   const native = isNative();
   // Someone with Plus is not asked to pay: the passes show only when they ask to add time.
   const [adding, setAdding] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [code, setCode] = useState('');
+
+  async function redeem(event: React.FormEvent) {
+    event.preventDefault();
+    if (!code.trim()) return;
+    setNote(null);
+    const result = await backend.redeemPromo(code.trim());
+    const value = result.ok ? result.value : null;
+    if (value === 'ok') {
+      const next = await backend.plusUntil();
+      setUntil(next.ok ? { state: 'ready', until: next.value } : { state: 'failed' });
+      setCodeOpen(false);
+      return;
+    }
+    setNote(value === 'used-up' ? t.codeUsedUp : value === 'already' ? t.codeAlready : value === 'invalid' ? t.codeInvalid : value === 'signed-out' ? t.needSignIn : t.codeFailed);
+  }
 
   useEffect(() => {
     let alive = true;
@@ -66,6 +83,13 @@ export function PlusPanel({ language, backend }: Props) {
           </div>
         </>
       )}
+      {/* Website only: the app stores do not allow a code of our own to open paid features inside an app. */}
+      {!native && !active && until.state === 'ready' && (codeOpen ? (
+        <form className="promo-row" onSubmit={redeem}>
+          <input aria-label={t.codeLabel} placeholder={t.codeLabel} maxLength={40} autoCapitalize="characters" autoComplete="off" value={code} onChange={event => setCode(event.target.value)} />
+          <button type="submit" className="btn">{t.useCode}</button>
+        </form>
+      ) : <button type="button" className="link-btn" onClick={() => setCodeOpen(true)}>{t.haveCode}</button>)}
       {note && <p className="notice" role="status">{note}</p>}
     </section>
   );

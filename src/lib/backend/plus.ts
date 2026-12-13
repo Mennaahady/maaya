@@ -9,7 +9,12 @@ export type PlusApi = {
   plusUntil(): Promise<Result<string | null>>;
   /** How many extra AI questions this person has banked from stories a moderator published. */
   aiCredits(): Promise<Result<number>>;
+  /** Uses a promo code for the signed-in person: days of Plus, once each. */
+  redeemPromo(code: string): Promise<Result<PromoResult>>;
 };
+
+export const PROMO_RESULTS = ['ok', 'used-up', 'already', 'invalid', 'signed-out'] as const;
+export type PromoResult = (typeof PROMO_RESULTS)[number];
 
 export function createSupabasePlus(client: SupabaseClient): PlusApi {
   return {
@@ -24,6 +29,13 @@ export function createSupabasePlus(client: SupabaseClient): PlusApi {
         const { data, error } = await client.rpc('plus_until');
         if (error) return { ok: false, reason: 'failed' };
         return { ok: true, value: typeof data === 'string' ? data : null };
+      } catch { return { ok: false, reason: 'failed' }; }
+    },
+    async redeemPromo(code) {
+      try {
+        const { data, error } = await client.rpc('redeem_promo', { p_code: code.slice(0, 40) });
+        const result = PROMO_RESULTS.find(known => known === data);
+        return error || !result ? { ok: false, reason: 'failed' } : { ok: true, value: result };
       } catch { return { ok: false, reason: 'failed' }; }
     },
     async aiCredits() {

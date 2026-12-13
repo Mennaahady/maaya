@@ -20,6 +20,26 @@ describe('PlusPanel', () => {
     expect(container.querySelectorAll('p')).toHaveLength(1);
   });
 
+  it('turns a code into Plus', async () => {
+    const plusUntil = vi.fn().mockResolvedValueOnce({ ok: true, value: null }).mockResolvedValue({ ok: true, value: '2027-12-20T10:00:00Z' });
+    const redeemPromo = vi.fn().mockResolvedValue({ ok: true, value: 'ok' });
+    render(<PlusPanel language="en" backend={fakeBackend({ plusUntil, redeemPromo })} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'I have a code' }));
+    await userEvent.type(screen.getByLabelText('Your code'), 'tryit');
+    await userEvent.click(screen.getByRole('button', { name: 'Use code' }));
+    expect(redeemPromo).toHaveBeenCalledWith('tryit');
+    expect(await screen.findByText(/Plus is on until 20 December 2027/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Your code')).not.toBeInTheDocument();
+  });
+
+  it.each([['used-up', 'All the places for this code are taken.'], ['already', 'You have already used this code.'], ['invalid', 'That code did not work. Check the letters.']])('says why a code did not work (%s)', async (value, words) => {
+    render(<PlusPanel language="en" backend={fakeBackend({ redeemPromo: vi.fn().mockResolvedValue({ ok: true, value }) })} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'I have a code' }));
+    await userEvent.type(screen.getByLabelText('Your code'), 'x');
+    await userEvent.click(screen.getByRole('button', { name: 'Use code' }));
+    expect(await screen.findByText(words)).toBeInTheDocument();
+  });
+
   it('says when Plus ends for someone who has it', async () => {
     render(<PlusPanel language="en" backend={fakeBackend({ plusUntil: vi.fn().mockResolvedValue({ ok: true, value: '2027-12-09T10:00:00Z' }) })} />);
     expect(await screen.findByRole('status')).toHaveTextContent(/Plus is on until 9 December 2027\. Nothing to pay\./);

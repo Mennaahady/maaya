@@ -690,6 +690,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .account-plus .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .account-plus .actions .btn { flex: 1 1 100%; justify-content: center; justify-self: stretch; }
 @media (min-width: 480px) { .account-plus .actions .btn { flex-basis: 190px; } }
+.promo-row { display: flex; gap: 8px; }
+.promo-row input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--cream); color: var(--ink); font: inherit; text-transform: uppercase; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .card-head h3 { margin: 0; font-size: 20px; }
 .pill { padding: 2px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--lilac); color: var(--ink); font-size: 13px; font-weight: 800; white-space: nowrap; }
