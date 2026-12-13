@@ -100,6 +100,35 @@ export function signedOutPerDay(env: Env = process.env): number | 'unlimited' {
   return Math.min(out, free);
 }
 
+/** How many full answers a day someone without Plus gets on the locked website. */
+export const FREE_FULL_PER_DAY = 1;
+
+/**
+ * Today's free full answer on the locked website, counted by the random code on the device, signed in or not, so
+ * making an account does not give a second one. The address has a much larger cap, as for free questions. In
+ * database trouble it says no: the lock does not open by itself.
+ */
+export function freeFullAnswerFromEnv(env: Env = process.env): (request: Request) => Promise<boolean> {
+  const config = parseBackendConfig(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const secret = rateLimitSecret(env);
+  const memory = createLimiter(FREE_FULL_PER_DAY, 86_400_000);
+  const memoryAddress = createLimiter(FREE_FULL_PER_DAY * DEVICES_PER_ADDRESS, 86_400_000);
+  const client = config && secret ? createClient(config.url, config.anonKey, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
+  return async request => {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    const device = deviceCode(request);
+    if (!client) return device ? memoryAddress(ip) && memory(`device:${device}`) : memory(ip);
+    const hit = async (scope: string, key: string, limit: number) => {
+      try {
+        const { data, error } = await client.rpc('hit_rate_limit', { p_bucket: bucketName(secret!, scope, key), p_limit: limit, p_window_seconds: 86_400 });
+        return !error && data !== false;
+      } catch { return false; }
+    };
+    if (!device) return hit('web-full', ip, FREE_FULL_PER_DAY);
+    return (await hit('web-full-address', ip, FREE_FULL_PER_DAY * DEVICES_PER_ADDRESS)) && hit('web-full-device', device, FREE_FULL_PER_DAY);
+  };
+}
+
 /** The limit built from the settings. Without accounts there is nothing to count against, so the AI stays as open as it was. */
 export function modelAccessFromEnv(env: Env = process.env): (request: Request) => Promise<ModelAccess> {
   const free = freePerDay(env);

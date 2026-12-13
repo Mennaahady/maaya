@@ -33,6 +33,7 @@ import { PartnerCard } from './partner-card';
 import { partnersFor } from '@/lib/partners/partners';
 import { MakerLine } from './maker-line';
 import { usePartners } from './use-partners';
+import { clearWaiting, loadWaiting } from '@/lib/plus/waiting-question';
 import { listenForBack, listenForLinks } from '@/lib/native/app-links';
 import { useViewHistory } from './use-view-history';
 import { closeExternal } from '@/lib/native/browser';
@@ -127,6 +128,25 @@ export default function HomeScreen() {
   const joining = Boolean(backend) && !session && (view === 'account' || (view === 'home' && !welcomed && sessionKnown));
   // Read on the Partners screen, and on the help screen, where a partner whose topics fit the answer shows under it.
   const partners = usePartners(view === 'partners' || view === 'help');
+  // A follow-up typed before buying Plus is sent once Plus has started.
+  const signedInNow = Boolean(session);
+  useEffect(() => {
+    const waiting = signedInNow && backend ? loadWaiting(deviceStore()) : null;
+    if (!waiting || !backend) return;
+    let alive = true;
+    void backend.plusUntil().then(plus => {
+      if (!alive || !plus.ok || !plus.value) return;
+      clearWaiting(deviceStore());
+      setQuestion(waiting);
+      setSelected(matchProcedures(catalog, waiting, language)[0]?.id ?? OTHER);
+      setEvaluation(null);
+      setView('help');
+      setAskNonce(count => count + 1);
+    });
+    return () => { alive = false; };
+    // Runs when the person is known to be signed in; the language only picks which service is shown beside it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signedInNow, backend]);
   const firstRender = useRef(true);
   const t = copy[language];
   const dir = getDirection(language);

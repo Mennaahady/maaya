@@ -12,8 +12,8 @@ const post = (question: string, headers: Record<string, string> = {}, more: Reco
   method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok', ...headers }, body: JSON.stringify({ question, language: 'en', ...more }),
 });
 
-function setup(state: PlusState = 'none', spends = false) {
-  const lock = { plus: vi.fn(async () => state), spendCredit: vi.fn(async () => spends) };
+function setup(state: PlusState = 'none', spends = false, freeAnswer = false) {
+  const lock = { plus: vi.fn(async () => state), spendCredit: vi.fn(async () => spends), freeToday: vi.fn(async (request: Request) => Boolean(request) && freeAnswer) };
   const complete = vi.fn<Complete>(async () => ({ text: 'NOT_COVERED', refused: false }));
   const agent = vi.fn<Turn>(async () => ({ content: [] as Anthropic.ContentBlock[], stop_reason: 'end_turn' as const }));
   const access = vi.fn(async () => 'free' as const);
@@ -85,6 +85,36 @@ describe('AI answers on the locked website', () => {
     expect(t.lock.spendCredit).toHaveBeenCalledWith('tok');
     expect(t.agent).toHaveBeenCalled();
     expect(t.access).not.toHaveBeenCalled();
+  });
+
+  it.each(['', 'Bearer tok'])('gives the first question of the day a full answer, and says the next one needs Plus (%#)', async authorization => {
+    const t = setup('none', true, true);
+    // With the model failing, the full answer is every checked step as written, so what was sent can be read.
+    t.agent.mockRejectedValue(new Error('down'));
+    t.complete.mockRejectedValue(new Error('down'));
+    const body = await read(post(ask, { Authorization: authorization }), t.deps) as Body & { nextNeedsPlus?: boolean };
+    expect(t.agent).toHaveBeenCalled();
+    expect(body.passages.some(passage => passage.id !== `${passage.procedureId}:${findProcedure(passage.procedureId)!.steps[0].id}`)).toBe(true);
+    expect(body.nextNeedsPlus).toBe(true);
+    // The free answer of the day is used before a story credit, and counts as no other free question.
+    expect(t.lock.spendCredit).not.toHaveBeenCalled();
+    expect(t.access).not.toHaveBeenCalled();
+  });
+
+  it('keeps the free answer of the day for a question there is something to answer', async () => {
+    const t = setup('none', false, true);
+    await read(post('what colour is the moon'), t.deps);
+    await read(post('Someone is sexually harassing me, what do I do?'), t.deps);
+    expect(t.lock.freeToday).not.toHaveBeenCalled();
+  });
+
+  it('keeps it while the AI is switched off, and leaves a member’s answers unmarked', async () => {
+    const off = setup('none', false, true);
+    expect(await read(post(ask), { ...off.deps, enabled: false })).toMatchObject({ reason: 'plus-needed' });
+    expect(off.lock.freeToday).not.toHaveBeenCalled();
+    const member = setup('active', false, true);
+    expect(await read(post(ask), member.deps)).not.toHaveProperty('nextNeedsPlus');
+    expect(member.lock.freeToday).not.toHaveBeenCalled();
   });
 
   it('says it could not check Plus, and takes no credit, when the database is in trouble', async () => {

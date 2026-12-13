@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getBackend } from '@/lib/backend';
+import { giveAiConsent } from '@/lib/consent/ai-consent';
 import { JOURNEY_KEY } from '@/lib/journey/storage';
 import { procedureShareText } from '@/lib/native/share';
 import { findProcedure } from '@/lib/procedures/catalog';
@@ -109,5 +110,32 @@ describe('what the lock promises', () => {
     expect(screen.getByText(/overdue for review/)).toBeInTheDocument();
     expect(screen.queryByText(lockMessage)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /plus/i })).not.toBeInTheDocument();
+  });
+});
+
+describe('a follow-up typed before buying Plus', () => {
+  const waiting = () => window.localStorage.setItem('maaya.follow-up.v1', JSON.stringify({ question: 'I overstayed, now what?', at: Date.now() }));
+  const asked = () => vi.mocked(fetch).mock.calls.filter(call => String(call[0]).includes('/api/agent'));
+
+  it('is sent once Plus has started', async () => {
+    vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue(signedInSession), accessToken: vi.fn().mockResolvedValue('tok'), plusUntil: vi.fn().mockResolvedValue({ ok: true, value: '2027-01-13T00:00:00Z' }) }));
+    server(403);
+    giveAiConsent(window.localStorage);
+    waiting();
+    render(<HomeScreen />);
+    await waitFor(() => expect(asked()).toHaveLength(1));
+    expect(JSON.parse(String((asked()[0] as unknown[] as [string, RequestInit])[1].body)).question).toBe('I overstayed, now what?');
+    expect(window.localStorage.getItem('maaya.follow-up.v1')).toBeNull();
+  });
+
+  it('waits while there is no Plus', async () => {
+    const plusUntil = vi.fn().mockResolvedValue({ ok: true, value: null });
+    vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue(signedInSession), accessToken: vi.fn().mockResolvedValue('tok'), plusUntil }));
+    giveAiConsent(window.localStorage);
+    waiting();
+    render(<HomeScreen />);
+    await waitFor(() => expect(plusUntil).toHaveBeenCalled());
+    expect(asked()).toHaveLength(0);
+    expect(window.localStorage.getItem('maaya.follow-up.v1')).toContain('overstayed');
   });
 });

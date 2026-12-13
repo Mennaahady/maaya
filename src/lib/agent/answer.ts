@@ -14,7 +14,8 @@ export const NOT_COVERED_MARK = 'NOT_COVERED';
 
 export type Citation = Pick<KnowledgeSource, 'id' | 'title' | 'publisher' | 'url' | 'checkedAt'>;
 
-export type AgentAnswer =
+/** `nextNeedsPlus`: this was the locked website's free full answer of the day, so a follow-up needs Plus. */
+export type AgentAnswer = { nextNeedsPlus?: boolean } & (
   /** The model summarised the passages. `passages` are what it was given, shown so the reader can check. */
   | { kind: 'answer'; text: string; citations: Citation[]; passages: Passage[] }
   /** No model ran. The passages are shown as they are. */
@@ -22,7 +23,7 @@ export type AgentAnswer =
   | { kind: 'sources-only'; reason: 'no-model' | 'model-error' | 'free-limit' | 'plus-needed' | 'plus-unchecked' | 'as-written'; citations: Citation[]; passages: Passage[]; /** With free-limit: how many AI questions a day a free account gets. */ perDay?: number }
   | { kind: 'not-covered' }
   | { kind: 'other-audience' }
-  | { kind: 'rejected'; reason: 'empty' | 'too-long' | 'personal-details' | 'bad-answer' | 'refused' };
+  | { kind: 'rejected'; reason: 'empty' | 'too-long' | 'personal-details' | 'bad-answer' | 'refused' });
 
 /** Thrown before a model call that may not happen, such as when today's free AI question is used. Not a failure to log. */
 export class ModelUnavailable extends Error {}

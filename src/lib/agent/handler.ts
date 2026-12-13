@@ -43,8 +43,8 @@ export type HandlerDeps = {
   accountPerDay?: number;
   catalog?: Procedure[];
   now?: () => Date;
-  /** Set only on a locked website, where a full answer needs Plus or a story credit. */
-  lock?: { plus(token: string): Promise<PlusState>; spendCredit(token: string): Promise<boolean> };
+  /** Set only on a locked website, where a full answer needs Plus or a story credit, after one free one a day. */
+  lock?: { plus(token: string): Promise<PlusState>; spendCredit(token: string): Promise<boolean>; freeToday(request: Request): Promise<boolean> };
 };
 
 const BODY_MAX = 8192;
@@ -87,9 +87,10 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
     onRoute: deps.onRoute,
   };
 
-  // On a locked website, someone without Plus is answered from the preview, with no answering model. The phone apps
-  // are free and are answered as before; a script can claim to be one, and the apps carry everything anyway.
+  // On a locked website, someone without Plus gets one full answer a day. After it they are answered from the
+  // preview, with no answering model. The phone apps are free and are answered as before; a script can claim to be one, and the apps carry everything anyway.
   let paidByCredit = false;
+  let freeToday = false;
   const origin = request.headers.get('origin');
   if (deps.lock && !(origin && APP_ORIGINS.includes(origin))) {
     const token = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
@@ -103,12 +104,19 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
       // A question that needs emergency help, even among other things, never carries a sales message.
       if (preview.passages.length === 0 || preview.passages.some(passage => FREE_SERVICE_IDS.includes(passage.procedureId))) return json({ ...preview, reason: 'as-written' });
       if (plus === 'unknown') return json({ ...preview, reason: 'plus-unchecked' });
-      paidByCredit = plus === 'none' && on && Boolean(deps.complete) && await deps.lock.spendCredit(token!);
-      if (!paidByCredit) return json({ ...preview, reason: 'plus-needed' });
+      // Asked only now, so a question with nothing to answer, or one needing help, does not use the free answer up.
+      const canAnswer = on && Boolean(deps.complete);
+      freeToday = canAnswer && await deps.lock.freeToday(request);
+      if (!freeToday) {
+        paidByCredit = plus === 'none' && canAnswer && await deps.lock.spendCredit(token!);
+        if (!paidByCredit) return json({ ...preview, reason: 'plus-needed' });
+      }
     }
   }
   // A story credit has already paid for this question, so no free question is used for it.
   if (paidByCredit) decision = Promise.resolve('credit' as const);
+  // Today's free full answer is counted by the lock itself, so it takes no free question as well.
+  if (freeToday) decision = Promise.resolve('free' as const);
 
   const complete: Complete | undefined = !on || !deps.complete ? undefined : async prompt => {
     await mayCall();
@@ -132,5 +140,7 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
   // keywords alone may miss what the AI would have found.
   const perDay = deps.accountPerDay === undefined ? {} : { perDay: deps.accountPerDay };
   if (limited && answer.kind === 'not-covered') return json({ kind: 'sources-only', reason: 'free-limit', citations: [], passages: [], ...perDay });
+  // The page uses this to offer Plus for the follow-up, keeping this answer on screen.
+  if (freeToday && (answer.kind === 'answer' || answer.kind === 'sources-only')) return json({ ...answer, nextNeedsPlus: true });
   return json(limited && answer.kind === 'sources-only' ? { ...answer, reason: 'free-limit', ...perDay } : answer);
 }

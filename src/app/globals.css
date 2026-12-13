@@ -482,6 +482,30 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .agent-text { margin: 0; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
 .agent-passages { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
 
+/* follow-up and the Plus offer, under the free full answer */
+.follow-up, .plus-offer { display: grid; gap: 10px; padding: 16px; border: 2px solid var(--ink); border-radius: 20px 20px 10px 10px; background: var(--card); box-shadow: 0 4px 0 rgba(55, 17, 68, .22); }
+.follow-title { margin: 0; font-weight: 800; font-size: 18px; }
+.follow-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.follow-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--sun-tint); color: var(--ink); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; text-align: start; }
+.follow-chip:hover { background: var(--sun); }
+.follow-row { display: flex; gap: 8px; }
+.follow-row input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--cream); color: var(--ink); font: inherit; }
+.plus-waiting { padding: 10px 14px; border-radius: 12px; background: var(--sun-tint); }
+.plus-waiting p { margin: 0; overflow-wrap: anywhere; }
+.plus-offer h4 { margin: 0; font-family: var(--font-display), "Baloo Bhaijaan 2", system-ui, sans-serif; font-weight: 800; font-size: 24px; line-height: 1.2; }
+.plus-points { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.plus-points li { display: flex; gap: 8px; }
+.plus-points li::before { content: "✓"; color: var(--coral-deep); font-weight: 800; }
+.pass-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; border: 0; }
+.pass-card { position: relative; display: grid; gap: 2px; align-content: start; padding: 12px; border: 2px solid var(--hair); border-radius: 12px; cursor: pointer; }
+.pass-card.on { border-color: var(--ink); background: var(--warm); }
+.pass-card:focus-within { outline: 3px solid var(--plum); outline-offset: 2px; }
+.pass-card input { position: absolute; opacity: 0; pointer-events: none; }
+.pass-card b { font-family: var(--font-display), system-ui, sans-serif; font-size: 22px; }
+.pass-card small { color: var(--coral-deep); font-weight: 800; }
+.plus-offer .plus-buy { justify-content: center; justify-self: stretch; }
+.plus-once { margin: 0; text-align: center; }
+
 /* places: ratings and ordering */
 .sort { display: flex; flex-wrap: wrap; gap: 8px; }
 .place-rating { margin: 4px 0 0; font-weight: 700; font-size: 15px; }

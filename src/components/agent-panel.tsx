@@ -13,6 +13,7 @@ import type { Audience } from '@/lib/audience/audience';
 import { STEPS_LOCKED, catalog, findProcedure } from '@/lib/procedures/app-catalog';
 import { matchProcedures } from '@/lib/procedures/evaluate';
 import type { Progress } from '@/lib/agent/context';
+import { FollowUpPlus } from './follow-up-plus';
 import { partnersFor, type Partner } from '@/lib/partners/partners';
 import { PartnerCard } from './partner-card';
 import { priceLabel } from '@/lib/plus/passes';
@@ -201,7 +202,7 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
               : signedIn ? r.freeLimitIn.replace('{month}', priceLabel('month', said)).replace('{year}', priceLabel('year', said))
               : answer.perDay ? r.freeLimitOutCount.replace('{count}', String(answer.perDay)) : r.freeLimitOut}</p>
             {answer.reason === 'free-limit' && answer.passages.length > 0 && <p className="hint">{r.freeLimitSteps}</p>}
-            {answer.reason === 'plus-needed' && onSignIn && <p><button type="button" className="btn" onClick={onSignIn}>{signedIn ? lockCopy[said].get : lockCopy[said].signIn}</button></p>}
+            {answer.reason === 'plus-needed' && onSignIn && backend && <FollowUpPlus key={state.status === 'done' ? state.asked : ''} language={said} backend={backend} signedIn={Boolean(signedIn)} onSignIn={onSignIn} asked={state.status === 'done' ? state.asked : ''} />}
             {answer.reason === 'free-limit' && onSignIn && <p><button type="button" className="btn ghost" onClick={onSignIn}>{signedIn ? r.seePlus : r.signInForMore}</button></p>}
             {[...new Set(answer.passages.map(passage => passage.procedureId))].map(id => (
               <div key={id} className="agent-group" lang={said} dir={said === 'ar' ? 'rtl' : 'ltr'}>
@@ -219,7 +220,9 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
             <PartnerCard partner={partner} language={said} place="answer" />
           </div>
         ))}
-        {answered && !(answer?.kind === 'sources-only' && (answer.reason === 'free-limit' || answer.reason === 'plus-needed')) && (
+        {/* The free full answer of the day: the follow-up is what Plus is offered for. */}
+        {answered && answer?.nextNeedsPlus && onSignIn && backend && !isNative() && <FollowUpPlus key={state.status === 'done' ? state.asked : ''} language={said} backend={backend} signedIn={Boolean(signedIn)} onSignIn={onSignIn} />}
+        {answered && !answer?.nextNeedsPlus && !(answer?.kind === 'sources-only' && (answer.reason === 'free-limit' || answer.reason === 'plus-needed')) && (
           // Without an account the free question is used: the way on is a free account, not another question.
           // The locked website gives a free account no more answers, so it does not say it does.
           !signedIn && onSignIn && backend && !(STEPS_LOCKED && !isNative()) ? (
