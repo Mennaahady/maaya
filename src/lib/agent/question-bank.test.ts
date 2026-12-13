@@ -49,7 +49,7 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'عقد بيع سيارة في الشهر العقاري', ['vehicle-sale-contract']],
   ['egyptian', 'ar', 'رخصة العربية ضاعت', ['vehicle-licence-lost']],
   ['expat', 'en', 'I bought a car, how do I license it for the first time', ['vehicle-first-licence']],
-  ['expat', 'en', 'Can I drive in Egypt with my foreign driving licence?', []],
+  ['expat', 'en', 'Can I drive in Egypt with my foreign driving licence?', ['foreign-driving-licence']],
   // Legal and property
   ['egyptian', 'ar', 'عايز اعمل توكيل لمحامي', ['remote-general-poa-cases', 'notary-appointment']],
   ['egyptian', 'ar', 'احجز ميعاد في الشهر العقاري', ['notary-appointment']],
@@ -172,6 +172,14 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   // Business and taxes
   ['egyptian', 'ar', 'عايز افتح شركة واعمل سجل تجاري', ['commercial-register-individual', 'trade-name-reservation']],
   ['egyptian', 'ar', 'ازاي اطلع بطاقة ضريبية', ['tax-card']],
+  // Visitor matters and everyday disputes
+  ['tourist', 'en', 'I overstayed my visa, what happens?', ['visa-overstay']],
+  ['egyptian', 'ar', 'عايز انقل عداد الكهرباء باسمي', ['electricity-name-change']],
+  ['egyptian', 'ar', 'حضانة الأطفال بعد الطلاق', ['custody-maintenance', 'divorce-steps']],
+  ['expat', 'en', 'how do I get custody of my child', ['custody-maintenance']],
+  ['egyptian', 'ar', 'المحل رافض يرجع الفلوس وعايز اشتكي لحماية المستهلك', ['consumer-complaint']],
+  ['expat', 'en', 'I want to complain about my mobile company', ['telecom-complaint']],
+  ['expat', 'en', 'can a foreigner study at an Egyptian university', ['study-foreigner']],
   // Tricky phrasings and noise
   ['egyptian', 'en', 'id', ['national-id-lost', 'national-id-damaged']],
   ['egyptian', 'ar', 'رخصة', ['driving-licence-lost', 'driving-licence-damaged']],

@@ -211,7 +211,7 @@ describe('search finds help for violence at home and harassment, in everyday wor
 });
 
 describe('search answers electricity in a word or two', () => {
-  const electricity = ['electricity-bill', 'electricity-new-connection'];
+  const electricity = ['electricity-bill', 'electricity-new-connection', 'electricity-name-change'];
   const cases: [string, 'en' | 'ar', string[]][] = [
     ['electricity', 'en', electricity],
     ['electricity card', 'en', ['electricity-bill']],
@@ -231,8 +231,8 @@ describe('search answers electricity in a word or two', () => {
     expect(top('gas bill')).toEqual([]);
   });
 
-  it('says nothing about putting the meter in your own name, which no page covers', () => {
-    for (const query of ['transfer the electricity meter to my name', 'عايز الكهربا باسمي']) expect(top(query)).toEqual([]);
+  it('answers putting the meter in your own name with that page, not the bill', () => {
+    for (const query of ['transfer the electricity meter to my name', 'عايز الكهربا باسمي']) expect(top(query)).toEqual(['electricity-name-change']);
   });
 });
 
@@ -248,9 +248,9 @@ describe('search does not guess', () => {
     expect(top('رخصة القيادة بتاعتي باظت', 'ar')).toContain('driving-licence-damaged');
   });
 
-  it('does not answer driving in Egypt on a foreign or international licence', () => {
-    for (const query of ['can I drive in Egypt with an international driving permit', 'can I drive with my foreign license']) expect(top(query)).toEqual([]);
-    expect(top('ينفع اسوق برخصة دولية', 'ar')).toEqual([]);
+  it('answers driving on a foreign licence with that page, not the Egyptian licence', () => {
+    for (const query of ['can I drive in Egypt with an international driving permit', 'can I drive with my foreign license']) expect(top(query)).toEqual(['foreign-driving-licence']);
+    expect(top('ينفع اسوق برخصة دولية', 'ar')).toEqual(['foreign-driving-licence']);
   });
 
   it('says nothing about topics no readable page covers, rather than a neighbouring service', () => {

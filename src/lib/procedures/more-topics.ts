@@ -27,7 +27,7 @@ const telecom = L('Telecom Egypt (WE), a company', 'المصرية للاتصا�
 
 // ——— Driving licences ———
 
-const trafficFaq = page('traffic-faq', trafficPortal,
+export const trafficFaq = page('traffic-faq', trafficPortal,
   L('Traffic portal: questions and answers on driving licences', 'بوابة المرور: الأسئلة الشائعة عن رخص القيادة'),
   'https://traffic.moi.gov.eg/Arabic/Pages/FAQ.aspx',
   L('The kinds of driving licence, the conditions, documents, test, validity and renewal, quoted from the traffic law and its regulations. The portal’s footer is dated 2019, so check at the traffic department. It does not establish the fee amounts or how long it takes.', 'أنواع رخص القيادة وشروطها ومستنداتها والاختبار والمدة والتجديد، منقولة من قانون المرور ولائحته. تذييل البوابة مؤرخ 2019، فاتأكد في قسم المرور. المعلومات دي مش بتحدد قيمة الرسوم ولا المدة.'));
@@ -107,7 +107,7 @@ export const touristStayExtension = procedure({
   category: 'visiting',
   title: L('Stay longer as a visitor: tourist residence', 'تمديد الإقامة للزائر: الإقامة المؤقتة للسياحة'),
   keywords: {
-    en: ['visa extension', 'extend my stay', 'stay longer', 'tourist residence', 'overstay'],
+    en: ['visa extension', 'extend my stay', 'stay longer', 'tourist residence'],
     ar: ['تمديد التأشيرة', 'تمديد الإقامة السياحية', 'إقامة سياحية', 'الإقامة المؤقتة للسياحة'],
   },
   audiences: ['tourist'],

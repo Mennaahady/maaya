@@ -57,4 +57,11 @@ export const SEARCH_META: Record<string, { title: string; description: string }>
   'inheritance-declaration': { title: 'Egypt inheritance declaration: how to get one', description: 'Where one heir applies, the papers and the hearing.' },
   'company-foreigner': { title: 'Open a company in Egypt as a foreigner', description: 'Documents, online steps and investor residence for a foreign founder.' },
   'mfa-attestation': { title: 'Egypt document attestation at the Foreign Ministry', description: 'Which approval each document needs first, and the offices.' },
+  'foreign-driving-licence': { title: 'Driving in Egypt on a foreign licence', description: 'What British drivers can do, and applying for an Egyptian licence.' },
+  'visa-overstay': { title: 'Overstaying an Egyptian visa: what to know', description: 'Extending, leaving on an expired visa, and paying late fines.' },
+  'electricity-name-change': { title: 'Put an Egyptian electricity meter in your name', description: 'The papers and steps to change the name on an electricity meter.' },
+  'custody-maintenance': { title: 'Child custody and maintenance in Egypt', description: 'The settlement office, custody ages and the papers for court.' },
+  'consumer-complaint': { title: 'How to complain about a shop in Egypt', description: 'Return periods, the consumer protection numbers and what to attach.' },
+  'telecom-complaint': { title: 'Complain about a mobile or internet company in Egypt', description: 'Complain to the company first, then call 155. How long it takes.' },
+  'study-foreigner': { title: 'Study at an Egyptian university as a foreigner', description: 'Applying on Study in Egypt: the documents and steps.' },
 };

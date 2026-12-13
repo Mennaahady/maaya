@@ -53,4 +53,11 @@ export const SEARCH_META_AR: Record<string, { title: string; description: string
   'inheritance-declaration': { title: 'إعلام الوراثة: طريقة استخراجه', description: 'مين يقدم من الورثة، والورق، والجلسة.' },
   'company-foreigner': { title: 'تأسيس شركة في مصر للأجانب', description: 'المستندات والخطوات أونلاين وإقامة المستثمر الأجنبي.' },
   'mfa-attestation': { title: 'تصديق المستندات من وزارة الخارجية', description: 'كل مستند محتاج اعتماد من مين الأول، ومكاتب التصديقات.' },
+  'foreign-driving-licence': { title: 'السواقة في مصر برخصة أجنبية', description: 'المسموح للسواق البريطاني، والتقديم على رخصة مصرية.' },
+  'visa-overstay': { title: 'التأشيرة المنتهية وغرامة التخلف', description: 'مد التأشيرة، والسفر بتأشيرة منتهية، ودفع غرامة التخلف.' },
+  'electricity-name-change': { title: 'نقل ملكية عداد الكهرباء باسمك', description: 'الورق والخطوات لنقل عداد الكهرباء للاسم الجديد.' },
+  'custody-maintenance': { title: 'حضانة الأطفال والنفقة في مصر', description: 'مكتب التسوية وسن الحضانة وورق المحكمة.' },
+  'consumer-complaint': { title: 'شكوى لجهاز حماية المستهلك', description: 'مدد الاسترجاع وأرقام الجهاز والمرفقات المطلوبة.' },
+  'telecom-complaint': { title: 'شكوى ضد شركة المحمول أو الإنترنت', description: 'الشكوى للشركة الأول وبعدين 155، ومدة الفحص.' },
+  'study-foreigner': { title: 'دراسة الوافدين في الجامعات المصرية', description: 'التقديم على ادرس في مصر: المستندات والخطوات.' },
 };

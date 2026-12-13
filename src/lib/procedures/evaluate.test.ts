@@ -73,7 +73,7 @@ describe('matchProcedures', () => {
   });
 
   it('matches nothing for topics we have no source for', () => {
-    expect(matchProcedures(catalog, 'Transfer the electricity meter to my name', 'en')).toEqual([]);
+    expect(matchProcedures(catalog, 'How do I get a mortgage?', 'en')).toEqual([]);
     expect(matchProcedures(catalog, '   ', 'en')).toEqual([]);
   });
 });

@@ -12407,6 +12407,7 @@
     "c:residence",
     "c:sell",
     "c:tax",
+    "c:taxi",
     "w:2025",
     "w:accident",
     "w:address",
@@ -12472,7 +12473,6 @@
     "w:shorter",
     "w:show",
     "w:signature",
-    "w:taxi",
     "w:technically",
     "w:ten",
     "w:test",
@@ -12508,6 +12508,7 @@
     "x:residence",
     "x:sale",
     "x:taxe",
+    "x:taxi",
     "x:vehicle"
    ],
    "ar": [
@@ -12793,12 +12794,11 @@
   "locked": true,
   "searchFeatures": {
    "en": [
-    "c:fine",
     "c:new",
+    "c:overstay",
     "c:passport",
     "c:renew",
     "c:residence",
-    "c:visa-extension",
     "w:0227956301",
     "w:abbasiya",
     "w:administration",
@@ -12864,6 +12864,7 @@
     "c:cash-withdrawal",
     "c:fine",
     "c:idcard",
+    "c:overstay",
     "c:passport",
     "c:phone-registration",
     "c:renew",
@@ -12883,7 +12884,6 @@
     "w:بنك",
     "w:تاني",
     "w:تحويل",
-    "w:تخلف",
     "w:تزيد",
     "w:جمعه",
     "w:جنسي",
@@ -12928,6 +12928,7 @@
     "x:اقام",
     "x:بطاق",
     "x:تجديد",
+    "x:تخلف",
     "x:تليفون",
     "x:جوازات",
     "x:صراف",
@@ -17591,8 +17592,7 @@
     "visa extension",
     "extend my stay",
     "stay longer",
-    "tourist residence",
-    "overstay"
+    "tourist residence"
    ],
    "ar": [
     "تمديد التأشيرة",
@@ -17774,10 +17774,10 @@
    "en": [
     "c:appointment",
     "c:electricity-bill",
-    "c:fine",
     "c:lease",
     "c:new",
     "c:notary",
+    "c:overstay",
     "c:passport",
     "c:renew",
     "c:residence",
@@ -17928,6 +17928,7 @@
     "c:licence",
     "c:new",
     "c:notary",
+    "c:overstay",
     "c:passport",
     "c:phone-registration",
     "c:renew",
@@ -17968,7 +17969,6 @@
     "w:تاني",
     "w:تجريب",
     "w:تحويل",
-    "w:تخلف",
     "w:تروح",
     "w:تسافر",
     "w:جديد",
@@ -18070,6 +18070,7 @@
     "x:بطاق",
     "x:تاشير",
     "x:تجديد",
+    "x:تخلف",
     "x:ترخيص",
     "x:تليفون",
     "x:جديد",
@@ -18310,14 +18311,15 @@
     "c:birth",
     "c:certificate",
     "c:child",
+    "c:custody",
     "c:customs",
     "c:divorce",
     "c:family",
-    "c:fine",
     "c:insurance",
     "c:lost",
     "c:new",
     "c:notary",
+    "c:overstay",
     "c:passport",
     "c:property-registration",
     "c:residence",
@@ -18361,7 +18363,6 @@
     "w:company",
     "w:cost",
     "w:currency",
-    "w:custody",
     "w:dabaa",
     "w:day",
     "w:declaration",
@@ -18503,6 +18504,7 @@
     "x:born",
     "x:certificate",
     "x:children",
+    "x:custody",
     "x:custom",
     "x:divorc",
     "x:estate",
@@ -18534,6 +18536,7 @@
     "c:cash-withdrawal",
     "c:certificate",
     "c:child",
+    "c:custody",
     "c:customs",
     "c:divorce",
     "c:fine",
@@ -18542,6 +18545,7 @@
     "c:marriage",
     "c:new",
     "c:notary",
+    "c:overstay",
     "c:passport",
     "c:phone-registration",
     "c:ration",
@@ -18606,7 +18610,6 @@
     "w:تجديد",
     "w:تجنس",
     "w:تحويل",
-    "w:تخلف",
     "w:تسوي",
     "w:تقدم",
     "w:تمن",
@@ -18725,7 +18728,6 @@
     "w:منصور",
     "w:مواعيد",
     "w:مورد",
-    "w:نفقه",
     "w:نموذج",
     "w:هتغيب",
     "w:هجره",
@@ -18776,6 +18778,7 @@
     "x:تاشير",
     "x:تامينات",
     "x:تجديد",
+    "x:تخلف",
     "x:ترخيص",
     "x:تليفون",
     "x:جديد",
@@ -18796,6 +18799,7 @@
     "x:معاش",
     "x:مولود",
     "x:ميلاد",
+    "x:نفقه",
     "x:واولاد",
     "x:وغرامات",
     "x:ومطلق"
@@ -28964,6 +28968,7 @@
    ],
    "ar": [
     "c:certificate",
+    "c:custody",
     "c:health-insurance",
     "c:hospital",
     "c:idcard",
@@ -29009,7 +29014,6 @@
     "w:مصريين",
     "w:معندهمش",
     "w:موقف",
-    "w:نفقه",
     "w:هات",
     "w:وخطه",
     "w:ورق",
@@ -29022,6 +29026,7 @@
     "x:جامع",
     "x:صحي",
     "x:مستشف",
+    "x:نفقه",
     "x:ورق"
    ]
   }
@@ -33579,6 +33584,1774 @@
     "x:كشف",
     "x:ميعاد",
     "x:ميلاد"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "foreign-driving-licence",
+  "category": "driving",
+  "title": {
+   "en": "Drive in Egypt with a foreign driving licence",
+   "ar": "السواقة في مصر برخصة أجنبية"
+  },
+  "keywords": {
+   "en": [
+    "foreign driving licence",
+    "foreign driving license",
+    "drive in egypt with",
+    "licence from my country",
+    "license from my country",
+    "convert my driving licence",
+    "convert my driver license"
+   ],
+   "ar": [
+    "رخصة قيادة أجنبية",
+    "رخصة أجنبية",
+    "رخصة من بلدي",
+    "أسوق في مصر برخصة",
+    "تحويل رخصة أجنبية"
+   ]
+  },
+  "audiences": [
+   "expat",
+   "tourist"
+  ],
+  "sources": [
+   {
+    "id": "ukgov-egypt-driving-2026-12-13",
+    "title": {
+     "en": "Travel advice for Egypt: driving",
+     "ar": "نصائح السفر لمصر: السواقة"
+    },
+    "publisher": {
+     "en": "UK Government",
+     "ar": "الحكومة البريطانية"
+    },
+    "url": "https://www.gov.uk/foreign-travel-advice/egypt/safety-and-security",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-12-04",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "traffic-faq-2026-12-10",
+    "title": {
+     "en": "Traffic portal: questions and answers on driving licences",
+     "ar": "بوابة المرور: الأسئلة الشائعة عن رخص القيادة"
+    },
+    "publisher": {
+     "en": "Ministry of Interior, Egypt traffic portal",
+     "ar": "وزارة الداخلية، بوابة مرور مصر"
+    },
+    "url": "https://traffic.moi.gov.eg/Arabic/Pages/FAQ.aspx",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-10",
+    "reviewBy": "2027-01-09",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "uk",
+    "text": {
+     "en": "With a British licence, you can drive for up to 6 months if you also carry a 1949 international driving permit.",
+     "ar": "لو رخصتك بريطانية، تقدر تسوق لحد 6 شهور بشرط يكون معاك كمان رخصة قيادة دولية بنظام 1949."
+    },
+    "sourceId": "ukgov-egypt-driving-2026-12-13"
+   },
+   {
+    "id": "permit",
+    "sourceId": "ukgov-egypt-driving-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "longer",
+    "sourceId": "ukgov-egypt-driving-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "apply",
+    "sourceId": "traffic-faq-2026-12-10",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "identity",
+    "sourceId": "traffic-faq-2026-12-10",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "medical",
+    "sourceId": "traffic-faq-2026-12-10",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:customs",
+    "c:driving",
+    "c:idcard",
+    "c:international-permit",
+    "c:licence",
+    "c:new",
+    "c:passport",
+    "c:residence",
+    "c:travel",
+    "w:1949",
+    "w:bought",
+    "w:british",
+    "w:cannot",
+    "w:card",
+    "w:department",
+    "w:doctor",
+    "w:drive",
+    "w:egyptian",
+    "w:eye",
+    "w:foreigner",
+    "w:governorate",
+    "w:licence",
+    "w:live",
+    "w:longer",
+    "w:medical",
+    "w:month",
+    "w:must",
+    "w:outside",
+    "w:private",
+    "w:prove",
+    "w:traffic",
+    "w:two",
+    "x:carry",
+    "x:certificate",
+    "x:driv",
+    "x:drive",
+    "x:identity",
+    "x:international",
+    "x:licence",
+    "x:passport",
+    "x:permit",
+    "x:residence",
+    "x:travel"
+   ],
+   "ar": [
+    "c:driving",
+    "c:idcard",
+    "c:international-permit",
+    "c:licence",
+    "c:passport",
+    "c:residence",
+    "w:1949",
+    "w:اجنب",
+    "w:اكتر",
+    "w:بره",
+    "w:بريطاني",
+    "w:بريطانيا",
+    "w:بشرط",
+    "w:بنظام",
+    "w:بيثبت",
+    "w:تتشر",
+    "w:تسافر",
+    "w:تسوق",
+    "w:تقدر",
+    "w:تقدم",
+    "w:خاصه",
+    "w:رخصه",
+    "w:ساكن",
+    "w:شخصيه",
+    "w:شهادتين",
+    "w:شهور",
+    "w:طبيب",
+    "w:طبيتين",
+    "w:طلع",
+    "w:علي",
+    "w:عيون",
+    "w:فيها",
+    "w:قدم",
+    "w:قسم",
+    "w:كمان",
+    "w:لحد",
+    "w:محافظ",
+    "w:مرور",
+    "w:مصري",
+    "w:معاك",
+    "w:مينفعش",
+    "w:هات",
+    "w:هتسوق",
+    "w:واحد",
+    "w:وواحد",
+    "w:يكون",
+    "x:اقام",
+    "x:بجواز",
+    "x:بطاق",
+    "x:دولي",
+    "x:رخصه",
+    "x:سفر",
+    "x:قياد"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "visa-overstay",
+  "category": "visiting",
+  "title": {
+   "en": "Overstayed: when your time in Egypt has run out",
+   "ar": "غرامة التخلف: لو مدتك في مصر خلصت"
+  },
+  "keywords": {
+   "en": [
+    "overstay",
+    "overstayed",
+    "overstay fine",
+    "visa expired"
+   ],
+   "ar": [
+    "التأشيرة خلصت",
+    "الفيزا خلصت",
+    "غرامة التخلف"
+   ]
+  },
+  "audiences": [
+   "tourist",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "ukgov-egypt-entry-2026-12-13",
+    "title": {
+     "en": "Travel advice for Egypt: entry requirements",
+     "ar": "نصائح السفر لمصر: شروط الدخول"
+    },
+    "publisher": {
+     "en": "UK Government",
+     "ar": "الحكومة البريطانية"
+    },
+    "url": "https://www.gov.uk/foreign-travel-advice/egypt/entry-requirements",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-12-04",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "moi-residence-late-fines-2026-12-13",
+    "title": {
+     "en": "General rules for foreigners’ residence",
+     "ar": "القواعد العامة لإقامة الأجانب"
+    },
+    "publisher": {
+     "en": "Ministry of Interior",
+     "ar": "وزارة الداخلية"
+    },
+    "url": "https://moi.gov.eg/passports/accommodation/index/1",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "extend",
+    "text": {
+     "en": "You can apply for a visa extension at the passport and immigration offices. Do it before the visa ends if you can.",
+     "ar": "تقدر تقدم على مد التأشيرة في مكاتب الجوازات والهجرة. ولو تقدر اعملها قبل ما تخلص."
+    },
+    "sourceId": "ukgov-egypt-entry-2026-12-13"
+   },
+   {
+    "id": "leaving",
+    "sourceId": "ukgov-egypt-entry-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "convert",
+    "sourceId": "moi-residence-late-fines-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "receipt",
+    "sourceId": "moi-residence-late-fines-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:currency",
+    "c:fine",
+    "c:passport",
+    "c:renew",
+    "c:residence",
+    "c:update",
+    "c:visa",
+    "c:visa-extension",
+    "w:accept",
+    "w:ago",
+    "w:application",
+    "w:approv",
+    "w:attach",
+    "w:bank",
+    "w:british",
+    "w:card",
+    "w:cause",
+    "w:company",
+    "w:date",
+    "w:day",
+    "w:difficulty",
+    "w:end",
+    "w:exchange",
+    "w:expect",
+    "w:fee",
+    "w:immigration",
+    "w:late",
+    "w:leav",
+    "w:more",
+    "w:office",
+    "w:pound",
+    "w:receipt",
+    "w:than",
+    "w:told",
+    "w:traveller",
+    "w:visa",
+    "x:change",
+    "x:currency",
+    "x:expir",
+    "x:extension",
+    "x:fine",
+    "x:foreign",
+    "x:passport",
+    "x:residence",
+    "x:visa"
+   ],
+   "ar": [
+    "c:cash-withdrawal",
+    "c:currency",
+    "c:fine",
+    "c:idcard",
+    "c:overstay",
+    "c:passport",
+    "c:renew",
+    "c:residence",
+    "c:travel",
+    "c:visa",
+    "c:visa-extension",
+    "w:ارفق",
+    "w:اكتر",
+    "w:ايصال",
+    "w:بتقدم",
+    "w:بريطانيين",
+    "w:بقيم",
+    "w:بنك",
+    "w:تاريخ",
+    "w:تحويل",
+    "w:تخلص",
+    "w:تقدر",
+    "w:تقدم",
+    "w:حول",
+    "w:رسوم",
+    "w:شركه",
+    "w:صالح",
+    "w:طلب",
+    "w:علي",
+    "w:فيه",
+    "w:لجني",
+    "w:لهم",
+    "w:متقال",
+    "w:مسافرين",
+    "w:مشاكل",
+    "w:مصر",
+    "w:معتمد",
+    "w:مكاتب",
+    "w:هجره",
+    "w:واي",
+    "w:ولو",
+    "w:يعمل",
+    "w:يوم",
+    "x:اجنبي",
+    "x:اقام",
+    "x:بتاشير",
+    "x:بطاق",
+    "x:تاشير",
+    "x:تخلف",
+    "x:جوازات",
+    "x:خلصت",
+    "x:سفر",
+    "x:صراف",
+    "x:عمله",
+    "x:غرام",
+    "x:غرامات",
+    "x:منتهي"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "electricity-name-change",
+  "category": "utilities",
+  "title": {
+   "en": "Put the electricity meter in your name",
+   "ar": "نقل عداد الكهرباء باسمك"
+  },
+  "keywords": {
+   "en": [
+    "transfer the electricity meter",
+    "transfer my electricity meter",
+    "electricity meter to my name",
+    "electricity in my name",
+    "change the name on the electricity meter"
+   ],
+   "ar": [
+    "عداد الكهرباء باسمي",
+    "عداد الكهربا باسمي",
+    "الكهربا باسمي",
+    "نقل ملكية عداد الكهرباء",
+    "تغيير اسم عداد الكهرباء"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "elbalad-meter-papers-2026-12-13",
+    "title": {
+     "en": "Changing who holds an electricity meter: the steps",
+     "ar": "خطوات نقل ملكية عداد الكهرباء"
+    },
+    "publisher": {
+     "en": "Sada El Balad, a news site",
+     "ar": "صدى البلد، موقع إخباري"
+    },
+    "url": "https://www.elbalad.news/6679685",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2025-08-28",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "elbalad-meter-fee-2026-12-13",
+    "title": {
+     "en": "Changing who holds an electricity meter: the fee",
+     "ar": "رسوم نقل ملكية عداد الكهرباء"
+    },
+    "publisher": {
+     "en": "Sada El Balad, a news site",
+     "ar": "صدى البلد، موقع إخباري"
+    },
+    "url": "https://www.elbalad.news/7206414",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-12-06",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "papers",
+    "text": {
+     "en": "Bring copies and originals of the new subscriber’s ID and the previous subscriber’s ID, and of your lease or ownership contract, plus a recent electricity bill for the meter.",
+     "ar": "هات صورة وأصل بطاقة المشترك الجديد وبطاقة المشترك القديم، وصورة وأصل عقد الإيجار أو الملكية، وإيصال كهرباء حديث للعداد."
+    },
+    "sourceId": "elbalad-meter-papers-2026-12-13"
+   },
+   {
+    "id": "absent",
+    "sourceId": "elbalad-meter-papers-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "apply",
+    "sourceId": "elbalad-meter-papers-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "dues",
+    "sourceId": "elbalad-meter-papers-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "heirs",
+    "sourceId": "elbalad-meter-papers-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "hasFees": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:customs",
+    "c:death",
+    "c:electricity",
+    "c:electricity-bill",
+    "c:idcard",
+    "c:lease",
+    "c:new",
+    "c:pay",
+    "c:poa",
+    "c:utilities",
+    "c:utility-transfer",
+    "w:agent",
+    "w:area",
+    "w:attend",
+    "w:bought",
+    "w:cannot",
+    "w:company",
+    "w:consent",
+    "w:contract",
+    "w:copy",
+    "w:declaration",
+    "w:fee",
+    "w:fill",
+    "w:form",
+    "w:general",
+    "w:heir",
+    "w:hour",
+    "w:inheritance",
+    "w:money",
+    "w:official",
+    "w:original",
+    "w:owed",
+    "w:ownership",
+    "w:plu",
+    "w:previou",
+    "w:property",
+    "w:recent",
+    "w:sign",
+    "w:statement",
+    "w:subscriber",
+    "w:their",
+    "x:attorney",
+    "x:bill",
+    "x:copy",
+    "x:died",
+    "x:electricity",
+    "x:lease",
+    "x:meter",
+    "x:pay",
+    "x:power",
+    "x:transfer"
+   ],
+   "ar": [
+    "c:certificate",
+    "c:death",
+    "c:electricity",
+    "c:idcard",
+    "c:lease",
+    "c:new",
+    "c:pay",
+    "c:poa",
+    "c:utilities",
+    "c:utility-transfer",
+    "w:استمار",
+    "w:اصول",
+    "w:اقرار",
+    "w:بيمض",
+    "w:تابع",
+    "w:حديث",
+    "w:رسمي",
+    "w:رسوم",
+    "w:روح",
+    "w:سابق",
+    "w:شاري",
+    "w:صوره",
+    "w:عام",
+    "w:عقار",
+    "w:عمل",
+    "w:قديم",
+    "w:كهرباء",
+    "w:لشرك",
+    "w:لها",
+    "w:مستحقات",
+    "w:مشتر",
+    "w:ملكي",
+    "w:مواعيد",
+    "w:موافق",
+    "w:هات",
+    "w:هيحضر",
+    "w:واصل",
+    "w:واعلام",
+    "w:واملا",
+    "w:وايصال",
+    "w:وبطاق",
+    "w:وراث",
+    "w:ورثه",
+    "w:وصور",
+    "x:ايجار",
+    "x:بسداد",
+    "x:بطاق",
+    "x:توكيل",
+    "x:جديد",
+    "x:صوره",
+    "x:عداد",
+    "x:عقد",
+    "x:كهرباء",
+    "x:متوف",
+    "x:ملكي",
+    "x:نقل",
+    "x:وادفع",
+    "x:وكيل"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "custody-maintenance",
+  "category": "legal",
+  "title": {
+   "en": "Child custody and maintenance in the Family Court",
+   "ar": "حضانة الأطفال والنفقة في محكمة الأسرة"
+  },
+  "keywords": {
+   "en": [
+    "child custody",
+    "custody of my children",
+    "child support",
+    "alimony",
+    "child maintenance",
+    "wife maintenance",
+    "nafaqa",
+    "family court"
+   ],
+   "ar": [
+    "حضانة الأطفال",
+    "حضانة ابني",
+    "حضانة بنتي",
+    "سن الحضانة",
+    "النفقة",
+    "نفقة الأولاد",
+    "محكمة الأسرة"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat"
+  ],
+  "sources": [
+   {
+    "id": "youm7-family-settlement-2026-12-13",
+    "title": {
+     "en": "The family dispute settlement office",
+     "ar": "مكتب تسوية المنازعات الأسرية"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2026/11/19/%D9%81%D8%B1%D8%B5%D8%A9-%D8%A3%D8%AE%D9%8A%D8%B1%D8%A9-%D9%84%D8%A5%D9%86%D9%82%D8%A7%D8%B0-%D8%A7%D9%84%D8%B9%D9%84%D8%A7%D9%82%D8%A7%D8%AA-%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D9%8A%D8%A9-%D9%85%D8%AA%D9%89-%D8%AA%D9%84%D8%AC%D8%A3-%D9%84%D9%85%D9%83%D8%AA%D8%A8-%D8%AA%D8%B3%D9%88%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B2%D8%B9%D8%A7%D8%AA/7619354",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-11-19",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-custody-law-2026-12-13",
+    "title": {
+     "en": "Custody age and conditions",
+     "ar": "سن الحضانة وشروطها"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2026/4/19/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D8%B4%D8%AE%D8%B5%D9%8A%D8%A9-%D9%8A%D8%AD%D8%AF%D8%AF-%D8%B3%D9%86-%D8%A7%D9%84%D8%AD%D8%B6%D8%A7%D9%86%D8%A9-%D9%88%D8%B4%D8%B1%D9%88%D8%B7%D9%87%D8%A7-%D8%AA%D8%B9%D8%B1%D9%81-%D8%B9%D9%84%D9%8A%D9%87%D8%A7/7380613",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-04-19",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-family-documents-2026-12-13",
+    "title": {
+     "en": "Documents for Family Court cases",
+     "ar": "مستندات دعاوى محكمة الأسرة"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2022/8/29/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%AD%D9%88%D8%A7%D8%A1-%D8%AA%D8%B9%D8%B1%D9%81%D9%8A-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%86%D8%AF%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%B7%D9%84%D9%88%D8%A8%D8%A9-%D9%84%D8%A5%D9%82%D8%A7%D9%85%D8%A9-%D8%AF%D8%B9%D8%A7%D9%88%D9%89-%D9%82%D8%B6%D8%A7%D8%A6%D9%8A%D8%A9-%D8%A8%D9%85%D8%AD%D9%83%D9%85%D8%A9/5885991",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2022-08-29",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "settlement",
+    "text": {
+     "en": "Start at the family dispute settlement office. It is required before cases such as custody, maintenance and khula, and it is free.",
+     "ar": "ابدأ بمكتب تسوية المنازعات الأسرية. لازم قبل دعاوى زي الحضانة والنفقة والخلع، ومن غير رسوم."
+    },
+    "sourceId": "youm7-family-settlement-2026-12-13"
+   },
+   {
+    "id": "time",
+    "sourceId": "youm7-family-settlement-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "mother",
+    "sourceId": "youm7-custody-law-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "age",
+    "sourceId": "youm7-custody-law-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "custody-papers",
+    "sourceId": "youm7-family-documents-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "maintenance-papers",
+    "sourceId": "youm7-family-documents-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "petition",
+    "sourceId": "youm7-family-documents-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:birth",
+    "c:certificate",
+    "c:child",
+    "c:commercial-register",
+    "c:custody",
+    "c:customs",
+    "c:divorce",
+    "c:family",
+    "c:marriage",
+    "c:pay",
+    "c:wife",
+    "w:age",
+    "w:agreement",
+    "w:automatically",
+    "w:boy",
+    "w:case",
+    "w:child",
+    "w:choose",
+    "w:claim",
+    "w:clerk",
+    "w:court",
+    "w:custody",
+    "w:date",
+    "w:day",
+    "w:decide",
+    "w:dispute",
+    "w:doe",
+    "w:end",
+    "w:fail",
+    "w:family",
+    "w:fee",
+    "w:first",
+    "w:foreigner",
+    "w:free",
+    "w:girl",
+    "w:her",
+    "w:judge",
+    "w:khula",
+    "w:lawyer",
+    "w:maintenance",
+    "w:marry",
+    "w:matter",
+    "w:may",
+    "w:mean",
+    "w:mother",
+    "w:number",
+    "w:office",
+    "w:parent",
+    "w:payslip",
+    "w:proof",
+    "w:reach",
+    "w:relation",
+    "w:request",
+    "w:requir",
+    "w:settlement",
+    "w:stamp",
+    "w:stay",
+    "w:such",
+    "w:treasury",
+    "w:turn",
+    "w:until",
+    "w:women",
+    "x:birth",
+    "x:carry",
+    "x:certificate",
+    "x:child",
+    "x:commercial",
+    "x:custody",
+    "x:divorce",
+    "x:document",
+    "x:family",
+    "x:husband",
+    "x:marriage",
+    "x:marry",
+    "x:paid",
+    "x:paper",
+    "x:pay",
+    "x:register",
+    "x:wife"
+   ],
+   "ar": [
+    "c:birth",
+    "c:child",
+    "c:commercial-register",
+    "c:custody",
+    "c:divorce",
+    "c:family",
+    "c:marriage",
+    "c:nursery",
+    "c:police",
+    "c:update",
+    "c:wife",
+    "w:ابدا",
+    "w:اجر",
+    "w:اجنب",
+    "w:اسري",
+    "w:اشهار",
+    "w:الاب",
+    "w:الام",
+    "w:امر",
+    "w:اول",
+    "w:بتنته",
+    "w:بمكتب",
+    "w:بنت",
+    "w:بيتكتب",
+    "w:بيحدد",
+    "w:بيسقط",
+    "w:بيقدر",
+    "w:تاريخ",
+    "w:تتجوز",
+    "w:ترفع",
+    "w:تسوي",
+    "w:تقدر",
+    "w:تلقائيا",
+    "w:جواز",
+    "w:حاضن",
+    "w:حضان",
+    "w:خزين",
+    "w:خلع",
+    "w:دخل",
+    "w:دعاو",
+    "w:دعوي",
+    "w:دمغه",
+    "w:رسم",
+    "w:رسوم",
+    "w:رشد",
+    "w:رقم",
+    "w:زوج",
+    "w:سنه",
+    "w:طفل",
+    "w:طلب",
+    "w:غير",
+    "w:فشل",
+    "w:فيها",
+    "w:قاضي",
+    "w:قدام",
+    "w:قرابه",
+    "w:قلم",
+    "w:لاتفاق",
+    "w:لحد",
+    "w:لما",
+    "w:لمحكم",
+    "w:محاما",
+    "w:مرتب",
+    "w:مصلح",
+    "w:مفردات",
+    "w:مكتب",
+    "w:منازعات",
+    "w:نساء",
+    "w:وبيتدفع",
+    "w:وتاريخ",
+    "w:وثيق",
+    "w:ورئيس",
+    "w:وصول",
+    "w:وعلي",
+    "w:ولد",
+    "w:ولو",
+    "w:وما",
+    "w:ومن",
+    "w:ووثيق",
+    "w:يبلغ",
+    "w:يتموا",
+    "w:يثبت",
+    "w:يخير",
+    "w:يستحق",
+    "w:يفضل",
+    "w:يوم",
+    "x:اسره",
+    "x:بنت",
+    "x:تجار",
+    "x:حضان",
+    "x:زوجي",
+    "x:سجل",
+    "x:شهاد",
+    "x:صحيف",
+    "x:طفل",
+    "x:طلاق",
+    "x:غير",
+    "x:ميلاد",
+    "x:نفقه",
+    "x:وجواز",
+    "x:ولد"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "consumer-complaint",
+  "category": "help",
+  "title": {
+   "en": "Complain about a shop or a product (consumer protection)",
+   "ar": "شكوى ضد محل أو منتج (حماية المستهلك)"
+  },
+  "keywords": {
+   "en": [
+    "consumer protection",
+    "complain about a shop",
+    "complain about a product",
+    "faulty product",
+    "return a product",
+    "shop refuses a refund"
+   ],
+   "ar": [
+    "حماية المستهلك",
+    "شكوى ضد محل",
+    "استرجاع سلعة",
+    "منتج فيه عيب",
+    "المحل رافض يرجع الفلوس"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat",
+   "tourist"
+  ],
+  "sources": [
+   {
+    "id": "youm7-consumer-steps-2026-12-13",
+    "title": {
+     "en": "Steps to complain about a faulty product",
+     "ar": "خطوات الشكوى من منتج فيه عيب"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2026/3/26/%D8%B9%D9%86%D8%AF%D9%83-%D9%85%D9%86%D8%AA%D8%AC-%D9%81%D9%8A%D9%87-%D9%85%D8%B4%D9%83%D9%84%D8%A9-%D8%A5%D9%84%D9%8A%D9%83-%D8%AE%D8%B7%D9%88%D8%A7%D8%AA-%D8%AA%D9%82%D8%AF%D9%8A%D9%85-%D8%B4%D9%83%D9%88%D9%89-%D9%84%D8%AC%D9%87%D8%A7%D8%B2-%D8%AD%D9%85%D8%A7%D9%8A%D8%A9/7354155",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-03-26",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "elbalad-consumer-returns-2026-12-13",
+    "title": {
+     "en": "14 days to return and 30 days for defects",
+     "ar": "14 يوم للاسترجاع و30 يوم للعيوب"
+    },
+    "publisher": {
+     "en": "Sada El Balad, a news site",
+     "ar": "صدى البلد، موقع إخباري"
+    },
+    "url": "https://www.elbalad.news/7091826",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-09-01",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-consumer-channels-2026-12-13",
+    "title": {
+     "en": "How to reach the Consumer Protection Agency",
+     "ar": "طرق التواصل مع جهاز حماية المستهلك"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2026/11/16/%D8%B7%D8%B1%D9%82-%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84-%D9%85%D8%B9-%D8%AC%D9%87%D8%A7%D8%B2-%D8%AD%D9%85%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%87%D9%84%D9%83-%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85-%D8%A7%D9%84%D8%B4%D9%83%D8%A7%D9%88%D9%89-%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/7618955",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-11-16",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-consumer-rules-2026-12-13",
+    "title": {
+     "en": "Complaints must be answered within 30 days",
+     "ar": "الرد على الشكاوى خلال 30 يوم"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2020/12/7/%D8%A7%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86-%D9%8A%D9%84%D8%B2%D9%85-%D8%A8%D9%81%D8%AD%D8%B5-%D8%B4%D9%83%D8%A7%D9%88%D9%89-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%87%D9%84%D9%83%D9%8A%D9%86-%D9%88%D8%A7%D9%84%D8%B1%D8%AF-%D8%B9%D9%84%D9%8A%D9%87%D8%A7-%D8%AE%D9%84%D8%A7%D9%84-%D9%85%D8%AF%D8%A9-%D8%A3%D9%82%D8%B5%D8%A7%D9%87%D8%A7/5099538",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2020-12-07",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "seller",
+    "text": {
+     "en": "Try to settle it with the seller first.",
+     "ar": "حاول تحل المشكلة مع البائع الأول."
+    },
+    "sourceId": "youm7-consumer-steps-2026-12-13"
+   },
+   {
+    "id": "return",
+    "sourceId": "elbalad-consumer-returns-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "defect",
+    "sourceId": "elbalad-consumer-returns-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "contact",
+    "sourceId": "youm7-consumer-channels-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "attach",
+    "sourceId": "youm7-consumer-steps-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "include",
+    "sourceId": "youm7-consumer-rules-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "reply",
+    "sourceId": "youm7-consumer-rules-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:customs",
+    "c:idcard",
+    "c:landline",
+    "w:01577779999",
+    "w:19588",
+    "w:address",
+    "w:agency",
+    "w:answer",
+    "w:app",
+    "w:attach",
+    "w:complain",
+    "w:complaint",
+    "w:consumer",
+    "w:day",
+    "w:describ",
+    "w:detail",
+    "w:examine",
+    "w:exchange",
+    "w:exclud",
+    "w:faulty",
+    "w:first",
+    "w:giv",
+    "w:happen",
+    "w:invoice",
+    "w:item",
+    "w:its",
+    "w:made",
+    "w:message",
+    "w:most",
+    "w:name",
+    "w:other",
+    "w:perishable",
+    "w:phone",
+    "w:price",
+    "w:product",
+    "w:proof",
+    "w:protection",
+    "w:purchase",
+    "w:reason",
+    "w:receiv",
+    "w:refund",
+    "w:register",
+    "w:return",
+    "w:seller",
+    "w:settle",
+    "w:such",
+    "w:them",
+    "w:visit",
+    "w:website",
+    "w:week",
+    "w:whatsapp",
+    "x:custom",
+    "x:landline",
+    "x:national"
+   ],
+   "ar": [
+    "c:idcard",
+    "c:landline",
+    "c:phone-registration",
+    "c:update",
+    "c:utilities",
+    "w:01577779999",
+    "w:19588",
+    "w:ابعت",
+    "w:اثبات",
+    "w:ارفق",
+    "w:اسبوع",
+    "w:استثناءات",
+    "w:استلام",
+    "w:اسمك",
+    "w:اغلب",
+    "w:اكتب",
+    "w:اول",
+    "w:بائع",
+    "w:بتتلف",
+    "w:بسرع",
+    "w:بنفس",
+    "w:تبدي",
+    "w:تحل",
+    "w:ترجع",
+    "w:تستبدل",
+    "w:تسجيل",
+    "w:تطبيق",
+    "w:تقدر",
+    "w:تمن",
+    "w:جهاز",
+    "w:حاول",
+    "w:حماي",
+    "w:خلال",
+    "w:روح",
+    "w:سبب",
+    "w:سلع",
+    "w:سلعه",
+    "w:شراء",
+    "w:شكوي",
+    "w:علي",
+    "w:عندك",
+    "w:عيب",
+    "w:فيها",
+    "w:قدام",
+    "w:قدم",
+    "w:كتير",
+    "w:كلم",
+    "w:لجهاز",
+    "w:متفصل",
+    "w:مخصوص",
+    "w:مستهل",
+    "w:مشكل",
+    "w:مطابق",
+    "w:منتج",
+    "w:موقع",
+    "w:واتساب",
+    "w:واسم",
+    "w:وبيانات",
+    "w:وبياناه",
+    "w:وسعر",
+    "w:وعنوان",
+    "w:وفيه",
+    "w:ويرد",
+    "w:يرد",
+    "w:يستبدل",
+    "w:يفحص",
+    "w:يوم",
+    "x:ارضي",
+    "x:بطاقه",
+    "x:تليفون",
+    "x:غير",
+    "x:فاتور",
+    "x:وتليفون"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "telecom-complaint",
+  "category": "utilities",
+  "title": {
+   "en": "Complain about a mobile or internet company",
+   "ar": "شكوى ضد شركة المحمول أو الإنترنت"
+  },
+  "keywords": {
+   "en": [
+    "complain about my mobile company",
+    "mobile company complaint",
+    "internet complaint",
+    "telecom complaint",
+    "ntra",
+    "complain about vodafone",
+    "complain about orange",
+    "complain about etisalat"
+   ],
+   "ar": [
+    "شكوى شركة المحمول",
+    "أشتكي شركة المحمول",
+    "شكوى الإنترنت",
+    "جهاز تنظيم الاتصالات",
+    "شكوى فودافون",
+    "شكوى أورنج",
+    "شكوى اتصالات"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat",
+   "tourist"
+  ],
+  "sources": [
+   {
+    "id": "youm7-ntra-conditions-2026-12-13",
+    "title": {
+     "en": "Conditions for complaining to the telecom regulator",
+     "ar": "ضوابط الشكوى لجهاز تنظيم الاتصالات"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2024/6/25/%D9%83%D9%8A%D9%81-%D8%AA%D8%AA%D9%82%D8%AF%D9%85-%D8%A8%D8%B4%D9%83%D9%88%D9%89-%D8%B6%D8%AF-%D8%B4%D8%B1%D9%83%D8%A9-%D9%85%D8%AD%D9%85%D9%88%D9%84/6619155",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2024-06-25",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "mcit-ntra-complaints-2026-12-13",
+    "title": {
+     "en": "The regulator’s complaint line and its hours",
+     "ar": "خط شكاوى جهاز تنظيم الاتصالات ومواعيده"
+    },
+    "publisher": {
+     "en": "Ministry of Communications and Information Technology",
+     "ar": "وزارة الاتصالات وتكنولوجيا المعلومات"
+    },
+    "url": "https://mcit.gov.eg/Ar/Media_Center/Latest_News/News/63315",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2021-04-18",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-ntra-time-2026-12-13",
+    "title": {
+     "en": "How long the telecom regulator takes",
+     "ar": "مدة رد جهاز تنظيم الاتصالات"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2024/11/1/%D9%83%D9%8A%D9%81-%D8%AA%D8%AA%D9%82%D8%AF%D9%85-%D8%A8%D8%B4%D9%83%D9%88%D9%89-%D8%B6%D8%AF-%D8%B4%D8%B1%D9%83%D8%A9-%D9%85%D8%AD%D9%85%D9%88%D9%84-%D8%A5%D9%84%D9%8A%D9%83-%D9%86%D9%88%D8%B9%D9%8A%D8%A9-%D8%A7%D9%84%D8%B4%D9%83%D8%A7%D9%88%D9%89-%D9%88%D9%85%D8%AF%D8%A9/6760179",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2024-11-01",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "company",
+    "text": {
+     "en": "Complain to the company first and keep the complaint number.",
+     "ar": "اشتكي للشركة الأول واحتفظ برقم الشكوى."
+    },
+    "sourceId": "youm7-ntra-conditions-2026-12-13"
+   },
+   {
+    "id": "wait",
+    "sourceId": "youm7-ntra-conditions-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "call",
+    "sourceId": "mcit-ntra-complaints-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "time",
+    "sourceId": "youm7-ntra-time-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "w:155",
+    "w:authority",
+    "w:channel",
+    "w:company",
+    "w:complain",
+    "w:complaint",
+    "w:day",
+    "w:every",
+    "w:first",
+    "w:five",
+    "w:hour",
+    "w:investigate",
+    "w:keep",
+    "w:most",
+    "w:national",
+    "w:number",
+    "w:online",
+    "w:regulatory",
+    "w:solv",
+    "w:telecom"
+   ],
+   "ar": [
+    "w:155",
+    "w:اتحلتش",
+    "w:اتصالات",
+    "w:استخدم",
+    "w:اشتك",
+    "w:اول",
+    "w:اونلاين",
+    "w:ايام",
+    "w:برقم",
+    "w:بيفحص",
+    "w:تروح",
+    "w:تقدر",
+    "w:جهاز",
+    "w:خلال",
+    "w:ساعه",
+    "w:شركه",
+    "w:شكوي",
+    "w:صبح",
+    "w:عمل",
+    "w:قنوات",
+    "w:قومي",
+    "w:كتير",
+    "w:كلم",
+    "w:ل10",
+    "w:لتنظيم",
+    "w:ليل",
+    "w:واحتفظ",
+    "w:يوم"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "study-foreigner",
+  "category": "education",
+  "title": {
+   "en": "Study at an Egyptian university as a foreigner",
+   "ar": "الدراسة في الجامعات المصرية للوافدين"
+  },
+  "keywords": {
+   "en": [
+    "study in egypt",
+    "international student",
+    "university for foreigners",
+    "study at an egyptian university",
+    "apply to university in egypt"
+   ],
+   "ar": [
+    "ادرس في مصر",
+    "طالب وافد في الجامعة",
+    "جامعة للوافدين",
+    "الدراسة في مصر للأجانب",
+    "التقديم للوافدين"
+   ]
+  },
+  "audiences": [
+   "expat",
+   "tourist"
+  ],
+  "sources": [
+   {
+    "id": "sis-study-in-egypt-2026-12-13",
+    "title": {
+     "en": "Applying to Egyptian universities for 2026/2027",
+     "ar": "التقديم للجامعات المصرية للعام 2026/2027"
+    },
+    "publisher": {
+     "en": "State Information Service",
+     "ar": "الهيئة العامة للاستعلامات"
+    },
+    "url": "https://sis.gov.eg/en/egyptians-abroad-portal/education/university-education/apply-now-for-admission-academic-year-20262027/",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-07-08",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-study-steps-2026-12-13",
+    "title": {
+     "en": "The steps on the Study in Egypt platform",
+     "ar": "خطوات التقديم على منصة ادرس في مصر"
+    },
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "url": "https://www.youm7.com/story/2026/1/29/%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%A7%D9%84%D8%B9%D8%A7%D8%B5%D9%85%D8%A9-%D8%AA%D9%88%D8%B6%D8%AD-%D8%AE%D8%B7%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D9%82%D8%AF%D9%85-%D9%84%D9%84%D8%B7%D9%84%D8%A7%D8%A8-%D8%A7%D9%84%D9%88%D8%A7%D9%81%D8%AF%D9%8A%D9%86-%D8%B9%D8%A8%D8%B1-%D9%85%D9%86%D8%B5%D8%A9-%C2%AB%D8%A7%D8%AF%D8%B1%D8%B3/7285854",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-01-29",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "platform",
+    "text": {
+     "en": "Apply on the Study in Egypt platform. It covers public, national, private and technological universities.",
+     "ar": "قدم على منصة ادرس في مصر. بتشمل الجامعات الحكومية والأهلية والخاصة والتكنولوجية."
+    },
+    "sourceId": "sis-study-in-egypt-2026-12-13"
+   },
+   {
+    "id": "documents",
+    "sourceId": "sis-study-in-egypt-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "account",
+    "sourceId": "youm7-study-steps-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "acceptance",
+    "sourceId": "youm7-study-steps-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "enrol",
+    "sourceId": "youm7-study-steps-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:birth",
+    "c:certificate",
+    "c:new",
+    "c:passport",
+    "c:pay",
+    "c:school",
+    "c:university",
+    "w:acceptance",
+    "w:account",
+    "w:aptitude",
+    "w:card",
+    "w:choice",
+    "w:choose",
+    "w:cover",
+    "w:create",
+    "w:enrolment",
+    "w:fee",
+    "w:file",
+    "w:final",
+    "w:finish",
+    "w:level",
+    "w:national",
+    "w:order",
+    "w:personal",
+    "w:photo",
+    "w:platform",
+    "w:preliminary",
+    "w:private",
+    "w:programme",
+    "w:public",
+    "w:receive",
+    "w:refugee",
+    "w:result",
+    "w:review",
+    "w:study",
+    "w:technological",
+    "w:test",
+    "w:university",
+    "w:upload",
+    "w:valid",
+    "x:birth",
+    "x:certificate",
+    "x:copy",
+    "x:document",
+    "x:passport",
+    "x:pay",
+    "x:school",
+    "x:university"
+   ],
+   "ar": [
+    "c:birth",
+    "c:idcard",
+    "c:passport",
+    "c:university",
+    "w:اختبار",
+    "w:ادرس",
+    "w:اهلي",
+    "w:بتشمل",
+    "w:برنامج",
+    "w:بملف",
+    "w:بيوصل",
+    "w:تدفع",
+    "w:تكمل",
+    "w:تكنولوجي",
+    "w:جامعات",
+    "w:جهز",
+    "w:حساب",
+    "w:حكومي",
+    "w:خاصه",
+    "w:دراسي",
+    "w:رسوم",
+    "w:رغباه",
+    "w:روح",
+    "w:ساري",
+    "w:شخصي",
+    "w:شهاده",
+    "w:صور",
+    "w:علي",
+    "w:فيه",
+    "w:قبول",
+    "w:قدرات",
+    "w:قدم",
+    "w:قيد",
+    "w:لاجئ",
+    "w:مبدئ",
+    "w:مراجع",
+    "w:مرحل",
+    "w:مستندات",
+    "w:مصر",
+    "w:منصه",
+    "w:نهائ",
+    "w:واختار",
+    "w:وارفع",
+    "w:وبعدين",
+    "w:وتستلم",
+    "w:ورتب",
+    "w:وصور",
+    "w:ونتيج",
+    "x:بطاق",
+    "x:جامع",
+    "x:سفر",
+    "x:ميلاد",
+    "x:وجواز",
+    "x:وشهاد"
    ]
   }
  }

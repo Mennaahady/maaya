@@ -13,6 +13,7 @@ import { gapsHomeProcedures } from './gaps-home';
 import { gapsMarriageProcedures } from './gaps-marriage';
 import { gapsWorkProcedures } from './gaps-work';
 import { gapsServiceProcedures } from './gaps-services';
+import { gapsRightsProcedures } from './gaps-rights';
 import { gapsPapersProcedures, withPapers } from './gaps-papers';
 import { gapsWelfareProcedures } from './gaps-welfare';
 import type { Procedure } from './types';
@@ -735,6 +736,6 @@ export const residencePermitAppointment: Procedure = {
   ],
 };
 
-export const catalog: Procedure[] = withRenewals(withHours(withPapers([remoteGeneralPoaCases, egyptEVisa, rationCardReplacement, rationCardActivation, helpNumbers, customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck, residencePermitAppointment, ...digitalEgyptProcedures, ...ministryProcedures, ...otherSiteProcedures, ...gapsWorkProcedures, ...workProcedures, ...moreTopicProcedures, ...addedSiteProcedures, ...phoneProcedures, ...transportProcedures, ...dailyCoverage20261212, ...gapsWelfareProcedures, ...gapsMarriageProcedures, ...gapsPapersProcedures, ...gapsHomeProcedures, ...gapsServiceProcedures])));
+export const catalog: Procedure[] = withRenewals(withHours(withPapers([remoteGeneralPoaCases, egyptEVisa, rationCardReplacement, rationCardActivation, helpNumbers, customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck, residencePermitAppointment, ...digitalEgyptProcedures, ...ministryProcedures, ...otherSiteProcedures, ...gapsWorkProcedures, ...workProcedures, ...moreTopicProcedures, ...addedSiteProcedures, ...phoneProcedures, ...transportProcedures, ...dailyCoverage20261212, ...gapsWelfareProcedures, ...gapsMarriageProcedures, ...gapsPapersProcedures, ...gapsHomeProcedures, ...gapsServiceProcedures, ...gapsRightsProcedures])));
 
 export const findProcedure = (id: string): Procedure | null => catalog.find(procedure => procedure.id === id) ?? null;
