@@ -75,6 +75,12 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['expat', 'en', 'how do I get my foreign degree recognised in Egypt', ['degree-equivalence']],
   ['expat', 'en', 'How do I enrol my kids in a school in Cairo?', ['school-foreign-child']],
   ['expat', 'ar', 'عايز اقدم لابني في مدرسة واحنا مش مصريين', ['school-foreign-child']],
+  // Two Egyptians marrying
+  ['egyptian', 'ar', 'ورق كتب الكتاب', ['marriage-egyptians']],
+  ['egyptian', 'ar', 'عايزين نتجوز ايه ورق المأذون', ['marriage-egyptians']],
+  ['egyptian', 'ar', 'عايزة اتجوز محتاجة ورق ايه', ['marriage-egyptians']],
+  ['egyptian', 'en', 'what papers do two Egyptians need to get married?', ['marriage-egyptians']],
+  ['egyptian', 'ar', '3ayzeen nktb el ketab, el wara2 eh', ['marriage-egyptians']],
   // Marriage with a foreigner
   ['egyptian', 'ar', 'عايزة اتجوز أجنبي ايه الورق المطلوب', ['marriage-foreign-husband']],
   ['egyptian', 'ar', 'عايز اتجوز أجنبية', ['marriage-foreign-wife']],

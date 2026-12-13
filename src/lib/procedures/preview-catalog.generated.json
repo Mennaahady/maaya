@@ -29034,6 +29034,379 @@
  {
   "questions": [],
   "fees": [],
+  "id": "marriage-egyptians",
+  "category": "papers",
+  "title": {
+   "en": "Two Egyptians marrying: the papers for the maazoun",
+   "ar": "كتب الكتاب بين مصريين: الورق المطلوب للمأذون"
+  },
+  "keywords": {
+   "en": [
+    "marriage papers",
+    "two egyptians marry",
+    "get married in egypt",
+    "maazoun",
+    "katb el ketab",
+    "wedding papers",
+    "netgawez",
+    "nktb el ketab"
+   ],
+   "ar": [
+    "كتب الكتاب",
+    "ورق المأذون",
+    "المأذون",
+    "عقد القران",
+    "ورق الجواز",
+    "نتجوز",
+    "عايزة اتجوز",
+    "اتجوز"
+   ]
+  },
+  "audiences": [
+   "egyptian"
+  ],
+  "sources": [
+   {
+    "id": "youm7-marriage-papers-2026-12-13",
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "title": {
+     "en": "The papers a couple brings to marry",
+     "ar": "أوراق مطلوبة من العروسين لإتمام الزواج"
+    },
+    "url": "https://www.youm7.com/story/2023/4/17/%D9%84%D9%85%D8%AD%D8%A9-%D9%82%D8%A7%D9%86%D9%88%D9%86%D9%8A%D8%A9-%D8%A3%D9%88%D8%B1%D8%A7%D9%82-%D9%85%D8%B7%D9%84%D9%88%D8%A8%D8%A9-%D9%85%D9%86-%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B3%D9%8A%D9%86-%D9%84%D8%A5%D8%AA%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D8%B2%D9%88%D8%A7%D8%AC-%D8%AA%D8%B9%D8%B1%D9%81-%D8%B9%D9%84%D9%8A%D9%87%D8%A7/6153087",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2023-04-17",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "youm7-marriage-medical-check-2026-12-13",
+    "publisher": {
+     "en": "Youm7, a news site",
+     "ar": "اليوم السابع، موقع إخباري"
+    },
+    "title": {
+     "en": "The pre-marriage medical check initiative",
+     "ar": "مبادرة فحص المقبلين على الزواج"
+    },
+    "url": "https://www.youm7.com/story/2026/7/21/%D9%83%D9%84-%D9%85%D8%A7-%D8%AA%D8%B1%D9%8A%D8%AF-%D9%85%D8%B9%D8%B1%D9%81%D8%AA%D9%87-%D8%B9%D9%86-%D9%85%D8%A8%D8%A7%D8%AF%D8%B1%D8%A9-%D9%81%D8%AD%D8%B5-%D8%A7%D9%84%D9%85%D9%82%D8%A8%D9%84%D9%8A%D9%86-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B2%D9%88%D8%A7%D8%AC/7488343",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2026-07-21",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "elbalad-marriage-document-2026-12-13",
+    "publisher": {
+     "en": "Sada El-Balad, a news site",
+     "ar": "صدى البلد، موقع إخباري"
+    },
+    "title": {
+     "en": "Conditions and papers for a marriage document",
+     "ar": "شروط وأوراق وثيقة الزواج"
+    },
+    "url": "https://www.elbalad.news/5863879",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2023-07-30",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "elbalad-marriage-conditions-fatwa-2026-12-13",
+    "publisher": {
+     "en": "Sada El-Balad, a news site",
+     "ar": "صدى البلد، موقع إخباري"
+    },
+    "title": {
+     "en": "What a valid marriage needs, from Dar al-Ifta and Al-Azhar scholars",
+     "ar": "شروط النكاح الصحيح من دار الإفتاء وعلماء الأزهر"
+    },
+    "url": "https://www.elbalad.news/4071971",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2019-11-26",
+    "checkedAt": "2026-12-13",
+    "reviewBy": "2027-01-12",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "age",
+    "text": {
+     "en": "Both of you must be at least 18. A marriage under that age cannot be documented.",
+     "ar": "لازم انتو الاتنين تكونوا 18 سنة على الأقل. الجواز قبل السن ده مينفعش يتوثق."
+    },
+    "sourceId": "youm7-marriage-papers-2026-12-13"
+   },
+   {
+    "id": "medical",
+    "sourceId": "youm7-marriage-medical-check-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "medical-bring",
+    "sourceId": "youm7-marriage-medical-check-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "ids",
+    "sourceId": "elbalad-marriage-document-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "photos",
+    "sourceId": "elbalad-marriage-document-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "wakil",
+    "sourceId": "elbalad-marriage-document-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "witnesses",
+    "sourceId": "elbalad-marriage-conditions-fatwa-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "divorced",
+    "sourceId": "elbalad-marriage-document-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "widow",
+    "sourceId": "elbalad-marriage-document-2026-12-13",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:check",
+    "c:customs",
+    "c:death",
+    "c:divorce",
+    "c:hospital",
+    "c:idcard",
+    "c:marriage",
+    "c:wife",
+    "w:105",
+    "w:15335",
+    "w:accept",
+    "w:age",
+    "w:agent",
+    "w:azhar",
+    "w:both",
+    "w:bride",
+    "w:cannot",
+    "w:card",
+    "w:care",
+    "w:centre",
+    "w:certificate",
+    "w:check",
+    "w:committee",
+    "w:copy",
+    "w:day",
+    "w:doe",
+    "w:each",
+    "w:earlier",
+    "w:fatwa",
+    "w:goe",
+    "w:guardian",
+    "w:health",
+    "w:her",
+    "w:hold",
+    "w:lab",
+    "w:last",
+    "w:late",
+    "w:least",
+    "w:list",
+    "w:maazoun",
+    "w:marriage",
+    "w:medical",
+    "w:ministry",
+    "w:month",
+    "w:must",
+    "w:national",
+    "w:official",
+    "w:personal",
+    "w:photo",
+    "w:pre",
+    "w:primary",
+    "w:private",
+    "w:recent",
+    "w:she",
+    "w:six",
+    "w:three",
+    "w:two",
+    "w:under",
+    "w:unit",
+    "w:valid",
+    "w:void",
+    "w:wakil",
+    "w:widow",
+    "w:witnesse",
+    "x:card",
+    "x:certificate",
+    "x:check",
+    "x:copy",
+    "x:death",
+    "x:divorc",
+    "x:divorce",
+    "x:document",
+    "x:hospital",
+    "x:husband",
+    "x:marriage",
+    "x:national",
+    "x:wedd"
+   ],
+   "ar": [
+    "c:certificate",
+    "c:death",
+    "c:divorce",
+    "c:hospital",
+    "c:idcard",
+    "c:marriage",
+    "c:poa",
+    "c:update",
+    "w:15335",
+    "w:اتصل",
+    "w:اتنين",
+    "w:ارمل",
+    "w:ازهر",
+    "w:اقل",
+    "w:السن",
+    "w:انتو",
+    "w:اولي",
+    "w:ب105",
+    "w:ب14",
+    "w:باطل",
+    "w:بتطلب",
+    "w:بتقول",
+    "w:بطاق",
+    "w:بطاقتين",
+    "w:تابع",
+    "w:تعرف",
+    "w:تكونوا",
+    "w:جواز",
+    "w:حديث",
+    "w:خاصه",
+    "w:رسمي",
+    "w:رعاي",
+    "w:زوج",
+    "w:سابق",
+    "w:ساري",
+    "w:ساريين",
+    "w:سنه",
+    "w:شاهدين",
+    "w:شخصي",
+    "w:شهاد",
+    "w:شهادات",
+    "w:شهور",
+    "w:صحه",
+    "w:صور",
+    "w:طبي",
+    "w:عروس",
+    "w:علي",
+    "w:فتوي",
+    "w:فحص",
+    "w:فرح",
+    "w:فيكم",
+    "w:قوايم",
+    "w:لجنه",
+    "w:لكل",
+    "w:لوزار",
+    "w:ماذون",
+    "w:مركز",
+    "w:معاك",
+    "w:معامل",
+    "w:مقبلين",
+    "w:مقبول",
+    "w:منها",
+    "w:مينفعش",
+    "w:هاتوا",
+    "w:واحد",
+    "w:وبتتقدم",
+    "w:وثيق",
+    "w:وحده",
+    "w:وشهود",
+    "w:وصور",
+    "w:ولي",
+    "w:ومعا",
+    "w:وولي",
+    "w:يتوثق",
+    "w:يحضر",
+    "w:يعمل",
+    "w:يوم",
+    "x:بطاق",
+    "x:جواز",
+    "x:زواج",
+    "x:شهاد",
+    "x:طلاق",
+    "x:غير",
+    "x:مستشفيات",
+    "x:مطلق",
+    "x:وشهاد",
+    "x:وفاه",
+    "x:وكيل"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
   "id": "marriage-foreign-wife",
   "category": "papers",
   "title": {

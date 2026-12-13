@@ -2,7 +2,7 @@ import { L, procedure, steps } from './ministries';
 import type { Localized, Procedure, Source } from './types';
 
 /**
- * Marriage involving a foreigner, from two notices of required papers posted at the offices that handle it: the
+ * Marriage between two Egyptians (at the end), and marriage involving a foreigner, from two notices of required papers posted at the offices that handle it: the
  * foreigners' marriage office, and the real estate registry office at 57 Ramses Street, Cairo (the exception
  * request). The founder photographed them in late November 2026; the copies are in docs/source-photos. Neither
  * notice shows a date. The English is a translation of the Arabic.
@@ -141,4 +141,62 @@ export const marriageException = procedure({
   notEstablished: [L('How long the answer takes', 'الرد بياخد قد إيه'), L('Whether the 50,000 pound amount has changed', 'لو مبلغ الـ50 ألف اتغير'), L('What applies when the Egyptian bride is not Muslim', 'إيه اللي بينطبق لو العروسة مش مسلمة')],
 });
 
-export const gapsMarriageProcedures: Procedure[] = [marriageForeignWife, marriageForeignHusband, marriageTwoForeigners, marriageException];
+// ——— Two Egyptians ———
+// Read on 13 December 2026 from news pages; no official page listing these papers was found. The witnesses and the
+// guardian come from a religious ruling, not from a statute, and the step says whose ruling it is.
+
+const elbalad = L('Sada El-Balad, a news site', 'صدى البلد، موقع إخباري');
+const ageAndPapers = { id: 'youm7-marriage-papers-2026-12-13', publisher: youm7, title: L('The papers a couple brings to marry', 'أوراق مطلوبة من العروسين لإتمام الزواج'),
+  url: 'https://www.youm7.com/story/2023/4/17/%D9%84%D9%85%D8%AD%D8%A9-%D9%82%D8%A7%D9%86%D9%88%D9%86%D9%8A%D8%A9-%D8%A3%D9%88%D8%B1%D8%A7%D9%82-%D9%85%D8%B7%D9%84%D9%88%D8%A8%D8%A9-%D9%85%D9%86-%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B3%D9%8A%D9%86-%D9%84%D8%A5%D8%AA%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D8%B2%D9%88%D8%A7%D8%AC-%D8%AA%D8%B9%D8%B1%D9%81-%D8%B9%D9%84%D9%8A%D9%87%D8%A7/6153087',
+  scope: L('The minimum age, the photos, the ID cards and the health certificates.', 'أقل سن، والصور، والبطايق، والشهادات الصحية.'), ...READ, publishedDate: '2023-04-17' } satisfies Source;
+const medicalCheck = { id: 'youm7-marriage-medical-check-2026-12-13', publisher: youm7, title: L('The pre-marriage medical check initiative', 'مبادرة فحص المقبلين على الزواج'),
+  url: 'https://www.youm7.com/story/2026/7/21/%D9%83%D9%84-%D9%85%D8%A7-%D8%AA%D8%B1%D9%8A%D8%AF-%D9%85%D8%B9%D8%B1%D9%81%D8%AA%D9%87-%D8%B9%D9%86-%D9%85%D8%A8%D8%A7%D8%AF%D8%B1%D8%A9-%D9%81%D8%AD%D8%B5-%D8%A7%D9%84%D9%85%D9%82%D8%A8%D9%84%D9%8A%D9%86-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B2%D9%88%D8%A7%D8%AC/7488343',
+  scope: L('Where the check is done, what to bring, when to do it and how long the certificate lasts. It states no fee.', 'الفحص بيتعمل فين، وتاخد إيه معاك، وتعمله إمتى، والشهادة سارية قد إيه. من غير رسوم.'), ...READ, publishedDate: '2026-07-21' } satisfies Source;
+const documentList = { id: 'elbalad-marriage-document-2026-12-13', publisher: elbalad, title: L('Conditions and papers for a marriage document', 'شروط وأوراق وثيقة الزواج'),
+  url: 'https://www.elbalad.news/5863879',
+  scope: L('Copies of the IDs, the bride’s agent, and the papers for a divorced or widowed bride.', 'صور البطايق، ووكيل الزوجة، وورق المطلقة أو الأرملة.'), ...READ, publishedDate: '2023-07-30' } satisfies Source;
+const fatwa = { id: 'elbalad-marriage-conditions-fatwa-2026-12-13', publisher: elbalad, title: L('What a valid marriage needs, from Dar al-Ifta and Al-Azhar scholars', 'شروط النكاح الصحيح من دار الإفتاء وعلماء الأزهر'),
+  url: 'https://www.elbalad.news/4071971',
+  scope: L('The religious conditions of a guardian and two witnesses. It is not the text of a law.', 'شرط الولي والشاهدين شرعاً. مش نص قانون.'), ...READ, publishedDate: '2019-11-26' } satisfies Source;
+
+export const marriageEgyptians = procedure({
+  id: 'marriage-egyptians',
+  category: 'papers',
+  title: L('Two Egyptians marrying: the papers for the maazoun', 'كتب الكتاب بين مصريين: الورق المطلوب للمأذون'),
+  keywords: {
+    en: ['marriage papers', 'two egyptians marry', 'get married in egypt', 'maazoun', 'katb el ketab', 'wedding papers', 'netgawez', 'nktb el ketab'],
+    ar: ['كتب الكتاب', 'ورق المأذون', 'المأذون', 'عقد القران', 'ورق الجواز', 'نتجوز', 'عايزة اتجوز', 'اتجوز'],
+  },
+  audiences: ['egyptian'],
+  sources: [ageAndPapers, medicalCheck, documentList, fatwa],
+  steps: [
+    ...steps(ageAndPapers, [
+      ['age', 'Both of you must be at least 18. A marriage under that age cannot be documented.', 'لازم انتو الاتنين تكونوا 18 سنة على الأقل. الجواز قبل السن ده مينفعش يتوثق.'],
+    ]),
+    ...steps(medicalCheck, [
+      ['medical', 'Each of you does the pre-marriage medical check at a Ministry of Health primary care unit or centre, at least 14 days before the wedding. Certificates from hospitals or private labs are not accepted.', 'كل واحد فيكم يعمل الفحص الطبي للمقبلين على الزواج في وحدة أو مركز رعاية أولية تابع لوزارة الصحة، قبل الفرح بـ14 يوم على الأقل. شهادات المستشفيات والمعامل الخاصة مش مقبولة.'],
+      ['medical-bring', 'Take your national ID and a recent photo to the check. The certificate lasts 6 months and goes to the maazoun. Call 105 or 15335 to find a unit.', 'خد معاك البطاقة وصورة شخصية حديثة. الشهادة سارية 6 شهور وبتتقدم للمأذون. اتصل بـ105 أو 15335 عشان تعرف أقرب وحدة.'],
+    ]),
+    ...steps(documentList, [
+      ['ids', 'Bring both national ID cards, still valid, with three copies of each.', 'هاتوا البطاقتين، ساريين، ومعاهم 3 صور من كل بطاقة.'],
+      ['photos', 'Bring six personal photos of each of you. Some lists ask for three.', 'هاتوا 6 صور شخصية لكل واحد. في قوايم بتطلب 3 بس.'],
+      ['wakil', 'Bring the ID card of the bride’s agent (wakil), and a copy.', 'هاتوا بطاقة وكيل العروسة وصورة منها.'],
+    ]),
+    ...steps(fatwa, [
+      ['witnesses', 'Have two witnesses there, and the bride’s guardian. Al-Azhar’s fatwa committee holds that a marriage with no guardian and no witnesses is void.', 'لازم يحضر شاهدين وولي العروسة. لجنة الفتوى بالأزهر بتقول إن الجواز من غير ولي وشهود باطل.'],
+    ]),
+    ...steps(documentList, [
+      ['divorced', 'If the bride is divorced, bring the official divorce certificate.', 'لو العروسة مطلقة، هاتوا شهادة الطلاق الرسمية.'],
+      ['widow', 'If she is widowed, bring the earlier marriage document and the death certificate of her late husband.', 'لو أرملة، هاتوا وثيقة الجواز السابقة وشهادة وفاة الزوج.'],
+    ]),
+  ],
+  notEstablished: [
+    L('The maazoun’s fee', 'رسوم المأذون'),
+    L('The fee for the medical check', 'رسوم الفحص الطبي'),
+    L('Whether the groom needs his military status paper', 'لو العريس محتاج ورقة الموقف من التجنيد'),
+    L('What the two witnesses bring', 'الشاهدين بيجيبوا إيه'),
+    L('The papers when both of you are Christian', 'الورق لو انتو الاتنين مسيحيين'),
+  ],
+});
+
+export const gapsMarriageProcedures: Procedure[] = [marriageEgyptians, marriageForeignWife, marriageForeignHusband, marriageTwoForeigners, marriageException];
