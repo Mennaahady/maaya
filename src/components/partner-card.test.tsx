@@ -145,12 +145,6 @@ describe('The partner listing', () => {
     expect(within(box).getByRole('img', { name: 'Ankhora' })).toBeInTheDocument();
   });
 
-  it('no longer sits beside a line saying there are no partners', () => {
-    expect(copy.en.findsHint).not.toMatch(/no partners/i);
-    expect(copy.ar.findsHint).not.toContain('معندناش شركاء');
-    expect(PARTNERS.length).toBeGreaterThan(0);
-  });
-
   it('asks the website for the list only once the screen is opened, and shows what it says', async () => {
     const fetcher = served({ version: 1, partners: [...PARTNERS, second] });
     vi.stubGlobal('fetch', fetcher);

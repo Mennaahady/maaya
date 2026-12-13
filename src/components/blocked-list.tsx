@@ -33,7 +33,6 @@ export function BlockedList({ language, backend }: { language: Language; backend
       {state.status === 'failed' && <p className="error">{t.blockedFailed}</p>}
       {state.status === 'ready' && (state.items.length === 0 ? <p className="hint">{t.blockedNone}</p> : (
         <>
-          <p className="hint">{t.blockedBody}</p>
           <ul>
             {state.items.map(item => (
               <li key={item.id}>

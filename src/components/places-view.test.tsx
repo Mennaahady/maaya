@@ -466,7 +466,7 @@ describe('Places with a backend', () => {
 
     const out = fakeBackend({ addPlace: vi.fn() });
     render(<PlacesView language="en" backend={out} onBack={() => {}} />);
-    expect(screen.getByText(/you are not signed in, so a place you add stays on this page/i)).toBeInTheDocument();
+    expect(screen.getByText(/not signed in: the place stays on this page/i)).toBeInTheDocument();
     await user.type(screen.getByLabelText(/name \(optional\)/i), 'Local pin');
     await user.click(screen.getByRole('button', { name: /add at the middle of the map/i }));
     expect(out.addPlace).not.toHaveBeenCalled();

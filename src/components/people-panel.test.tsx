@@ -41,7 +41,7 @@ describe('PeoplePanel', () => {
     expect(screen.getByText(/maadi · 2026-11 · anonymous/i)).toBeInTheDocument();
     expect(screen.getByText(/maadi · 2026-11 · sara/i)).toBeInTheDocument();
     expect(screen.getAllByText(/it got done · paid EGP 50/i)).toHaveLength(2);
-    expect(screen.getByText(/people’s accounts, not official rules/i)).toBeInTheDocument();
+    expect(screen.getByText(/personal accounts, not official rules/i)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /^report$/i })).toHaveLength(2);
   });
 

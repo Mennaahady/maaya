@@ -12,11 +12,10 @@ const setup = (backend: Backend, session: typeof signedIn | null = null, onDelet
   render(<AccountPanel language="en" backend={backend} session={session} onBack={() => {}} onDeleted={onDeleted} />);
 
 describe('AccountPanel signed out', () => {
-  it('asks for an email, sends a link, and says what is kept', async () => {
+  it('asks for an email, and sends a link', async () => {
     const backend = fakeBackend();
     const user = userEvent.setup();
     setup(backend);
-    expect(screen.getByText(/stories are checked by a person/i)).toBeInTheDocument();
     await user.type(screen.getByLabelText(/your email/i), 'menna@example.com');
     await user.click(screen.getByRole('button', { name: /email me a sign-in link/i }));
     expect(backend.signInWithEmail).toHaveBeenCalledWith('menna@example.com', expect.stringContaining('http'));

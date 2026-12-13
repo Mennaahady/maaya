@@ -4,7 +4,6 @@ import type { Verdict } from '@/lib/reviews/ratings';
 
 export type PlacesCopy = {
   title: string;
-  lead: string;
   back: string;
   locate: string;
   locating: string;
@@ -15,7 +14,6 @@ export type PlacesCopy = {
   groups: Record<PlaceGroup, string>;
   search: string;
   searching: string;
-  searchHint: string;
   privacy: string;
   searchFailed: string;
   noneFound: string;
@@ -34,7 +32,6 @@ export type PlacesCopy = {
   fromYou: string;
   unnamed: string;
   addTitle: string;
-  addHint: string;
   addKind: string;
   addName: string;
   addButton: string;
@@ -74,7 +71,6 @@ export type PlacesCopy = {
 export const placesCopy: Record<Language, PlacesCopy> = {
   en: {
     title: 'Find a place nearby',
-    lead: 'Schools, clinics, pharmacies, mechanics, banks, shops and more around you.',
     back: 'Back to home',
     locate: 'Use my location',
     locating: 'Finding where you are…',
@@ -92,8 +88,7 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     groups: { money: 'Money and offices', shops: 'Shops and daily needs', learning: 'Education', health: 'Health', repair: 'Home repair', cars: 'Cars' },
     search: 'Find places here',
     searching: 'Looking…',
-    searchHint: 'Searches the area around the middle of the map.',
-    privacy: 'Pressing the button sends the area of the map, not your exact location, to public OpenStreetMap data servers. Nothing is saved.',
+    privacy: 'Only the map area is sent to OpenStreetMap, not your exact location.',
     searchFailed: 'The place data did not load. Try again in a minute.',
     noneFound: 'Nothing found around here. Zoom in or out, or add a place you know.',
     found: 'places found',
@@ -111,7 +106,6 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     fromYou: 'Added by you. Stays in this page only.',
     unnamed: 'Unnamed',
     addTitle: 'Add a place you know',
-    addHint: 'It is placed at the middle of the map, so move the map first.',
     addKind: 'What is it?',
     addName: 'Name (optional)',
     addButton: 'Add at the middle of the map',
@@ -123,7 +117,7 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     listingNote: 'The listing’s name, kind, phone number and position are sent with your report, so a person can check it.',
     directoryOnly: 'These are from the built-in directory around the middle of the map, in central Cairo. Move the map or use your location, then press “Find places here” to search there.',
     attribution: 'Map data © OpenStreetMap contributors. Place directory: Overture Maps Foundation (CDLA-Permissive-2.0).',
-    caution: 'Places and hours change. Check before you travel.',
+    caution: 'Check before you go.',
     sortLabel: 'Order by',
     sortClosest: 'Closest',
     sortRated: 'Best rated by people',
@@ -144,11 +138,10 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     signInButton: 'Go to sign in',
     addedShared: 'Added. People will see it as unconfirmed until 3 other people confirm it or a moderator approves it.',
     addFailed: 'The place did not save. You can add up to 20 a day. Try again later.',
-    addSignInHint: 'You are not signed in, so a place you add stays on this page. Sign in to share it with others.',
+    addSignInHint: 'Not signed in: the place stays on this page.',
   },
   ar: {
     title: 'دوّر على مكان قريب',
-    lead: 'مدارس، عيادات، صيدليات، ميكانيكية، بنوك، محلات وأكتر حواليك.',
     back: 'ارجع للرئيسية',
     locate: 'استخدم موقعي',
     locating: 'بدوّر على مكانك…',
@@ -166,8 +159,7 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     groups: { money: 'فلوس ومكاتب', shops: 'محلات واحتياجات يومية', learning: 'تعليم', health: 'صحة', repair: 'صيانة البيت', cars: 'عربيات' },
     search: 'دوّر هنا',
     searching: 'بدوّر…',
-    searchHint: 'بتدوّر حوالين نص الخريطة.',
-    privacy: 'لما تدوس الزرار، منطقة الخريطة (مش موقعك بالظبط) بتتبعت لسيرفرات بيانات OpenStreetMap العامة. مفيش حاجة بتتحفظ.',
+    privacy: 'بنبعت منطقة الخريطة بس لـ OpenStreetMap، مش مكانك بالظبط.',
     searchFailed: 'بيانات الأماكن ماتحمّلتش. جرّب تاني بعد دقيقة.',
     noneFound: 'مالقيناش حاجة هنا. قرّب أو بعّد الخريطة، أو ضيف مكان تعرفه.',
     found: 'مكان اتلاقى',
@@ -185,7 +177,6 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     fromYou: 'ضفته إنت. بيفضل في الصفحة دي بس.',
     unnamed: 'من غير اسم',
     addTitle: 'ضيف مكان تعرفه',
-    addHint: 'بيتحط في نص الخريطة، فحرّك الخريطة الأول.',
     addKind: 'إيه هو؟',
     addName: 'الاسم (اختياري)',
     addButton: 'ضيف في نص الخريطة',
@@ -197,7 +188,7 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     listingNote: 'اسم المكان ونوعه ورقمه ومكانه بيتبعتوا مع البلاغ عشان شخص يراجعه.',
     directoryOnly: 'دول من الدليل اللي جوه التطبيق حوالين نص الخريطة، في وسط القاهرة. حرّك الخريطة أو استخدم مكانك وبعدين دوس «دوّر هنا» عشان تدوّر هناك.',
     attribution: 'بيانات الخريطة © مساهمو OpenStreetMap. دليل الأماكن: Overture Maps Foundation (CDLA-Permissive-2.0).',
-    caution: 'الأماكن والمواعيد بتتغيّر. اتأكد قبل ما تتحرك.',
+    caution: 'اتأكد قبل ما تروح.',
     sortLabel: 'رتّب حسب',
     sortClosest: 'الأقرب',
     sortRated: 'الأعلى تقييم من الناس',
@@ -218,6 +209,6 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     signInButton: 'روح لتسجيل الدخول',
     addedShared: 'اتضاف. الناس هتشوفه غير مأكّد لحد ما ٣ ناس تانيين يأكّدوه أو مشرف يوافق عليه.',
     addFailed: 'المكان ماتحفظش. تقدر تضيف لحد ٢٠ في اليوم. جرّب بعدين.',
-    addSignInHint: 'إنت مش مسجّل دخول، فالمكان اللي بتضيفه بيفضل في الصفحة دي. سجّل الدخول عشان تشاركه مع غيرك.',
+    addSignInHint: 'من غير حساب، المكان بيفضل في الصفحة دي بس.',
   },
 };

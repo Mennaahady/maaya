@@ -115,8 +115,7 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend
         {onProcedure && procedures.length > 0 && (
           <div className="field">
             <label htmlFor={`${uid}-about`}>{s.aboutLabel} <span className="opt">{s.optional}</span></label>
-            <p className="hint" id={`${uid}-about-hint`}>{s.aboutHint}</p>
-            <select id={`${uid}-about`} aria-describedby={`${uid}-about-hint`} value={procedureId ?? ''} onChange={e => onProcedure(e.target.value || null)}>
+            <select id={`${uid}-about`} value={procedureId ?? ''} onChange={e => onProcedure(e.target.value || null)}>
               <option value="">{s.aboutNone}</option>
               {[...new Set(procedures.map(procedure => procedure.group ?? ''))].map(group => {
                 const options = procedures.filter(procedure => (procedure.group ?? '') === group).map(procedure => <option key={procedure.id} value={procedure.id}>{procedure.title}</option>);

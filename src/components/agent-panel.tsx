@@ -163,7 +163,6 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
   return (
     <section className="agent" aria-labelledby="agent-title">
       <div className="voice"><b id="agent-title">{t.title}</b><span className="note-tag">{t.tag}</span></div>
-      <p className="hint">{t.lead}</p>
       {saved && <p className="notice" role="status">{t.continuing.replace('{service}', saved.title[language]).replace('{done}', String(saved.steps.filter(step => progress?.done.includes(step.id)).length)).replace('{total}', String(saved.steps.length))}</p>}
       <form onSubmit={ask} className="agent-form">
         <div className="field">

@@ -91,7 +91,7 @@ describe('the sign-up page', () => {
 
   it('has its words in both languages', () => {
     for (const language of ['en', 'ar'] as const) {
-      for (const key of ['joinTitle', 'skip', 'sameButton', 'hello', 'providerRetry'] as const) expect(accountCopy[language][key]).toBeTruthy();
+      for (const key of ['joinTitle', 'skip', 'hello', 'providerRetry'] as const) expect(accountCopy[language][key]).toBeTruthy();
       expect(accountCopy[language].hello).toContain('{name}');
     }
   });

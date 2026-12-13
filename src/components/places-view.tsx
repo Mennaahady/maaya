@@ -256,7 +256,6 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
     <div className="view places">
       <button type="button" className="btn ghost back" onClick={onBack}>{t.back}</button>
       <h2 id="view-title" tabIndex={-1} className="view-title">{t.title}</h2>
-      <p className="lede dark">{t.lead}</p>
 
       <div className="kind-choice">
         <Dropdown
@@ -271,7 +270,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
             })),
           ]}
         />
-        {choice === 'common' && <p className="hint">{kindsFor(choice, audience).map(kind => t.kinds[kind]).join(language === 'ar' ? '، ' : ', ')}</p>}
+        {choice === 'common' && <p className="sr-only">{kindsFor(choice, audience).map(kind => t.kinds[kind]).join(language === 'ar' ? '، ' : ', ')}</p>}
       </div>
 
       <div className="places-map-wrap">
@@ -286,7 +285,6 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
         </button>
         <button type="button" className="btn ghost" onClick={locate} disabled={geo === 'asking'}>{t.locate}</button>
       </div>
-      <p className="hint">{t.searchHint}</p>
       <p className="hint">{t.privacy}</p>
       {directoryOnly && status === 'done' && <p className="notice" role="status">{t.directoryOnly}</p>}
       {/* Choosing never sends anything by itself: only the button does, so say when it is needed. */}
@@ -360,7 +358,6 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
 
       <form className="add-place" onSubmit={addPlace} aria-labelledby="add-title">
         <h3 id="add-title">{t.addTitle}</h3>
-        <p className="hint">{t.addHint}</p>
         <Dropdown
           label={t.addKind}
           value={addKind}

@@ -682,7 +682,6 @@ export default function HomeScreen() {
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.share}</h2>
             {backend ? (
               <>
-                <p className="lede dark">{t.sharePrompt}</p>
                 <ShareFlow language={language} t={t} draft={draft} onDraft={setDraft} stage={shareStage} onStage={setShareStage} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} accountName={session?.firstName} procedureId={shareProcedure} onProcedure={setShareProcedure} procedures={CATEGORIES.flatMap(topic => catalog.filter(procedure => procedure.category === topic.id).map(procedure => ({ id: procedure.id, title: procedure.title[language], group: topic.label[language] })))} />
               </>
             ) : <p className="lede dark">{t.shareClosed}</p>}
@@ -694,13 +693,11 @@ export default function HomeScreen() {
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.learnTitle}</h2>
             <section className="places-entry" aria-labelledby="places-entry-title">
               <h2 id="places-entry-title">{t.placesEntry}</h2>
-              <p className="muted">{t.placesEntryHint}</p>
               <button type="button" className="btn ghost" onClick={() => openView('places')}>{t.placesEntry}<Icon name="arrow" mirror /></button>
             </section>
 
             <aside className="finds" aria-labelledby="finds-title">
               <h2 id="finds-title">{t.finds}</h2>
-              <p>{t.findsHint}</p>
               <ul>
                 {LOCAL_FINDS.map(kind => (
                   <li key={kind} className={`group-${groupOf(kind)}`}>
@@ -717,11 +714,6 @@ export default function HomeScreen() {
               onSignIn={() => openView('account')}
               legacy={{ title: t.whatPeopleSay, empty: t.empty, noCosts: t.noCosts }}
             />
-            <div className="how">
-              <h3>{t.howTitle}</h3>
-              <p>{t.howBody}</p>
-              <div className="how-demo" aria-hidden="true"><span>{t.reactSame}</span><span>{t.reactDiff}</span></div>
-            </div>
           </div>
         )}
 
@@ -792,7 +784,6 @@ export default function HomeScreen() {
             ) : (
               <div className="empty">
                 <Road label={t.roadTitle} stops={roadStops} />
-                <p className="muted">{t.journeyEmpty}</p>
                 <button type="button" className="btn" onClick={() => openView('help')}>{t.get}<Icon name="arrow" mirror /></button>
               </div>
             )}

@@ -19,20 +19,20 @@ colors:
   on-ink: "#EBDDF0"
 typography:
   display:
-    fontFamily: "Baloo Bhaijaan 2, system-ui, sans-serif"
-    fontSize: "clamp(34px, 10vw, 56px)"
-    fontWeight: 800
+    fontFamily: "Lalezar, system-ui, sans-serif"
+    fontSize: "clamp(46px, 13.5vw, 76px)"
+    fontWeight: 400
     lineHeight: 1.08
     letterSpacing: "normal"
   headline:
-    fontFamily: "Baloo Bhaijaan 2, system-ui, sans-serif"
-    fontSize: "clamp(24px, 5vw, 32px)"
-    fontWeight: 800
+    fontFamily: "Lalezar, system-ui, sans-serif"
+    fontSize: "clamp(30px, 7vw, 40px)"
+    fontWeight: 400
     lineHeight: 1.15
   title:
-    fontFamily: "Baloo Bhaijaan 2, system-ui, sans-serif"
+    fontFamily: "Lalezar, system-ui, sans-serif"
     fontSize: "22px"
-    fontWeight: 800
+    fontWeight: 400
     lineHeight: 1.25
   body:
     fontFamily: "Cairo, system-ui, sans-serif"
@@ -178,7 +178,7 @@ A logo-sampled palette: deep plum-ink structure, warm sunset accents, cream grou
 
 ## Typography
 
-**Display Font:** Baloo Bhaijaan 2 (weights 600, 800; system-ui fallback)
+**Display Font:** Lalezar (one weight, 400; system-ui fallback). Baloo Bhaijaan 2 stays for the wordmark only. Headlines carry a screen: no paragraph of explanation under them (the founder, 13 December 2026).
 **Body Font:** Cairo (400, 600, 700, 800; system-ui fallback)
 **Quote Font:** Aref Ruqaa (400, 700)
 
@@ -239,7 +239,7 @@ Cream arch (28px top) inside the hero. Textarea has no box: transparent with a 2
 Mobile: ink tab bar, 24px arched top, five equal columns, 12px 700 labels, current tab in sun. The middle item is the Ma’aya agent: an ink arch (68 by 70px, no border) raised 34px above the bar. Its face is the ink of the bar and of the logo mark, so it reads as one hump carrying the mark. Desktop: same five items as ink arch rows on the plum rail, each with a hard unblurred edge; the current row is sun with ink text over a coral edge, and the agent row looks like the others. Language select: 2px ink outline, 8px radius, 44px tall.
 
 ### Assistant block
-Ink arch (36px top, 10px bottom), cream text, spoken line in Baloo 22px, options as 2px cream-45% outlined rows that fill cream when selected. Carries the AI dot with sun sparks. Motion: sparks ping on `data-state="thinking"` only, and only when motion is allowed.
+Ink arch (36px top, 10px bottom), cream text, spoken line in Lalezar 22px, options as 2px cream-45% outlined rows that fill cream when selected. Carries the AI dot with sun sparks. Motion: sparks ping on `data-state="thinking"` only, and only when motion is allowed.
 
 ### Source panel
 White, 4px radius, 2px ink border. Title, numbered steps (Arabic-Indic numerals in Arabic), a muted source line with a deep-coral link. Reads as a document.

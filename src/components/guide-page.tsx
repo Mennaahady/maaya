@@ -14,17 +14,15 @@ import { lockCopy } from './lock-copy';
 const PAGE = {
   en: {
     dir: 'ltr', locale: 'en-GB', numbers: 'en', other: 'ar', otherName: 'العربية', join: ', ', stop: '.',
-    all: 'All guides for visitors and residents', home: 'Back to Ma’aya', open: 'Open Ma’aya', allSteps: 'Get all steps in Ma’aya', covers: 'Covers', forYou: 'These steps are for you if', unknown: 'What we could not confirm', rechecked: ' · being rechecked',
-    notGovernment: 'Ma’aya is not a government service. It tells you what was read from the official service, so check there before you pay or hand anything over.',
+    all: 'All guides for visitors and residents', home: 'Back to Ma’aya', open: 'Open Ma’aya', allSteps: 'Get all steps in Ma’aya', forYou: 'These steps are for you if', unknown: 'What we could not confirm', rechecked: ' · being rechecked',
+    notGovernment: 'Ma’aya is not a government service.',
     indexTitle: 'Egypt guides for tourists, expats and foreigners living here',
-    indexLede: 'Plain steps for Egypt visas, residence permits, customs, SIM cards, driving licences and other everyday paperwork.',
   },
   ar: {
     dir: 'rtl', locale: 'ar-EG', numbers: 'ar-EG', other: 'en', otherName: 'English', join: '، ', stop: '.',
-    all: 'كل الأدلة للزائرين والمقيمين', home: 'ارجع لمعايا', open: 'افتح معايا', allSteps: 'كل الخطوات في معايا', covers: 'بتغطي', forYou: 'الخطوات دي ليك لو', unknown: 'اللي ماقدرناش نتأكد منه', rechecked: ' · بنراجعه',
-    notGovernment: 'معايا مش جهة حكومية. بنقولك اللي اتقرا من الخدمة نفسها، فراجع هناك قبل ما تدفع أو تسلّم أي حاجة.',
+    all: 'كل الأدلة للزائرين والمقيمين', home: 'ارجع لمعايا', open: 'افتح معايا', allSteps: 'كل الخطوات في معايا', forYou: 'الخطوات دي ليك لو', unknown: 'اللي ماقدرناش نتأكد منه', rechecked: ' · بنراجعه',
+    notGovernment: 'معايا مش جهة حكومية.',
     indexTitle: 'دليل الأجانب والمقيمين والزائرين في مصر',
-    indexLede: 'خطوات واضحة للتأشيرة والإقامة والجمارك وشريحة الموبايل ورخصة القيادة وباقي ورق الحياة اليومية.',
   },
 } as const;
 
@@ -41,7 +39,6 @@ export function GuidePage({ procedure, lang = 'en', now = new Date() }: { proced
   const date = Number.isNaN(parsed.getTime()) ? checkedAt : new Intl.DateTimeFormat(page.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(parsed);
   const money = new Intl.NumberFormat(page.numbers, { style: 'currency', currency: 'EGP', maximumFractionDigits: 2 });
   const search = (lang === 'ar' ? SEARCH_META_AR : SEARCH_META)[procedure.id];
-  const covers = procedure.audiences.map(audience => t.audienceNames[audience]).join(page.join);
   return (
     <main className="legal-page" lang={lang} dir={page.dir}>
       <p className="back">
@@ -51,7 +48,7 @@ export function GuidePage({ procedure, lang = 'en', now = new Date() }: { proced
       <article lang={lang} dir={page.dir} className="legal-version" aria-labelledby="guide-title">
         <h1 id="guide-title">{procedure.title[lang]}</h1>
         {search && <p>{search.description}</p>}
-        <p className="lede dark">{categoryLabel(procedure.category)[lang]}{page.stop} {page.covers}: {covers}{page.stop} {page.notGovernment}</p>
+        <p className="hint">{page.notGovernment}</p>
         {state.kind === 'steps' ? (
           <>
             {procedure.questions.length > 0 && (
@@ -103,7 +100,7 @@ export function GuideIndex({ lang = 'en', now = new Date() }: { lang?: GuideLang
       </p>
       <article lang={lang} dir={page.dir} className="legal-version" aria-labelledby="guides-title">
         <h1 id="guides-title">{page.indexTitle}</h1>
-        <p className="lede dark">{page.indexLede} {page.notGovernment}</p>
+        <p className="hint">{page.notGovernment}</p>
         <ul>
           {guideProcedures().map(procedure => (
             <li key={procedure.id}>

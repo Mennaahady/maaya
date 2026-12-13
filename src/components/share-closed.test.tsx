@@ -20,7 +20,6 @@ describe('sharing while there are no accounts', () => {
     expect(screen.getByText(copy.en.shareClosed)).toBeInTheDocument();
     expect(screen.queryByLabelText(shareCopy.en.goal.label)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: copy.en.review })).not.toBeInTheDocument();
-    expect(screen.queryByText(copy.en.sharePrompt)).not.toBeInTheDocument();
   });
 
   it('says so in Arabic', async () => {

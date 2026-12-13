@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
-import { Aref_Ruqaa, Baloo_Bhaijaan_2, Cairo } from 'next/font/google';
+import { Aref_Ruqaa, Baloo_Bhaijaan_2, Cairo, Lalezar } from 'next/font/google';
 import './globals.css';
 import { VisitCounter } from '@/components/visit-counter';
 import { countsVisits } from '@/lib/http/switches';
 
-// Display face matches the rounded wordmark; Cairo carries text; Aref Ruqaa is reserved for people's quotes.
-const display = Baloo_Bhaijaan_2({ subsets: ['arabic', 'latin'], weight: ['600', '800'], variable: '--font-display', display: 'swap' });
+// Lalezar sets the headlines, after Cairo's painted film posters; Baloo stays for the wordmark it matches; Cairo carries text; Aref Ruqaa is for people's quotes.
+const display = Lalezar({ subsets: ['arabic', 'latin'], weight: '400', variable: '--font-display', display: 'swap' });
+const mark = Baloo_Bhaijaan_2({ subsets: ['arabic', 'latin'], weight: ['600', '800'], variable: '--font-mark', display: 'swap' });
 const ui = Cairo({ subsets: ['arabic', 'latin'], weight: ['400', '600', '700', '800'], variable: '--font-ui', display: 'swap' });
 const hand = Aref_Ruqaa({ subsets: ['arabic', 'latin'], weight: ['400', '700'], variable: '--font-hand', display: 'swap' });
 
@@ -20,7 +21,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // put it on a page that is rendered per request. The store apps' pages are exported once, with no server, so skip it there.
   if (process.env.MAAYA_NATIVE_BUILD !== '1') await connection();
   return (
-    <html lang="en" dir="ltr" className={`${display.variable} ${ui.variable} ${hand.variable}`}>
+    <html lang="en" dir="ltr" className={`${display.variable} ${mark.variable} ${ui.variable} ${hand.variable}`}>
       <body>
         {children}
         {countsVisits(process.env) && <VisitCounter />}

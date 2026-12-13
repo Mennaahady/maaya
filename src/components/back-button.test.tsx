@@ -83,7 +83,6 @@ describe('The back button', () => {
     render(<HomeScreen />);
     await user.click(screen.getByRole('button', { name: /explore experiences/i }));
     const box = screen.getByRole('complementary', { name: /good local finds/i });
-    expect(box).toHaveTextContent(/nothing in this list is paid for/i);
     expect(box).not.toHaveTextContent(/paid partner/i);
     expect(within(box).getAllByRole('button')).toHaveLength(6);
     await user.click(within(box).getByRole('button', { name: /pharmacies/i }));

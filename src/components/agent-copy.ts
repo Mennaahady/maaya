@@ -3,7 +3,6 @@ import type { Language } from '@/lib/i18n/direction';
 export type AgentCopy = {
   title: string;
   tag: string;
-  lead: string;
   label: string;
   ask: string;
   asking: string;
@@ -37,7 +36,6 @@ export const agentCopy: Record<Language, AgentCopy> = {
   en: {
     title: 'Ask Ma’aya',
     tag: 'Not an official source',
-    lead: 'Ask in your own words, in English or Arabic. Ma’aya answers only from information it has checked. If that does not cover your question, it says so.',
     label: 'Your question',
     ask: 'Ask',
     asking: 'Looking it up…',
@@ -78,7 +76,6 @@ export const agentCopy: Record<Language, AgentCopy> = {
   ar: {
     title: 'اسأل معايا',
     tag: 'مش مصدر رسمي',
-    lead: 'اسأل بكلامك، بالعربي أو الإنجليزي. معايا بيجاوب من المعلومات المتراجعة بس. ولو مش مغطّية سؤالك بيقولك كده.',
     label: 'سؤالك',
     ask: 'اسأل',
     asking: 'بدوّر على الإجابة…',

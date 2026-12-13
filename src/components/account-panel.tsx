@@ -114,7 +114,6 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
 
         <div className="join-field">
           <h2 id="view-title" tabIndex={-1}>{t.joinTitle}</h2>
-          <p>{t.lead}</p>
           <RoadScene pauseLabel={copy[language].pauseRoad} />
         </div>
 
@@ -138,9 +137,7 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
             {methods.includes('apple') && <button type="button" className="btn" onClick={() => provider('apple')}>{t.apple}</button>}
             {methods.includes('google') && <button type="button" className="btn" onClick={() => provider('google')}>{t.google}</button>}
           </div>
-          {!byEmail && methods.length > 0 && <p className="hint">{t.sameButton}</p>}
           <button type="button" className="btn ghost join-skip" onClick={onBack}>{t.skip}</button>
-          <p className="hint">{t.collects}</p>
         </section>
 
         {legal}
@@ -166,7 +163,6 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
           {session.email && <p className="profile-email" dir="ltr">{t.signedInAs.replace('{email}', session.email)}</p>}
         </div>
         <button type="button" className="btn ghost profile-signout" onClick={signOut}>{t.signOut}</button>
-        <p className="profile-note">{t.audienceNote}</p>
       </section>
 
       <div className="account-cards">
