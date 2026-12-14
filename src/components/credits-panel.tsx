@@ -20,7 +20,7 @@ export function CreditsPanel({ language, backend }: Props) {
 
   return (
     <section className="account-credits" aria-labelledby="credits-title">
-      <h3 id="credits-title">{t.title}</h3>
+      <h2 id="credits-title">{t.title}</h2>
       {count > 0 && <p role="status">{t.balance(count)}</p>}
       <p className="hint">{t.earn}</p>
     </section>

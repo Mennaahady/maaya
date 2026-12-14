@@ -684,7 +684,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .join-top .lockup-text b, .join-top .lockup-text span { color: var(--ink); }
 .join-top .language-picker select { color: var(--ink); border-color: var(--ink); }
 .join-field { display: grid; gap: 12px; padding: 36px 24px 0; overflow: hidden; border-radius: 56px 56px 12px 12px; background: var(--plum); color: var(--cream); }
-.join-field h2 { color: var(--cream); font-size: clamp(52px, 15vw, 72px); }
+.join-field h1, .join-field h2 { color: var(--cream); font-size: clamp(52px, 15vw, 72px); }
 .join-field .scene { inline-size: calc(100% + 48px); max-inline-size: none; block-size: 108px; margin-inline: -24px; margin-block: 0; border-radius: 0; }
 .join-ways { display: grid; gap: 10px; }
 .join .account-signin .btn { justify-self: stretch; justify-content: center; }
@@ -695,13 +695,15 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .profile-hero { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 16px; padding: 28px 22px 22px; border-radius: 56px 56px 12px 12px; background: var(--plum); color: var(--cream); }
 .avatar { display: grid; place-items: center; inline-size: 68px; block-size: 68px; border-radius: 50%; background: var(--sun); color: var(--ink); border: 3px solid var(--cream); font-family: var(--font-display), system-ui, sans-serif; font-size: 32px; font-weight: 800; line-height: 1; }
 .profile-who { min-width: 0; }
-.profile-who h3 { margin: 0; color: var(--cream); font-size: clamp(22px, 6vw, 28px); line-height: 1.2; overflow-wrap: anywhere; }
+.profile-who h2 { margin: 0; color: var(--cream); font-size: clamp(22px, 6vw, 28px); line-height: 1.2; overflow-wrap: anywhere; }
 .profile-email { margin: 2px 0 0; color: var(--on-ink); font-size: 14px; overflow-wrap: anywhere; }
 .btn.ghost.profile-signout { grid-column: 1 / -1; justify-self: start; margin-block-start: 8px; border-color: var(--cream); color: var(--cream); }
 .btn.ghost.profile-signout:hover { background: rgba(255, 255, 255, .14); }
 .profile-note { grid-column: 1 / -1; margin: 6px 0 0; color: var(--on-ink); font-size: 14px; }
 .account-cards { display: grid; gap: 16px; }
-.account-plus, .account-credits, .account-blocked, .account-delete { display: grid; gap: 10px; padding: 18px; border: 2px solid var(--ink); border-radius: 20px 20px 10px 10px; background: var(--card); box-shadow: 0 4px 0 rgba(55, 17, 68, .22); }
+/* Under the plum arch the sections are not boxes: each starts at an ink rule, like the lists on Home, so the screen reads as one road. */
+.account-plus, .account-credits, .account-blocked, .account-delete { display: grid; gap: 10px; padding: 18px 0 6px; border-block-start: 2px solid var(--ink); }
+.account-plus h2, .account-credits h2, .account-blocked h2 { margin: 0; font-size: 22px; }
 .account-plus .btn, .account-blocked .btn, .account-delete .btn { justify-self: start; }
 .account-plus .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .account-plus .actions .btn { flex: 1 1 100%; justify-content: center; justify-self: stretch; }
@@ -709,12 +711,12 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .promo-row { display: flex; gap: 8px; }
 .promo-row input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--cream); color: var(--ink); font: inherit; text-transform: uppercase; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.card-head h3 { margin: 0; font-size: 20px; }
+.card-head h2, .card-head h3 { margin: 0; font-size: 22px; }
 .pill { padding: 2px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--lilac); color: var(--ink); font-size: 13px; font-weight: 800; white-space: nowrap; }
 .pill.on { background: var(--sun); }
 .account-blocked ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .account-blocked li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 8px; background: var(--cream); }
 .account-blocked li span { min-width: 0; overflow-wrap: anywhere; }
-.account-delete { border-color: #8E2B18; background: #FFF4F0; box-shadow: 0 4px 0 rgba(142, 43, 24, .22); }
-.account-delete h3 { margin: 0; color: #8E2B18; font-size: 18px; }
+.account-delete { border-block-start-color: #8E2B18; }
+.account-delete h2 { margin: 0; color: #8E2B18; font-size: 18px; }
 .account-delete p { font-size: 14px; }

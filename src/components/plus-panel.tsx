@@ -62,7 +62,7 @@ export function PlusPanel({ language, backend }: Props) {
   return (
     <section className="account-plus" aria-labelledby="plus-title">
       <div className="card-head">
-        <h3 id="plus-title">{t.title}</h3>
+        <h2 id="plus-title">{t.title}</h2>
         {until.state === 'ready' && <span className={active ? 'pill on' : 'pill'}>{active ? t.statusOn : t.statusFree}</span>}
       </div>
       {until.state === 'failed' && <p className="notice fix" role="alert">{t.loadFailed}</p>}

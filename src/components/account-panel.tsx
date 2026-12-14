@@ -136,14 +136,14 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
         </header>
 
         <div className="join-field">
-          <h2 id="view-title" tabIndex={-1}>{t.joinTitle}</h2>
+          <h1 id="view-title" tabIndex={-1}>{t.joinTitle}</h1>
           <RoadScene pauseLabel={copy[language].pauseRoad} />
         </div>
 
         {notice}
 
         <section className="account-signin" aria-labelledby="signin-title">
-          <h3 id="signin-title">{t.signInTitle}</h3>
+          <h2 id="signin-title">{t.signInTitle}</h2>
           {inApp && <p className="notice">{byEmail ? t.useEmail : t.openInBrowser}</p>}
           {byEmail && (
             <form onSubmit={sendLink} noValidate>
@@ -184,14 +184,14 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
   return (
     <div className="view account profile">
       <button type="button" className="btn ghost back" onClick={onBack}>{t.back}</button>
-      <h2 id="view-title" tabIndex={-1} className="view-title">{t.title}</h2>
+      <h1 id="view-title" tabIndex={-1} className="view-title">{t.title}</h1>
 
       {notice}
 
       <section className="profile-hero" aria-labelledby="session-title">
         <span className="avatar" aria-hidden="true">{initial}</span>
         <div className="profile-who">
-          <h3 id="session-title" dir="auto">{displayName}</h3>
+          <h2 id="session-title" dir="auto">{displayName}</h2>
           {session.email && <p className="profile-email" dir="ltr">{t.signedInAs.replace('{email}', session.email)}</p>}
         </div>
         <button type="button" className="btn ghost profile-signout" onClick={signOut}>{t.signOut}</button>
@@ -205,7 +205,7 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
         <BlockedList language={language} backend={backend} />
 
         <section className="account-delete" aria-labelledby="delete-title">
-            <h3 id="delete-title">{t.deleteTitle}</h3>
+            <h2 id="delete-title">{t.deleteTitle}</h2>
             <p>{t.deleteBody}</p>
             {!confirming ? (
               <button type="button" className="btn ghost danger" onClick={() => setConfirming(true)}>{t.deleteStart}</button>
@@ -218,7 +218,6 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
         </section>
       </div>
 
-      {legal}
     </div>
   );
 }
