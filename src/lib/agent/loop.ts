@@ -181,7 +181,8 @@ export async function runAgent(input: AgentInput): Promise<AgentAnswer | null> {
         messages.push({ role: 'assistant', content: reply.content }, { role: 'user', content: CITE_AGAIN });
         continue;
       }
-      return finish('bad-answer', { kind: 'rejected', reason: 'bad-answer' });
+      // Twice without proper sources: the one-step answer gets its turn, under the same check.
+      return finish('bad-answer', null);
     }
     return finish('answer', { kind: 'answer', text: checked.text, citations: checked.cited.map(id => cite(input.knowledge, id)), passages });
   }

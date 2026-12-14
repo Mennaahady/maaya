@@ -56,6 +56,15 @@ describe('AgentPanel for someone in trouble or new to typing', () => {
     expect(sent).toMatchObject({ previous: 'my visa finish soon', about: ['tourist-stay-extension'] });
   });
 
+  it('keeps the first question as the topic when its answer was thrown away', async () => {
+    const fetchMock = answers({ kind: 'rejected', reason: 'bad-answer' }, { kind: 'not-covered' });
+    const user = panel();
+    await ask(user, 'my visa finish soon');
+    await screen.findByText(/ask again with/i);
+    await ask(user, 'what i pay?');
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toMatchObject({ previous: 'my visa finish soon' });
+  });
+
   it('shows one sentence to a line', async () => {
     answers({ kind: 'answer', text: `Go in person [${source.id}]. Take your passport [${source.id}].`, citations: [citation], passages: [] });
     const user = panel();

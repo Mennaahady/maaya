@@ -114,7 +114,8 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
       if (!response.ok) { setState({ status: 'error', rateLimited: response.status === 429 }); return; }
       const received = (await response.json()) as AgentAnswer;
       setState({ status: 'done', answer: received, language: asked, asked: text });
-      if (received.kind === 'rejected' && received.reason === 'bad-answer') return;
+      // With no topic held yet, even a thrown-away question is what a follow-up is about.
+      if (received.kind === 'rejected' && received.reason === 'bad-answer' && about.current.length) return;
       previous.current = text;
       about.current = received.kind === 'answer' || received.kind === 'sources-only' ? [...new Set(received.passages.map(passage => passage.procedureId))] : [];
     } catch {
