@@ -23,6 +23,31 @@ describe('the ways a model really writes its citations', () => {
   });
 });
 
+describe('marks and abbreviations an English reply uses', () => {
+  const OTHER = 'cbe-know-your-rights-2026-12-14';
+  it('takes two sources in one mark as two marks, and shows them that way', () => {
+    const result = checkAnswer(`Go to your branch at once [${ID}, ${OTHER}].`, [ID, OTHER]);
+    expect(result).toEqual({ ok: true, text: `Go to your branch at once [${ID}] [${OTHER}].`, cited: [ID, OTHER] });
+    expect(checkAnswer(`Call them [${ID};${OTHER}].`, [ID, OTHER]).ok).toBe(true);
+  });
+
+  it('still throws away a mark that joins a source it was not given', () => {
+    expect(checkAnswer(`Call them [${ID}, made-up-source].`, [ID]).ok).toBe(false);
+    expect(checkAnswer(`Call them [${ID},made-up-source].`, [ID])).toEqual({ ok: false, reason: 'unknown-id' });
+  });
+
+  it('does not end a sentence at no., Mr. or U.S.', () => {
+    expect(check(`Call the hotline, no. 19680 [${ID}].`)).toBe(true);
+    expect(check(`Ask Mr. Ahmed at the desk [${ID}].`)).toBe(true);
+    expect(check(`Cards from the U.S. work too [${ID}].`)).toBe(true);
+  });
+
+  it('still throws away a closing line with no source', () => {
+    expect(checkAnswer(`Go to the branch [${ID}]. I hope this helps.`, [ID])).toEqual({ ok: false, reason: 'unmarked-sentence' });
+    expect(check(`Go to Tahrir St. Bring your ID [${ID}].`)).toBe(false);
+  });
+});
+
 describe('what the model is asked for', () => {
   it('is plain sentences: a heading carries no source, and its asterisks would be shown as typed', () => {
     expect(buildPrompt('q', 'ar', [], {}).system).toContain('no headings, no lists and no bold or other markdown');

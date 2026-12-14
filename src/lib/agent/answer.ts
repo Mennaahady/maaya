@@ -35,7 +35,7 @@ export function buildPrompt(question: string, language: Language, passages: Pass
   const system = [
     'You summarise published sources for people in Egypt. You are not an official source and you never speak for a government body.',
     'Use ONLY the numbered passages in the user message. Do not use anything else you know, and do not guess.',
-    `Every sentence of your answer must end with the id of the source it comes from, in square brackets, for example [${passages[0]?.sourceId ?? 'source-id'}]. Use only the source ids given.`,
+    `Every sentence of your answer must end with the id of the source it comes from, in square brackets, for example [${passages[0]?.sourceId ?? 'source-id'}]. Use only the source ids given. Put each id in its own brackets, as [first-id] [second-id], never two in one.`,
     `If the passages do not answer the question, reply with exactly ${NOT_COVERED_MARK} and nothing else.`,
     'If a passage says something is not established, say that plainly instead of filling it in.',
     'If the person says what they have already done, or which steps they marked done, start from the next step and do not repeat the ones they finished.',
@@ -56,21 +56,33 @@ export function buildPrompt(question: string, language: Language, passages: Pass
  * Check a model's reply before anyone sees it. It must cite at least one source, cite only sources it
  * was given, and cite one in every sentence. Anything else is thrown away, never shown.
  */
-export function checkAnswer(text: string, allowedSourceIds: string[]): { ok: true; text: string; cited: string[] } | { ok: false } {
-  const trimmed = text.trim();
-  if (!trimmed) return { ok: false };
+export type AnswerCheckFailure = 'empty' | 'no-marks' | 'unknown-id' | 'unmarked-sentence';
+
+export function checkAnswer(text: string, allowedSourceIds: string[]): { ok: true; text: string; cited: string[] } | { ok: false; reason: AnswerCheckFailure } {
+  // A sentence drawn from two sources is often marked once, as [a, b]. When every id in it was given, it is the
+  // same as [a] [b], and it is written that way so each mark can be taken off before it is shown.
+  const trimmed = text.trim().replace(/\[([^\[\]]+)\]/g, (mark, inner: string) => {
+    const ids = inner.split(/[,;،]\s*|\s+/).filter(Boolean);
+    return ids.length > 1 && ids.every(id => allowedSourceIds.includes(id)) ? ids.map(id => `[${id}]`).join(' ') : mark;
+  });
+  if (!trimmed) return { ok: false, reason: 'empty' };
   const marks = [...trimmed.matchAll(/\[([^\[\]\s]+)\]/g)].map(match => match[1]);
-  if (marks.length === 0 || marks.some(id => !allowedSourceIds.includes(id))) return { ok: false };
+  if (marks.length === 0) return { ok: false, reason: 'no-marks' };
+  if (marks.some(id => !allowedSourceIds.includes(id))) return { ok: false, reason: 'unknown-id' };
   // Read it the way it was meant: a list number is not a sentence, and a mark just after the full stop belongs to
   // the sentence before it. Only this copy is rearranged. What is shown is what the model wrote.
   const read = trimmed
     // "8 a.m. to 2 p.m." and "e.g." are not ends of sentences.
     .replace(/\b([aApP])\.[mM]\.(?=\s+[a-z0-9])/g, '$1m')
     .replace(/\b(e\.g|i\.e)\.(?=\s)/gi, '$1')
+    // Nor are "no. 19680", "Mr. Ahmed" or "the U.S.".
+    .replace(/\b(Mr|Mrs|Ms|Dr)\.(?=\s+[A-Z])/g, '$1')
+    .replace(/\b(No|no|vs|approx)\.(?=\s+[a-z0-9])/g, '$1')
+    .replace(/\b([A-Z])\.([A-Z])\.(?=\s)/g, '$1$2')
     .replace(/^[ \t]*(?:\d+[.)]|[-*•])[ \t]+/gm, '')
     .replace(/([.!?؟۔])["'”’»)]*((?:[ \t]*\[[^\[\]\s]+\])+)/g, ' $2$1');
   const sentences = read.split(/(?<=[.!?؟۔])\s+|\n+/).map(sentence => sentence.trim()).filter(Boolean);
-  if (sentences.some(sentence => !/\[[^\[\]\s]+\][.!?؟۔]*$/.test(sentence))) return { ok: false };
+  if (sentences.some(sentence => !/\[[^\[\]\s]+\][.!?؟۔]*$/.test(sentence))) return { ok: false, reason: 'unmarked-sentence' };
   return { ok: true, text: trimmed, cited: [...new Set(marks)] };
 }
 
@@ -152,6 +164,9 @@ export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
   if (reply.text.trim() === NOT_COVERED_MARK) return { kind: 'not-covered' };
 
   const checked = checkAnswer(reply.text, [...new Set(passages.map(passage => passage.sourceId))]);
-  if (!checked.ok) return { kind: 'rejected', reason: 'bad-answer' };
+  if (!checked.ok) {
+    console.error(`[agent] answer thrown away (${checked.reason})`);
+    return { kind: 'rejected', reason: 'bad-answer' };
+  }
   return { kind: 'answer', text: checked.text, citations: checked.cited.map(id => cite(input.knowledge.sources[id])), passages };
 }
