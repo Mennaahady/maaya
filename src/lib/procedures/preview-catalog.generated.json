@@ -35012,14 +35012,26 @@
     "complain about a product",
     "faulty product",
     "return a product",
-    "shop refuses a refund"
+    "shop refuses a refund",
+    "shop sold me",
+    "sold me a broken",
+    "broken product",
+    "defective product",
+    "ashtki men ma7al",
+    "el ma7al ba3li"
    ],
    "ar": [
     "حماية المستهلك",
     "شكوى ضد محل",
     "استرجاع سلعة",
     "منتج فيه عيب",
-    "المحل رافض يرجع الفلوس"
+    "المحل رافض يرجع الفلوس",
+    "اشتكي محل",
+    "اشتكي من محل",
+    "اشتكي على محل",
+    "المحل باعلي",
+    "باعلي حاجة مضروبة",
+    "رجعت المنتج"
    ]
   },
   "audiences": [

@@ -175,8 +175,8 @@ export const consumerComplaint = procedure({
   category: 'help',
   title: L('Complain about a shop or a product (consumer protection)', 'شكوى ضد محل أو منتج (حماية المستهلك)'),
   keywords: {
-    en: ['consumer protection', 'complain about a shop', 'complain about a product', 'faulty product', 'return a product', 'shop refuses a refund'],
-    ar: ['حماية المستهلك', 'شكوى ضد محل', 'استرجاع سلعة', 'منتج فيه عيب', 'المحل رافض يرجع الفلوس'],
+    en: ['consumer protection', 'complain about a shop', 'complain about a product', 'faulty product', 'return a product', 'shop refuses a refund', 'shop sold me', 'sold me a broken', 'broken product', 'defective product', 'ashtki men ma7al', 'el ma7al ba3li'],
+    ar: ['حماية المستهلك', 'شكوى ضد محل', 'استرجاع سلعة', 'منتج فيه عيب', 'المحل رافض يرجع الفلوس', 'اشتكي محل', 'اشتكي من محل', 'اشتكي على محل', 'المحل باعلي', 'باعلي حاجة مضروبة', 'رجعت المنتج'],
   },
   audiences: ['egyptian', 'expat', 'tourist'],
   sources: [complaintPapers, returnRights, complaintChannels, complaintRules],

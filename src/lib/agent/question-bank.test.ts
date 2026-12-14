@@ -194,6 +194,10 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'حضانة الأطفال بعد الطلاق', ['custody-maintenance', 'divorce-steps']],
   ['expat', 'en', 'how do I get custody of my child', ['custody-maintenance']],
   ['egyptian', 'ar', 'المحل رافض يرجع الفلوس وعايز اشتكي لحماية المستهلك', ['consumer-complaint']],
+  ['egyptian', 'ar', 'اشتكي من محل باعلي حاجة بايظة', ['consumer-complaint']],
+  ['egyptian', 'ar', 'عايز اشتكي محل', ['consumer-complaint']],
+  ['expat', 'en', 'I bought a broken phone and the shop refuses to take it back', ['consumer-complaint']],
+  ['egyptian', 'ar', 'بطاقتي بايظة عايز بدل تالف', ['national-id-damaged']],
   ['expat', 'en', 'I want to complain about my mobile company', ['telecom-complaint']],
   ['expat', 'en', 'can a foreigner study at an Egyptian university', ['study-foreigner']],
   // Tricky phrasings and noise
