@@ -134,3 +134,17 @@ describe('on the locked website', () => {
     expect(answer.reason).toBe('as-written');
   });
 });
+
+describe('after a theft', () => {
+  const picked = async (question: string, ids: string[]) => {
+    const answer = await answerQuestion({ question, language: 'en', audience: null, knowledge, catalog, route: async () => ({ text: JSON.stringify(ids), refused: false }), complete: async () => { throw new Error('no model'); } });
+    return 'passages' in answer ? [...new Set(answer.passages.map(item => item.procedureId))] : [];
+  };
+  it('does not show every guide that mentions the thing that was taken', async () => {
+    expect(await picked('someone stole my phone', ['help-numbers', 'customs-restricted-items', 'phone-registration'])).toEqual(['help-numbers']);
+    expect(await picked('someone stole my phone', ['customs-restricted-items'])).toEqual(['help-numbers']);
+  });
+  it('still offers the card that was in the wallet', async () => {
+    expect(await picked('my wallet was stolen', ['help-numbers', 'national-id-lost'])).toEqual(['help-numbers', 'national-id-lost']);
+  });
+});

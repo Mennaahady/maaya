@@ -159,6 +159,9 @@ export function searchProcedures(catalog: Procedure[], query: string, language: 
   // "Lost" alone names nothing. A stolen phone or passport must not land on the one card we can replace.
   const onlyLost = (matched: string[]) => matched.length === 1 && matched[0] === 'c:lost' && counted.length > 1;
 
+  // After a theft, only a service that replaces something lost answers. One that merely mentions the thing does not.
+  const theft = /\b(stole|stolen|steal|robbed|robbery|theft)\b|سرق/i.test(query);
+
   const scored = catalog
     .map((procedure, position) => {
       const matched: string[] = [];
@@ -178,6 +181,7 @@ export function searchProcedures(catalog: Procedure[], query: string, language: 
     // What was asked must touch the service's title or keywords. Words that only meet in its steps ("all", "previous") are a passing mention, not the topic.
     .filter(hit => hit.named && hit.score >= MIN_SCORE && hit.coverage >= MIN_COVERAGE)
     .filter(hit => mustHave.every(feature => (weights[catalog.indexOf(hit.procedure)].get(feature) ?? 0) >= WEIGHT.title))
+    .filter(hit => !theft || (weights[catalog.indexOf(hit.procedure)].get('c:lost') ?? 0) >= WEIGHT.title)
     .sort((a, b) => b.score - a.score);
 
   const best = scored[0]?.score ?? 0;

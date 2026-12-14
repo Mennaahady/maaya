@@ -2,6 +2,7 @@ import type { Audience } from '@/lib/audience/audience';
 import type { Procedure } from '@/lib/procedures/types';
 import { findIssues } from '@/lib/share/redaction';
 import type { Knowledge, KnowledgeSource, Passage } from '@/lib/sources/knowledge';
+import { searchProcedures } from '@/lib/search/search';
 import { retrieve, retrieveFor } from '@/lib/sources/retrieve';
 import { runAgent, type AgentTrace, type Turn } from './loop';
 import { routeQuestion } from './route';
@@ -120,6 +121,15 @@ export function helpNumbers(knowledge: Knowledge, audience: Audience | null): Ex
   return { kind: 'sources-only', reason: 'as-written', citations, passages: found.passages };
 }
 
+const THEFT = /\b(stole|stolen|steal|robbed|robbery|theft)\b|سرق/i;
+
+/** After a theft the router offers anything that mentions the thing. Keep the numbers and what the words themselves name. */
+function afterTheft(picked: string[], input: AnswerInput, question: string): string[] {
+  if (!THEFT.test(question)) return picked;
+  const named = new Set(['help-numbers', ...searchProcedures(input.catalog, question, input.language).map(hit => hit.procedure.id)]);
+  return picked.filter(id => named.has(id));
+}
+
 /** Answer a question from the reviewed sources only. Every path that cannot be sure says so. */
 export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
   const answer = await findAnswer(input);
@@ -163,7 +173,7 @@ async function findAnswer(input: AnswerInput): Promise<AgentAnswer> {
   // already have reviewed passages, and the answer is built and checked exactly as before. When it picks nothing,
   // or fails, the keyword result stands.
   if (input.route && input.complete) {
-    const picked = await routeQuestion({ question, knowledge: input.knowledge, catalog: input.catalog, route: input.route, onPicked: input.onRoute });
+    const picked = afterTheft(await routeQuestion({ question, knowledge: input.knowledge, catalog: input.catalog, route: input.route, onPicked: input.onRoute }), input, question);
     if (picked.length > 0) found = retrieveFor(input.knowledge, picked, input.audience);
     // A follow-up's own words ("what i pay?") match anything. With no new subject picked, it is about the last one.
     // Trouble is never a follow-up: someone robbed is not asking more about their visa.

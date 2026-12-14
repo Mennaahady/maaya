@@ -287,6 +287,12 @@ describe('something lost or an accident never brings up a different thing', () =
   it.each(['someone stole my phone', 'my phone was stolen', 'someone stole my passport'])('%s is not answered with the national ID card', question => {
     expect(top(question)).not.toContain('national-id-lost');
   });
+  it.each(['someone stole my phone', 'موبايلي اتسرق'])('%s brings up no guide that only mentions phones', question => {
+    expect(searchProcedures(catalog, question, /[a-z]/.test(question) ? 'en' : 'ar')).toEqual([]);
+  });
+  it('finds the replacement for a stolen passport', () => {
+    expect(top('my passport was stolen')[0]).toBe('passport-replacement');
+  });
   it('still finds the card that was lost', () => {
     expect(top('my wallet was stolen')).toContain('national-id-lost');
     expect(top('my ID card was stolen')).toContain('national-id-lost');
