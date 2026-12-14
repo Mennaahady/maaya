@@ -19,7 +19,6 @@ export type AgentCopy = {
   police: string;
   tooLong: string;
   personal: string;
-  badAnswer: string;
   refused: string;
   error: string;
   rateLimited: string;
@@ -69,7 +68,6 @@ export const agentCopy: Record<Language, AgentCopy> = {
     police: 'Police 122',
     tooLong: 'That question is too long. Keep it under 500 characters.',
     personal: 'Your question has what looks like an ID, phone number or email. Take it out and try again.',
-    badAnswer: 'I could not answer that one safely. Ask again with the subject in it, like “How much is the residence permit?”',
     refused: 'The AI declined to answer this one.',
     error: 'Something went wrong. Try again in a minute.',
     rateLimited: 'Too many questions just now. Wait a minute and try again.',
@@ -113,7 +111,6 @@ export const agentCopy: Record<Language, AgentCopy> = {
     police: 'النجدة ١٢٢',
     tooLong: 'السؤال طويل. خليه أقل من ٥٠٠ حرف.',
     personal: 'في سؤالك حاجة شبه رقم بطاقة أو موبايل أو إيميل. شيلها وجرّب تاني.',
-    badAnswer: 'مقدرتش أرد على السؤال ده بثقة. اسأل تاني واكتب الموضوع نفسه، مثلاً «رسوم الإقامة كام؟»',
     refused: 'الذكاء الاصطناعي رفض يجاوب على ده.',
     error: 'حصلت مشكلة. جرّب تاني بعد دقيقة.',
     rateLimited: 'أسئلة كتير دلوقتي. استنى دقيقة وجرّب تاني.',

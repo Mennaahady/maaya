@@ -23,7 +23,7 @@ export type AgentAnswer = { nextNeedsPlus?: boolean } & (
   | { kind: 'sources-only'; reason: 'no-model' | 'model-error' | 'free-limit' | 'plus-needed' | 'plus-unchecked' | 'as-written'; citations: Citation[]; passages: Passage[]; /** With free-limit: how many AI questions a day a free account gets. */ perDay?: number }
   | { kind: 'not-covered' }
   | { kind: 'other-audience' }
-  | { kind: 'rejected'; reason: 'empty' | 'too-long' | 'personal-details' | 'bad-answer' | 'refused' });
+  | { kind: 'rejected'; reason: 'empty' | 'too-long' | 'personal-details' | 'refused' });
 
 /** Thrown before a model call that may not happen, such as when today's free AI question is used. Not a failure to log. */
 export class ModelUnavailable extends Error {}
@@ -171,7 +171,8 @@ export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
   const checked = checkAnswer(reply.text, [...new Set(passages.map(passage => passage.sourceId))]);
   if (!checked.ok) {
     console.error(`[agent] answer thrown away (${checked.reason})`);
-    return { kind: 'rejected', reason: 'bad-answer' };
+    // The model's words are dropped, but the person still gets the checked steps rather than an error.
+    return { kind: 'sources-only', reason: 'as-written', citations, passages };
   }
   return { kind: 'answer', text: checked.text, citations: checked.cited.map(id => cite(input.knowledge.sources[id])), passages };
 }

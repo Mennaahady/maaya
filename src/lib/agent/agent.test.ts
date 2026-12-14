@@ -76,9 +76,9 @@ describe('answerQuestion', () => {
     expect(result).toMatchObject({ kind: 'sources-only', reason: 'model-error' });
   });
 
-  it('throws away an answer that fails the citation check', async () => {
-    expect(await answerQuestion({ ...base, question: ask, complete: reply('It costs 50 pounds and takes a day.') })).toEqual({ kind: 'rejected', reason: 'bad-answer' });
-    expect(await answerQuestion({ ...base, question: ask, complete: reply(`Done [${'x'.repeat(3)}].`) })).toEqual({ kind: 'rejected', reason: 'bad-answer' });
+  it('shows the checked steps as written, never the model\'s words, when the answer fails the citation check', async () => {
+    expect(await answerQuestion({ ...base, question: ask, complete: reply('It costs 50 pounds and takes a day.') })).toMatchObject({ kind: 'sources-only', reason: 'as-written' });
+    expect(await answerQuestion({ ...base, question: ask, complete: reply(`Done [${'x'.repeat(3)}].`) })).not.toHaveProperty('text');
   });
 
   it('reports a refusal as such, and the model saying it is not covered as not covered', async () => {

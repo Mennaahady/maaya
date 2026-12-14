@@ -124,7 +124,6 @@ describe('AgentPanel', () => {
     [{ kind: 'not-covered' }, /no checked information on this yet/i],
     [{ kind: 'other-audience' }, /covers other people/i],
     [{ kind: 'rejected', reason: 'personal-details' }, /looks like an id/i],
-    [{ kind: 'rejected', reason: 'bad-answer' }, /ask again with/i],
     [{ kind: 'rejected', reason: 'refused' }, /declined/i],
   ] as [AgentAnswer, RegExp][])('says plainly when the answer is %j', async (body, pattern) => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(body)));

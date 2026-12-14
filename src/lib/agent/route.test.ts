@@ -137,7 +137,7 @@ describe('answerQuestion with a route', () => {
 
   it('still checks the citations of the answer, so a routed answer cannot cite what it was not given', async () => {
     const result = await answerQuestion({ ...base, complete: reply('Do this [made-up].'), route: reply(`["${target.id}"]`) });
-    expect(result).toEqual({ kind: 'rejected', reason: 'bad-answer' });
+    expect(result).toMatchObject({ kind: 'sources-only', reason: 'as-written' });
   });
 
   it('says not covered, without asking for an answer, when the router picks nothing or a made-up id', async () => {

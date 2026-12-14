@@ -71,7 +71,7 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
   const controller = useRef<AbortController | null>(null);
   // The question answered last, sent with the next one so a follow-up such as "and after that?" makes sense.
   const previous = useRef('');
-  // The services that answer came from. An answer that was thrown away leaves both as they were.
+  // The services that answer came from.
   const about = useRef<string[]>([]);
   const box = useRef<HTMLTextAreaElement | null>(null);
 
@@ -114,8 +114,6 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
       if (!response.ok) { setState({ status: 'error', rateLimited: response.status === 429 }); return; }
       const received = (await response.json()) as AgentAnswer;
       setState({ status: 'done', answer: received, language: asked, asked: text });
-      // With no topic held yet, even a thrown-away question is what a follow-up is about.
-      if (received.kind === 'rejected' && received.reason === 'bad-answer' && about.current.length) return;
       previous.current = text;
       about.current = received.kind === 'answer' || received.kind === 'sources-only' ? [...new Set(received.passages.map(passage => passage.procedureId))] : [];
     } catch {
@@ -162,7 +160,7 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
     // A story is asked for only where one can be sent.
     : answer?.kind === 'not-covered' ? (backend ? `${r.notCovered} ${r.notCoveredInvite}` : r.notCovered)
     : answer?.kind === 'other-audience' ? r.otherAudience
-    : answer?.kind === 'rejected' ? { empty: r.empty, 'too-long': r.tooLong, 'personal-details': r.personal, 'bad-answer': r.badAnswer, refused: r.refused }[answer.reason]
+    : answer?.kind === 'rejected' ? { empty: r.empty, 'too-long': r.tooLong, 'personal-details': r.personal, refused: r.refused }[answer.reason]
     : null;
   // When nothing checked answers the question, the closest services we have, from our own list, not the AI.
   const close = answer?.kind === 'not-covered' && !urgent && onOpenService ? matchProcedures(catalog, state.status === 'done' ? state.asked : '', said).slice(0, 3) : [];

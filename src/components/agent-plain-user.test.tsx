@@ -40,29 +40,20 @@ describe('AgentPanel for someone in trouble or new to typing', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('sends a follow-up with the service the last answer came from, even after a failed one', async () => {
+  it('sends a follow-up with the service the last answer came from', async () => {
     const fetchMock = answers(
       { kind: 'answer', text: `Go in person [${source.id}].`, citations: [citation], passages: [passage] },
-      { kind: 'rejected', reason: 'bad-answer' },
+      { kind: 'sources-only', reason: 'as-written', citations: [citation], passages: [passage] },
       { kind: 'not-covered' },
     );
     const user = panel();
     await ask(user, 'my visa finish soon');
     await screen.findByText(/go in person/i);
     await ask(user, 'what i pay?');
-    await screen.findByText(/ask again with/i);
+    await screen.findByText(/as written/i);
     await ask(user, 'tell me easy');
     const sent = JSON.parse(fetchMock.mock.calls[2][1].body);
-    expect(sent).toMatchObject({ previous: 'my visa finish soon', about: ['tourist-stay-extension'] });
-  });
-
-  it('keeps the first question as the topic when its answer was thrown away', async () => {
-    const fetchMock = answers({ kind: 'rejected', reason: 'bad-answer' }, { kind: 'not-covered' });
-    const user = panel();
-    await ask(user, 'my visa finish soon');
-    await screen.findByText(/ask again with/i);
-    await ask(user, 'what i pay?');
-    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toMatchObject({ previous: 'my visa finish soon' });
+    expect(sent).toMatchObject({ previous: 'what i pay?', about: ['tourist-stay-extension'] });
   });
 
   it('shows one sentence to a line', async () => {
