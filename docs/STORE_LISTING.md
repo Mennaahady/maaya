@@ -73,8 +73,8 @@ No tracking. A business that pays to be listed is marked “Paid partner” and 
 OFFICIAL SOURCES INCLUDE
 • Digital Egypt: https://digital.gov.eg
 • Ministry of Communications and Information Technology: https://mcit.gov.eg
-• Egyptian Customs Authority: https://www.customs.gov.eg
-• National Telecom Regulatory Authority, Telephony app: https://www.telephony.gov.eg
+• Egyptian Customs Authority: https://customs.gov.eg
+• National Telecom Regulatory Authority, Telephony app: https://telephony.gov.eg
 • Egypt e-Visa portal: https://visa2egypt.gov.eg
 • Ministry of Interior: https://moi.gov.eg
 • Ministry of Interior residence services: https://eres.moi.gov.eg
@@ -83,33 +83,34 @@ OFFICIAL SOURCES INCLUDE
 • Traffic Prosecution and traffic services: https://traffic.moi.gov.eg
 • Cairo metro company: https://cairometro.gov.eg
 • State Information Service: https://sis.gov.eg
-• Public Prosecution: https://www.ppo.gov.eg
+• Public Prosecution: https://ppo.gov.eg
 • University admission coordination: https://tansik.digital.gov.eg
 • Ministry of Defence conscription department: https://tagned.mod.gov.eg
 • Holding Company for Water and Wastewater: https://dsp.hcww.com.eg
 • Ministries: https://mfa.gov.eg https://moss.gov.eg https://pod.mohp.gov.eg
 • Office notices (photos)
 • Supreme Council of Universities, equivalence: https://equ.scu.eg
-• Ministry of Labour: https://www.labour.gov.eg
-• Social insurance organisation: https://www.nosi.gov.eg
+• Ministry of Labour: https://labour.gov.eg
+• Social insurance organisation: https://nosi.gov.eg
 • Real estate publicity and notarisation sector: https://rern.gov.eg
 • Egyptian Tax Authority: https://portal.eta.gov.eg
-• Central Bank of Egypt: https://www.cbe.org.eg
+• Central Bank of Egypt: https://cbe.org.eg
 • Egyptian Electricity Holding Company: https://eehc.gov.eg
 • Unified electricity services platform: https://eservices.eehc.gov.eg
+• Charities: resala.org egyptiancurebank.com myf-egypt.org
 
 OTHER SOURCES
 • Telecom Egypt, a company: https://te.eg
 • UNHCR, the United Nations refugee agency: https://help.unhcr.org/egypt
 • Automobile and Touring Club of Egypt, a club: https://atceegypt.com
-• Sada El Balad, a news site: https://www.elbalad.news
+• Sada El Balad, news: https://elbalad.news
 • Egyptian Center for Women's Rights, an NGO: https://ecwronline.org
-• Youm7, a news site: https://www.youm7.com
-• El Watan, a news site: https://www.elwatannews.com
+• Youm7, news: https://youm7.com
+• El Watan, news: https://elwatannews.com
 • UN Women Egypt: https://egypt.unwomen.org
 • UN Women Arab States: https://arabstates.unwomen.org
-• UNICEF Egypt: https://www.unicef.org/egypt
-• UK Government, Egypt travel advice: https://www.gov.uk/foreign-travel-advice/egypt
+• UNICEF Egypt: https://unicef.org/egypt
+• UK Government, Egypt travel advice: https://gov.uk/foreign-travel-advice/egypt
 
 Support: support@maayaapp.com
 ```
@@ -204,6 +205,7 @@ Support: support@maayaapp.com
 • البنك المركزي المصري: https://www.cbe.org.eg
 • الشركة القابضة لكهرباء مصر: https://eehc.gov.eg
 • المنصة الموحدة لخدمات الكهرباء: https://eservices.eehc.gov.eg
+• مؤسسات أهلية: resala.org egyptiancurebank.com myf-egypt.org
 
 مصادر تانية
 • المصرية للاتصالات، شركة: https://te.eg

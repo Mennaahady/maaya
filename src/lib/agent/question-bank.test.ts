@@ -115,6 +115,11 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'ايه مسوغات التعيين', ['new-hire-papers', 'criminal-record-certificate', 'employment-registration']],
   ['egyptian', 'ar', 'اتعينت جديد ومش عارف الورق المطلوب', ['new-hire-papers', 'criminal-record-certificate', 'employment-registration']],
   // Pensions and treatment
+  ['egyptian', 'ar', 'ازاي اطلب مساعدة من جمعية رسالة', ['charity-resala']],
+  ['egyptian', 'ar', 'مش قادر على تمن العلاج ومعنديش تأمين صحي، في جمعية تساعدني؟', ['charity-cure-bank', 'charity-resala']],
+  ['egyptian', 'en', 'my child needs a heart operation, how do I apply to Magdi Yacoub?', ['charity-magdi-yacoub']],
+  ['egyptian', 'ar', 'محتاج كيس دم ضروري', ['charity-resala']],
+  ['egyptian', 'en', 'the bank took money from my account', ['bank-complaint']],
   ['egyptian', 'ar', 'ازاي اقدم على معاش تكافل وكرامة', ['takaful-karama']],
   ['egyptian', 'ar', 'احنا على تكافل وكرامة وابني اتجوز، في مساعدة استثنائية؟', ['takaful-exceptional-aid']],
   ['egyptian', 'ar', 'ابويا اتوفى ازاي نصرف معاشه', ['pension-survivors']],

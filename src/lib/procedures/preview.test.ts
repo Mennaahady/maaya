@@ -32,8 +32,8 @@ describe('the preview catalog a website visitor gets', () => {
     expect(previewProcedure(locked)).toBe(locked);
   });
 
-  it('keeps the three help services that are free', () => {
-    expect(catalog.filter(procedure => FREE_SERVICE_IDS.includes(procedure.id))).toHaveLength(3);
+  it('keeps the help services that are free', () => {
+    expect(catalog.filter(procedure => FREE_SERVICE_IDS.includes(procedure.id))).toHaveLength(FREE_SERVICE_IDS.length);
   });
 
   it('finds the same services, in the same order, as the full catalog', () => {

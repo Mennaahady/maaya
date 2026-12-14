@@ -112,7 +112,7 @@ export const bankComplaint = procedure({
   category: 'help',
   title: L('Complain about a bank, and take it to the Central Bank', 'شكوى ضد بنك، وتصعيدها للبنك المركزي'),
   keywords: {
-    en: ['complain about a bank', 'complain about my bank', 'complaint against a bank', 'complaint against my bank', 'bank complaint', 'central bank complaint', 'complain to the central bank', 'bank charged me', 'shakwa bank', 'shakwa lel bank el markazy'],
+    en: ['complain about a bank', 'complain about my bank', 'complaint against a bank', 'complaint against my bank', 'bank complaint', 'central bank complaint', 'complain to the central bank', 'bank charged me', 'bank took money', 'took money from my account', 'money taken from my account', 'money missing from my account', 'shakwa bank', 'shakwa lel bank el markazy'],
     ar: ['شكوى ضد البنك', 'شكوى ضد بنك', 'شكوى في البنك', 'شكوى بنك', 'اشتكي البنك', 'اشتكي من البنك', 'شكوى للبنك المركزي', 'شكوى في البنك المركزي', 'حماية حقوق العملاء', 'البنك خصم مني', 'كارت البنك ضاع', 'كارت الفيزا ضاع', 'كارت الفيزا اتسرق'],
   },
   audiences: ['egyptian', 'expat', 'tourist'],

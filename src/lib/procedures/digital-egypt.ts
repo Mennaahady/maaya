@@ -612,7 +612,7 @@ export const healthInsuranceFamily = service({
   category: 'benefits',
   slug: 'تسجيل-اسرة-تأمينية-جديدة',
   title: L('Register your family for Universal Health Insurance', 'تسجيل أسرة تأمينية جديدة (التأمين الصحي الشامل)'),
-  keywords: { en: ['health insurance', 'universal health insurance', 'register family health insurance'], ar: ['التأمين الصحي الشامل', 'تسجيل أسرة تأمينية', 'كارت التأمين الصحي'] },
+  keywords: { en: ['health insurance', 'universal health insurance', 'register family health insurance', 'medical insurance'], ar: ['التأمين الصحي الشامل', 'تسجيل أسرة تأمينية', 'كارت التأمين الصحي'] },
   does: L('Lets you add and register all members of your insured family with the insurance authority.', 'بتمكنك من إضافة وتسجيل كل أفراد أسرتك التأمينية في الهيئة.'),
   conditions: [
     L('It is for Egyptians with a valid national ID in the governorates where the system applies. People in North Sinai can register at the system’s offices in Ismailia or South Sinai.', 'متاحة للمصريين اللي معاهم بطاقة سارية في محافظات تطبيق المنظومة. أهالي شمال سيناء يقدروا يسجلوا في مكاتب المنظومة بالإسماعيلية أو جنوب سيناء.'),

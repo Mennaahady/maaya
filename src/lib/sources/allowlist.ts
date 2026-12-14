@@ -198,6 +198,48 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     addedBy: 'Ma’aya founder',
     reviewedAt: '2026-12-13',
   },
+  {
+    host: 'mekeg.org',
+    publisher: { en: 'Misr El Kheir Foundation (a charity)', ar: 'مؤسسة مصر الخير (مؤسسة أهلية)' },
+    addedBy: 'Ma’aya founder (listed by the Ministry of Social Solidarity)',
+    reviewedAt: '2026-12-14',
+  },
+  {
+    host: 'egyptianrc.org',
+    publisher: { en: 'Egyptian Red Crescent (a charity)', ar: 'الهلال الأحمر المصري (جمعية أهلية)' },
+    addedBy: 'Ma’aya founder (listed by the Ministry of Social Solidarity)',
+    reviewedAt: '2026-12-14',
+  },
+  {
+    host: 'resala.org',
+    publisher: { en: 'Resala Charity Organization (a charity)', ar: 'جمعية رسالة للأعمال الخيرية (جمعية أهلية)' },
+    addedBy: 'Ma’aya founder (listed by the Ministry of Social Solidarity)',
+    reviewedAt: '2026-12-14',
+  },
+  {
+    host: 'myf-egypt.org',
+    publisher: { en: 'Magdi Yacoub Heart Foundation (a charity)', ar: 'مؤسسة مجدي يعقوب للقلب (مؤسسة أهلية)' },
+    addedBy: 'Ma’aya founder (listed by the Ministry of Social Solidarity)',
+    reviewedAt: '2026-12-14',
+  },
+  {
+    host: 'egyptiancurebank.com',
+    publisher: { en: 'Egyptian Cure Bank (a charity)', ar: 'بنك الشفاء المصري (مؤسسة أهلية)' },
+    addedBy: 'Ma’aya founder (listed by the Ministry of Social Solidarity)',
+    reviewedAt: '2026-12-14',
+  },
+  {
+    host: 'sona3elkhair.com',
+    publisher: { en: 'Sonaa El Kheir Foundation (a charity)', ar: 'مؤسسة صناع الخير (مؤسسة أهلية)' },
+    addedBy: 'Ma’aya founder (listed by the Ministry of Social Solidarity)',
+    reviewedAt: '2026-12-14',
+  },
+  {
+    host: 'ghaithfoundation.org',
+    publisher: { en: 'Ghaith Foundation (a charity)', ar: 'غيث المؤسسة الأهلية (مؤسسة أهلية)' },
+    addedBy: 'Ma’aya founder (listed by the Ministry of Social Solidarity)',
+    reviewedAt: '2026-12-14',
+  },
 ];
 
 /** True when the URL is https and its host is a trusted host or a subdomain of one. */

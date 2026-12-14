@@ -9504,6 +9504,7 @@
     "health insurance",
     "universal health insurance",
     "register family health insurance",
+    "medical insurance",
     "health insurance office hours",
     "universal health insurance hours",
     "health insurance hours"
@@ -36670,6 +36671,10 @@
     "central bank complaint",
     "complain to the central bank",
     "bank charged me",
+    "bank took money",
+    "took money from my account",
+    "money taken from my account",
+    "money missing from my account",
     "shakwa bank",
     "shakwa lel bank el markazy"
    ],
@@ -38175,5 +38180,495 @@
     "x:وكشف"
    ]
   }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "charity-resala",
+  "category": "help",
+  "title": {
+   "en": "Ask Resala for help (medicine, operations, poor families)",
+   "ar": "اطلب مساعدة من جمعية رسالة (علاج، عمليات، أسر محتاجة)"
+  },
+  "keywords": {
+   "en": [
+    "resala",
+    "resala charity",
+    "charity help",
+    "charity for medicine",
+    "help paying for an operation",
+    "wheelchair",
+    "elderly home",
+    "blood emergency",
+    "gam3eyet resala"
+   ],
+   "ar": [
+    "جمعية رسالة",
+    "جمعيه رساله",
+    "فرع رسالة",
+    "جمعية خيرية",
+    "مساعدة من جمعية",
+    "جمعية تساعدني",
+    "كرسي متحرك",
+    "دار مسنين",
+    "دار المسنين",
+    "طوارئ الدم",
+    "كيس دم"
+   ]
+  },
+  "audiences": [
+   "egyptian"
+  ],
+  "sources": [
+   {
+    "id": "resala-faq-2026-12-14",
+    "title": {
+     "en": "Resala: frequent questions",
+     "ar": "رسالة: أسئلة متكررة"
+    },
+    "publisher": {
+     "en": "Resala Charity Organization (a charity)",
+     "ar": "جمعية رسالة للأعمال الخيرية (جمعية أهلية)"
+    },
+    "url": "https://resala.org/faq",
+    "scope": {
+     "en": "How to ask Resala for help with a health case or with debts, the blood emergency line, the conditions for its elderly home, and that it does not help outside Egypt. It does not establish the papers to bring or who qualifies.",
+     "ar": "إزاي تطلب مساعدة من رسالة في حالة صحية أو في الديون، ورقم طوارئ الدم، وشروط دار المسنين، وإنها مش بتساعد بره مصر. المعلومات دي مش بتحدد الورق المطلوب ولا مين يستحق."
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-14",
+    "reviewBy": "2027-01-13",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "resala-medical-services-2026-12-14",
+    "title": {
+     "en": "Resala: medical services",
+     "ar": "رسالة: نشاط الخدمات الطبية"
+    },
+    "publisher": {
+     "en": "Resala Charity Organization (a charity)",
+     "ar": "جمعية رسالة للأعمال الخيرية (جمعية أهلية)"
+    },
+    "url": "https://resala.org/medical-services",
+    "scope": {
+     "en": "What Resala’s medical activity provides to patients who cannot pay. It does not establish who qualifies.",
+     "ar": "نشاط الخدمات الطبية في رسالة بيقدم إيه للمرضى غير القادرين. المعلومات دي مش بتحدد مين يستحق."
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-14",
+    "reviewBy": "2027-01-13",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "resala-contact-2026-12-14",
+    "title": {
+     "en": "Resala: contact",
+     "ar": "رسالة: اتصل بنا"
+    },
+    "publisher": {
+     "en": "Resala Charity Organization (a charity)",
+     "ar": "جمعية رسالة للأعمال الخيرية (جمعية أهلية)"
+    },
+    "url": "https://resala.org/contact-us",
+    "scope": {
+     "en": "The hotline, the working hours and the main branch address. It does not establish the other branch addresses.",
+     "ar": "الخط الساخن ومواعيد العمل وعنوان الفرع الرئيسي. المعلومات دي مش بتحدد عناوين باقي الفروع."
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-14",
+    "reviewBy": "2027-01-13",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "medical",
+    "text": {
+     "en": "Resala’s medical activity helps patients who cannot pay. It gives monthly medicine for some serious illnesses the state does not provide, such as multiple sclerosis, kidney failure, haemophilia and rheumatoid arthritis.",
+     "ar": "نشاط الخدمات الطبية في رسالة بيساعد المرضى غير القادرين. بيوفر علاج شهري لأمراض خطيرة الدولة مش بتوفرها، زي التصلب المتناثر والفشل الكلوي والهيموفيليا والروماتويد."
+    },
+    "sourceId": "resala-medical-services-2026-12-14"
+   },
+   {
+    "id": "operations",
+    "text": {
+     "en": "It also pays for some operations, such as heart stents and eye operations, provides prosthetics, hearing aids, wheelchairs, walkers and crutches, and covers check-ups, scans and tests for patients who cannot pay.",
+     "ar": "كمان بيعمل عمليات زي دعامات القلب وعمليات العيون، وبيوفر أجهزة تعويضية وسماعات وكراسي متحركة ومشايات وعكاكيز، وبيعمل كشوفات وأشعة وتحاليل للمرضى غير القادرين."
+    },
+    "sourceId": "resala-medical-services-2026-12-14"
+   },
+   {
+    "id": "ask",
+    "text": {
+     "en": "To ask for help, go to the nearest Resala branch or call 19450, then go to the aid department and explain your case, so its research team can look into it.",
+     "ar": "عشان تطلب مساعدة، روح أقرب فرع لرسالة أو كلم 19450، وبعدين روح قسم المساعدات واعرض تفاصيل حالتك عشان فريق البحث يدرسها."
+    },
+    "sourceId": "resala-faq-2026-12-14"
+   },
+   {
+    "id": "debts",
+    "text": {
+     "en": "For help with loans and debts, go to the nearest Resala branch.",
+     "ar": "للمساعدة في سداد القروض والديون، روح أقرب فرع لرسالة."
+    },
+    "sourceId": "resala-faq-2026-12-14"
+   },
+   {
+    "id": "blood",
+    "text": {
+     "en": "For blood bags in an emergency, call Resala’s blood emergency line 01110019450.",
+     "ar": "لو محتاج أكياس دم في حالة طارئة، كلم رقم طوارئ الدم بتاع رسالة 01110019450."
+    },
+    "sourceId": "resala-faq-2026-12-14"
+   },
+   {
+    "id": "elderly",
+    "text": {
+     "en": "Its home for older people is free. It takes a person who cannot manage physically and financially, has no children or is neglected by them, and has no mental illness.",
+     "ar": "دار المسنين بتاعتها مجانية. بتقبل اللي مش قادر صحيًا وماديًا، وملوش أولاد أو أولاده مهملينه، ومش عنده مرض نفسي."
+    },
+    "sourceId": "resala-faq-2026-12-14"
+   },
+   {
+    "id": "abroad",
+    "text": {
+     "en": "Resala does not help people outside Egypt.",
+     "ar": "رسالة مش بتساعد حد بره مصر."
+    },
+    "sourceId": "resala-faq-2026-12-14"
+   },
+   {
+    "id": "contact",
+    "text": {
+     "en": "Its hotline is 19450. Its working hours are 10 a.m. to 8 p.m., every day of the week. Its main branch is at 5 Mansy Yassin Street, Faisal, opposite B.Tech.",
+     "ar": "الخط الساخن 19450، ومواعيد العمل طول الأسبوع من 10 الصبح لـ 8 بالليل. الفرع الرئيسي في 5 شارع منسي ياسين، فيصل، قدام بي تك."
+    },
+    "sourceId": "resala-contact-2026-12-14"
+   }
+  ],
+  "notEstablished": [
+   {
+    "en": "The papers to bring",
+    "ar": "الورق المطلوب"
+   },
+   {
+    "en": "Who qualifies for help",
+    "ar": "مين يستحق المساعدة"
+   },
+   {
+    "en": "The addresses of the other branches",
+    "ar": "عناوين باقي الفروع"
+   },
+   {
+    "en": "Whether they help people who are not Egyptian",
+    "ar": "بيساعدوا غير المصريين ولا لأ"
+   }
+  ]
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "charity-cure-bank",
+  "category": "help",
+  "title": {
+   "en": "Get help paying for treatment from the Egyptian Cure Bank",
+   "ar": "مساعدة في تكاليف العلاج من بنك الشفاء المصري"
+  },
+  "keywords": {
+   "en": [
+    "egyptian cure bank",
+    "cure bank",
+    "bank el shefa",
+    "help paying for treatment",
+    "cannot afford treatment",
+    "cannot afford medicine",
+    "free medicine",
+    "charity for treatment"
+   ],
+   "ar": [
+    "بنك الشفاء",
+    "بنك الشفاء المصري",
+    "مش قادر على تمن العلاج",
+    "مش قادر اشتري العلاج",
+    "مساعدة في العلاج",
+    "علاج مجاني",
+    "دوا مجاني",
+    "تكاليف العلاج"
+   ]
+  },
+  "audiences": [
+   "egyptian"
+  ],
+  "sources": [
+   {
+    "id": "cure-bank-acceptance-2026-12-14",
+    "title": {
+     "en": "Egyptian Cure Bank: conditions for accepting cases",
+     "ar": "بنك الشفاء المصري: شروط قبول الحالات"
+    },
+    "publisher": {
+     "en": "Egyptian Cure Bank (a charity)",
+     "ar": "بنك الشفاء المصري (مؤسسة أهلية)"
+    },
+    "url": "https://www.egyptiancurebank.com/ar/acceptance-criteria",
+    "scope": {
+     "en": "The papers a patient brings, the condition that the illness is one the bank covers, the hotline and the address. It does not establish the list of illnesses covered.",
+     "ar": "الورق اللي المريض بيجيبه، وشرط إن المرض يكون من الأمراض اللي البنك بيساعد فيها، والخط الساخن والعنوان. المعلومات دي مش بتحدد قايمة الأمراض."
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-14",
+    "reviewBy": "2027-01-13",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "cure-bank-faq-2026-12-14",
+    "title": {
+     "en": "Egyptian Cure Bank: frequent questions",
+     "ar": "بنك الشفاء المصري: الأسئلة الشائعة"
+    },
+    "publisher": {
+     "en": "Egyptian Cure Bank (a charity)",
+     "ar": "بنك الشفاء المصري (مؤسسة أهلية)"
+    },
+    "url": "https://www.egyptiancurebank.com/ar/faq",
+    "scope": {
+     "en": "How a case is registered and checked, that it works through partner associations, how prescriptions are collected, what a patient shows at a hospital or pharmacy, and the services it covers. It does not establish how long registration takes.",
+     "ar": "إزاي الحالة بتتسجل وبتتراجع، وإنه بيشتغل من خلال جمعيات مشاركة، وإزاي الروشتة بتتسلم، والمريض بيقدم إيه للمستشفى أو الصيدلية، والخدمات اللي بيغطيها. المعلومات دي مش بتحدد التسجيل بياخد قد إيه."
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-14",
+    "reviewBy": "2027-01-13",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "what",
+    "text": {
+     "en": "The Egyptian Cure Bank helps patients who cannot afford their treatment and have no health insurance. It covers check-ups, tests and scans, operations, prosthetics, and one-off or repeated treatment.",
+     "ar": "بنك الشفاء المصري بيساعد المرضى اللي مش قادرين على تكاليف علاجهم ومالهمش تأمين صحي. بيغطي الكشف والتحاليل والأشعة والعمليات والأجهزة التعويضية، والعلاج المتكرر أو لمرة واحدة."
+    },
+    "sourceId": "cure-bank-faq-2026-12-14"
+   },
+   {
+    "id": "through",
+    "text": {
+     "en": "For now it deals with individuals through partner associations and charities, which study the case first. It does not yet take people directly.",
+     "ar": "حاليًا بيتعامل مع الأفراد من خلال الجمعيات والمؤسسات الأهلية المشاركة، وهي اللي بتدرس الحالة الأول. لسه مش بيتعامل مع الأفراد مباشرة."
+    },
+    "sourceId": "cure-bank-faq-2026-12-14"
+   },
+   {
+    "id": "illness",
+    "text": {
+     "en": "Your illness must be one of those the bank covers.",
+     "ar": "لازم يكون مرضك من الأمراض اللي البنك بيساعد فيها."
+    },
+    "sourceId": "cure-bank-acceptance-2026-12-14"
+   },
+   {
+    "id": "papers",
+    "text": {
+     "en": "Bring your medical reports, a copy of your ID card on both sides (a birth certificate for anyone under 18), a social research report from the social affairs office for your area, a printout from the insurance office, and a mobile number.",
+     "ar": "هات التقارير الطبية بتاعة الحالة، وصورة البطاقة من الوشين (أو شهادة ميلاد للي أقل من 18 سنة)، وبحث اجتماعي من أقرب شؤون اجتماعية لسكنك، وبرينت تأمينات من مكتب التأمينات، ورقم موبايل."
+    },
+    "sourceId": "cure-bank-acceptance-2026-12-14"
+   },
+   {
+    "id": "register",
+    "text": {
+     "en": "The medical reports must be recent. After the social research, call 16060 and press 3 to register the case. The bank’s staff then visit to check it.",
+     "ar": "التقارير الطبية لازم تكون حديثة. بعد البحث الاجتماعي، كلم 16060 واضغط 3 عشان تسجل الحالة. وبعدين مختصين من البنك بيراجعوا الحالة ميدانيًا."
+    },
+    "sourceId": "cure-bank-faq-2026-12-14"
+   },
+   {
+    "id": "card",
+    "text": {
+     "en": "At a hospital or pharmacy, show your ID with the bank’s stamped letter.",
+     "ar": "في المستشفى أو الصيدلية، قدّم البطاقة ومعاها خطاب البنك مختوم بختمه."
+    },
+    "sourceId": "cure-bank-faq-2026-12-14"
+   },
+   {
+    "id": "prescription",
+    "text": {
+     "en": "The first prescription is collected from the bank’s headquarters by the patient or a first-degree relative, with their national ID number. Later ones are sent to a pharmacy near you.",
+     "ar": "أول روشتة بتتسلم من مقر البنك، المريض أو قريب من الدرجة الأولى، ومعاه الرقم القومي. وبعد كده الروشتة بتتبعت إلكترونيًا لصيدلية قريبة منك."
+    },
+    "sourceId": "cure-bank-faq-2026-12-14"
+   },
+   {
+    "id": "shortage",
+    "text": {
+     "en": "If a medicine is out of stock, wait and check the pharmacy again after a week, or take the available alternative.",
+     "ar": "لو الدوا مش موجود، استنى وارجع للصيدلية بعد أسبوع، أو خد البديل الموجود."
+    },
+    "sourceId": "cure-bank-faq-2026-12-14"
+   },
+   {
+    "id": "contact",
+    "text": {
+     "en": "Its hotline is 16060. Its headquarters is at plot 44, Third Settlement, next to New Cairo Hospital.",
+     "ar": "الخط الساخن 16060، والمقر في قطعة 44 التجمع الثالث، جنب مستشفى القاهرة الجديدة."
+    },
+    "sourceId": "cure-bank-acceptance-2026-12-14"
+   }
+  ],
+  "notEstablished": [
+   {
+    "en": "Which illnesses are covered",
+    "ar": "الأمراض اللي البنك بيغطيها"
+   },
+   {
+    "en": "How long registration takes",
+    "ar": "التسجيل بياخد قد إيه"
+   },
+   {
+    "en": "Which associations work with it near you",
+    "ar": "الجمعيات المشاركة القريبة منك"
+   }
+  ]
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "charity-magdi-yacoub",
+  "category": "help",
+  "title": {
+   "en": "Apply for heart treatment at the Magdi Yacoub Heart Foundation",
+   "ar": "التقديم على علاج القلب في مؤسسة مجدي يعقوب"
+  },
+  "keywords": {
+   "en": [
+    "magdi yacoub",
+    "aswan heart centre",
+    "aswan heart center",
+    "heart operation",
+    "heart surgery",
+    "child heart",
+    "congenital heart",
+    "heart treatment charity",
+    "mo2asaset magdy ya3coub"
+   ],
+   "ar": [
+    "مجدي يعقوب",
+    "مجدى يعقوب",
+    "مؤسسة مجدي يعقوب",
+    "مركز أسوان للقلب",
+    "مركز اسوان للقلب",
+    "عملية قلب",
+    "عملية في القلب",
+    "قلب طفل",
+    "عيب خلقي في القلب",
+    "ثقب في القلب"
+   ]
+  },
+  "audiences": [
+   "egyptian"
+  ],
+  "sources": [
+   {
+    "id": "myf-patient-admission-2026-12-14",
+    "title": {
+     "en": "Magdi Yacoub Heart Foundation: steps to accept patients",
+     "ar": "مؤسسة مجدي يعقوب للقلب: خطوات قبول المرضى"
+    },
+    "publisher": {
+     "en": "Magdi Yacoub Heart Foundation (a charity)",
+     "ar": "مؤسسة مجدي يعقوب للقلب (مؤسسة أهلية)"
+    },
+    "url": "https://myf-egypt.org/ar/",
+    "scope": {
+     "en": "The papers a heart patient sends, the two ways to send them, and how long a reply takes. It does not establish who is accepted or whether treatment costs anything.",
+     "ar": "الورق اللي مريض القلب بيبعته، وطريقتين لإرساله، والرد بياخد قد إيه. المعلومات دي مش بتحدد مين بيتقبل ولا العلاج بفلوس ولا لأ."
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-14",
+    "reviewBy": "2027-01-13",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "myf-contact-2026-12-14",
+    "title": {
+     "en": "Magdi Yacoub Heart Foundation: contact",
+     "ar": "مؤسسة مجدي يعقوب للقلب: تواصل معنا"
+    },
+    "publisher": {
+     "en": "Magdi Yacoub Heart Foundation (a charity)",
+     "ar": "مؤسسة مجدي يعقوب للقلب (مؤسسة أهلية)"
+    },
+    "url": "https://myf-egypt.org/contact-us",
+    "scope": {
+     "en": "The Cairo office address and phone numbers. It does not establish the hours.",
+     "ar": "عنوان مكتب القاهرة وأرقام التليفون. المعلومات دي مش بتحدد المواعيد."
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-14",
+    "reviewBy": "2027-01-13",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "papers",
+    "text": {
+     "en": "Send a copy of the latest heart ultrasound report and the catheterisation report if there is one, a copy of your ID card and the children’s birth certificates, and a mobile number.",
+     "ar": "ابعت صورة من آخر تقرير موجات فوق صوتية على القلب وتقرير القسطرة لو موجود، وصورة البطاقة وشهادات ميلاد الأطفال، ورقم موبايل."
+    },
+    "sourceId": "myf-patient-admission-2026-12-14"
+   },
+   {
+    "id": "post",
+    "text": {
+     "en": "Send them by express mail from the post office to: Aswan Heart Centre, Magdi Yacoub Heart Foundation, Kasr al-Hagar Street, Aswan.",
+     "ar": "ابعتهم بالبريد السريع من مكتب البريد على: مركز أسوان للقلب، مؤسسة مجدي يعقوب للقلب، شارع قصر الحجر، مدينة أسوان."
+    },
+    "sourceId": "myf-patient-admission-2026-12-14"
+   },
+   {
+    "id": "online",
+    "text": {
+     "en": "Or send all the papers online through the foundation’s website.",
+     "ar": "أو ابعت كل الورق أونلاين من خلال موقع المؤسسة."
+    },
+    "sourceId": "myf-patient-admission-2026-12-14"
+   },
+   {
+    "id": "reply",
+    "text": {
+     "en": "Expect a reply within 2 to 3 weeks.",
+     "ar": "استنى الرد خلال 2 لـ 3 أسابيع."
+    },
+    "sourceId": "myf-patient-admission-2026-12-14"
+   },
+   {
+    "id": "contact",
+    "text": {
+     "en": "Its Cairo office is at 7 Aziz Abaza Street, off 26 July Street, Zamalek. Its phone numbers are 02 27365166 and 02 27365168.",
+     "ar": "مكتب القاهرة في 7 شارع عزيز أباظة متفرع من شارع 26 يوليو، الزمالك. التليفونات 02 27365166 و02 27365168."
+    },
+    "sourceId": "myf-contact-2026-12-14"
+   }
+  ],
+  "notEstablished": [
+   {
+    "en": "Who is accepted",
+    "ar": "مين بيتقبل"
+   },
+   {
+    "en": "Whether treatment costs anything",
+    "ar": "العلاج بفلوس ولا لأ"
+   },
+   {
+    "en": "The office hours",
+    "ar": "مواعيد المكتب"
+   },
+   {
+    "en": "Whether they help people who are not Egyptian",
+    "ar": "بيساعدوا غير المصريين ولا لأ"
+   }
+  ]
  }
 ]
