@@ -29,6 +29,12 @@ type Step = 'idle' | 'working';
 type Method = 'email' | 'apple' | 'google';
 const METHODS: Method[] = ['email', 'apple', 'google'];
 
+/** A typed code as digits: spaces dropped, Arabic and Persian digits turned into 0 to 9. */
+const asDigits = (value: string) => value
+  .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x0660))
+  .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x06f0))
+  .replace(/\s/g, '');
+
 /** NEXT_PUBLIC_SIGN_IN_METHODS names the ways that are set up, so none that would fail is offered. Unset means all. */
 function offeredMethods(): Method[] {
   const named = (process.env.NEXT_PUBLIC_SIGN_IN_METHODS ?? '').split(',').map(value => value.trim());
@@ -44,6 +50,10 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
   const [note, setNote] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [step, setStep] = useState<Step>('idle');
   const [confirming, setConfirming] = useState(false);
+  // The address a code was sent to. The code box shows once there is one.
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [checking, setChecking] = useState(false);
 
   // Read after the first render, so the server and the browser draw the same page.
   const [inApp, setInApp] = useState(false);
@@ -62,7 +72,20 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
     setStep('working');
     const result = await backend.signInWithEmail(email, redirect);
     setStep('idle');
+    if (result.ok) { setSentTo(email); setCode(''); }
     setNote(result.ok ? { kind: 'ok', text: t.linkSent } : { kind: 'error', text: t.linkFailed });
+  }
+
+  async function checkCode(event: React.FormEvent) {
+    event.preventDefault();
+    const digits = asDigits(code);
+    // Supabase codes are 6 to 10 digits, as set in the project.
+    if (!sentTo || !/^\d{6,10}$/.test(digits)) { setNote({ kind: 'error', text: t.codeFailed }); return; }
+    setChecking(true);
+    const result = await backend.verifyEmailCode(sentTo, digits);
+    setChecking(false);
+    // On success the session arrives and this page becomes the account.
+    setNote(result.ok ? null : { kind: 'error', text: t.codeFailed });
   }
 
   async function provider(name: 'apple' | 'google') {
@@ -121,7 +144,7 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
 
         <section className="account-signin" aria-labelledby="signin-title">
           <h3 id="signin-title">{t.signInTitle}</h3>
-          {inApp && <p className="notice">{t.openInBrowser}</p>}
+          {inApp && <p className="notice">{byEmail ? t.useEmail : t.openInBrowser}</p>}
           {byEmail && (
             <form onSubmit={sendLink} noValidate>
               <div className="field">
@@ -130,6 +153,15 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
                 {emailError && <span className="error" role="alert">{t.invalidEmail}</span>}
               </div>
               <button type="submit" className="btn" disabled={step === 'working'}>{step === 'working' ? t.sending : t.sendLink}</button>
+            </form>
+          )}
+          {byEmail && sentTo && (
+            <form onSubmit={checkCode} noValidate>
+              <div className="field">
+                <label htmlFor="account-code">{t.codeLabel}</label>
+                <input id="account-code" type="text" inputMode="numeric" autoComplete="one-time-code" dir="ltr" value={code} onChange={e => setCode(e.target.value)} />
+              </div>
+              <button type="submit" className="btn" disabled={checking}>{checking ? t.codeChecking : t.codeSubmit}</button>
             </form>
           )}
           {byEmail && methods.length > 1 && <p className="hint">{t.or}</p>}

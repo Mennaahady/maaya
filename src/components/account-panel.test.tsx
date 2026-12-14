@@ -11,13 +11,59 @@ const signedIn: { userId: string; email: string; firstName?: string } = { userId
 const setup = (backend: Backend, session: typeof signedIn | null = null, onDeleted = () => {}) =>
   render(<AccountPanel language="en" backend={backend} session={session} onBack={() => {}} onDeleted={onDeleted} />);
 
+describe('signing in with the code from the email', () => {
+  const askForCode = async (backend: Backend) => {
+    const user = userEvent.setup();
+    setup(backend);
+    await user.type(screen.getByLabelText(/your email/i), 'menna@example.com');
+    await user.click(screen.getByRole('button', { name: /email me a sign-in code/i }));
+    return user;
+  };
+  const code = () => screen.getByLabelText(/code from the email/i);
+
+  it('asks for the code only once the email has gone', async () => {
+    const backend = fakeBackend();
+    setup(backend);
+    expect(screen.queryByLabelText(/code from the email/i)).not.toBeInTheDocument();
+  });
+
+  it('signs in with the code, typed with spaces or in Arabic digits', async () => {
+    const backend = fakeBackend();
+    const user = await askForCode(backend);
+    await user.type(code(), '١٢٣ 456');
+    await user.click(screen.getByRole('button', { name: /^sign in$/i }));
+    expect(backend.verifyEmailCode).toHaveBeenCalledWith('menna@example.com', '123456');
+  });
+
+  it('does not send a code that is too short', async () => {
+    const backend = fakeBackend();
+    const user = await askForCode(backend);
+    await user.type(code(), '123');
+    await user.click(screen.getByRole('button', { name: /^sign in$/i }));
+    expect(backend.verifyEmailCode).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent(/code did not work/i);
+  });
+
+  it('says so when the code is wrong or old', async () => {
+    const user = await askForCode(fakeBackend({ verifyEmailCode: vi.fn().mockResolvedValue(bad) }));
+    await user.type(code(), '000000');
+    await user.click(screen.getByRole('button', { name: /^sign in$/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/code did not work/i);
+  });
+
+  it('shows no code box when the email could not be sent', async () => {
+    await askForCode(fakeBackend({ signInWithEmail: vi.fn().mockResolvedValue(bad) }));
+    expect(screen.queryByLabelText(/code from the email/i)).not.toBeInTheDocument();
+  });
+});
+
 describe('AccountPanel signed out', () => {
   it('asks for an email, and sends a link', async () => {
     const backend = fakeBackend();
     const user = userEvent.setup();
     setup(backend);
     await user.type(screen.getByLabelText(/your email/i), 'menna@example.com');
-    await user.click(screen.getByRole('button', { name: /email me a sign-in link/i }));
+    await user.click(screen.getByRole('button', { name: /email me a sign-in code/i }));
     expect(backend.signInWithEmail).toHaveBeenCalledWith('menna@example.com', expect.stringContaining('http'));
     expect(await screen.findByRole('status')).toHaveTextContent(/check your email/i);
   });
@@ -27,7 +73,7 @@ describe('AccountPanel signed out', () => {
     const user = userEvent.setup();
     setup(backend);
     await user.type(screen.getByLabelText(/your email/i), 'not-an-email');
-    await user.click(screen.getByRole('button', { name: /email me a sign-in link/i }));
+    await user.click(screen.getByRole('button', { name: /email me a sign-in code/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/does not look like an email/i);
     expect(backend.signInWithEmail).not.toHaveBeenCalled();
   });
@@ -36,8 +82,8 @@ describe('AccountPanel signed out', () => {
     const user = userEvent.setup();
     setup(fakeBackend({ signInWithEmail: vi.fn().mockResolvedValue(bad) }));
     await user.type(screen.getByLabelText(/your email/i), 'menna@example.com');
-    await user.click(screen.getByRole('button', { name: /email me a sign-in link/i }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(/could not send the link/i);
+    await user.click(screen.getByRole('button', { name: /email me a sign-in code/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not send the email/i);
   });
 
   it('offers Apple and Google, and says when they did not start', async () => {

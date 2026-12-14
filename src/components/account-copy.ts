@@ -4,6 +4,11 @@ export type AccountCopy = {
   title: string;
   joinTitle: string;
   openInBrowser: string;
+  useEmail: string;
+  codeLabel: string;
+  codeSubmit: string;
+  codeChecking: string;
+  codeFailed: string;
   skip: string;
   hello: string;
   providerRetry: string;
@@ -47,16 +52,21 @@ export const accountCopy: Record<Language, AccountCopy> = {
     title: 'Your account',
     joinTitle: 'Join Ma’aya',
     openInBrowser: 'Google sign-in does not work in the browser inside Facebook, Instagram and other apps. To sign in, open maayaapp.com in Chrome or Safari: tap the menu (⋯) at the top, then choose to open in your browser.',
+    useEmail: 'Google sign-in does not work in the browser inside Facebook, Instagram and other apps. Sign in with your email instead.',
+    codeLabel: 'Code from the email',
+    codeSubmit: 'Sign in',
+    codeChecking: 'Checking…',
+    codeFailed: 'That code did not work. Check it, or send a new one.',
     skip: 'Look around first',
     hello: 'Hi, {name}',
     providerRetry: 'Sign-in did not start. Try again.',
     back: 'Back to home',
     signInTitle: 'Sign in or create an account',
     email: 'Your email',
-    sendLink: 'Email me a sign-in link',
+    sendLink: 'Email me a sign-in code',
     sending: 'Sending…',
-    linkSent: 'Check your email for the sign-in link. It works once.',
-    linkFailed: 'We could not send the link. Check the address and try again in a minute.',
+    linkSent: 'Check your email, and the spam folder. Type the code below, or tap the link.',
+    linkFailed: 'We could not send the email. Check the address and try again in a minute.',
     invalidEmail: 'That does not look like an email address.',
     or: 'or',
     apple: 'Continue with Apple',
@@ -88,15 +98,20 @@ export const accountCopy: Record<Language, AccountCopy> = {
     title: 'حسابك',
     joinTitle: 'انضم لمعايا',
     openInBrowser: 'تسجيل الدخول بجوجل مش بيشتغل في المتصفح اللي جوه فيسبوك وإنستجرام وغيرهم. عشان تسجّل، افتح maayaapp.com في Chrome أو Safari: دوس على القايمة (⋯) فوق، واختار تفتح في المتصفح.',
+    useEmail: 'تسجيل الدخول بجوجل مش بيشتغل في المتصفح اللي جوه فيسبوك وإنستجرام وغيرهم. ادخل بالإيميل بدالها.',
+    codeLabel: 'الكود اللي في الإيميل',
+    codeSubmit: 'دخول',
+    codeChecking: 'بنتأكد…',
+    codeFailed: 'الكود مانفعش. راجعه، أو ابعت واحد جديد.',
     skip: 'اتفرج الأول',
     hello: 'أهلاً يا {name}',
     providerRetry: 'الدخول ماابتداش. جرّب تاني.',
     back: 'ارجع للرئيسية',
     signInTitle: 'سجّل الدخول أو اعمل حساب',
     email: 'إيميلك',
-    sendLink: 'ابعتلي لينك دخول على الإيميل',
+    sendLink: 'ابعتلي كود الدخول على الإيميل',
     sending: 'بيتبعت…',
-    linkSent: 'بصّ على إيميلك هتلاقي لينك الدخول. بيشتغل مرة واحدة.',
+    linkSent: 'بصّ على إيميلك (والـ Spam). اكتب الكود تحت، أو دوس على اللينك.',
     linkFailed: 'ماقدرناش نبعت اللينك. اتأكد من العنوان وجرّب تاني بعد دقيقة.',
     invalidEmail: 'ده مش شكل إيميل.',
     or: 'أو',

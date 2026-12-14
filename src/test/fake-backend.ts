@@ -13,6 +13,7 @@ export function fakeBackend(over: Partial<Backend> = {}): Backend {
     redeemPromo: vi.fn().mockResolvedValue({ ok: true, value: 'invalid' }),
     onSessionChange: vi.fn(() => () => {}),
     signInWithEmail: vi.fn().mockResolvedValue(ok),
+    verifyEmailCode: vi.fn().mockResolvedValue(ok),
     signInWithProvider: vi.fn().mockResolvedValue(ok),
     handleAuthLink: vi.fn().mockResolvedValue(ok),
     signOut: vi.fn().mockResolvedValue(ok),

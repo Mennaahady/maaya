@@ -17,8 +17,10 @@ export type Auth = {
   getSession(): Promise<Session | null>;
   /** Calls back on sign-in, sign-out and token refresh. Returns a function that stops listening. */
   onSessionChange(listener: (session: Session | null) => void): () => void;
-  /** Emails a one-time sign-in link. Same message whether or not the address already has an account. */
+  /** Emails a one-time sign-in code and link. Same message whether or not the address already has an account. */
   signInWithEmail(email: string, redirectTo?: string): Promise<Result>;
+  /** Signs in with the code from that email. It is typed where it was asked for, so it works inside another app’s browser. */
+  verifyEmailCode(email: string, code: string): Promise<Result>;
   signInWithProvider(provider: Provider, redirectTo?: string): Promise<Result>;
   /** Finish a sign-in that came back to the app as a link (maaya://auth...). Ignores any other link. */
   handleAuthLink(url: string): Promise<Result>;
@@ -72,6 +74,13 @@ export function createSupabaseBackend(client: SupabaseClient, native?: NativeAut
       if (!isEmail(email)) return failed();
       try {
         const { error } = await client.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: redirectTo, shouldCreateUser: true } });
+        return error ? failed() : ok();
+      } catch { return failed(); }
+    },
+
+    async verifyEmailCode(email, code) {
+      try {
+        const { error } = await client.auth.verifyOtp({ email: email.trim(), token: code, type: 'email' });
         return error ? failed() : ok();
       } catch { return failed(); }
     },

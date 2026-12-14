@@ -86,6 +86,21 @@ Use the first at once if the AI says something wrong or harmful, or the model bi
 - Do one restore drill before launch: restore a backup into a scratch project, apply `supabase/migrations`, and check an account, a story and a check-in are there. Write the date you did it here: _not done yet_.
 - Tell the lawyer the backup window, because the privacy policy says deleted data leaves backups "when those backups expire".
 
+## Sign-in by email code
+
+Google refuses to sign anyone in from the browser inside Facebook, Instagram and other apps, so those visitors sign in with a code sent to their email.
+
+One-time setup:
+
+1. Create a free Brevo account and authenticate `maayaapp.com` (Senders, domains). Add the records it shows in Namecheap under Advanced DNS. Do **not** change Mail Settings to Custom MX: that stops the forwarding of support@maayaapp.com. If a sender asks for an MX record, it is the wrong sender for this domain. The domain already has an SPF record for forwarding; if Brevo asks for SPF, add its `include` to that record rather than making a second one.
+2. In Brevo, create an SMTP key.
+3. In Supabase, Authentication, Emails, SMTP Settings: host `smtp-relay.brevo.com`, port `587`, the login and SMTP key from Brevo, sender `no-reply@maayaapp.com`, sender name `Ma'aya`.
+4. In the Supabase email templates **Magic link** and **Confirm signup**, add the code: `<p>Your Ma'aya code: {{ .Token }}</p>`.
+5. Set `NEXT_PUBLIC_SIGN_IN_METHODS=google,email` in the Vercel production settings and deploy.
+6. Test from inside Instagram with an address that has no account.
+
+Do step 5 only after the others: before it, no email option is shown.
+
 ## Support
 
 - One inbox, `NEXT_PUBLIC_SUPPORT_EMAIL`, read by a named person. Deletion requests from people who cannot sign in come here: delete the account in the Supabase dashboard (Authentication, Users), which removes everything it wrote, then reply to say it is done.

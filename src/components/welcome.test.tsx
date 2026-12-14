@@ -14,7 +14,7 @@ import { shareCopy } from './share-copy';
 
 vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
 
-afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); vi.mocked(getBackend).mockReturnValue(null); vi.restoreAllMocks(); });
+afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); vi.mocked(getBackend).mockReturnValue(null); vi.restoreAllMocks(); vi.unstubAllEnvs(); });
 
 const browsing = (agent: string) => vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(agent);
 
@@ -107,7 +107,18 @@ describe('a visitor inside Facebook or Instagram', () => {
     expect(screen.queryByRole('heading', { name: t.joinTitle })).not.toBeInTheDocument();
   });
 
-  it('is told to open a real browser when they ask to sign in', async () => {
+  it('is told to use their email when they ask to sign in', async () => {
+    const user = userEvent.setup();
+    browsing(INSTAGRAM);
+    signedOut();
+    render(<HomeScreen />);
+    await user.click(await screen.findByRole('button', { name: /^account$/i }));
+    expect(await screen.findByText(t.useEmail)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: t.google })).not.toBeInTheDocument();
+  });
+
+  it('is told to open a real browser when email sign-in is not set up', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SIGN_IN_METHODS', 'google');
     const user = userEvent.setup();
     browsing(INSTAGRAM);
     signedOut();

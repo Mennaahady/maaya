@@ -43,6 +43,7 @@ function fakeClient(over: { session?: { user: { id: string; email?: string; user
     getSession: vi.fn().mockResolvedValue({ data: { session }, error: null }),
     onAuthStateChange: vi.fn((cb: typeof listener) => { listener = cb; return { data: { subscription: { unsubscribe } } }; }),
     signInWithOtp: vi.fn().mockResolvedValue({ error: over.authError ? new Error('auth') : null }),
+    verifyOtp: vi.fn().mockResolvedValue({ error: over.authError ? new Error('auth') : null }),
     signInWithOAuth: vi.fn().mockResolvedValue({ error: over.authError ? new Error('auth') : null }),
     signOut: vi.fn().mockResolvedValue({ error: over.authError ? new Error('auth') : null }),
   };
@@ -174,3 +175,16 @@ describe('sign-in in the store app', () => {
   });
 });
 
+
+describe('signing in with an emailed code', () => {
+  it('checks the code against the address it was sent to', async () => {
+    const fake = fakeClient();
+    expect(await createSupabaseBackend(fake.client).verifyEmailCode(' a@example.com ', '123456')).toEqual({ ok: true, value: undefined });
+    expect(fake.auth.verifyOtp).toHaveBeenCalledWith({ email: 'a@example.com', token: '123456', type: 'email' });
+  });
+
+  it('fails when Supabase refuses the code', async () => {
+    const fake = fakeClient({ authError: true });
+    expect(await createSupabaseBackend(fake.client).verifyEmailCode('a@example.com', '000000')).toEqual({ ok: false, reason: 'failed' });
+  });
+});
