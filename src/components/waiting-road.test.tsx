@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -32,6 +33,16 @@ describe('WaitingRoad', () => {
     expect(road()).toHaveAttribute('aria-hidden', 'true');
     expect(road()?.querySelector('.scene-van')).not.toBeNull();
     expect(road()).toHaveTextContent('');
+  });
+
+  // The picture fills the strip by cropping. Wider than its own drawing, it grows and loses the van's roof.
+  it('is never wider than its drawing, so the whole microbus shows', () => {
+    vi.useFakeTimers();
+    render(<WaitingRoad />);
+    act(() => { vi.advanceTimersByTime(500); });
+    const [, , width] = road()!.querySelector('svg')!.getAttribute('viewBox')!.split(' ');
+    const rule = /\.wait-road \{[^}]*\}/.exec(readFileSync('src/app/globals.css', 'utf8'))?.[0];
+    expect(rule).toContain(`max-inline-size: ${width}px`);
   });
 
   it('drives while an AI answer is on its way, and leaves when it arrives', async () => {

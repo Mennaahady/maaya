@@ -209,7 +209,7 @@ textarea::placeholder { color: #7F6A86; }
 /* End of the home road. */
 /* The same road while something is fetched: a strip under the button, with a quicker microbus. */
 /* It keeps the home picture's plum behind it, or the cream microbus would vanish on a light page. */
-.wait-road { block-size: 46px; border-radius: 8px; overflow: hidden; background: var(--plum); }
+.wait-road { max-inline-size: 400px; block-size: 46px; border-radius: 8px; overflow: hidden; background: var(--plum); }
 .wait-road svg { display: block; inline-size: 100%; block-size: 100%; }
 [dir="rtl"] .wait-road svg { transform: scaleX(-1); }
 @media (prefers-reduced-motion: no-preference) { .wait-road .scene-van { animation-duration: 2.4s; } }
