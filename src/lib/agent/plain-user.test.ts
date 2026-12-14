@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { catalog } from '@/lib/procedures/catalog';
 import { findIssues } from '@/lib/share/redaction';
 import { buildKnowledge } from '@/lib/sources/knowledge';
+import { answerQuestion, buildPrompt, NOT_COVERED_MARK } from './answer';
 import { answerLanguage } from './answer-language';
 import { buildContext } from './context';
+import { handleAgentRequest } from './handler';
 import { buildLoopSystem, runAgent, type Turn } from './loop';
 import { buildRoutePrompt, routableEntries, routeQuestion } from './route';
 import { isUrgent } from './urgent';
@@ -64,5 +66,31 @@ describe('a badly written question', () => {
     const replies = ['[]', `["${passage.procedureId}"]`];
     const picked = await routeQuestion({ question: 'visa finish', knowledge, catalog, route: async () => ({ text: replies.shift() ?? '[]', refused: false }) });
     expect(picked).toEqual([passage.procedureId]);
+  });
+});
+
+describe('the backup method on a follow-up', () => {
+  const VISA = 'tourist-stay-extension';
+  const source = knowledge.passages.find(item => item.procedureId === VISA)!.sourceId;
+  const base = { question: 'what i pay?', language: 'en' as const, audience: 'tourist' as const, knowledge, catalog };
+  const picks = (text: string) => async () => ({ text, refused: false });
+  const answers = async () => ({ text: `Pay the fee [${source}].`, refused: false });
+  const from = (answer: Awaited<ReturnType<typeof answerQuestion>>) => (answer.kind === 'answer' ? [...new Set(answer.passages.map(item => item.procedureId))] : answer.kind);
+
+  it('reads from the service the last answer came from, not from whatever "pay" matches', async () => {
+    expect(from(await answerQuestion({ ...base, about: [VISA], route: picks('[]'), complete: answers }))).toEqual([VISA]);
+  });
+  it('lets a new subject the topic picker finds win', async () => {
+    let asked = '';
+    await answerQuestion({ ...base, about: [VISA], route: picks('["electricity-bill"]'), audience: 'expat', complete: async prompt => { asked = prompt.user; return { text: NOT_COVERED_MARK, refused: false }; } });
+    expect(asked).not.toContain(source);
+  });
+  it('is told which service it was by the request', async () => {
+    const body = JSON.stringify({ question: 'what i pay?', language: 'en', audience: 'tourist', previous: 'my visa finish soon', about: [VISA, 'made-up'] });
+    const response = await handleAgentRequest(new Request('http://localhost/api/agent', { method: 'POST', body }), { allow: async () => true, now: () => new Date('2026-12-09T10:00:00Z'), route: picks('[]'), complete: answers });
+    expect(await response.json()).toMatchObject({ kind: 'answer' });
+  });
+  it('explains again when asked for easier words', () => {
+    expect(buildPrompt('tell me easy', 'en', [passage], knowledge.sources, 'Their previous question was: visa').system).toMatch(/easier words/);
   });
 });

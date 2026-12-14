@@ -130,6 +130,7 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
     ...asked,
     // The previous question and the steps marked done let a follow-up carry on where the person stopped.
     context: buildContext({ previous, about, progress }, procedures),
+    about: Array.isArray(about) ? about.filter((id): id is string => typeof id === 'string').slice(0, 4) : [],
     knowledge: buildKnowledge(procedures, now, money),
     complete,
     route: complete && deps.route,

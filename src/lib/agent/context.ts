@@ -27,7 +27,7 @@ export function buildContext(input: { previous?: unknown; about?: unknown; progr
 
   // The services the last answer came from, so "what do I pay?" or "tell me easier" is read about them.
   const about = (Array.isArray(input.about) ? input.about : []).slice(0, 4).flatMap(id => procedures.filter(item => item.id === id));
-  if (about.length) lines.push(`That was answered from: ${about.map(item => `${item.id} (${item.title.en})`).join(', ')}. A short follow-up, such as a price question or a request for easier words, is about it: open it again and answer from it.`);
+  if (about.length) lines.push(`That was answered from: ${about.map(item => `${item.id} (${item.title.en})`).join(', ')}. A short follow-up, such as a price question or a request for easier words, is about it: answer from it, opening it again first if you can.`);
 
   const progress = parseProgress(input.progress);
   const procedure = progress && procedures.find(item => item.id === progress.procedureId);

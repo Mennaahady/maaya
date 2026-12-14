@@ -39,6 +39,7 @@ export function buildPrompt(question: string, language: Language, passages: Pass
     `If the passages do not answer the question, reply with exactly ${NOT_COVERED_MARK} and nothing else.`,
     'If a passage says something is not established, say that plainly instead of filling it in.',
     'If the person says what they have already done, or which steps they marked done, start from the next step and do not repeat the ones they finished.',
+    ...(context ? [`If the person asks for easier words, or says they do not understand, explain the passages again very simply. That is not a reason to reply ${NOT_COVERED_MARK}.`] : []),
     'The reader may know little English or Arabic. Use everyday words and very short sentences, and explain any official word.',
     'Write short plain sentences only: no headings, no lists and no bold or other markdown. Never join two clauses with a dash. Put the source id before the full stop of each sentence.',
     'The person sees only your words, with the bracketed ids removed. Never mention a source or a page, and never tell them to open or read one.',
@@ -94,6 +95,8 @@ export type AnswerInput = {
   catalog: Procedure[];
   /** What the model is told besides the question: the person's previous question and the steps they marked done. Never used to find services. */
   context?: string;
+  /** The services the previous answer came from. The one-step answer reads them when the question names no new subject. */
+  about?: string[];
   /** Omit when no model is configured: the answer is then the passages alone. */
   complete?: Complete;
   /** Omit to skip routing. Asked before the answer, to pick the services a question is about by meaning rather than by keywords. */
@@ -146,6 +149,8 @@ export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
   if (input.route && input.complete) {
     const picked = await routeQuestion({ question, knowledge: input.knowledge, catalog: input.catalog, route: input.route, onPicked: input.onRoute });
     if (picked.length > 0) found = retrieveFor(input.knowledge, picked, input.audience);
+    // A follow-up's own words ("what i pay?") match anything. With no new subject picked, it is about the last one.
+    else if (input.about?.length) found = retrieveFor(input.knowledge, input.about, input.audience);
   }
   if (found.status === 'none') return { kind: 'not-covered' };
   if (found.status === 'other-audience') return { kind: 'other-audience' };
