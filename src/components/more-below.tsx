@@ -5,8 +5,10 @@ import { Icon } from './ahwa/icons';
 
 /** Room at the end of a screen besides its footer. Moving down only to reach these is not worth pointing at. */
 const TAIL = 96;
+/** Once the reader has moved down this far they know the screen scrolls, and the pointer would only cover what they read. */
+const STARTED = 48;
 
-/** A button that says there is more further down a scrolling screen, and moves there. It is gone once there is not. */
+/** A button that says there is more further down a scrolling screen, and moves there. It is gone once there is not, or once the reader has started scrolling. */
 export function MoreBelow({ target, label }: { target: string; label: string }) {
   const [more, setMore] = useState(false);
 
@@ -15,7 +17,7 @@ export function MoreBelow({ target, label }: { target: string; label: string }) 
     if (!view) return;
     const check = () => {
       const footer = view.querySelector<HTMLElement>('.site-footer');
-      setMore(view.scrollHeight - view.scrollTop - view.clientHeight > (footer?.offsetHeight ?? 0) + TAIL);
+      setMore(view.scrollTop < STARTED && view.scrollHeight - view.scrollTop - view.clientHeight > (footer?.offsetHeight ?? 0) + TAIL);
     };
     // What a screen holds changes with the screen, an answer or a list arriving, so its size is watched too.
     const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
@@ -43,7 +45,7 @@ export function MoreBelow({ target, label }: { target: string; label: string }) 
 
   return (
     <div className="more-below">
-      {more && <button type="button" onClick={down}>{label}<Icon name="arrow" /></button>}
+      {more && <button type="button" aria-label={label} title={label} onClick={down}><Icon name="arrow" /></button>}
     </div>
   );
 }

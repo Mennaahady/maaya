@@ -58,6 +58,15 @@ describe('The pointer to what is further down', () => {
     expect(cue()).toBeNull();
   });
 
+  it('steps aside once the reader has started scrolling, so it covers nothing they read', async () => {
+    const { element, now } = stage({ full: 3000, shown: 600 });
+    render(<MoreBelow target="content" label="More below" />);
+    await waitFor(() => expect(cue()).toBeInTheDocument());
+    now.at = 200;
+    fireEvent.scroll(element);
+    expect(cue()).toBeNull();
+  });
+
   it('comes when the screen grows, as when steps appear', async () => {
     const { element, now } = stage({ full: 600, shown: 600 });
     render(<MoreBelow target="content" label="More below" />);

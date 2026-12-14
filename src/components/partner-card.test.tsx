@@ -50,7 +50,7 @@ describe('The partner listing', () => {
     await user.click(button());
     expect(card()).toBeInTheDocument();
     expect(button()).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('heading', { level: 2, name: copy.en.partners })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: copy.en.partners })).toBeInTheDocument();
     for (const label of Object.values(copy.en.audienceLabels)) {
       await user.click(screen.getByRole('button', { name: copy.en.home }));
       await user.click(screen.getByRole('radio', { name: label }));

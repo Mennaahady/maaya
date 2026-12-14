@@ -446,7 +446,7 @@ export default function HomeScreen() {
   // What a tapped suggestion still needs from the person before its steps can be shown.
   const confirmPanel = selectedProcedure && (
     <section className="source" aria-labelledby="source-title">
-      <h3 id="source-title">{selectedProcedure.title[language]}</h3>
+      <h2 id="source-title">{selectedProcedure.title[language]}</h2>
       <p className="muted">{t.confirmFirst}</p>
       {selectedProcedure.questions.map(q => (
         <label className="check-line" key={q.id}>
@@ -461,7 +461,7 @@ export default function HomeScreen() {
     if (result.status === 'not-covered') {
       return (
         <section className="source" aria-labelledby="source-title">
-          <h3 id="source-title">{t.verifiable}</h3>
+          <h2 id="source-title">{t.verifiable}</h2>
           <p>{backend ? `${t.notCovered} ${t.notCoveredInvite}` : t.notCovered}</p>
           {backend && <button type="button" className="btn ghost" onClick={() => openView('share')}>{t.share}<Icon name="arrow" mirror /></button>}
         </section>
@@ -472,7 +472,7 @@ export default function HomeScreen() {
     return (
       <>
       <section className="source" aria-labelledby="source-title">
-        <h3 id="source-title">{result.status === 'supported' ? t.official : t.verifiable}</h3>
+        <h2 id="source-title">{result.status === 'supported' ? t.official : t.verifiable}</h2>
         {result.status === 'supported' && (
           <>
             <p className="proc">{procedure.title[language]}</p>
@@ -481,7 +481,7 @@ export default function HomeScreen() {
             {/* A preview has no fees to show, which is not the same as there being none. */}
             {!procedure.locked && (
               <div className="fees">
-                <h4>{t.feesTitle}</h4>
+                <h3>{t.feesTitle}</h3>
                 {procedure.fees.length > 0
                   ? <ul>{procedure.fees.map(fee => <li key={fee.id}><b>{money.format(fee.amountEgp)}</b> {fee.label[language]}{fee.unit ? ` · ${fee.unit[language]}` : ''}</li>)}</ul>
                   : <p className="muted">{t.feeNone}</p>}
@@ -674,7 +674,7 @@ export default function HomeScreen() {
 
         {view === 'help' && (
           <div className="view help" aria-live="polite">
-            <h2 id="view-title" tabIndex={-1} className="view-title">{t.resultTitle}</h2>
+            <h1 id="view-title" tabIndex={-1} className="view-title">{t.resultTitle}</h1>
             {question && <p className="you"><span>{t.youAsked}</span>{question}</p>}
             <Road stops={helpStops} label={t.resultTitle} animate={Boolean(evaluation)} />
             {picked && <button type="button" className="btn ghost" onClick={() => openView('help')}>{t.askElse}</button>}
@@ -683,7 +683,7 @@ export default function HomeScreen() {
 
         {view === 'share' && (
           <div className="view share">
-            <h2 id="view-title" tabIndex={-1} className="view-title">{t.share}</h2>
+            <h1 id="view-title" tabIndex={-1} className="view-title">{t.share}</h1>
             {backend ? (
               <>
                 <ShareFlow language={language} t={t} draft={draft} onDraft={setDraft} stage={shareStage} onStage={setShareStage} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} accountName={session?.firstName} procedureId={shareProcedure} onProcedure={setShareProcedure} procedures={CATEGORIES.flatMap(topic => catalog.filter(procedure => procedure.category === topic.id).map(procedure => ({ id: procedure.id, title: procedure.title[language], group: topic.label[language] })))} />
@@ -694,7 +694,7 @@ export default function HomeScreen() {
 
         {view === 'explore' && (
           <div className="view explore">
-            <h2 id="view-title" tabIndex={-1} className="view-title">{t.learnTitle}</h2>
+            <h1 id="view-title" tabIndex={-1} className="view-title">{t.learnTitle}</h1>
             <section className="places-entry" aria-labelledby="places-entry-title">
               <h2 id="places-entry-title">{t.placesEntry}</h2>
               <button type="button" className="btn ghost" onClick={() => openView('places')}>{t.placesEntry}<Icon name="arrow" mirror /></button>
@@ -723,7 +723,7 @@ export default function HomeScreen() {
 
         {view === 'partners' && (
           <div className="view partners">
-            <h2 id="view-title" tabIndex={-1} className="view-title">{t.partners}</h2>
+            <h1 id="view-title" tabIndex={-1} className="view-title">{t.partners}</h1>
             {partners.length === 0 && <p className="muted">{t.partnersNone}</p>}
             {partners.map(partner => <PartnerCard key={partner.id} partner={partner} language={language} place="partners" />)}
           </div>
@@ -744,7 +744,7 @@ export default function HomeScreen() {
 
         {view === 'journeys' && (
           <div className="view journeys">
-            <h2 id="view-title" tabIndex={-1} className="view-title">{t.checklist}</h2>
+            <h1 id="view-title" tabIndex={-1} className="view-title">{t.checklist}</h1>
             {saved && <button type="button" className="btn ghost" onClick={() => { setJourney(null); void cancelJourneyReminder(); setReminderAt(null); }}>{t.clearJourney}</button>}
             {saved && canRemind && (reminderAt
               ? (

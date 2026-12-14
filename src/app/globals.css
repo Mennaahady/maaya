@@ -124,8 +124,10 @@ h1:focus, h2:focus { outline: none; }
 .more-below { order: 1; z-index: 20; height: 0; }
 @media (min-width: 960px) { .more-below { position: relative; } }
 .more-below button {
-  position: absolute; inset-block-end: 28px; inset-inline-end: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
-  border: 2px solid var(--cream); border-radius: 22px; background: var(--coral-deep); color: var(--cream); font-size: 14px; font-weight: 800; cursor: pointer;
+  /* A round arrow, not a labelled pill: the pill sat on the home screen's main button and over labels on the others. Its
+     words stay as its name for screen readers. */
+  position: absolute; inset-block-end: 28px; inset-inline-end: 12px; display: inline-grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0;
+  border: 2px solid var(--cream); border-radius: 50%; background: var(--coral-deep); color: var(--cream); cursor: pointer;
   box-shadow: 0 6px 18px rgba(55, 17, 68, .28);
 }
 .more-below .icon { transform: rotate(90deg); }
@@ -189,8 +191,10 @@ textarea::placeholder { color: #7F6A86; }
   .pop:nth-of-type(4) { animation-delay: .18s; }
   .pop:nth-of-type(5) { animation-delay: .24s; }
   .pop:nth-of-type(n+6) { animation-delay: .3s; }
-  .scene-sun { animation: sunrise 6s cubic-bezier(.45, 0, .25, 1) infinite alternate; }
-  .scene-van { animation: drive 7s linear infinite; }
+  /* The loops start part-way through, so a picture held still from the first frame (a tap, a pause off the screen, a
+     language change) still shows the sun up and the microbus on the road, not an empty road. */
+  .scene-sun { animation: sunrise 6s cubic-bezier(.45, 0, .25, 1) -6s infinite alternate; }
+  .scene-van { animation: drive 7s linear -3.1s infinite; }
   .scene-body { animation: rumble .35s ease-in-out infinite alternate; }
   .scene-lane { animation: lane .6s linear infinite; }
   .scene.held * { animation-play-state: paused; }
@@ -289,12 +293,12 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .option.selected input { accent-color: var(--plum); }
 .option input { margin: 0; }
 .source { display: grid; gap: 14px; padding: 22px 20px 20px; min-width: 0; background: var(--card); border: 2px solid var(--ink); border-radius: 4px; }
-.source h3 { font-size: 22px; }
+.source h2, .source h3 { font-size: 22px; }
 .proc { font-weight: 800; font-size: 18px; }
 .source ol { margin: 0; padding-inline-start: 24px; display: grid; gap: 10px; }
 .source:lang(ar) ol, :lang(ar) .source ol { list-style-type: arabic-indic; }
 .fees { display: grid; gap: 6px; padding-top: 6px; border-top: 1.5px solid rgba(55, 17, 68, .28); }
-.fees h4 { margin: 0; font-family: var(--font-display), "Baloo Bhaijaan 2", system-ui, sans-serif; font-weight: 800; font-size: 18px; }
+.fees h3, .fees h4 { margin: 0; font-family: var(--font-display), "Baloo Bhaijaan 2", system-ui, sans-serif; font-weight: 800; font-size: 18px; }
 .fees ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .small-gap { font-size: 15px; font-weight: 500; }
 .source-line { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 13px; }
@@ -608,6 +612,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 /* The name MJOAT opens the maker’s website. The padding makes it easy to press without changing the line. */
 .maker a { color: var(--plum); font-weight: 800; text-decoration: underline; padding-block: 10px; }
 .site-footer .legal-links { flex-basis: 100%; border-top: 0; padding-top: 0; font-size: 13px; }
+/* The footer links were 21px tall on a phone. The padding makes each one easy to press without moving the text. */
+.site-footer .legal-links a { display: inline-block; padding-block: 11px; }
 .check-line-wrap { display: grid; gap: 4px; }
 
 .notice.offline { margin: 12px 20px 0; border: 2px solid var(--ink); }
