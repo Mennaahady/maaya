@@ -110,6 +110,8 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'ايه مسوغات التعيين', ['new-hire-papers', 'criminal-record-certificate', 'employment-registration']],
   ['egyptian', 'ar', 'اتعينت جديد ومش عارف الورق المطلوب', ['new-hire-papers', 'criminal-record-certificate', 'employment-registration']],
   // Pensions and treatment
+  ['egyptian', 'ar', 'ازاي اقدم على معاش تكافل وكرامة', ['takaful-karama']],
+  ['egyptian', 'ar', 'احنا على تكافل وكرامة وابني اتجوز، في مساعدة استثنائية؟', ['takaful-exceptional-aid']],
   ['egyptian', 'ar', 'ابويا اتوفى ازاي نصرف معاشه', ['pension-survivors']],
   ['egyptian', 'en', 'how do I claim my pension when I retire', ['pension-old-age']],
   ['egyptian', 'ar', 'عايز قرار علاج على نفقة الدولة', ['state-treatment']],
@@ -175,6 +177,8 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['expat', 'en', 'how do I open a bank account in Egypt as a foreigner', ['bank-account-open']],
   ['tourist', 'en', 'where can I exchange dollars to Egyptian pounds', []],
   ['egyptian', 'ar', 'ازاي اعمل محفظة انستاباي', []],
+  ['expat', 'en', 'my bank did not answer my complaint, can I complain to the central bank?', ['bank-complaint']],
+  ['egyptian', 'ar', 'عايز اعمل شكوى ضد البنك عشان خصم مني فلوس', ['bank-complaint']],
   // Business and taxes
   ['egyptian', 'ar', 'عايز افتح شركة واعمل سجل تجاري', ['commercial-register-individual', 'trade-name-reservation']],
   ['egyptian', 'ar', 'ازاي اطلع بطاقة ضريبية', ['tax-card']],

@@ -64,4 +64,5 @@ export const SEARCH_META: Record<string, { title: string; description: string }>
   'consumer-complaint': { title: 'How to complain about a shop in Egypt', description: 'Return periods, the consumer protection numbers and what to attach.' },
   'telecom-complaint': { title: 'Complain about a mobile or internet company in Egypt', description: 'Complain to the company first, then call 155. How long it takes.' },
   'study-foreigner': { title: 'Study at an Egyptian university as a foreigner', description: 'Applying on Study in Egypt: the documents and steps.' },
+  'bank-complaint': { title: 'How to complain about a bank in Egypt', description: 'Complain to the bank first, the 15 working day limits, and when to go to the Central Bank.' },
 };

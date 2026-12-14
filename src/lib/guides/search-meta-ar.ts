@@ -60,4 +60,5 @@ export const SEARCH_META_AR: Record<string, { title: string; description: string
   'consumer-complaint': { title: 'شكوى لجهاز حماية المستهلك', description: 'مدد الاسترجاع وأرقام الجهاز والمرفقات المطلوبة.' },
   'telecom-complaint': { title: 'شكوى ضد شركة المحمول أو الإنترنت', description: 'الشكوى للشركة الأول وبعدين 155، ومدة الفحص.' },
   'study-foreigner': { title: 'دراسة الوافدين في الجامعات المصرية', description: 'التقديم على ادرس في مصر: المستندات والخطوات.' },
+  'bank-complaint': { title: 'شكوى ضد بنك في مصر', description: 'الشكوى للبنك الأول، ومدة الـ 15 يوم شغل، وإمتى تصعّد للبنك المركزي.' },
 };
