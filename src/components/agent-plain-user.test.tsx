@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AgentAnswer } from '@/lib/agent/answer';
 import { catalog } from '@/lib/procedures/catalog';
 import { giveAiConsent } from '@/lib/consent/ai-consent';
 import { AgentPanel } from './agent-panel';
+import HomeScreen from './home-screen';
 
 const procedure = catalog.find(item => item.id === 'tourist-stay-extension')!;
 const source = procedure.sources[0];
@@ -61,6 +62,28 @@ describe('AgentPanel for someone in trouble or new to typing', () => {
     const user = panel();
     await ask(user, 'visa');
     expect((await screen.findByText(/go in person/i)).textContent).not.toMatch(/passport/);
+  });
+
+  it('reads Arabic lines from the right', async () => {
+    const user = panel();
+    await user.type(screen.getByLabelText(/your question/i), 'عملت حادثة');
+    expect(screen.getByRole('alert')).toHaveAttribute('dir', 'auto');
+  });
+
+  it('brings the setting itself into view, not just the Home screen', async () => {
+    // The screen fetches other things too, so every call gets this answer.
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ kind: 'other-audience' }) }));
+    giveAiConsent(window.localStorage);
+    window.localStorage.setItem('maaya.welcome.v1', 'seen');
+    window.history.pushState({}, '', '/#help');
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function scrollIntoView() { scrolled.push(this.id); };
+    render(<HomeScreen />);
+    const user = userEvent.setup();
+    await ask(user, 'visa');
+    await user.click(await screen.findByRole('link', { name: /change who this is for/i }));
+    await waitFor(() => expect(scrolled).toContain('who-for'));
+    window.history.pushState({}, '', '/');
   });
 
   it('says where to change who the answer is for, and takes you there', async () => {

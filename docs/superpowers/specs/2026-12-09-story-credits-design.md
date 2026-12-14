@@ -42,7 +42,7 @@ Ma'aya's free AI allowance is one question a day (`AI_FREE_PER_DAY`). People who
 - A moderator's own stories earn nothing (my call: they approve their own content otherwise).
 - A banned account loses its unspent credit, and stories published while banned are not possible because banned accounts cannot write.
 - Plus holders keep earning credit but it is not spent while Plus lasts (my call: simplest, and it is still there when Plus ends).
-- The numbers live in a one-row table `reward_settings`, edited in the Supabase SQL editor. No code change or migration is needed to change them. The app copy does not quote the numbers, so it cannot go stale (my call).
+- The numbers live in a one-row table `reward_settings`, edited in the Supabase SQL editor. No code change or migration is needed to change them. The app copy does not quote the numbers, so it cannot go stale (my call). Changed 14 Dec 2026 with the owner's yes: the share screen says a story earns up to 10, so raising `per_story` means changing that line too.
 
 ## How it works
 

@@ -7,7 +7,8 @@ import type { Procedure } from '@/lib/procedures/types';
 import { buildKnowledge } from '@/lib/sources/knowledge';
 import { answerLanguage } from './answer-language';
 import { buildContext } from './context';
-import { answerQuestion, ModelUnavailable, type Complete } from './answer';
+import { answerQuestion, helpNumbers, ModelUnavailable, type Complete } from './answer';
+import { inTrouble } from './urgent';
 import type { AgentTrace, Turn } from './loop';
 
 /** At most `limit` calls per `windowMs` for each caller. Kept in memory: it slows abuse, it is not a security boundary. */
@@ -87,6 +88,10 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
     onRoute: deps.onRoute,
   };
 
+  const lastServices = Array.isArray(about) ? about.filter((id): id is string => typeof id === 'string').slice(0, 4) : [];
+  // Emergency help, even among other things, never carries a sales message.
+  const isFree = (passage: { procedureId: string }) => FREE_SERVICE_IDS.includes(passage.procedureId);
+
   // On a locked website, someone without Plus gets one full answer a day. After it they are answered from the
   // preview, with no answering model. The phone apps are free and are answered as before; a script can claim to be one, and the apps carry everything anyway.
   let paidByCredit = false;
@@ -99,16 +104,21 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
       // The router may still pick services by meaning. Writing an answer is what is refused.
       const refused: Complete = async () => { throw new ModelUnavailable('locked'); };
       const model = on && deps.complete ? refused : undefined;
-      const preview = await answerQuestion({ ...asked, context: '', knowledge: buildKnowledge(procedures.map(previewProcedure), now, money), complete: model, route: model && deps.route });
+      const previews = buildKnowledge(procedures.map(previewProcedure), now, money);
+      // The last answer's services come along, so a follow-up like "what i pay?" stays on its subject.
+      const preview = await answerQuestion({ ...asked, context: '', about: lastServices, knowledge: previews, complete: model, route: model && deps.route });
       if (preview.kind !== 'sources-only') return json(preview);
       // A question that needs emergency help, even among other things, never carries a sales message.
-      if (preview.passages.length === 0 || preview.passages.some(passage => FREE_SERVICE_IDS.includes(passage.procedureId))) return json({ ...preview, reason: 'as-written' });
+      if (preview.passages.length === 0 || preview.passages.some(isFree)) return json({ ...preview, reason: 'as-written' });
       if (plus === 'unknown') return json({ ...preview, reason: 'plus-unchecked' });
       // Asked only now, so a question with nothing to answer, or one needing help, does not use the free answer up.
       const canAnswer = on && Boolean(deps.complete);
       freeToday = canAnswer && await deps.lock.freeToday(request);
       if (!freeToday) {
         paidByCredit = plus === 'none' && canAnswer && await deps.lock.spendCredit(token!);
+        // In trouble: the numbers go first, and nothing is sold.
+        const help = !paidByCredit && inTrouble(question) ? helpNumbers(previews, asked.audience) : null;
+        if (help) return json({ ...preview, reason: 'as-written', citations: [...help.citations, ...preview.citations], passages: [...help.passages, ...preview.passages] });
         if (!paidByCredit) return json({ ...preview, reason: 'plus-needed' });
       }
     }
@@ -130,7 +140,7 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
     ...asked,
     // The previous question and the steps marked done let a follow-up carry on where the person stopped.
     context: buildContext({ previous, about, progress }, procedures),
-    about: Array.isArray(about) ? about.filter((id): id is string => typeof id === 'string').slice(0, 4) : [],
+    about: lastServices,
     knowledge: buildKnowledge(procedures, now, money),
     complete,
     route: complete && deps.route,
@@ -142,6 +152,7 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
   const perDay = deps.accountPerDay === undefined ? {} : { perDay: deps.accountPerDay };
   if (limited && answer.kind === 'not-covered') return json({ kind: 'sources-only', reason: 'free-limit', citations: [], passages: [], ...perDay });
   // The page uses this to offer Plus for the follow-up, keeping this answer on screen.
-  if (freeToday && (answer.kind === 'answer' || answer.kind === 'sources-only')) return json({ ...answer, nextNeedsPlus: true });
-  return json(limited && answer.kind === 'sources-only' ? { ...answer, reason: 'free-limit', ...perDay } : answer);
+  const help = answer.kind === 'sources-only' && answer.passages.some(isFree);
+  if (freeToday && !help && (answer.kind === 'answer' || answer.kind === 'sources-only')) return json({ ...answer, nextNeedsPlus: true });
+  return json(limited && !help && answer.kind === 'sources-only' ? { ...answer, reason: 'free-limit', ...perDay } : answer);
 }

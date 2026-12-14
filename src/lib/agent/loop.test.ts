@@ -229,7 +229,7 @@ describe('answerQuestion with the agent', () => {
     it('is not asked when the agent read a service before saying not covered', async () => {
       const route = vi.fn(picks(JSON.stringify([SERVICE])));
       const { turn } = script(message('tool_use', call('t', 'open_service', { id: SERVICE })), say(NOT_COVERED_MARK));
-      expect(await answerQuestion({ ...base, agent: turn, route, complete: workflow })).toEqual({ kind: 'not-covered' });
+      expect(await answerQuestion({ ...base, question: 'what is the best recipe for koshari', agent: turn, route, complete: workflow })).toEqual({ kind: 'not-covered' });
       expect(route).not.toHaveBeenCalled();
     });
   });

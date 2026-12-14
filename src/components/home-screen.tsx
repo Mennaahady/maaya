@@ -159,6 +159,8 @@ export default function HomeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedInNow, backend]);
   const firstRender = useRef(true);
+  // Set on the way Home from "Change who this is for", so the screen opens at the setting and not at its top.
+  const toSetting = useRef(false);
   const t = copy[language];
   const dir = getDirection(language);
   const numbers = new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en');
@@ -283,6 +285,8 @@ export default function HomeScreen() {
     if (firstRender.current) { firstRender.current = false; return; }
     toTop();
     document.getElementById('view-title')?.focus({ preventScroll: true });
+    if (toSetting.current && view === 'home') document.getElementById('who-for')?.scrollIntoView?.({ block: 'center' });
+    toSetting.current = false;
   }, [view]);
 
   function openView(next: View) {
@@ -530,7 +534,7 @@ export default function HomeScreen() {
 
   // The steps saved on this device and the ones ticked off, so a question about what is next carries on from there.
   const progress = saved && journey ? { procedureId: saved.id, done: saved.steps.filter((_, index) => journey.checked[index]).map(step => step.id) } : null;
-  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} onAnswered={onAgentAnswered} progress={progress} partners={partners} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) };
+  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} onAnswered={onAgentAnswered} progress={progress} partners={partners} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} onChangeAudience={() => { toSetting.current = true; openView('home'); }} /></>) };
 
   const answerStops: Stop[] = evaluation
     ? [
@@ -643,7 +647,7 @@ export default function HomeScreen() {
               </form>
             </section>
 
-            <fieldset className="kinds audience">
+            <fieldset id="who-for" className="kinds audience">
               <legend>{t.audienceTitle}</legend>
               <div className="chips">
                 {AUDIENCES.map(id => (

@@ -43,11 +43,13 @@ describe('CreditsPanel', () => {
     }
   });
 
-  it('never promises the reward, quotes a number of questions to earn, or says verified', () => {
+  it('quotes no number except the most a story can pay, on the share form, and never says verified', () => {
+    expect(shareCopy.en.creditsNote).toMatch(/up to 10 /);
+    expect(shareCopy.ar.creditsNote).toMatch(/لحد ١٠ /);
     for (const language of ['en', 'ar'] as const) {
-      const text = [creditsCopy[language].title, creditsCopy[language].earn, shareCopy[language].creditsNote].join(' ');
+      const text = [creditsCopy[language].title, creditsCopy[language].earn].join(' ');
       expect(text).not.toMatch(/\d|[٠-٩]/);
-      expect(text).not.toMatch(/verified|موثّق|موثق/i);
+      expect(`${text} ${shareCopy[language].creditsNote}`).not.toMatch(/verified|موثّق|موثق/i);
     }
   });
 });

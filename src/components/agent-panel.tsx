@@ -43,6 +43,8 @@ type Props = {
   backend?: Backend | null;
   signedIn?: boolean;
   onSignIn?: () => void;
+  /** Opens Home at the "Who is this for?" setting. */
+  onChangeAudience?: () => void;
   /** Goes up each time the person submits a question elsewhere on the page. The panel then answers it at once, once they have agreed to use the AI. */
   askNow?: number;
   /** Lets a person jump from an answer to the steps of the service it came from. */
@@ -55,7 +57,7 @@ type Props = {
   onAnswered?: (answered: boolean) => void;
 };
 
-export function AgentPanel({ language, audience, initialQuestion, backend = null, signedIn = false, onSignIn, askNow = 0, onOpenService, onAnswered, progress = null, partners = [] }: Props) {
+export function AgentPanel({ language, audience, initialQuestion, backend = null, signedIn = false, onSignIn, onChangeAudience, askNow = 0, onOpenService, onAnswered, progress = null, partners = [] }: Props) {
   const t = agentCopy[language];
   const [question, setQuestion] = useState(initialQuestion);
   const [state, setState] = useState<State>({ status: 'idle' });
@@ -182,7 +184,7 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
           {empty && <span className="error" role="alert">{t.empty}</span>}
         </div>
         {urgent && (
-          <p className="urgent-numbers" role="alert">{urgent.urgent} <a href="tel:123">{urgent.ambulance}</a> <a href="tel:122">{urgent.police}</a></p>
+          <p className="urgent-numbers" role="alert" dir="auto">{urgent.urgent} <a href="tel:123">{urgent.ambulance}</a> <a href="tel:122">{urgent.police}</a></p>
         )}
         {!consent && consentRead && askNow > 0 && initialQuestion.trim() !== '' && state.status === 'idle' && <p className="notice" role="status">{t.consentFirst}</p>}
         {!consent && (
@@ -204,9 +206,9 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
       )}
       {withdrawn && !consent && <p className="notice" role="status">{t.withdrawn}</p>}
 
-      <div aria-live="polite" className="agent-result">
+      <div aria-live="polite" className="agent-result" dir="auto">
         {message && <p className={state.status === 'error' || answer?.kind === 'rejected' ? 'notice fix' : 'notice'}>{message}</p>}
-        {answer?.kind === 'other-audience' && <p><a className="btn ghost" href="#home">{r.changeAudience}</a></p>}
+        {answer?.kind === 'other-audience' && <p><a className="btn ghost" href="#home" onClick={onChangeAudience && (e => { e.preventDefault(); onChangeAudience(); })}>{r.changeAudience}</a></p>}
         {answer?.kind === 'answer' && (
           <div className="agent-text" lang={said} dir="auto">
             {withoutMarks(answer.text, answer.citations).split(SENTENCE_END).map((line, index) => <p key={index}>{line}</p>)}

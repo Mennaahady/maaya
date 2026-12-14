@@ -16,10 +16,10 @@ const knowledge = buildKnowledge(catalog, new Date('2026-12-09T10:00:00Z'));
 const passage = knowledge.passages.find(item => item.audiences.length === 3)!;
 
 describe('isUrgent', () => {
-  it.each(['عملت حادثة اعمل ايه', 'i had car accident', 'i get sick where hospital', 'my friend bleeding help', 'fire in my flat', 'i cant breathe who i call', 'someone stole my phone', 'عايز اسعاف', 'تليفوني اتسرق'])('%s', question => {
+  it.each(['عملت حادثة اعمل ايه', 'i had car accident', 'i get sick where hospital', 'my friend bleeding help', 'fire in my flat', 'i cant breathe who i call', 'someone stole my phone', 'عايز اسعاف', 'تليفوني اتسرق', 'police man take my passport'])('%s', question => {
     expect(isUrgent(question)).toBe(true);
   });
-  it.each(['my visa finish soon', 'i got fired from job', 'how to renew my passport', 'عايز اجدد الاقامة', ''])('not: %s', question => {
+  it.each(['do i take my passport to the police', 'my visa finish soon', 'i got fired from job', 'how to renew my passport', 'عايز اجدد الاقامة', ''])('not: %s', question => {
     expect(isUrgent(question)).toBe(false);
   });
 });
@@ -92,5 +92,40 @@ describe('the backup method on a follow-up', () => {
   });
   it('explains again when asked for easier words', () => {
     expect(buildPrompt('tell me easy', 'en', [passage], knowledge.sources, 'Their previous question was: visa').system).toMatch(/easier words/);
+  });
+});
+
+describe('someone in trouble is never left with nothing', () => {
+  const base = { language: 'en' as const, audience: 'tourist' as const, knowledge, catalog };
+  const none = async () => ({ text: '[]', refused: false });
+  const gives = async () => ({ text: NOT_COVERED_MARK, refused: false });
+  const services = (answer: Awaited<ReturnType<typeof answerQuestion>>) => (answer.kind === 'sources-only' ? [...new Set(answer.passages.map(item => item.procedureId))] : answer.kind);
+
+  it.each(['i had car accident', 'i get sick where hospital', 'someone stole my phone'])('%s shows the numbers when nothing answers', async question => {
+    expect(services(await answerQuestion({ ...base, question, route: none, complete: gives }))).toEqual(['help-numbers']);
+  });
+  it('does so too when what was picked is for other people', async () => {
+    const answer = await answerQuestion({ ...base, question: 'i had car accident', route: async () => ({ text: '["driving-licence-renew"]', refused: false }), complete: gives });
+    expect(services(answer)).toEqual(['help-numbers']);
+  });
+  it('leaves other questions as they were', async () => {
+    expect((await answerQuestion({ ...base, question: 'how do i adopt a penguin', route: none, complete: gives })).kind).toBe('not-covered');
+  });
+});
+
+describe('on the locked website', () => {
+  const ask = async (body: object, picks = '[]') => {
+    const request = new Request('http://localhost/api/agent', { method: 'POST', body: JSON.stringify({ language: 'en', audience: 'tourist', ...body }) });
+    const response = await handleAgentRequest(request, { allow: async () => true, now: () => new Date('2026-12-09T10:00:00Z'), route: async () => ({ text: picks, refused: false }), complete: async () => ({ text: NOT_COVERED_MARK, refused: false }), lock: { plus: async () => 'signed-out' as const, freeToday: async () => false, spendCredit: async () => false } });
+    return response.json() as Promise<{ kind: string; reason?: string; passages: { procedureId: string }[] }>;
+  };
+
+  it('keeps a follow-up on its subject', async () => {
+    const answer = await ask({ question: 'what i pay?', previous: 'my visa finish soon', about: ['tourist-stay-extension'] });
+    expect([...new Set(answer.passages.map(item => item.procedureId))]).toEqual(['tourist-stay-extension']);
+  });
+  it('sells nothing to someone in trouble', async () => {
+    const answer = await ask({ question: 'my passport was stolen' }, '["tourist-stay-extension"]');
+    expect(answer.reason).toBe('as-written');
   });
 });

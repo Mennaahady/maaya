@@ -5,6 +5,7 @@ import type { Knowledge, KnowledgeSource, Passage } from '@/lib/sources/knowledg
 import { retrieve, retrieveFor } from '@/lib/sources/retrieve';
 import { runAgent, type AgentTrace, type Turn } from './loop';
 import { routeQuestion } from './route';
+import { inTrouble } from './urgent';
 
 export type Language = 'en' | 'ar';
 
@@ -111,8 +112,23 @@ export type AnswerInput = {
 
 const cite = (source: KnowledgeSource): Citation => ({ id: source.id, title: source.title, publisher: source.publisher, url: source.url, checkedAt: source.checkedAt });
 
+/** The written emergency numbers, shown as they are. Null when the catalogue has none for this person. */
+export function helpNumbers(knowledge: Knowledge, audience: Audience | null): Extract<AgentAnswer, { kind: 'sources-only' }> | null {
+  const found = retrieveFor(knowledge, ['help-numbers'], audience);
+  if (found.status !== 'ok') return null;
+  const citations = [...new Set(found.passages.map(passage => passage.sourceId))].map(id => cite(knowledge.sources[id]));
+  return { kind: 'sources-only', reason: 'as-written', citations, passages: found.passages };
+}
+
 /** Answer a question from the reviewed sources only. Every path that cannot be sure says so. */
 export async function answerQuestion(input: AnswerInput): Promise<AgentAnswer> {
+  const answer = await findAnswer(input);
+  // Someone hurt or just robbed is never left with "nothing on this" or "that is for other people".
+  const nothing = answer.kind === 'not-covered' || answer.kind === 'other-audience';
+  return (nothing && inTrouble(input.question) && helpNumbers(input.knowledge, input.audience)) || answer;
+}
+
+async function findAnswer(input: AnswerInput): Promise<AgentAnswer> {
   const question = input.question.trim();
   if (!question) return { kind: 'rejected', reason: 'empty' };
   if (question.length > QUESTION_MAX) return { kind: 'rejected', reason: 'too-long' };

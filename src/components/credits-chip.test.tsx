@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { getBackend } from '@/lib/backend';
@@ -9,18 +9,17 @@ import { CreditsChip } from './credits-chip';
 vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
 
 describe('CreditsChip', () => {
-  it('shows the count, and with none says to add a story to earn some', () => {
+  it('is not there with none: a zero reads as if nothing can be asked', () => {
     render(<CreditsChip language="en" count={0} onClick={() => {}} />);
-    const button = screen.getByRole('button', { name: /No extra AI questions yet\. Add your story to earn some\./ });
-    expect(button).toHaveTextContent('0');
-    expect(button).toHaveTextContent('Add story');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('names the balance when there is one, and still points to adding a story', () => {
-    render(<CreditsChip language="en" count={3} onClick={() => {}} />);
-    const button = screen.getByRole('button', { name: /You have 3 extra AI questions banked\. Add a story to earn more\./ });
-    expect(button).toHaveTextContent('3');
-    expect(button).not.toHaveTextContent('Add story');
+  it('says what the number counts', () => {
+    const { rerender } = render(<CreditsChip language="en" count={3} onClick={() => {}} />);
+    expect(screen.getByRole('button', { name: /You have 3 extra AI questions banked\. Add a story to earn more\./ })).toHaveTextContent('3free answers');
+    rerender(<CreditsChip language="en" count={1} onClick={() => {}} />);
+    expect(screen.getByRole('button')).toHaveTextContent('1free answer');
+    expect(screen.getByRole('button')).not.toHaveTextContent('answers');
   });
 
   it('works in Egyptian Arabic with Arabic digits', () => {
@@ -34,13 +33,13 @@ describe('CreditsChip', () => {
     const onClick = vi.fn();
     const { rerender } = render(<CreditsChip language="en" count={null} onClick={onClick} />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    rerender(<CreditsChip language="en" count={0} onClick={onClick} />);
+    rerender(<CreditsChip language="en" count={2} onClick={onClick} />);
     await userEvent.setup().click(screen.getByRole('button'));
     expect(onClick).toHaveBeenCalledOnce();
   });
 
   it('never says verified or promises a number', () => {
-    const { container } = render(<CreditsChip language="en" count={0} onClick={() => {}} />);
+    const { container } = render(<CreditsChip language="en" count={2} onClick={() => {}} />);
     expect(container.innerHTML + (screen.getByRole('button').getAttribute('aria-label') ?? '')).not.toMatch(/verified/i);
   });
 });
@@ -49,11 +48,11 @@ describe('the chip in the top bar', () => {
   const signedIn = { userId: 'u1', email: 'a@example.com' };
 
   it('shows when signed in, and opens the share form', async () => {
-    vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue(signedIn) }));
+    vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue(signedIn), aiCredits: vi.fn().mockResolvedValue({ ok: true, value: 4 }) }));
     const user = userEvent.setup();
     render(<HomeScreen />);
     const chip = await screen.findByRole('button', { name: /extra AI questions/i });
-    expect(chip).toHaveTextContent('0');
+    expect(chip).toHaveTextContent('4');
     await user.click(chip);
     expect(await screen.findByLabelText(/what were you trying to get done/i)).toBeInTheDocument();
   });
@@ -62,6 +61,17 @@ describe('the chip in the top bar', () => {
     vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue(signedIn), aiCredits: vi.fn().mockResolvedValue({ ok: true, value: 20 }) }));
     render(<HomeScreen />);
     expect(await screen.findByRole('button', { name: /You have 20 extra AI questions banked/ })).toBeInTheDocument();
+  });
+
+  it('is not there for someone with Plus, who has no limit to count', async () => {
+    const aiCredits = vi.fn().mockResolvedValue({ ok: true, value: 20 });
+    const plusUntil = vi.fn().mockResolvedValue({ ok: true, value: '2999-01-01T00:00:00Z' });
+    vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue(signedIn), aiCredits, plusUntil }));
+    render(<HomeScreen />);
+    await screen.findByRole('button', { name: /^account$/i });
+    await waitFor(() => expect(plusUntil).toHaveBeenCalled());
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(screen.queryByRole('button', { name: /extra AI questions/i })).not.toBeInTheDocument();
   });
 
   it('is not there when signed out, when there are no accounts, or when the balance cannot be read', async () => {
