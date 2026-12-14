@@ -13,6 +13,10 @@ export type AgentCopy = {
   notCovered: string;
   notCoveredInvite: string;
   otherAudience: string;
+  changeAudience: string;
+  urgent: string;
+  ambulance: string;
+  police: string;
   tooLong: string;
   personal: string;
   badAnswer: string;
@@ -58,10 +62,14 @@ export const agentCopy: Record<Language, AgentCopy> = {
     consentFirst: 'To answer, Ma’aya sends your question to an AI provider. Tick the box below, then press Ask.',
     notCovered: 'We have no checked information on this yet. Nothing is made up.',
     notCoveredInvite: 'You can share what happened to you.',
-    otherAudience: 'What we have checked on this covers other people, not your choice at the top of the screen. Nothing for you yet.',
+    otherAudience: 'What we have checked on this covers other people. It depends on your answer to “Who is this for?” on the Home screen.',
+    changeAudience: 'Change who this is for',
+    urgent: 'Need help now? Call:',
+    ambulance: 'Ambulance 123',
+    police: 'Police 122',
     tooLong: 'That question is too long. Keep it under 500 characters.',
     personal: 'Your question has what looks like an ID, phone number or email. Take it out and try again.',
-    badAnswer: 'The AI answer did not match the checked information, so it was thrown away. Try rephrasing.',
+    badAnswer: 'I could not answer that one safely. Ask again with the subject in it, like “How much is the residence permit?”',
     refused: 'The AI declined to answer this one.',
     error: 'Something went wrong. Try again in a minute.',
     rateLimited: 'Too many questions just now. Wait a minute and try again.',
@@ -98,10 +106,14 @@ export const agentCopy: Record<Language, AgentCopy> = {
     consentFirst: 'عشان نجاوبك، معايا بيبعت سؤالك لمزوّد ذكاء اصطناعي. علّم على المربع تحت وبعدين دوس اسأل.',
     notCovered: 'لسه معندناش معلومات متراجعة في ده. مفيش حاجة بتتألف.',
     notCoveredInvite: 'ممكن تحكي اللي حصل معاك.',
-    otherAudience: 'المعلومات المتراجعة للموضوع ده بتغطي ناس تانيين مش اختيارك اللي فوق. مفيش حاجة ليك لسه.',
+    otherAudience: 'المعلومات المتراجعة للموضوع ده بتغطي ناس تانيين. ده حسب إجابتك على «الأداة دي لمين؟» في الصفحة الرئيسية.',
+    changeAudience: 'غيّر الأداة لمين',
+    urgent: 'محتاج مساعدة دلوقتي؟ اتصل:',
+    ambulance: 'الإسعاف ١٢٣',
+    police: 'النجدة ١٢٢',
     tooLong: 'السؤال طويل. خليه أقل من ٥٠٠ حرف.',
     personal: 'في سؤالك حاجة شبه رقم بطاقة أو موبايل أو إيميل. شيلها وجرّب تاني.',
-    badAnswer: 'إجابة الذكاء الاصطناعي ماطابقتش المعلومات المتراجعة فاتشالت. جرّب صياغة تانية.',
+    badAnswer: 'مقدرتش أرد على السؤال ده بثقة. اسأل تاني واكتب الموضوع نفسه، مثلاً «رسوم الإقامة كام؟»',
     refused: 'الذكاء الاصطناعي رفض يجاوب على ده.',
     error: 'حصلت مشكلة. جرّب تاني بعد دقيقة.',
     rateLimited: 'أسئلة كتير دلوقتي. استنى دقيقة وجرّب تاني.',

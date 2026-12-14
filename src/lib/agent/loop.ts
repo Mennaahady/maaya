@@ -62,6 +62,7 @@ export function buildLoopSystem(language: Language, entries: RouteEntry[]): stri
     `If the passages you opened do not answer the question, or no service fits, reply with exactly ${NOT_COVERED_MARK} and nothing else.`,
     'If a passage says something is not established, say that plainly instead of filling it in.',
     'If the person says what they have already done, or which steps they marked done, start from the next step and do not repeat the ones they finished.',
+    'The reader may know little English or Arabic. Use everyday words and very short sentences, and explain any official word.',
     'Write short plain sentences only: no headings, no lists and no bold or other markdown. Never join two clauses with a dash. Put the source id before the full stop of each sentence.',
     'The person sees only your answer, with the bracketed ids removed. Never mention a source, a page or a service id, and never tell them to open or read one.',
     `Write the answer in ${language === 'ar' ? 'Egyptian Arabic' : 'plain English'}. Be short. Do not give legal advice and do not invent fees, dates, offices or documents.`,
@@ -88,6 +89,9 @@ export type AgentTrace = { opened: string[]; searches: number; turns: number; ou
 
 /** Said once to a model that gave up without opening anything: a short title can hide the service that fits. */
 const LOOK_FIRST = 'Before deciding, open the closest service with open_service and read it. A question can fit a service whose title uses other words. If it still does not answer the question, reply NOT_COVERED.';
+
+/** Said once to a model whose reply did not name its sources, which would otherwise be thrown away. */
+const CITE_AGAIN = 'That reply cannot be shown: every sentence must end with the id of a source you opened. Open the service the question is about, using the previous question if this one is short, and answer again that way. If nothing answers it, reply NOT_COVERED.';
 
 const cite = (knowledge: Knowledge, id: string): Citation => {
   const source = knowledge.sources[id];
@@ -145,6 +149,7 @@ export async function runAgent(input: AgentInput): Promise<AgentAnswer | null> {
 
   const messages: Anthropic.MessageParam[] = [{ role: 'user', content: `${input.context ? `${input.context}\n\n` : ''}Question: ${input.question}` }];
   let lookedAgain = false;
+  let citedAgain = false;
   for (let turn = 0; turn < LOOP_TURNS; turn += 1) {
     turns += 1;
     const reply = await input.turn({ system, tools: LOOP_TOOLS, messages });
@@ -170,7 +175,14 @@ export async function runAgent(input: AgentInput): Promise<AgentAnswer | null> {
     }
     const passages = [...opened.values()].flat();
     const checked = checkAnswer(text, [...new Set(passages.map(passage => passage.sourceId))]);
-    if (!checked.ok) return finish('bad-answer', { kind: 'rejected', reason: 'bad-answer' });
+    if (!checked.ok) {
+      if (!citedAgain && text) {
+        citedAgain = true;
+        messages.push({ role: 'assistant', content: reply.content }, { role: 'user', content: CITE_AGAIN });
+        continue;
+      }
+      return finish('bad-answer', { kind: 'rejected', reason: 'bad-answer' });
+    }
     return finish('answer', { kind: 'answer', text: checked.text, citations: checked.cited.map(id => cite(input.knowledge, id)), passages });
   }
   return finish('gave-up', null);

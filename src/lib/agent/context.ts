@@ -20,10 +20,14 @@ export function parseProgress(value: unknown): Progress | null {
  * What the model is told besides the question, so that it can carry on: the previous question, and the steps
  * the person marked done. Only text from the catalog and a previous question with no personal details go in.
  */
-export function buildContext(input: { previous?: unknown; progress?: unknown }, procedures: Procedure[]): string {
+export function buildContext(input: { previous?: unknown; about?: unknown; progress?: unknown }, procedures: Procedure[]): string {
   const lines: string[] = [];
   const previous = typeof input.previous === 'string' ? input.previous.trim().slice(0, PREVIOUS_MAX) : '';
   if (previous && !findIssues({ question: previous }).some(issue => issue.severity === 'fix')) lines.push(`Their previous question was: ${previous}`);
+
+  // The services the last answer came from, so "what do I pay?" or "tell me easier" is read about them.
+  const about = (Array.isArray(input.about) ? input.about : []).slice(0, 4).flatMap(id => procedures.filter(item => item.id === id));
+  if (about.length) lines.push(`That was answered from: ${about.map(item => `${item.id} (${item.title.en})`).join(', ')}. A short follow-up, such as a price question or a request for easier words, is about it: open it again and answer from it.`);
 
   const progress = parseProgress(input.progress);
   const procedure = progress && procedures.find(item => item.id === progress.procedureId);

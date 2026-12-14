@@ -63,7 +63,7 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
 
   let body: unknown;
   try { body = JSON.parse(text); } catch { return json({ error: 'bad-request' }, 400); }
-  const { question, language, audience, previous, progress } = (body ?? {}) as Record<string, unknown>;
+  const { question, language, audience, previous, about, progress } = (body ?? {}) as Record<string, unknown>;
   if (typeof question !== 'string' || (language !== 'en' && language !== 'ar')) return json({ error: 'bad-request' }, 400);
   if (audience !== null && audience !== undefined && !isAudience(audience)) return json({ error: 'bad-request' }, 400);
 
@@ -129,7 +129,7 @@ export async function handleAgentRequest(request: Request, deps: HandlerDeps): P
   const answer = await answerQuestion({
     ...asked,
     // The previous question and the steps marked done let a follow-up carry on where the person stopped.
-    context: buildContext({ previous, progress }, procedures),
+    context: buildContext({ previous, about, progress }, procedures),
     knowledge: buildKnowledge(procedures, now, money),
     complete,
     route: complete && deps.route,

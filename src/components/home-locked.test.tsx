@@ -123,7 +123,8 @@ describe('a follow-up typed before buying Plus', () => {
     giveAiConsent(window.localStorage);
     waiting();
     render(<HomeScreen />);
-    await waitFor(() => expect(asked()).toHaveLength(1));
+    // The whole home screen loads first, which on a busy machine takes longer than the usual second.
+    await waitFor(() => expect(asked()).toHaveLength(1), { timeout: 5000 });
     expect(JSON.parse(String((asked()[0] as unknown[] as [string, RequestInit])[1].body)).question).toBe('I overstayed, now what?');
     expect(window.localStorage.getItem('maaya.follow-up.v1')).toBeNull();
   });

@@ -487,6 +487,9 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .agent-form .btn { justify-self: start; }
 .agent-result { display: grid; gap: 10px; }
 .agent-text { margin: 0; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.agent-text p { margin: 0 0 10px; }
+.urgent-numbers { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; }
+.urgent-numbers a { display: inline-block; min-block-size: 44px; padding: 10px 14px; border-radius: 8px; background: var(--ink); color: var(--cream); text-decoration: none; }
 .agent-passages { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
 
 /* follow-up and the Plus offer, under the free full answer */

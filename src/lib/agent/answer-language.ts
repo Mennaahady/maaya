@@ -11,7 +11,7 @@ const FRANCO_WORDS = new Set([
 /** True for Egyptian Arabic in Latin letters: a word that mixes letters with the digits Franco uses for sounds, or two Franco words. */
 export function isFranco(text: string): boolean {
   const words = text.toLowerCase().match(/[a-z0-9']+/g) ?? [];
-  if (words.some(word => /[a-z]/.test(word) && /[235789]/.test(word) && !/^\d+(st|nd|rd|th|am|pm|h|k|m|s)?$/.test(word))) return true;
+  if (words.some(word => /[a-z]/.test(word) && /[235789]/.test(word) && !/\d{3}/.test(word) && !/^\d+(st|nd|rd|th|am|pm|h|k|m|s)?$/.test(word))) return true;
   return words.filter(word => FRANCO_WORDS.has(word)).length >= 2;
 }
 

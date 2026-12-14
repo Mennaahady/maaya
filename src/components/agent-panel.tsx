@@ -17,6 +17,7 @@ import { FollowUpPlus } from './follow-up-plus';
 import { partnersFor, type Partner } from '@/lib/partners/partners';
 import { PartnerCard } from './partner-card';
 import { WaitingRoad } from './ahwa/waiting-road';
+import { isUrgent } from '@/lib/agent/urgent';
 import { priceLabel } from '@/lib/plus/passes';
 import type { Language } from '@/lib/i18n/direction';
 import { agentCopy } from './agent-copy';
@@ -30,6 +31,9 @@ type State = { status: 'idle' } | { status: 'loading' } | { status: 'done'; answ
 function withoutMarks(text: string, citations: Citation[]) {
   return text.replace(/\s*\[([^\[\]\s]+)\]/g, (mark, id) => (citations.some(citation => citation.id === id) ? '' : mark));
 }
+
+// One sentence to a line, which is far easier to follow on a phone. "2 p.m." and "e.g." are not ends of one.
+const SENTENCE_END = /(?<=[.!?؟۔])(?<!\b[ap]\.m\.|\be\.g\.|\bi\.e\.)\s+/i;
 
 type Props = {
   language: Language;
@@ -67,6 +71,8 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
   const controller = useRef<AbortController | null>(null);
   // The question answered last, sent with the next one so a follow-up such as "and after that?" makes sense.
   const previous = useRef('');
+  // The services that answer came from. An answer that was thrown away leaves both as they were.
+  const about = useRef<string[]>([]);
   const box = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => () => controller.current?.abort(), []);
@@ -103,11 +109,14 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
       const device = token ? null : deviceCode(deviceStore());
       // A question in Arabic is answered in Arabic, as the server also does, whatever language the app shows.
       const asked = answerLanguage(text, language);
-      const response = await fetch(apiUrl('/api/agent'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(device ? { 'X-Maaya-Device': device } : {}) }, body: JSON.stringify({ question: text, language: asked, audience, ...(previous.current && previous.current !== text ? { previous: previous.current } : {}), ...(progress ? { progress } : {}) }), signal: next.signal });
+      const response = await fetch(apiUrl('/api/agent'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(device ? { 'X-Maaya-Device': device } : {}) }, body: JSON.stringify({ question: text, language: asked, audience, ...(previous.current && previous.current !== text ? { previous: previous.current, ...(about.current.length ? { about: about.current } : {}) } : {}), ...(progress ? { progress } : {}) }), signal: next.signal });
       if (next.signal.aborted) return;
       if (!response.ok) { setState({ status: 'error', rateLimited: response.status === 429 }); return; }
-      setState({ status: 'done', answer: (await response.json()) as AgentAnswer, language: asked, asked: text });
+      const received = (await response.json()) as AgentAnswer;
+      setState({ status: 'done', answer: received, language: asked, asked: text });
+      if (received.kind === 'rejected' && received.reason === 'bad-answer') return;
       previous.current = text;
+      about.current = received.kind === 'answer' || received.kind === 'sources-only' ? [...new Set(received.passages.map(passage => passage.procedureId))] : [];
     } catch {
       if (!next.signal.aborted) setState({ status: 'error', rateLimited: false });
     }
@@ -145,6 +154,8 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
   const answered = answer?.kind === 'answer' || (answer?.kind === 'sources-only' && answer.passages.length > 0);
   useEffect(() => { onAnswered?.(answered); }, [answered, onAnswered]);
   const services = [...new Set((answer?.kind === 'answer' || answer?.kind === 'sources-only' ? answer.passages : []).map(passage => passage.procedureId))].map(id => findProcedure(id)).filter((procedure): procedure is NonNullable<typeof procedure> => procedure !== null);
+  // Read from the box, so the numbers show while the words are typed, before any AI and whatever it says.
+  const urgent = isUrgent(question) ? agentCopy[answerLanguage(question, language)] : null;
   const message =
     state.status === 'error' ? (state.rateLimited ? r.rateLimited : r.error)
     // A story is asked for only where one can be sent.
@@ -153,7 +164,7 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
     : answer?.kind === 'rejected' ? { empty: r.empty, 'too-long': r.tooLong, 'personal-details': r.personal, 'bad-answer': r.badAnswer, refused: r.refused }[answer.reason]
     : null;
   // When nothing checked answers the question, the closest services we have, from our own list, not the AI.
-  const close = answer?.kind === 'not-covered' && onOpenService ? matchProcedures(catalog, state.status === 'done' ? state.asked : '', said).slice(0, 3) : [];
+  const close = answer?.kind === 'not-covered' && !urgent && onOpenService ? matchProcedures(catalog, state.status === 'done' ? state.asked : '', said).slice(0, 3) : [];
   const saved = progress ? findProcedure(progress.procedureId) : null;
 
   function askAgain() {
@@ -171,6 +182,9 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
           <textarea ref={box} id="agent-question" rows={2} maxLength={500} value={question} onChange={e => setQuestion(e.target.value)} aria-invalid={empty} />
           {empty && <span className="error" role="alert">{t.empty}</span>}
         </div>
+        {urgent && (
+          <p className="urgent-numbers" role="alert">{urgent.urgent} <a href="tel:123">{urgent.ambulance}</a> <a href="tel:122">{urgent.police}</a></p>
+        )}
         {!consent && consentRead && askNow > 0 && initialQuestion.trim() !== '' && state.status === 'idle' && <p className="notice" role="status">{t.consentFirst}</p>}
         {!consent && (
           <div className="check-line-wrap">
@@ -193,7 +207,12 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
 
       <div aria-live="polite" className="agent-result">
         {message && <p className={state.status === 'error' || answer?.kind === 'rejected' ? 'notice fix' : 'notice'}>{message}</p>}
-        {answer?.kind === 'answer' && <p className="agent-text" lang={said} dir="auto">{withoutMarks(answer.text, answer.citations)}</p>}
+        {answer?.kind === 'other-audience' && <p><a className="btn ghost" href="#home">{r.changeAudience}</a></p>}
+        {answer?.kind === 'answer' && (
+          <div className="agent-text" lang={said} dir="auto">
+            {withoutMarks(answer.text, answer.citations).split(SENTENCE_END).map((line, index) => <p key={index}>{line}</p>)}
+          </div>
+        )}
         {answer?.kind === 'sources-only' && (
           <>
             <p className="notice">{answer.reason === 'plus-needed' ? lockCopy[said][answer.passages.some(passage => findProcedure(passage.procedureId)?.hasFees) ? 'lockedAnswer' : 'lockedAnswerNoFees'].replace('{month}', priceLabel('month', said))

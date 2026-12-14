@@ -127,8 +127,8 @@ describe('runAgent', () => {
     expect(String(results[OPEN_MAX].content)).toMatch(/Answer now/);
   });
 
-  it('throws away an answer that cites a source it never opened', async () => {
-    const { turn } = script(message('tool_use', call('t', 'open_service', { id: SERVICE })), say('You can do it online [made-up-source].'));
+  it('throws away an answer that cites a source it never opened, after one more try', async () => {
+    const { turn } = script(message('tool_use', call('t', 'open_service', { id: SERVICE })), say('You can do it online [made-up-source].'), say('You can do it online [made-up-source].'));
     expect(await runAgent({ ...base, turn })).toEqual({ kind: 'rejected', reason: 'bad-answer' });
   });
 

@@ -39,6 +39,7 @@ export function buildPrompt(question: string, language: Language, passages: Pass
     `If the passages do not answer the question, reply with exactly ${NOT_COVERED_MARK} and nothing else.`,
     'If a passage says something is not established, say that plainly instead of filling it in.',
     'If the person says what they have already done, or which steps they marked done, start from the next step and do not repeat the ones they finished.',
+    'The reader may know little English or Arabic. Use everyday words and very short sentences, and explain any official word.',
     'Write short plain sentences only: no headings, no lists and no bold or other markdown. Never join two clauses with a dash. Put the source id before the full stop of each sentence.',
     'The person sees only your words, with the bracketed ids removed. Never mention a source or a page, and never tell them to open or read one.',
     `Write in ${language === 'ar' ? 'Egyptian Arabic' : 'plain English'}. Be short. Do not give legal advice and do not invent fees, dates, offices or documents.`,
