@@ -54,3 +54,12 @@ describe('findIssues', () => {
     expect(findIssues({ steps: '', advice: '' })).toEqual([]);
   });
 });
+
+describe('rude words in a story', () => {
+  it.each(['the clerk was an idiot', 'what a stupid office', 'fucking queue all day', 'الموظف ده حمار', 'يا ابن الكلب', 'وكان الراجل غبي جدا', 'a7a the line was long'])('is noted but not blocked: %s', steps => {
+    expect(findIssues({ steps })).toContainEqual(expect.objectContaining({ kind: 'insult', severity: 'hold' }));
+  });
+  it.each(['I paid the garbage fee', 'دفعت رسوم الزبالة', 'the office was dirty, المكتب وسخ', 'we went past the zoo حديقة الحيوان', 'the assessment took a class hour', 'دكتور الحميات', 'Scunthorpe office'])('leaves ordinary words alone: %s', steps => {
+    expect(findIssues({ steps }).map(issue => issue.kind)).not.toContain('insult');
+  });
+});

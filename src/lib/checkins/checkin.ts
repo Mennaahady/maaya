@@ -11,7 +11,8 @@ export const NOTE_MAX = 280;
 export const claimKey = (procedureId: string, stepId: string) => `${procedureId}:${stepId}`;
 
 export function noteIssues(note: string): Issue[] {
-  return findIssues({ note });
+  // The word about rude language is for shared stories, which other people read.
+  return findIssues({ note }).filter(issue => issue.kind !== 'insult');
 }
 
 /**

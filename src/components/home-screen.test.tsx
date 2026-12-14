@@ -106,6 +106,17 @@ describe('Ma’aya core experience', () => {
     expect(screen.getByRole('button', { name: /submit for moderation/i })).toBeEnabled();
   });
 
+  it('asks gently to take a rude word out of a story, without blocking it', async () => {
+    withAccounts();
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await openShare(user);
+    await fillStory(user, 'The man at the window was an idiot to me.');
+    expect(screen.getByText(/please take rude words out/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /review my story/i }));
+    expect(screen.getByRole('button', { name: /submit for moderation/i })).toBeEnabled();
+  });
+
   it('lets a user add the sourced steps to the prototype journey checklist', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);

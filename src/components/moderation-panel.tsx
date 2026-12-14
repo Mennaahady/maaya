@@ -13,6 +13,7 @@ type Queue = { stories: HeldStory[]; places: PendingPlace[]; reports: OpenReport
 const FLAG_TEXT: Record<string, string> = {
   person: 'May name a real person',
   allegation: 'May accuse someone of a crime or misconduct',
+  insult: 'Has a rude word',
   id: 'Looks like an ID number',
   phone: 'Looks like a phone number',
   email: 'Looks like an email address',

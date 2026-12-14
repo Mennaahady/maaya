@@ -44,6 +44,12 @@ describe('ModerationPanel queue', () => {
     expect(screen.getAllByText(/may name a real person|may accuse someone/i).length).toBeGreaterThan(0);
   });
 
+  it('marks a story that has a rude word, so it is read with care', async () => {
+    const rude = story({ id: 's3', steps: 'The man at the window was an idiot.' });
+    render(<ModerationPanel backend={moderator({ listHeldStories: vi.fn().mockResolvedValue({ ok: true, value: [rude] }) })} />);
+    expect(await screen.findByText(/has a rude word/i)).toBeInTheDocument();
+  });
+
   it('publishes with a note, then reloads the queue', async () => {
     const reviewStory = vi.fn().mockResolvedValue({ ok: true, value: undefined });
     const listHeldStories = vi.fn().mockResolvedValueOnce({ ok: true, value: [story()] }).mockResolvedValue({ ok: true, value: [] });

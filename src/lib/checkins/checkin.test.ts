@@ -77,3 +77,9 @@ describe('toCostReport', () => {
     expect(summarizeCosts(reports, {}, NOW)).toMatchObject({ status: 'reported', n: 5, median: 150 });
   });
 });
+
+describe('a check-in note', () => {
+  it('is not marked for rude words: the note on those is for shared stories only', () => {
+    expect(noteIssues('the clerk was an idiot')).toEqual([]);
+  });
+});

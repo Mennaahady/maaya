@@ -1,4 +1,4 @@
-export type IssueKind = 'id' | 'number' | 'phone' | 'email' | 'person' | 'allegation';
+export type IssueKind = 'id' | 'number' | 'phone' | 'email' | 'person' | 'allegation' | 'insult';
 
 /** `fix` blocks submission until the text is changed. `hold` lets the user continue; a moderator reviews it first. */
 export type Severity = 'fix' | 'hold';
@@ -28,6 +28,11 @@ const PERSON_AR = /(?:الأستاذ|الأستاذة|أستاذ|أستاذة|ا
 
 const ALLEGATION_EN = /\b(?:bribe|bribed|bribery|corrupt|corruption|stole|stolen|steal|theft|fraud|extort|extortion|blackmail|kickback)\b/i;
 const ALLEGATION_AR = /(?:رشوة|رشوه|رشاوي|فساد|سرقة|سرق|نصب|ابتزاز|إتاوة|اتاوة|كوميشن)/;
+
+// Insults and swearing only. Words that also mean something ordinary (rubbish, dirty, animal) are left out.
+const INSULT_EN = /\b(?:fuck\w*|motherfuck\w*|shit(?:ty|head)?|bitch\w*|asshole\w*|bastard\w*|dickhead\w*|whore|slut|idiots?|idiotic|moron\w*|stupid|a7a|sharmoo?ta?|kosom\w*|5awal)\b/i;
+// Arabic has no \b, so the word must not sit inside another. "و", "ال" and "يا" may be joined to its front.
+const INSULT_AR = /(?<![\p{L}])(?:و)?(?:ال)?(?:حمار|حمير|غبي|غبية|أغبياء|اغبيا|متخلف|متخلفين|شرموطة|شرموط|خول|متناك|عرص|احا|أحا|كسم\p{L}*|(?:ابن|ولاد|اولاد|أولاد) (?:ال)?(?:كلب|وسخة|متناكة)|يا (?:كلب|حيوان|زبالة))(?![\p{L}])/u;
 
 function mask(digits: string): string {
   return digits.length <= 4 ? '••••' : `${digits.slice(0, 2)}••••${digits.slice(-2)}`;
@@ -66,6 +71,9 @@ export function findIssues(fields: Record<string, string>): Issue[] {
 
     const allegation = raw.match(ALLEGATION_EN) ?? raw.match(ALLEGATION_AR);
     if (allegation) add(field, 'allegation', 'hold', allegation[0]);
+
+    const insult = raw.match(INSULT_EN) ?? raw.match(INSULT_AR);
+    if (insult) add(field, 'insult', 'hold', insult[0]);
   }
   return issues;
 }
