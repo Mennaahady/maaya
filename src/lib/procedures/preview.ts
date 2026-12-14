@@ -3,7 +3,7 @@ import type { Language } from '@/lib/i18n/direction';
 import type { Procedure } from './types';
 
 /** Help that is never put behind payment. */
-export const FREE_SERVICE_IDS: readonly string[] = ['help-numbers', 'domestic-violence-help', 'harassment-help', 'charity-resala', 'charity-cure-bank', 'charity-magdi-yacoub'];
+export const FREE_SERVICE_IDS: readonly string[] = ['help-numbers', 'domestic-violence-help', 'harassment-help', 'charity-resala', 'charity-cure-bank', 'charity-magdi-yacoub', 'charity-resala-donate'];
 
 /**
  * What someone without Plus may have of a service on the website: enough to know it is the right one. Step ids and

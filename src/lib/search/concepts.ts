@@ -108,4 +108,5 @@ export const CONCEPTS: Concept[] = [
   { id: 'certificate', en: ['certificate', 'document', 'paper', 'papers', 'copy'], ar: ['شهاده', 'ورقه', 'ورق', 'اوراق', 'مستخرج', 'صوره', 'نسخه', 'قسيمه'] },
   { id: 'new', en: ['atalla3', 'atala3', 'tala3', 'astakhrag', 'asta5rag', 'estekhrag', 'este5rag', 'new', 'first time', 'issue', 'get'], ar: ['جديد', 'جديده', 'اول مره', 'استخراج', 'اطلع', 'اطلع جديد', 'اطلعلي', 'اجيب'] },
   { id: 'nationality-back', en: ['get my nationality back', 'get my egyptian nationality back', 'restore my nationality', 'restore egyptian nationality', 'regain egyptian nationality', 'regain my nationality', 'gensyty el masreya'], ar: ['رد الجنسيه', 'ارجع الجنسيه', 'ارجع جنسيتي', 'استرداد الجنسيه', 'استرجاع الجنسيه', 'ترجع الجنسيه', 'يرجعلي الجنسيه'] },
+  { id: 'blood-donation', unserved: true, en: ['donate blood', 'blood donation', 'give blood', 'blood donor'], ar: ['اتبرع بالدم', 'التبرع بالدم', 'تبرع بالدم', 'اتبرع بدم'] },
 ];

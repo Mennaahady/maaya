@@ -44,8 +44,8 @@ export const resalaHelp = procedure({
   category: 'help',
   title: L('Ask Resala for help (medicine, operations, poor families)', 'اطلب مساعدة من جمعية رسالة (علاج، عمليات، أسر محتاجة)'),
   keywords: {
-    en: ['resala', 'resala charity', 'charity help', 'charity for medicine', 'help paying for an operation', 'wheelchair', 'elderly home', 'blood emergency', 'gam3eyet resala'],
-    ar: ['جمعية رسالة', 'جمعيه رساله', 'فرع رسالة', 'جمعية خيرية', 'مساعدة من جمعية', 'جمعية تساعدني', 'كرسي متحرك', 'دار مسنين', 'دار المسنين', 'طوارئ الدم', 'كيس دم'],
+    en: ['resala', 'resala charity', 'charity help', 'charity for medicine', 'help paying for an operation', 'wheelchair', 'elderly home', 'blood emergency', 'gam3eyet resala', 'need clothes', 'need blankets'],
+    ar: ['جمعية رسالة', 'جمعيه رساله', 'فرع رسالة', 'جمعية خيرية', 'مساعدة من جمعية', 'جمعية تساعدني', 'كرسي متحرك', 'دار مسنين', 'دار المسنين', 'طوارئ الدم', 'كيس دم', 'محتاج هدوم', 'محتاج بطاطين', 'محتاجين هدوم'],
   },
   audiences: ['egyptian'],
   sources: [resalaFaq, resalaMedical, resalaContact],
@@ -152,4 +152,36 @@ export const magdiYacoubHelp = procedure({
   notEstablished: [L('Who is accepted', 'مين بيتقبل'), L('Whether treatment costs anything', 'العلاج بفلوس ولا لأ'), L('The office hours', 'مواعيد المكتب'), nationality],
 });
 
-export const charityProcedures: Procedure[] = [resalaHelp, cureBankHelp, magdiYacoubHelp];
+// ——— Giving clothes and other things to Resala ———
+
+const resalaClothes = page('resala-sorting-clothes', resalaPublisher,
+  L('Resala: sorting used clothes', 'رسالة: نشاط فرز الملابس المستعملة'),
+  'https://resala.org/sorting-clothes',
+  L('That Resala collects used and new clothes for poor families, the volunteer sorting, and the addresses of its clothes shops open all year. It does not establish whether things can be dropped off at a shop or branch.', 'إن رسالة بتجمع الملابس المستعملة والجديدة للأسر الفقيرة، والتطوع في الفرز، وعناوين معارض الملابس الثابتة طول السنة. المعلومات دي مش بتحدد ينفع تسيب الحاجة في معرض أو فرع ولا لأ.'));
+
+export const resalaDonateThings = procedure({
+  id: 'charity-resala-donate',
+  category: 'help',
+  title: L('Give old clothes and other things to Resala', 'اتبرع بالهدوم القديمة والحاجات لجمعية رسالة'),
+  keywords: {
+    en: ['donate clothes', 'donate old clothes', 'give away old clothes', 'used clothes', 'where to donate clothes', 'donate things', 'in-kind donation', 'donate furniture', 'charity pickup', 'atbara3 be hdoom', 'hdoom adima'],
+    ar: ['اتبرع بهدوم', 'اتبرع بالهدوم', 'هدوم قديمة', 'هدوم مستعملة', 'ملابس مستعملة', 'ملابس قديمة', 'اتبرع بملابس', 'تبرع عيني', 'التبرع العيني', 'اتبرع بحاجات', 'مندوب رسالة', 'معارض رسالة'],
+  },
+  audiences: ['egyptian', 'expat', 'tourist'],
+  sources: [resalaFaq, resalaClothes],
+  steps: [
+    ...steps(resalaClothes, [
+      ['what', 'Resala collects used and new clothes, sorts and washes them, and takes them to poor families. It also sells some at a very low price in poor areas.', 'رسالة بتجمع الملابس المستعملة والجديدة، وبتفرزها وتغسلها وتوصلها للأسر الفقيرة، وكمان بتبيع جزء منها بسعر رمزي جدًا في الأماكن الفقيرة.'],
+    ]),
+    ...steps(resalaFaq, [
+      ['pickup', 'To give things, not only money, from inside Egypt, call 19450. A Resala representative comes to you with an official receipt for what you give.', 'عشان تتبرع بحاجات، مش فلوس بس، من جوه مصر، كلم 19450، ومندوب من رسالة بييجي لحد عندك ومعاه إيصال رسمي معتمد باستلام التبرع.'],
+    ]),
+    ...steps(resalaClothes, [
+      ['volunteer', 'You can also join in sorting, washing and preparing the clothes.', 'وتقدر كمان تشارك في فرز الهدوم أو غسلها أو تجهيزها.'],
+      ['shops', 'Resala’s clothes shops open all year: Faisal, 5 Mohamed El Mahdy Street, Tawabek Faisal. Bashtil, 1 Abu El Adel Street, opposite Nour El Islam Hospital. Bahtim, 1 Shehata Bilal Street off Bahtim main street, above El Esaaf pharmacy. Hadayek El Maadi, 1 El Dandarawy Street off Street 9, opposite the metro station. Helwan, 16A Youssef Zaki Street, opposite the Helwan district building. El Sawah, 2 El Sawah Square, opposite El Nile pharmaceuticals, which also has appliances, furniture, wedding dresses to rent and food goods.', 'معارض رسالة الثابتة طول السنة: فيصل، 5 شارع محمد المهدي، طوابق فيصل. بشتيل، 1 شارع أبو العادل قدام مستشفى نور الإسلام. بهتيم، 1 شارع شحاتة بلال من شارع بهتيم العمومي فوق صيدلية الإسعاف. حدائق المعادي، 1 شارع الدندراوي من شارع 9 قدام محطة مترو حدائق المعادي. حلوان، 16أ شارع يوسف ذكي قدام مبنى حي حلوان. السواح، 2 ميدان السواح قدام شركة النيل للأدوية، وفيه أجهزة وأثاث وملابس وأتيليه لتأجير فساتين الفرح ومعرض سلع تموينية.'],
+    ]),
+  ],
+  notEstablished: [L('Whether Resala takes books', 'رسالة بتاخد كتب ولا لأ'), L('Which things it takes besides clothes', 'بتاخد إيه غير الهدوم'), L('Whether you can drop things off at a shop or branch', 'ينفع تسيب الحاجة في معرض أو فرع ولا لأ'), L('Which areas the representative comes to, and when', 'المندوب بيروح أنهي مناطق وإمتى')],
+});
+
+export const charityProcedures: Procedure[] = [resalaHelp, cureBankHelp, magdiYacoubHelp, resalaDonateThings];

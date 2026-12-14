@@ -64,4 +64,5 @@ export const SEARCH_META_AR: Record<string, { title: string; description: string
   'movements-certificate': { title: 'شهادة التحركات من الجوازات', description: 'مين يطلعها وفين يقدّم والورق المطلوب.' },
   'nationality-certificate': { title: 'شهادة الجنسية المصرية', description: 'إثبات الجنسية المصرية: النموذج والصور المطلوبة.' },
   'instapay': { title: 'إنستاباي: التحويل اللحظي وحدوده', description: 'التطبيق بيعمل إيه، والبنوك المشتركة، وحدود التحويل.' },
+  'charity-resala-donate': { title: 'اتبرع بالهدوم القديمة لجمعية رسالة', description: 'مندوب ييجي لحد عندك بإيصال، والتطوع في الفرز، وعناوين معارض رسالة.' },
 };

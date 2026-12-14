@@ -38200,7 +38200,9 @@
     "wheelchair",
     "elderly home",
     "blood emergency",
-    "gam3eyet resala"
+    "gam3eyet resala",
+    "need clothes",
+    "need blankets"
    ],
    "ar": [
     "جمعية رسالة",
@@ -38213,7 +38215,10 @@
     "دار مسنين",
     "دار المسنين",
     "طوارئ الدم",
-    "كيس دم"
+    "كيس دم",
+    "محتاج هدوم",
+    "محتاج بطاطين",
+    "محتاجين هدوم"
    ]
   },
   "audiences": [
@@ -38668,6 +38673,144 @@
    {
     "en": "Whether they help people who are not Egyptian",
     "ar": "بيساعدوا غير المصريين ولا لأ"
+   }
+  ]
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "charity-resala-donate",
+  "category": "help",
+  "title": {
+   "en": "Give old clothes and other things to Resala",
+   "ar": "اتبرع بالهدوم القديمة والحاجات لجمعية رسالة"
+  },
+  "keywords": {
+   "en": [
+    "donate clothes",
+    "donate old clothes",
+    "give away old clothes",
+    "used clothes",
+    "where to donate clothes",
+    "donate things",
+    "in-kind donation",
+    "donate furniture",
+    "charity pickup",
+    "atbara3 be hdoom",
+    "hdoom adima"
+   ],
+   "ar": [
+    "اتبرع بهدوم",
+    "اتبرع بالهدوم",
+    "هدوم قديمة",
+    "هدوم مستعملة",
+    "ملابس مستعملة",
+    "ملابس قديمة",
+    "اتبرع بملابس",
+    "تبرع عيني",
+    "التبرع العيني",
+    "اتبرع بحاجات",
+    "مندوب رسالة",
+    "معارض رسالة"
+   ]
+  },
+  "audiences": [
+   "egyptian",
+   "expat",
+   "tourist"
+  ],
+  "sources": [
+   {
+    "id": "resala-faq-2026-12-14",
+    "title": {
+     "en": "Resala: frequent questions",
+     "ar": "رسالة: أسئلة متكررة"
+    },
+    "publisher": {
+     "en": "Resala Charity Organization (a charity)",
+     "ar": "جمعية رسالة للأعمال الخيرية (جمعية أهلية)"
+    },
+    "url": "https://resala.org/faq",
+    "scope": {
+     "en": "How to ask Resala for help with a health case or with debts, the blood emergency line, the conditions for its elderly home, and that it does not help outside Egypt. It does not establish the papers to bring or who qualifies.",
+     "ar": "إزاي تطلب مساعدة من رسالة في حالة صحية أو في الديون، ورقم طوارئ الدم، وشروط دار المسنين، وإنها مش بتساعد بره مصر. المعلومات دي مش بتحدد الورق المطلوب ولا مين يستحق."
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-14",
+    "reviewBy": "2027-01-13",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "resala-sorting-clothes-2026-12-14",
+    "title": {
+     "en": "Resala: sorting used clothes",
+     "ar": "رسالة: نشاط فرز الملابس المستعملة"
+    },
+    "publisher": {
+     "en": "Resala Charity Organization (a charity)",
+     "ar": "جمعية رسالة للأعمال الخيرية (جمعية أهلية)"
+    },
+    "url": "https://resala.org/sorting-clothes",
+    "scope": {
+     "en": "That Resala collects used and new clothes for poor families, the volunteer sorting, and the addresses of its clothes shops open all year. It does not establish whether things can be dropped off at a shop or branch.",
+     "ar": "إن رسالة بتجمع الملابس المستعملة والجديدة للأسر الفقيرة، والتطوع في الفرز، وعناوين معارض الملابس الثابتة طول السنة. المعلومات دي مش بتحدد ينفع تسيب الحاجة في معرض أو فرع ولا لأ."
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-14",
+    "reviewBy": "2027-01-13",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "what",
+    "text": {
+     "en": "Resala collects used and new clothes, sorts and washes them, and takes them to poor families. It also sells some at a very low price in poor areas.",
+     "ar": "رسالة بتجمع الملابس المستعملة والجديدة، وبتفرزها وتغسلها وتوصلها للأسر الفقيرة، وكمان بتبيع جزء منها بسعر رمزي جدًا في الأماكن الفقيرة."
+    },
+    "sourceId": "resala-sorting-clothes-2026-12-14"
+   },
+   {
+    "id": "pickup",
+    "text": {
+     "en": "To give things, not only money, from inside Egypt, call 19450. A Resala representative comes to you with an official receipt for what you give.",
+     "ar": "عشان تتبرع بحاجات، مش فلوس بس، من جوه مصر، كلم 19450، ومندوب من رسالة بييجي لحد عندك ومعاه إيصال رسمي معتمد باستلام التبرع."
+    },
+    "sourceId": "resala-faq-2026-12-14"
+   },
+   {
+    "id": "volunteer",
+    "text": {
+     "en": "You can also join in sorting, washing and preparing the clothes.",
+     "ar": "وتقدر كمان تشارك في فرز الهدوم أو غسلها أو تجهيزها."
+    },
+    "sourceId": "resala-sorting-clothes-2026-12-14"
+   },
+   {
+    "id": "shops",
+    "text": {
+     "en": "Resala’s clothes shops open all year: Faisal, 5 Mohamed El Mahdy Street, Tawabek Faisal. Bashtil, 1 Abu El Adel Street, opposite Nour El Islam Hospital. Bahtim, 1 Shehata Bilal Street off Bahtim main street, above El Esaaf pharmacy. Hadayek El Maadi, 1 El Dandarawy Street off Street 9, opposite the metro station. Helwan, 16A Youssef Zaki Street, opposite the Helwan district building. El Sawah, 2 El Sawah Square, opposite El Nile pharmaceuticals, which also has appliances, furniture, wedding dresses to rent and food goods.",
+     "ar": "معارض رسالة الثابتة طول السنة: فيصل، 5 شارع محمد المهدي، طوابق فيصل. بشتيل، 1 شارع أبو العادل قدام مستشفى نور الإسلام. بهتيم، 1 شارع شحاتة بلال من شارع بهتيم العمومي فوق صيدلية الإسعاف. حدائق المعادي، 1 شارع الدندراوي من شارع 9 قدام محطة مترو حدائق المعادي. حلوان، 16أ شارع يوسف ذكي قدام مبنى حي حلوان. السواح، 2 ميدان السواح قدام شركة النيل للأدوية، وفيه أجهزة وأثاث وملابس وأتيليه لتأجير فساتين الفرح ومعرض سلع تموينية."
+    },
+    "sourceId": "resala-sorting-clothes-2026-12-14"
+   }
+  ],
+  "notEstablished": [
+   {
+    "en": "Whether Resala takes books",
+    "ar": "رسالة بتاخد كتب ولا لأ"
+   },
+   {
+    "en": "Which things it takes besides clothes",
+    "ar": "بتاخد إيه غير الهدوم"
+   },
+   {
+    "en": "Whether you can drop things off at a shop or branch",
+    "ar": "ينفع تسيب الحاجة في معرض أو فرع ولا لأ"
+   },
+   {
+    "en": "Which areas the representative comes to, and when",
+    "ar": "المندوب بيروح أنهي مناطق وإمتى"
    }
   ]
  }

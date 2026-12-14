@@ -68,4 +68,5 @@ export const SEARCH_META: Record<string, { title: string; description: string }>
   'movements-certificate': { title: 'Movements certificate: your entries to and exits from Egypt', description: 'Who can get one, where to apply and the papers to bring.' },
   'nationality-certificate': { title: 'Egyptian nationality certificate', description: 'Proving Egyptian nationality: the form and the photos to bring.' },
   'instapay': { title: 'InstaPay in Egypt: instant transfers and limits', description: 'What the app does, the banks that take part and the transfer limits.' },
+  'charity-resala-donate': { title: 'Where to donate old clothes in Cairo: Resala', description: 'Call for a pickup with a receipt, volunteer at sorting, and the addresses of Resala clothes shops.' },
 };
