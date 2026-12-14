@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { Backend, Session } from '@/lib/backend/backend';
-import type { Accounts, BannedAccount, HeldStory, OpenReport, PendingPlace, PlusOrders } from '@/lib/backend/moderation';
+import type { Accounts, BannedAccount, HeldStory, OpenReport, PendingPlace, PlusOrders, PlusPerson } from '@/lib/backend/moderation';
 import { findIssues } from '@/lib/share/redaction';
 import { ModeratorSignIn } from './moderator-sign-in';
 
@@ -29,6 +29,7 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
   // Read apart from the queue: a missing list must not stop anyone moderating.
   const [people, setPeople] = useState<Accounts | 'failed' | null>(null);
   const [plus, setPlus] = useState<PlusOrders | 'failed' | null>(null);
+  const [plusPeople, setPlusPeople] = useState<PlusPerson[] | 'failed' | null>(null);
 
   const load = useCallback(async () => {
     if (!backend) return;
@@ -45,6 +46,8 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
     setPeople(listed.ok ? listed.value : 'failed');
     const paid = await backend.listPlusOrders();
     setPlus(paid.ok ? paid.value : 'failed');
+    const holders = await backend.listPlusPeople();
+    setPlusPeople(holders.ok ? holders.value : 'failed');
   }, [backend]);
 
   const check = useCallback(async (session: Session | null) => {
@@ -193,6 +196,19 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
       <section aria-labelledby="mod-plus">
         <h2 id="mod-plus">Plus subscriptions{plus && plus !== 'failed' ? ` (${plus.activeNow} active)` : ''}</h2>
         {plus === 'failed' && <p className="hint">Could not read the Plus list. Reload to try again.</p>}
+        <h3>Who has Plus now</h3>
+        {plusPeople === 'failed' && <p className="hint">Could not read this list. If it never loads, run supabase/migrations/20261216000000_list_plus_people.sql in the Supabase SQL editor.</p>}
+        {Array.isArray(plusPeople) && (plusPeople.length === 0 ? <p className="hint">No one has Plus now.</p> : (
+          <ul>
+            {plusPeople.map(person => (
+              <li key={person.accountId} className="story-card">
+                <p dir="auto"><b>{person.name ?? person.email ?? `Account ${person.accountId.slice(0, 8)}…`}</b></p>
+                <p className="hint">{[person.paid ? 'Paid' : '', person.code ? `${person.paid ? 'also used code' : 'Code'} ${person.code}` : ''].filter(Boolean).join(', ') || 'Not paid, no code'} · ends {dateOf(person.endsAt)}</p>
+              </li>
+            ))}
+          </ul>
+        ))}
+        <h3>Payments</h3>
         {plus && plus !== 'failed' && (plus.orders.length === 0
           ? <p className="hint">No one has bought Plus yet.</p>
           : (

@@ -203,6 +203,24 @@ describe('ModerationPanel: Plus subscriptions', () => {
     expect(screen.getByText(/1 month · 250 EGP · refunded/)).toBeInTheDocument();
   });
 
+  it('lists everyone with Plus now, and whether they paid or used a code', async () => {
+    const listPlusPeople = vi.fn().mockResolvedValue({ ok: true, value: [
+      { accountId: 'a1', name: 'Nour Hassan', email: 'nour@example.com', endsAt: '2027-01-13T10:00:00Z', paid: true, code: null },
+      { accountId: 'a2', name: null, email: 'guest@example.com', endsAt: '2026-12-21T10:00:00Z', paid: false, code: 'ASK15' },
+      { accountId: 'a3', name: null, email: 'hand@example.com', endsAt: '2026-12-30T10:00:00Z', paid: false, code: null },
+    ] });
+    render(<ModerationPanel backend={moderator({ listPlusPeople })} />);
+    expect(await screen.findByText(/^Paid · ends/)).toBeInTheDocument();
+    expect(screen.getByText('guest@example.com')).toBeInTheDocument();
+    expect(screen.getByText(/^Code ASK15 · ends/)).toBeInTheDocument();
+    expect(screen.getByText(/^Not paid, no code · ends/)).toBeInTheDocument();
+  });
+
+  it('says what to run when the list of people cannot be read yet', async () => {
+    render(<ModerationPanel backend={moderator({ listPlusPeople: vi.fn().mockResolvedValue({ ok: false, reason: 'failed' }) })} />);
+    expect(await screen.findByText(/20261216000000_list_plus_people\.sql/)).toBeInTheDocument();
+  });
+
   it('keeps the page working when the Plus list cannot be read', async () => {
     render(<ModerationPanel backend={moderator({ listPlusOrders: vi.fn().mockResolvedValue({ ok: false, reason: 'failed' }) })} />);
     expect(await screen.findByRole('heading', { name: /stories waiting/i })).toBeInTheDocument();

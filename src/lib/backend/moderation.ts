@@ -16,6 +16,9 @@ export type PlusOrder = { id: string; name: string | null; email: string | null;
 /** activeNow: accounts with Plus running today. revenueMinor: all paid orders, before any fee, in US dollars. */
 export type PlusOrders = { total: number; activeNow: number; revenueMinor: number; orders: PlusOrder[] };
 
+/** Someone with Plus running today. `paid`: they have a paid order. `code`: the promo code they used, if any. */
+export type PlusPerson = { accountId: string; name: string | null; email: string | null; endsAt: string; paid: boolean; code: string | null };
+
 export type BannedAccount = { accountId: string; reason: string; bannedAt: string };
 
 /** The moderator's tools. The database lets only accounts in the moderators table use them. */
@@ -33,6 +36,7 @@ export type Moderation = {
   listBanned(): Promise<Result<BannedAccount[]>>;
   listAccounts(): Promise<Result<Accounts>>;
   listPlusOrders(): Promise<Result<PlusOrders>>;
+  listPlusPeople(): Promise<Result<PlusPerson[]>>;
   unban(accountId: string): Promise<Result>;
 };
 
@@ -84,6 +88,10 @@ export function mapPlusOrders(rows: Row[]): PlusOrders {
   return { total: Number(rows[0]?.total) || orders.length, activeNow: Number(rows[0]?.active_now) || 0, revenueMinor: Number(rows[0]?.revenue_minor) || 0, orders };
 }
 
+export function mapPlusPeople(rows: Row[]): PlusPerson[] {
+  return rows.flatMap(row => (text(row.account_id) ? [{ accountId: text(row.account_id), name: text(row.name) || null, email: text(row.email) || null, endsAt: text(row.ends_at), paid: row.paid === true, code: text(row.code) || null }] : []));
+}
+
 export function createSupabaseModeration(client: SupabaseClient, getUserId: () => Promise<string | null>): Moderation {
   return {
     async listAccounts() {
@@ -97,6 +105,13 @@ export function createSupabaseModeration(client: SupabaseClient, getUserId: () =
       try {
         const { data, error } = await client.rpc('list_plus_orders');
         return error ? failed() : { ok: true, value: mapPlusOrders((data ?? []) as Row[]) };
+      } catch { return failed(); }
+    },
+
+    async listPlusPeople() {
+      try {
+        const { data, error } = await client.rpc('list_plus_people');
+        return error ? failed() : { ok: true, value: mapPlusPeople((data ?? []) as Row[]) };
       } catch { return failed(); }
     },
 

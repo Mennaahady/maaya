@@ -802,6 +802,21 @@ describe('Plus passes and the free AI question', () => {
     expect(await list(other)).toHaveLength(0);
   });
 
+  it('lists everyone with Plus running, paid or by code, to a moderator only', async () => {
+    const [buyer, guest, ended, mod, other] = [await newUser(), await newUser(), await newUser(), await makeModerator(), await newUser()];
+    await db.query('delete from public.plus_orders');
+    await db.query('delete from public.plus_access');
+    await grant(await order(buyer));
+    await db.query("insert into public.promo_codes (code, days, max_uses) values ('LISTTEST', 7, 5)");
+    await as(guest, () => db.query("select public.redeem_promo('LISTTEST')"));
+    await db.query("insert into public.plus_access (account_id, ends_at) values ($1, now() - interval '1 day')", [ended]);
+    const list = (person: string) => as(person, () => rows<{ account_id: string; paid: boolean; code: string | null }>('select * from public.list_plus_people()'));
+    const seen = await list(mod);
+    expect(seen.map(row => [row.account_id, row.paid, row.code]).sort()).toEqual([[buyer, true, null], [guest, false, 'LISTTEST']].sort());
+    expect(await list(other)).toHaveLength(0);
+    expect(await fails(() => as(null, () => db.query('select * from public.list_plus_people()')))).toMatch(/permission denied/i);
+  });
+
   it('refuses another currency and keeps the sales record when the account is deleted', async () => {
     const a = await newUser();
     expect(await fails(() => db.query("insert into public.plus_orders (account_id, pass, amount_minor, currency) values ($1, 'month', 25000, 'USD')", [a]))).toMatch(/check constraint/i);
