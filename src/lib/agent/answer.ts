@@ -166,7 +166,8 @@ async function findAnswer(input: AnswerInput): Promise<AgentAnswer> {
     const picked = await routeQuestion({ question, knowledge: input.knowledge, catalog: input.catalog, route: input.route, onPicked: input.onRoute });
     if (picked.length > 0) found = retrieveFor(input.knowledge, picked, input.audience);
     // A follow-up's own words ("what i pay?") match anything. With no new subject picked, it is about the last one.
-    else if (input.about?.length) found = retrieveFor(input.knowledge, input.about, input.audience);
+    // Trouble is never a follow-up: someone robbed is not asking more about their visa.
+    else if (input.about?.length && !inTrouble(question)) found = retrieveFor(input.knowledge, input.about, input.audience);
   }
   if (found.status === 'none') return { kind: 'not-covered' };
   if (found.status === 'other-audience') return { kind: 'other-audience' };

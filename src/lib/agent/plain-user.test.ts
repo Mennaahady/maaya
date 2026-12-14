@@ -124,6 +124,11 @@ describe('on the locked website', () => {
     const answer = await ask({ question: 'what i pay?', previous: 'my visa finish soon', about: ['tourist-stay-extension'] });
     expect([...new Set(answer.passages.map(item => item.procedureId))]).toEqual(['tourist-stay-extension']);
   });
+  it.each(['someone stole my phone', 'i had car accident'])('does not treat %s as a follow-up', async question => {
+    const answer = await ask({ question, previous: 'my visa finish soon', about: ['tourist-stay-extension'] });
+    expect(answer.passages.map(item => item.procedureId)).not.toContain('tourist-stay-extension');
+    expect(answer.passages[0].procedureId).toBe('help-numbers');
+  });
   it('sells nothing to someone in trouble', async () => {
     const answer = await ask({ question: 'my passport was stolen' }, '["tourist-stay-extension"]');
     expect(answer.reason).toBe('as-written');
