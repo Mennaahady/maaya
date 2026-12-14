@@ -40,7 +40,7 @@ export const takafulKarama = procedure({
   title: L('Monthly support payments from Takaful and Karama', 'الدعم النقدي الشهري من تكافل وكرامة'),
   keywords: {
     en: ['takaful and karama', 'takaful karama', 'takaful', 'karama card', 'takaful w karama', 'takaful we karama', 'ma3ash takaful', 'kart karama'],
-    ar: ['تكافل وكرامة', 'تكافل و كرامة', 'تكافل', 'كارت كرامة', 'معاش تكافل', 'معاش تكافل وكرامة', 'معاش كرامة', 'الدعم النقدي', 'دعم نقدي', 'الدعم النقدي المشروط', 'مساعدة شهرية من التضامن'],
+    ar: ['تكافل وكرامة', 'تكافل و كرامة', 'تكافل', 'كارت كرامة', 'معاش تكافل', 'معاش تكافل وكرامة', 'معاش كرامة', 'شروط كرامة', 'شروط تكافل', 'شروط تكافل وكرامة', 'الدعم النقدي', 'دعم نقدي', 'الدعم النقدي المشروط', 'مساعدة شهرية من التضامن'],
   },
   audiences: ['egyptian'],
   sources: [takaful, takafulHelp],
@@ -114,7 +114,7 @@ export const bankComplaint = procedure({
     en: ['complain about a bank', 'complain about my bank', 'complaint against a bank', 'complaint against my bank', 'bank complaint', 'central bank complaint', 'complain to the central bank', 'bank charged me', 'shakwa bank', 'shakwa lel bank el markazy'],
     ar: ['شكوى ضد البنك', 'شكوى ضد بنك', 'شكوى في البنك', 'شكوى بنك', 'اشتكي البنك', 'اشتكي من البنك', 'شكوى للبنك المركزي', 'شكوى في البنك المركزي', 'حماية حقوق العملاء', 'البنك خصم مني', 'كارت البنك ضاع', 'كارت الفيزا ضاع', 'كارت الفيزا اتسرق'],
   },
-  audiences: ['egyptian', 'expat'],
+  audiences: ['egyptian', 'expat', 'tourist'],
   sources: [complaint, rights],
   steps: [
     ...steps(complaint, [
@@ -124,10 +124,14 @@ export const bankComplaint = procedure({
       ['answer', 'The bank must answer in writing or electronically within 15 working days, except for complaints about dealings with outside parties, where it must tell you how long it needs.', 'البنك لازم يرد كتابة أو إلكترونيًا خلال 15 يوم شغل، إلا الشكاوى الخاصة بمعاملات مع جهات خارجية، وساعتها لازم يقولك المدة اللي محتاجها.'],
       ['object', 'If you do not accept the answer, tell the bank in writing within 15 working days, with your reasons. If you do not object in that time, you are taken to have accepted it.', 'لو مش موافق على الرد، بلّغ البنك كتابة خلال 15 يوم شغل بالكتير ووضّح الأسباب. لو ما اعترضتش في المدة دي، بيتعتبر إنك قبلت الرد.'],
       ['escalate', 'You can take the complaint to the Central Bank if the bank does not answer within 15 working days, does not answer your objection, or if you do not accept its second answer.', 'تقدر تصعّد الشكوى للبنك المركزي لو البنك ما ردش خلال 15 يوم شغل، أو ما ردش على اعتراضك، أو لو مش موافق على رده التاني.'],
+    ]),
+    ...steps(rights, [
+      ['cbe-where', 'Take it to the Central Bank on its website or at its headquarters.', 'قدّم الشكوى للبنك المركزي على موقعه الإلكتروني أو في المقر الرئيسي.'],
+    ]),
+    ...steps(complaint, [
       ['cbe-form', 'On the Central Bank’s complaint form you give the date of the complaint to the bank and its reference number. A complaint with a wrong reference number is not accepted. Do not write your card number in the complaint.', 'في نموذج الشكوى بتاع البنك المركزي بتكتب تاريخ الشكوى في البنك ورقمها المرجعي، والشكوى برقم مرجعي غلط مش بتتقبل. ما تكتبش رقم الكارت بتاعك في الشكوى.'],
     ]),
     ...steps(rights, [
-      ['cbe-where', 'You can also take the complaint to the Central Bank at its headquarters.', 'وتقدر كمان تقدّم الشكوى للبنك المركزي في المقر الرئيسي.'],
       ['fraud', 'If there is fraud or theft on your account, or you lose any bank card, go to the nearest branch of your bank at once or call its call centre, so it can act.', 'لو حصل احتيال أو سرقة لحسابك، أو ضاع منك أي كارت بنكي، روح فورًا لأقرب فرع للبنك أو كلم خدمة العملاء بتاعته عشان ياخد الإجراءات.'],
       ['rights', 'You have the right to know the interest rates and every fee before you take a product, to a copy of anything you sign, and to get back documents from an application that was refused.', 'من حقك تعرف أسعار الفايدة وكل المصاريف والعمولات قبل ما تاخد أي منتج، وتاخد نسخة من أي مستند مضيت عليه، وترجّع أي مستند قدمته واترفض.'],
     ]),
