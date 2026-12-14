@@ -25,15 +25,21 @@ export function RoadScene({ pauseLabel }: { pauseLabel: string }) {
         <path className="scene-far" d="M0 62Q70 30 150 58T300 52T400 46V100H0Z" />
         <path className="scene-road" d="M-10 86Q200 70 410 86" />
         <path className="scene-lane" d="M-10 86Q200 70 410 86" />
-        <g className="scene-van">
-          <g className="scene-body">
-            <path className="van-shell" d="M2 62Q2 55 10 55H35Q43 55 46 64L48 70V76H2Z" />
-            <path className="van-glass" d="M7 60H15V67H7ZM19 60H27V67H19ZM31 60H37L40 67H31Z" />
-            <circle className="van-wheel" cx="13" cy="77" r="5" />
-            <circle className="van-wheel" cx="37" cy="77" r="5" />
-          </g>
-        </g>
+        <Microbus />
       </svg>
     </button>
+  );
+}
+
+export function Microbus() {
+  return (
+    <g className="scene-van">
+      <g className="scene-body">
+        <path className="van-shell" d="M2 62Q2 55 10 55H35Q43 55 46 64L48 70V76H2Z" />
+        <path className="van-glass" d="M7 60H15V67H7ZM19 60H27V67H19ZM31 60H37L40 67H31Z" />
+        <circle className="van-wheel" cx="13" cy="77" r="5" />
+        <circle className="van-wheel" cx="37" cy="77" r="5" />
+      </g>
+    </g>
   );
 }

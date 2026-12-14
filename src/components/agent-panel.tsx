@@ -16,6 +16,7 @@ import type { Progress } from '@/lib/agent/context';
 import { FollowUpPlus } from './follow-up-plus';
 import { partnersFor, type Partner } from '@/lib/partners/partners';
 import { PartnerCard } from './partner-card';
+import { WaitingRoad } from './ahwa/waiting-road';
 import { priceLabel } from '@/lib/plus/passes';
 import type { Language } from '@/lib/i18n/direction';
 import { agentCopy } from './agent-copy';
@@ -181,6 +182,7 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
           </div>
         )}
         <button type="submit" className="btn ghost" disabled={state.status === 'loading'}>{state.status === 'loading' ? t.asking : t.ask}</button>
+        {state.status === 'loading' && <WaitingRoad />}
         <p className="hint">{t.privacy}</p>
       </form>
 

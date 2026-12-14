@@ -218,7 +218,7 @@ The arch is the one silhouette: large top corners, small bottom corners, taken f
 
 The tile band and the sunrise were removed on 1 December 2026: together with the road, the dashes and the arches they made each screen too crowded with pattern. The road and the arches carry the identity; do not add a repeating border or a hero illustration back without removing something else.
 
-On 8 December 2026 the user asked for a home screen that is less static and picked a moving road: the mark's sun rising, a coral road with a moving lane and a cream microbus, in the hero only. It is the one authored moment. The headline arrives word by word, and up to three suggestions sit under the ask box. The picture stops on tap, while someone is typing, when it is off screen, and entirely under reduced motion.
+On 8 December 2026 the user asked for a home screen that is less static and picked a moving road: the mark's sun rising, a coral road with a moving lane and a cream microbus, in the hero only. It is the one authored moment. On 14 December 2026 the user asked for livelier waiting: the same microbus drives a short strip of that road while an AI answer or a map search is fetched, after half a second, with no words of its own. The headline arrives word by word, and up to three suggestions sit under the ask box. The picture stops on tap, while someone is typing, when it is off screen, and entirely under reduced motion.
 
 ## Components
 

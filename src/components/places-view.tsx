@@ -18,6 +18,7 @@ import { Dropdown } from './dropdown';
 import { BlockButton } from './block-button';
 import { peopleCopy } from './people-copy';
 import { ReportButton } from './report-button';
+import { WaitingRoad } from './ahwa/waiting-road';
 
 const PlacesMap = lazy(() => import('./places-map'));
 
@@ -285,6 +286,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
         </button>
         <button type="button" className="btn ghost" onClick={locate} disabled={geo === 'asking'}>{t.locate}</button>
       </div>
+      {status === 'loading' && <WaitingRoad />}
       <p className="hint">{t.privacy}</p>
       {directoryOnly && status === 'done' && <p className="notice" role="status">{t.directoryOnly}</p>}
       {/* Choosing never sends anything by itself: only the button does, so say when it is needed. */}
