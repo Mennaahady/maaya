@@ -1,4 +1,5 @@
 import built from './built-list.json';
+import { isUrgent } from '@/lib/agent/urgent';
 import { apiBase, apiUrl } from '@/lib/http/api-base';
 import type { KeyValueStore } from '@/lib/journey/storage';
 import type { Localized } from '@/lib/procedures/types';
@@ -118,6 +119,13 @@ export function logoSrc(partner: Partner, base: string = apiBase()): string {
  */
 export const WORD_TOPICS: Record<string, readonly RegExp[]> = {
   translation: [/translat/i, /interpret/i, /ترجم/, /\btarg?ama\b/i],
+  // Finding somewhere to rent. Not every question that happens at home: a gas bill in a flat is not about renting one.
+  flats: [
+    /\b(rent|renting|rental|lease|furnished)\b.*\b(flats?|apartments?|rooms?|house|studio)\b/i,
+    /\b(flats?|apartments?|rooms?|house|studio)\b.*\b(for rent|to rent)\b/i, /\baccommodation\b/i, /\bplace to (live|stay)\b/i,
+    /(إيجار|ايجار|أأجر|اأجر|مفروش).*شق/, /شق[ةه].*(إيجار|ايجار|مفروش)/, /سكن مفروش/,
+    /\bsha(2|22|k)?a\b.*\b(2?e?gar|egar)\b/i, /\b(2agar|egar)\b.*\bsha(2|22|k)?a\b/i,
+  ],
   // Trips and sightseeing. Not "tourist", which is said about visas and residence too.
   tours: [
     /\btour(s|ing)?\b/i, /\bsightseeing\b/i, /\bexcursions?\b/i, /\bday ?trips?\b/i, /\bpyramids?\b/i, /\btemples?\b/i,
@@ -139,6 +147,8 @@ export function topicsIn(question: string): string[] {
  * `most`, so a card stays a side note to the answer.
  */
 export function partnersFor(partners: Partner[], services: { id: string }[], most = 1, question = ''): Partner[] {
+  // Someone hurt or just robbed is never shown an advert.
+  if (isUrgent(question)) return [];
   const wanted = new Set([...services.map(service => service.id), ...topicsIn(question)]);
   if (wanted.size === 0) return [];
   return partners.filter(partner => partner.topics?.some(topic => wanted.has(topic))).slice(0, most);

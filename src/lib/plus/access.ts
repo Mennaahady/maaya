@@ -117,7 +117,8 @@ export function freeFullAnswerFromEnv(env: Env = process.env): (request: Request
   return async request => {
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
     const device = deviceCode(request);
-    if (!client) return device ? memoryAddress(ip) && memory(`device:${device}`) : memory(ip);
+    // The device is asked first: a refused device must not use up the address, which many people share on mobile networks.
+    if (!client) return device ? memory(`device:${device}`) && memoryAddress(ip) : memory(ip);
     const hit = async (scope: string, key: string, limit: number) => {
       try {
         const { data, error } = await client.rpc('hit_rate_limit', { p_bucket: bucketName(secret!, scope, key), p_limit: limit, p_window_seconds: 86_400 });
@@ -125,7 +126,7 @@ export function freeFullAnswerFromEnv(env: Env = process.env): (request: Request
       } catch { return false; }
     };
     if (!device) return hit('web-full', ip, FREE_FULL_PER_DAY);
-    return (await hit('web-full-address', ip, FREE_FULL_PER_DAY * DEVICES_PER_ADDRESS)) && hit('web-full-device', device, FREE_FULL_PER_DAY);
+    return (await hit('web-full-device', device, FREE_FULL_PER_DAY)) && hit('web-full-address', ip, FREE_FULL_PER_DAY * DEVICES_PER_ADDRESS);
   };
 }
 
@@ -157,7 +158,8 @@ export function modelAccessFromEnv(env: Env = process.env): (request: Request) =
       if (out === 0) return false;
       // With a device code: that device's own questions, and a much larger cap for the whole address so that
       // clearing the app's storage does not give endless questions. Without one (an older app): the address only.
-      if (!secret) return device ? memoryAddress(ip) && memory(`device:${device}`) : memory(ip);
+      // The device is asked first: a refused device must not use up the address, which many people share.
+      if (!secret) return device ? memory(`device:${device}`) && memoryAddress(ip) : memory(ip);
       const hit = async (scope: string, key: string, limit: number) => {
         try {
           const { data, error } = await anon.rpc('hit_rate_limit', { p_bucket: bucketName(secret, scope, key), p_limit: limit, p_window_seconds: 86_400 });
@@ -165,7 +167,7 @@ export function modelAccessFromEnv(env: Env = process.env): (request: Request) =
         } catch { return true; }
       };
       if (!device) return hit('ai-free', ip, out);
-      return (await hit('ai-free-address', ip, out * DEVICES_PER_ADDRESS)) && hit('ai-free-device', device, out);
+      return (await hit('ai-free-device', device, out)) && hit('ai-free-address', ip, out * DEVICES_PER_ADDRESS);
     },
   });
 }

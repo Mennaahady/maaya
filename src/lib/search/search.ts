@@ -156,8 +156,12 @@ export function searchProcedures(catalog: Procedure[], query: string, language: 
   // Something we know people ask for but do not cover must be in the service's title or keywords, never just a passing mention.
   const mustHave = [...asked].filter(feature => feature.startsWith('c:') && UNSERVED.has(feature.slice(2)));
 
+  // "Lost" alone names nothing. A stolen phone or passport must not land on the one card we can replace.
+  const onlyLost = (matched: string[]) => matched.length === 1 && matched[0] === 'c:lost' && counted.length > 1;
+
   const scored = catalog
     .map((procedure, position) => {
+      const matched: string[] = [];
       let score = 0;
       let covered = 0;
       let named = false;
@@ -165,11 +169,11 @@ export function searchProcedures(catalog: Procedure[], query: string, language: 
         const weight = weights[position].get(feature);
         if (!weight) continue;
         const rarity = idf.get(feature) ?? 0;
-        if (!feature.startsWith('x:')) covered += rarity;
+        if (!feature.startsWith('x:')) { covered += rarity; matched.push(feature); }
         if (weight >= WEIGHT.title && rarity > 0) named = true;
         score += rarity * weight * (feature.startsWith('c:') ? IDEA_BONUS : 1);
       }
-      return { procedure, score, coverage: total > 0 ? covered / total : 0, named };
+      return { procedure, score, coverage: total > 0 ? covered / total : 0, named: named && !onlyLost(matched) };
     })
     // What was asked must touch the service's title or keywords. Words that only meet in its steps ("all", "previous") are a passing mention, not the topic.
     .filter(hit => hit.named && hit.score >= MIN_SCORE && hit.coverage >= MIN_COVERAGE)

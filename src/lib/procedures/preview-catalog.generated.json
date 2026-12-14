@@ -3634,7 +3634,9 @@
    "en": [
     "birth certificate",
     "copy of birth certificate",
-    "birth certificate again"
+    "birth certificate again",
+    "lost birth certificate",
+    "lost my birth certificate"
    ],
    "ar": [
     "شهادة ميلاد",
@@ -12039,6 +12041,7 @@
   "locked": true,
   "searchFeatures": {
    "en": [
+    "c:accident",
     "c:car",
     "c:certificate",
     "c:check",
@@ -12051,7 +12054,6 @@
     "c:tax",
     "c:transfer",
     "w:2025",
-    "w:accident",
     "w:address",
     "w:between",
     "w:capacity",
@@ -12093,6 +12095,7 @@
     "w:unit",
     "w:updat",
     "w:vehicle",
+    "x:accident",
     "x:certificate",
     "x:check",
     "x:document",
@@ -12393,6 +12396,7 @@
   "locked": true,
   "searchFeatures": {
    "en": [
+    "c:accident",
     "c:car",
     "c:certificate",
     "c:check",
@@ -12410,7 +12414,6 @@
     "c:tax",
     "c:taxi",
     "w:2025",
-    "w:accident",
     "w:address",
     "w:administration",
     "w:against",
@@ -12487,6 +12490,7 @@
     "w:unit",
     "w:vehicle",
     "w:year",
+    "x:accident",
     "x:attorney",
     "x:car",
     "x:check",

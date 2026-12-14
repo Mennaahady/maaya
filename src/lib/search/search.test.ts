@@ -282,3 +282,19 @@ describe('the pieces', () => {
     expect(tokenize('إزاي أجدّد الرخصة', 'ar')).toEqual(tokenize('ازاي اجدد رخصه', 'ar').concat([]).filter(Boolean));
   });
 });
+
+describe('something lost or an accident never brings up a different thing', () => {
+  it.each(['someone stole my phone', 'my phone was stolen', 'someone stole my passport'])('%s is not answered with the national ID card', question => {
+    expect(top(question)).not.toContain('national-id-lost');
+  });
+  it('still finds the card that was lost', () => {
+    expect(top('my wallet was stolen')).toContain('national-id-lost');
+    expect(top('my ID card was stolen')).toContain('national-id-lost');
+  });
+  it('offers a new copy of a lost birth certificate first', () => {
+    expect(top('i lost my birth certificate')[0]).toBe('birth-certificate-copy');
+  });
+  it.each(['i had a car accident', 'car accident what do i do'])('%s is not answered with car licences', question => {
+    expect(top(question)).toEqual([]);
+  });
+});

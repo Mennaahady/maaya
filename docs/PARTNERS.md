@@ -41,6 +41,9 @@ The table is made by the migration `supabase/migrations/20261212000000_partners.
 
 - `tours`: tour, sightseeing, day trip, excursion, pyramids, temples, Nile cruise, felucca, safari, snorkelling, things to do, places to visit, جولة, رحلة سياحية or نيلية, مرشد سياحي, مزارات, الأهرامات, معابد, سفاري, gawla, ahramat. Not "tourist", which is said about visas too.
 - `translation`: translate, interpreter, ترجمة, targama.
+- `flats`: renting or finding a furnished flat, apartment, room or house, accommodation, a place to live, إيجار شقة, سكن مفروش, sha2a lel egar. A question about something else in a flat (a gas bill) does not count.
+
+No card shows under a question from someone hurt or just robbed.
 
 The list is `WORD_TOPICS` in `src/lib/partners/partners.ts`; a new word topic needs a code change.
 

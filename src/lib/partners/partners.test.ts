@@ -154,6 +154,23 @@ describe('Partners under an answer', () => {
     }
   });
 
+  it('shows a rentals partner when the question is about finding a flat to rent, not for anything else in a flat', () => {
+    const rentals = parsePartners(list({ ...good, id: 'rentals', topics: ['flats'] }))!;
+    for (const question of ['how do I rent a flat in Maadi', 'looking for a furnished apartment', 'apartment for rent in Zamalek', 'where can I find accommodation', 'عايز شقة للإيجار في المعادي', 'بدور على سكن مفروش', 'إيجار شقة مفروشة', '3ayez sha2a lel egar']) {
+      expect(partnersFor(rentals, [], 1, question).map(p => p.id), question).toEqual(['rentals']);
+    }
+    for (const question of ['how do I pay the gas bill in my flat', 'my visa finish soon', 'how to renew my passport', 'ايه المطلوب لتجديد البطاقة']) {
+      expect(partnersFor(rentals, [], 1, question), question).toEqual([]);
+    }
+  });
+
+  it('shows no partner to someone in trouble', () => {
+    const rentals = parsePartners(list({ ...good, id: 'rentals', topics: ['flats', 'help-numbers'] }))!;
+    for (const question of ['fire in my furnished apartment', 'someone robbed my rented flat', 'حريق في شقة إيجار']) {
+      expect(partnersFor(rentals, [{ id: 'help-numbers' }], 1, question), question).toEqual([]);
+    }
+  });
+
   it('shows one at most, in the owner\'s order, unless asked for more', () => {
     const both = [{ id: 'notary-appointment' }];
     expect(partnersFor(listed, both, 1, 'a tour after the notary').map(p => p.id)).toEqual(['tours']);

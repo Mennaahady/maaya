@@ -253,7 +253,7 @@ export const birthCertificateCopy = service({
   category: 'papers',
   slug: 'شهادة-الميلاد',
   title: L('Birth certificate (computerised, second copy or later)', 'شهادة الميلاد (مميكنة، نسخة تانية أو أكتر)'),
-  keywords: { en: ['birth certificate', 'copy of birth certificate', 'birth certificate again'], ar: ['شهادة ميلاد', 'شهادة الميلاد', 'نسخة شهادة ميلاد', 'بدل شهادة ميلاد'] },
+  keywords: { en: ['birth certificate', 'copy of birth certificate', 'birth certificate again', 'lost birth certificate', 'lost my birth certificate'], ar: ['شهادة ميلاد', 'شهادة الميلاد', 'نسخة شهادة ميلاد', 'بدل شهادة ميلاد'] },
   does: L('Issues a computerised birth certificate from where you are and delivers it to your address.', 'بتطلعلك شهادة ميلاد مميكنة من مكانك وبتوصلها لعنوانك.'),
   conditions: [
     L('This is for a second or later copy: a computerised birth certificate must already have been printed.', 'دي لنسخة تانية أو أكتر: لازم تكون شهادة ميلاد مميكنة اتطبعت قبل كده.'),

@@ -9,7 +9,7 @@
 export type Concept = { id: string; en: string[]; ar: string[]; /** Something easy to confuse with a neighbouring service. Only a service naming it in its title or keywords may answer. */ unserved?: boolean };
 
 export const CONCEPTS: Concept[] = [
-  { id: 'lost', en: ['da3', 'da3et', 'day3a', 'dayaa3t', 'etsara2', 'etsara2et', 'etsare2', 'lost', 'lose', 'missing', 'stolen', 'steal', 'theft', 'misplaced', 'cant find my'], ar: ['ضاع', 'ضاعت', 'ضايع', 'ضايعه', 'ضيعت', 'فقد', 'فقدت', 'فاقد', 'مفقود', 'اتسرق', 'اتسرقت', 'سرق', 'سرقه', 'مسروق', 'تايه'] },
+  { id: 'lost', en: ['da3', 'da3et', 'day3a', 'dayaa3t', 'etsara2', 'etsara2et', 'etsare2', 'lost', 'lose', 'missing', 'stolen', 'stole', 'steal', 'theft', 'misplaced', 'cant find my'], ar: ['ضاع', 'ضاعت', 'ضايع', 'ضايعه', 'ضيعت', 'فقد', 'فقدت', 'فاقد', 'مفقود', 'اتسرق', 'اتسرقت', 'سرق', 'سرقه', 'مسروق', 'تايه'] },
   { id: 'damaged', en: ['bayza', 'bazet', 'etkasaret', 'etkasret', 'et2ata3et', 'damaged', 'damage', 'broken', 'torn', 'worn', 'destroyed', 'faded', 'cracked'], ar: ['تالف', 'تالفه', 'باظ', 'باظت', 'بايظ', 'بايظه', 'اتقطع', 'اتقطعت', 'اتكسر', 'اتكسرت', 'اتبلت', 'مهترئ', 'اتلف'] },
   { id: 'renew', en: ['agadded', 'agadid', 'ajadded', 'tagdid', 'agaded', 'tagdeed', 'gaded', 'renew', 'renewal', 'extend', 'expire', 'expired', 'expiry', 'expiring'], ar: ['جدد', 'اجدد', 'تجديد', 'يجدد', 'ينتهي', 'انتهت', 'انتهى', 'خلصت', 'منتهيه', 'منتهي'] },
   { id: 'car', en: ['3arabeya', '3arabiya', '3arabia', '3arabity', '3arabeyti', 'car', 'vehicle', 'automobile', 'motorcycle', 'motorbike', 'scooter', 'plate', 'plates'], ar: ['عربيه', 'سياره', 'مركبه', 'موتوسيكل', 'دراجه', 'عربيتي', 'سيارتي', 'لوحه', 'لوحات'] },
@@ -47,6 +47,8 @@ export const CONCEPTS: Concept[] = [
   // Custody has its own phrases, so «حضانة الأطفال» is not read as a nursery, which shares the word.
   { id: 'custody', en: ['child custody', 'custody', 'child support', 'alimony', 'child maintenance', 'wife maintenance', 'nafaqa'], ar: ['حضانه الاطفال', 'حضانه الولاد', 'حضانه ابني', 'حضانه بنتي', 'حضانه الصغير', 'سن الحضانه', 'قضيه حضانه', 'نفقه', 'النفقه'] },
   { id: 'overstay', en: ['overstay', 'overstayed', 'overstaying', 'overstay fine'], ar: ['غرامه التخلف', 'التخلف'] },
+  // What to do after an accident: nothing covers it, and a car licence guide is no answer to it.
+  { id: 'accident', unserved: true, en: ['accident', 'crash', 'crashed', '7adsa', 'hadsa'], ar: ['حادثه', 'حادث'] },
   { id: 'taxi', unserved: true, en: ['taxi', 'taxi driver', 'uber'], ar: ['تاكسي', 'اوبر'] },
   // Registering a flat or land at the real-estate registry. The catalog only gives a copy of a contract already registered.
   { id: 'property-registration', en: ['register my apartment', 'register the apartment', 'register my flat', 'register my property', 'register property', 'property registration', 'final registration'], ar: ['اسجل الشقه', 'تسجيل الشقه', 'اسجل شقتي', 'تسجيل نهائي', 'تسجيل عقار', 'تسجيل العقار', 'اسجل العقار'] },

@@ -2,7 +2,7 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { handleAgentRequest } from '@/lib/agent/handler';
-import { accessFromAnswer, createModelAccess, freePerDay, signedOutPerDay } from './access';
+import { accessFromAnswer, createModelAccess, freePerDay, signedOutPerDay, freeFullAnswerFromEnv, modelAccessFromEnv } from './access';
 import { handleCheckout } from './checkout';
 import { createSession, kashierConfig, pickSessionUrl, signatureText, verifySignature } from './kashier';
 import { isPass, priceLabel, priceText } from './passes';
@@ -272,6 +272,25 @@ describe('who may use the AI model', () => {
     expect(freePerDay({ AI_FREE_PER_DAY: 'unlimited' })).toBe('unlimited');
     expect(freePerDay({ AI_FREE_PER_DAY: '-4' })).toBe(1);
     expect(freePerDay({ AI_FREE_PER_DAY: 'lots' })).toBe(1);
+  });
+});
+
+describe('one phone that has used its free answer does not use up everyone else on the same network', () => {
+  // Mobile networks put many people behind one address.
+  const from = (device: string) => new Request('https://maayaapp.com/api/agent', { method: 'POST', headers: { 'x-forwarded-for': '8.8.4.4', 'x-maaya-device': device } });
+  const first = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+  const second = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+  it('keeps the website’s full answer for the next person', async () => {
+    const freeToday = freeFullAnswerFromEnv({});
+    expect(await freeToday(from(first))).toBe(true);
+    for (let again = 0; again < 25; again++) expect(await freeToday(from(first))).toBe(false);
+    expect(await freeToday(from(second))).toBe(true);
+  });
+  it('keeps the free question for the next person', async () => {
+    const access = modelAccessFromEnv({ NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'anon-key-long-enough-to-pass', AI_FREE_PER_DAY: '1' });
+    expect(await access(from(first))).toBe('free');
+    for (let again = 0; again < 25; again++) expect(await access(from(first))).toBe('limit');
+    expect(await access(from(second))).toBe('free');
   });
 });
 

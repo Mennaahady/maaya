@@ -187,3 +187,9 @@ describe('answerQuestion with a route', () => {
     expect(await answerQuestion({ ...base, audience: outside, complete: reply('x'), route: reply(`["${restricted.id}"]`) })).toEqual({ kind: 'other-audience' });
   });
 });
+
+describe('something stolen or lost', () => {
+  it('tells the router to pick only a service for that very thing', () => {
+    expect(buildRoutePrompt('someone stole my phone', []).system).toMatch(/stolen or lost, pick only a service that replaces that very thing/);
+  });
+});
