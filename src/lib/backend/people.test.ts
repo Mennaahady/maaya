@@ -128,6 +128,61 @@ describe('stories', () => {
   });
 });
 
+describe('office reports', () => {
+  const input = { officeId: 'abbasiya' as const, visitDay: '2026-12-14', wait: '30-60' as const, extraPapers: true, outcome: 'done' as const };
+
+  it('submitOfficeReport sends the row, never note_status, and a trimmed note or null', async () => {
+    const { people, queries } = setup();
+    expect((await people.submitOfficeReport(input)).ok).toBe(true);
+    const row = called(last(queries.office_reports), 'insert')[0][0] as Record<string, unknown>;
+    expect(row).toMatchObject({ office_id: 'abbasiya', visit_day: '2026-12-14', wait: '30-60', extra_papers: true, outcome: 'done', note: null });
+    expect(row).not.toHaveProperty('note_status');
+
+    const withNote = setup();
+    await withNote.people.submitOfficeReport({ ...input, note: ' 2 extra photos ' });
+    const noted = called(last(withNote.queries.office_reports), 'insert')[0][0] as Record<string, unknown>;
+    expect(noted.note).toBe('2 extra photos');
+    expect(noted).not.toHaveProperty('note_status');
+
+    const blank = setup();
+    await blank.people.submitOfficeReport({ ...input, note: '   ' });
+    expect((called(last(blank.queries.office_reports), 'insert')[0][0] as Record<string, unknown>).note).toBeNull();
+  });
+
+  it('submitOfficeReport says duplicate on a unique violation', async () => {
+    const { people } = setup({ tables: { office_reports: { error: { code: '23505' } } } });
+    expect(await people.submitOfficeReport(input)).toEqual({ ok: false, reason: 'duplicate' });
+  });
+
+  it('submitOfficeReport says personal-details on a check violation, and failed on anything else', async () => {
+    expect(await setup({ tables: { office_reports: { error: { code: '23514' } } } }).people.submitOfficeReport(input)).toEqual({ ok: false, reason: 'personal-details' });
+    expect(await setup({ tables: { office_reports: { error: { code: '42501' } } } }).people.submitOfficeReport(input)).toEqual({ ok: false, reason: 'failed' });
+  });
+
+  it('submitOfficeReport needs a signed-in person', async () => {
+    const out = setup({ userId: null });
+    expect(await out.people.submitOfficeReport(input)).toEqual({ ok: false, reason: 'signed-out' });
+    expect(out.from).not.toHaveBeenCalled();
+  });
+
+  it('listOfficeReports maps rows, drops unknown offices and reads the public view newest first', async () => {
+    const row = { id: 'r1', office_id: 'heliopolis', visit_day: '2026-12-13', wait: '1-2h', extra_papers: false, outcome: 'partly', note: 'Bring a photo' };
+    const { people, queries } = setup({ tables: { office_reports_public: { data: [row, { ...row, id: 'r2', office_id: 'moon', note: null }, { ...row, id: 'r3', note: null }] } } });
+    const result = await people.listOfficeReports();
+    expect(result).toEqual({ ok: true, value: [
+      { id: 'r1', officeId: 'heliopolis', visitDay: '2026-12-13', wait: '1-2h', extraPapers: false, outcome: 'partly', note: 'Bring a photo' },
+      { id: 'r3', officeId: 'heliopolis', visitDay: '2026-12-13', wait: '1-2h', extraPapers: false, outcome: 'partly', note: null },
+    ] });
+    const made = last(queries.office_reports_public);
+    expect(called(made, 'order')[0]).toEqual(['visit_day', { ascending: false }]);
+    expect(called(made, 'limit')[0]).toEqual([300]);
+  });
+
+  it('listOfficeReports reports a database failure', async () => {
+    expect(await setup({ tables: { office_reports_public: { error: { code: 'x' } } } }).people.listOfficeReports()).toEqual({ ok: false, reason: 'failed' });
+  });
+});
+
 describe('ratings', () => {
   it('upserts a rating of 1 to 5 and refuses anything else without calling the database', async () => {
     const { people, from, queries } = setup();

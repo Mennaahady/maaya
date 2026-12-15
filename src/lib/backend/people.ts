@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Observation, Stance } from '@/lib/consensus/consensus';
+import type { OfficeId, OfficeReport, VisitOutcome, WaitBand } from '@/lib/office-reports/offices';
+import { OFFICES } from '@/lib/office-reports/offices';
 import { parseAmount, type CostReport } from '@/lib/costs/costs';
 import type { Bbox, Place, PlaceKind } from '@/lib/places/types';
 import { PLACE_KINDS } from '@/lib/places/types';
@@ -40,11 +42,15 @@ export type PublicStory = {
 };
 
 /** `listing` is a place from the built-in directory or OpenStreetMap, which no one here wrote. */
-export type ReportTarget = 'story' | 'place' | 'ai-answer' | 'listing';
+export type ReportTarget = 'story' | 'place' | 'ai-answer' | 'listing' | 'office-note';
 export type ReportReason = 'inaccurate' | 'private-info' | 'abuse' | 'spam' | 'other';
 export const REPORT_REASONS: ReportReason[] = ['inaccurate', 'private-info', 'abuse', 'spam', 'other'];
 
 export type ReportInput = { targetType: ReportTarget; targetId: string; reason: ReportReason; detail?: string };
+
+export type OfficeReportInput = { officeId: OfficeId; visitDay: string; wait: WaitBand; extraPapers: boolean; outcome: VisitOutcome; note?: string };
+/** `duplicate`: this person already reported that office that day. `personal-details`: the note was refused by the database check. */
+export type OfficeReportResult = { ok: true; value: void } | { ok: false; reason: 'failed' | 'signed-out' | 'duplicate' | 'personal-details' };
 
 /** Something a person blocked from. `label` is what was on the screen then. No account id ever reaches the app. */
 export type Blocked = { id: string; label: string; createdAt: string };
@@ -57,6 +63,10 @@ export type People = {
   /** Lands held for a moderator. Never published by this call. */
   submitStory(draft: ShareDraft, procedureId?: string | null): Promise<Result>;
   listStories(procedureId?: string | null): Promise<Result<PublicStory[]>>;
+  /** The note, if any, lands held for a moderator: the database sets its status. */
+  submitOfficeReport(input: OfficeReportInput): Promise<OfficeReportResult>;
+  /** Reports of offices that at least 2 different people reported in the last 14 days, newest visit first. */
+  listOfficeReports(): Promise<Result<OfficeReport[]>>;
   ratePlace(placeId: string, stars: number): Promise<Result>;
   listPlaceRatings(placeIds: string[]): Promise<Result<PlaceRatingReport[]>>;
   addPlace(input: { kind: PlaceKind; name: string; lat: number; lng: number }): Promise<Result>;
@@ -104,6 +114,20 @@ export function mapStories(rows: Row[]): PublicStory[] {
       requirements: text(row.requirements), unexpected: text(row.unexpected), outcome, advice: text(row.advice), cost: num(row.cost),
       firstName: typeof row.first_name === 'string' && row.first_name ? row.first_name : null, createdAt: text(row.created_at),
     }];
+  });
+}
+
+const WAITS: WaitBand[] = ['under-30', '30-60', '1-2h', 'over-2h'];
+const VISIT_OUTCOMES: VisitOutcome[] = ['done', 'partly', 'sent-away'];
+
+/** Public office report rows to `OfficeReport`. Rows with an unknown office, band or outcome are dropped. */
+export function mapOfficeReports(rows: Row[]): OfficeReport[] {
+  return rows.flatMap(row => {
+    const office = OFFICES.find(item => item.id === row.office_id);
+    const wait = WAITS.find(value => value === row.wait);
+    const outcome = VISIT_OUTCOMES.find(value => value === row.outcome);
+    if (!office || !wait || !outcome || !text(row.id) || !text(row.visit_day)) return [];
+    return [{ id: text(row.id), officeId: office.id, visitDay: text(row.visit_day), wait, extraPapers: row.extra_papers === true, outcome, note: text(row.note) || null }];
   });
 }
 
@@ -180,6 +204,29 @@ export function createSupabasePeople(client: SupabaseClient, getUserId: () => Pr
         if (procedureId) query = query.eq('procedure_id', procedureId);
         const { data, error } = await query;
         return error ? failed() : { ok: true, value: mapStories((data ?? []) as Row[]) };
+      } catch { return failed(); }
+    },
+
+    async submitOfficeReport(input) {
+      try {
+        const userId = await getUserId();
+        if (!userId) return { ok: false, reason: 'signed-out' };
+        // note_status is never sent: a database trigger holds every note for a moderator.
+        const { error } = await client.from('office_reports').insert({
+          account_id: userId, office_id: input.officeId, visit_day: input.visitDay, wait: input.wait, extra_papers: input.extraPapers, outcome: input.outcome, note: input.note?.trim() || null,
+        });
+        if (!error) return okVoid();
+        if (error.code === '23505') return { ok: false, reason: 'duplicate' };
+        // The visit-day trigger also raises 23514; the form only offers valid days, so a check violation here means the note.
+        if (error.code === '23514') return { ok: false, reason: 'personal-details' };
+        return failed();
+      } catch { return failed(); }
+    },
+
+    async listOfficeReports() {
+      try {
+        const { data, error } = await client.from('office_reports_public').select('*').order('visit_day', { ascending: false }).limit(300);
+        return error ? failed() : { ok: true, value: mapOfficeReports((data ?? []) as Row[]) };
       } catch { return failed(); }
     },
 

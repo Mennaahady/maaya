@@ -1,10 +1,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { PlaceKind } from '@/lib/places/types';
 import { PLACE_KINDS } from '@/lib/places/types';
+import type { OfficeId } from '@/lib/office-reports/offices';
+import { OFFICES } from '@/lib/office-reports/offices';
 import type { PublicStory, ReportReason, ReportTarget, Result } from './people';
 import { mapStories } from './people';
 
 export type HeldStory = PublicStory & { status: 'held' | 'published' | 'rejected'; displayChoice: 'anonymous' | 'first-name' };
+/** A note on an office report, waiting for a moderator. */
+export type HeldOfficeNote = { id: string; officeId: OfficeId; visitDay: string; note: string };
 export type PendingPlace = { id: string; kind: PlaceKind; name: string | null; lat: number; lng: number; createdAt: string };
 export type OpenReport = { id: string; targetType: ReportTarget; targetId: string; reason: ReportReason; detail: string; createdAt: string };
 
@@ -27,6 +31,8 @@ export type Moderation = {
   listHeldStories(): Promise<Result<HeldStory[]>>;
   getStory(id: string): Promise<Result<HeldStory | null>>;
   reviewStory(id: string, decision: 'published' | 'rejected', note?: string): Promise<Result>;
+  listHeldOfficeNotes(): Promise<Result<HeldOfficeNote[]>>;
+  reviewOfficeNote(id: string, decision: 'published' | 'rejected'): Promise<Result>;
   listPendingPlaces(): Promise<Result<PendingPlace[]>>;
   reviewPlace(id: string, decision: 'visible' | 'rejected'): Promise<Result>;
   listOpenReports(): Promise<Result<OpenReport[]>>;
@@ -55,13 +61,20 @@ export function mapHeldStories(rows: Row[]): HeldStory[] {
 }
 
 const REASONS: ReportReason[] = ['inaccurate', 'private-info', 'abuse', 'spam', 'other'];
-const TARGETS: ReportTarget[] = ['story', 'place', 'ai-answer', 'listing'];
+const TARGETS: ReportTarget[] = ['story', 'place', 'ai-answer', 'listing', 'office-note'];
 
 export function mapReports(rows: Row[]): OpenReport[] {
   return rows.flatMap(row => {
     const reason = REASONS.find(value => value === row.reason);
     const targetType = TARGETS.find(value => value === row.target_type);
     return reason && targetType && text(row.id) ? [{ id: text(row.id), targetType, targetId: text(row.target_id), reason, detail: text(row.detail), createdAt: text(row.created_at) }] : [];
+  });
+}
+
+export function mapHeldOfficeNotes(rows: Row[]): HeldOfficeNote[] {
+  return rows.flatMap(row => {
+    const office = OFFICES.find(item => item.id === row.office_id);
+    return office && text(row.id) && text(row.note) ? [{ id: text(row.id), officeId: office.id, visitDay: text(row.visit_day), note: text(row.note) }] : [];
   });
 }
 
@@ -143,6 +156,20 @@ export function createSupabaseModeration(client: SupabaseClient, getUserId: () =
         const userId = await getUserId();
         if (!userId) return { ok: false, reason: 'signed-out' };
         const { error } = await client.from('stories').update({ status: decision, moderator_note: note.trim().slice(0, 500) || null, reviewed_by: userId, reviewed_at: new Date().toISOString() }).eq('id', id);
+        return error ? failed() : okVoid();
+      } catch { return failed(); }
+    },
+
+    async listHeldOfficeNotes() {
+      try {
+        const { data, error } = await client.from('office_reports').select('*').eq('note_status', 'held').order('created_at', { ascending: false }).limit(50);
+        return error ? failed() : { ok: true, value: mapHeldOfficeNotes((data ?? []) as Row[]) };
+      } catch { return failed(); }
+    },
+
+    async reviewOfficeNote(id, decision) {
+      try {
+        const { error } = await client.from('office_reports').update({ note_status: decision }).eq('id', id);
         return error ? failed() : okVoid();
       } catch { return failed(); }
     },
