@@ -204,6 +204,28 @@ describe('Partners under an answer', () => {
     expect(partnersFor(translator, [], 1, 'renew my passport')).toEqual([]);
   });
 
+  it('shows an Arabic school partner when the question is about learning Arabic, in English, Arabic or Franco', () => {
+    const school = parsePartners(list({ ...good, id: 'school', topics: ['arabic-lessons'] }))!;
+    for (const question of [
+      'where can I learn Arabic in Cairo', 'Arabic classes for foreigners', 'Arabic course for beginners', 'I want to study Arabic', 'best school to learn Egyptian Arabic',
+      'how do I learn to speak Arabic', 'looking for an Arabic tutor', 'private lessons in Arabic', 'Arabic language school in Maadi', 'teach me Egyptian Arabic',
+      'عايز أتعلم عربي', 'كورس لغة عربية للأجانب', 'دروس عربي للأجانب', 'مدرسة لتعليم اللغة العربية للأجانب', 'عايز اتعلم اللغة العربية', 'ana 3ayez at3alem 3arabi',
+    ]) {
+      expect(partnersFor(school, [], 1, question).map(p => p.id), question).toEqual(['school']);
+    }
+  });
+
+  it('keeps the Arabic school card off questions that only mention Arabic, a car, or papers', () => {
+    const school = parsePartners(list({ ...good, id: 'school', topics: ['arabic-lessons'] }))!;
+    for (const question of [
+      'does the clinic speak Arabic', 'I need an Arabic translation of my degree', 'Arabic keyboard on my phone', 'how do I renew my residence permit',
+      'my Arabic is bad, how do I renew my passport', 'where do I learn about the metro', 'I want to learn Arabic and renew my residence permit',
+      'عايز أشتري عربية مستعملة', 'عربية الأجرة بكام', 'ايه المطلوب لتجديد البطاقة', 'عايز اتعلم اسوق عربية',
+    ]) {
+      expect(partnersFor(school, [], 1, question), question).toEqual([]);
+    }
+  });
+
   it('accepts a logo uploaded since, from our own address only', () => {
     expect(parsePartners(list({ ...good, logo: { ...good.logo, src: '/partners/logos/second.png' } }))).toHaveLength(1);
     expect(parsePartners(list({ ...good, logo: { ...good.logo, src: '/partners/logos/../x.png' } }))).toBeNull();

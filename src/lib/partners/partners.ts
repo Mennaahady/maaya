@@ -148,6 +148,16 @@ export const WORD_TOPICS: Record<string, readonly RegExp[]> = {
       /(أماكن|اماكن).*(أزور|ازور|أروح|اروح)/, /\b(sia7a|seya7a|siyaha)\b/i, /\b(azour|azor|azoor|azor) masr\b/i,
     ].map(words => new RegExp(`^(?!.*(\\b(visa|residen\\w*|permit|passport|renew\\w*|licen[cs]e|embassy|tax|bank|customs)\\b|تأشير|إقام|اقام|جواز|تجديد|رخصة|سفارة|جمرك|ضريب)).*(?:${words.source})`, words.flags)),
   ],
+  // Learning Arabic: lessons, a course, a tutor, a school. Not "Arabic" alone ("does the clinic speak Arabic", an Arabic
+  // translation), and not "عربية", which in Egyptian speech is a car. Dropped when the question also is about papers.
+  'arabic-lessons': [
+    /\b(learn|learning|study|studying|teach|teaching|master)\b.*\barabic\b/i, /\blearn\b.*\b(egyptian|masri)\b.*\b(dialect|language)\b/i,
+    /\barabic (lessons?|classes|class|courses?|schools?|tutors?|teachers?|centres?|centers?|institutes?)\b/i, /\barabic language (school|course|classes|lessons|institute|centre|center)\b/i,
+    /\blessons? in arabic\b/i,
+    /(تعل[مي]م?|أتعلم|اتعلم|دروس|كورس|كورسات|دورة|دورات|مدرس[ةه]?|معلم|حصص)\s+(ال)?لغ[ةه]\s+(ال)?عربي[ةه]/,
+    /(تعل[مي]م?|أتعلم|اتعلم|دروس|كورس|كورسات|دورة|دورات|مدرس[ةه]?|حصص)\s+(ال)?عربي(?![ء-ي])/,
+    /(لغ[ةه]|اللغ[ةه])\s+(ال)?عربي[ةه]\s+(لل)?أجانب/, /\b(at3alem|et3alem|ta3alem|ta3lem|a3alem)\b.*\b(3arabi|3araby|arabic)\b/i,
+  ].map(words => new RegExp(`^(?!.*(\\b(visa|residen\\w*|permit|passport|renew\\w*|licen[cs]e|embassy|tax|bank|customs)\\b|تأشير|إقام|اقام|جواز|تجديد|رخصة|سفارة|جمرك|ضريب)).*(?:${words.source})`, words.flags)),
 };
 
 /** The word topics a question is about. */
