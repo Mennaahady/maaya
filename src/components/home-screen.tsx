@@ -34,6 +34,7 @@ import { OFFICE_REPORT_SERVICES } from '@/lib/office-reports/offices';
 import { OfflineNotice } from './offline-notice';
 import { MoreBelow } from './more-below';
 import { PartnerCard } from './partner-card';
+import { WeekendCard } from './weekend-card';
 import { FreeAppCard } from './free-app-card';
 import { FREE_APPS, freeAppsFor } from '@/lib/partners/free-apps';
 import { partnersFor } from '@/lib/partners/partners';
@@ -677,6 +678,8 @@ export default function HomeScreen() {
                 <button type="button" className="btn ghost" aria-expanded={allStarts} onClick={() => setAllStarts(value => !value)}>{allStarts ? t.fewerStarts : t.moreStarts}</button>
               )}
             </section>
+
+            <WeekendCard language={language} t={t} />
           </div>
         )}
 

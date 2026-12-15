@@ -367,6 +367,13 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .partner h3 a { display: inline-block; max-width: 100%; }
 .partner-logo { display: block; width: 220px; max-width: 100%; height: auto; }
 .partner .btn { justify-self: start; text-decoration: none; }
+/* Morrow's card on the home screen: solid, where a partner's is dashed, so it is not taken for a paid listing */
+.weekend { display: grid; gap: 10px; justify-items: start; margin-block-start: 28px; padding: 20px; border: 2px solid var(--ink); border-radius: 4px; background: var(--sun-tint); }
+.weekend h2, .weekend p { margin: 0; }
+.weekend h2 { font-size: 22px; }
+.weekend-line { max-width: 40ch; font-weight: 700; }
+.weekend .btn { margin-block-start: 4px; text-decoration: none; }
+.weekend-note { color: var(--muted); font-size: 13px; }
 .paid-flag { padding: 2px 12px; border-radius: 4px; background: var(--sun); color: var(--ink); font-size: 12px; font-weight: 800; }
 .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin: 40px 20px 0; padding-top: 14px; border-top: 2px solid var(--ink); color: var(--muted); font-size: 13px; }
 
