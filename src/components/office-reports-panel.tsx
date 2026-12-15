@@ -101,7 +101,7 @@ export function OfficeReportsPanel({ language, backend, signedIn, onSignIn }: Pr
           {summaries.map(s => (
             <li key={s.officeId}>
               <p className="office-line">
-                <b>{officeName(s.officeId)}</b> · {t.thisWeek.replace('{n}', numbers.format(s.thisWeek))} · {t.usually.replace('{band}', t.waits[s.usualWait])} · {t.extra.replace('{x}', numbers.format(s.extraAsked)).replace('{n}', numbers.format(s.reports))}
+                <b>{officeName(s.officeId)}</b> · {t.visits(s.reports)} · {t.usually.replace('{band}', t.waits[s.usualWait])} · {t.extra.replace('{x}', numbers.format(s.extraAsked)).replace('{n}', numbers.format(s.reports))}
               </p>
               {s.notes.map(n => (
                 <div key={n.id} className="office-note">
@@ -135,7 +135,7 @@ export function OfficeReportsPanel({ language, backend, signedIn, onSignIn }: Pr
             {day === 'earlier' && (
               <div className="field">
                 <label htmlFor={`${uid}-date`}>{t.earlierDate}</label>
-                <input id={`${uid}-date`} type="date" min={daysBefore(today, 6)} max={daysBefore(today, 2)} value={earlierDate} onChange={e => setEarlierDate(e.target.value)} />
+                <input id={`${uid}-date`} type="date" aria-invalid={problem === 'need-day' || undefined} aria-describedby={problem === 'need-day' ? `${uid}-problem` : undefined} min={daysBefore(today, 6)} max={daysBefore(today, 2)} value={earlierDate} onChange={e => setEarlierDate(e.target.value)} />
               </div>
             )}
           </fieldset>
@@ -161,7 +161,7 @@ export function OfficeReportsPanel({ language, backend, signedIn, onSignIn }: Pr
             <textarea id={`${uid}-note`} rows={2} maxLength={NOTE_MAX} dir="auto" value={note} onChange={e => setNote(e.target.value)} aria-describedby={`${uid}-hint`} />
             <p id={`${uid}-hint`} className="hint">{t.noteHint}</p>
           </div>
-          {problem && <p className="error" role="alert">{problemText}</p>}
+          {problem && <p id={`${uid}-problem`} className="error" role="alert">{problemText}</p>}
           <div className="actions">
             <button type="submit" className="btn" disabled={sending}>{sending ? t.sending : t.send}</button>
             <button type="button" className="link-btn" onClick={() => setOpen(false)}>{t.cancel}</button>

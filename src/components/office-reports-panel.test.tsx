@@ -29,7 +29,7 @@ describe('OfficeReportsPanel', () => {
   it('shows one line per office from the summary, in English and Arabic', async () => {
     const { unmount } = render(<OfficeReportsPanel language="en" backend={withReports()} {...props} />);
     expect(await screen.findByText(/Abbasiya/)).toBeInTheDocument();
-    expect(screen.getByText(/2 reports this week/)).toBeInTheDocument();
+    expect(screen.getByText(/2 visits in the last 2 weeks/)).toBeInTheDocument();
     expect(screen.getByText(/usually 30 to 60 minutes/)).toBeInTheDocument();
     expect(screen.getByText(/1 of 2 asked for extra papers/)).toBeInTheDocument();
     expect(screen.getByText(/Heliopolis/)).toBeInTheDocument();
@@ -39,14 +39,39 @@ describe('OfficeReportsPanel', () => {
     render(<OfficeReportsPanel language="ar" backend={withReports()} {...props} />);
     expect(await screen.findByText(/العباسية/)).toBeInTheDocument();
     expect(screen.getByText(/مصر الجديدة/)).toBeInTheDocument();
-    expect(screen.getByText(/٢ بلاغات الأسبوع ده/)).toBeInTheDocument();
+    expect(screen.getByText(/زيارتين في آخر أسبوعين/)).toBeInTheDocument();
     expect(screen.getByText(/عادةً من ٣٠ لـ ٦٠ دقيقة/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'في مكاتب الجوازات الفترة دي' })).toBeInTheDocument();
   });
 
+  it('counts visits with the right form in English and Arabic', async () => {
+    const many = (n: number) => Array.from({ length: n }, (_, i) => report(`m${i}`));
+    for (const [n, en] of [[1, '1 visit in the last 2 weeks'], [3, '3 visits in the last 2 weeks']] as const) {
+      const view = render(<OfficeReportsPanel language="en" backend={fakeBackend({ listOfficeReports: vi.fn().mockResolvedValue({ ok: true, value: many(n) }) })} {...props} />);
+      expect(await screen.findByText(new RegExp(en))).toBeInTheDocument();
+      view.unmount();
+    }
+    for (const [n, ar] of [[1, 'زيارة واحدة في آخر أسبوعين'], [2, 'زيارتين في آخر أسبوعين'], [3, '٣ زيارات في آخر أسبوعين'], [11, '١١ زيارة في آخر أسبوعين']] as const) {
+      const view = render(<OfficeReportsPanel language="ar" backend={fakeBackend({ listOfficeReports: vi.fn().mockResolvedValue({ ok: true, value: many(n) }) })} {...props} />);
+      expect(await screen.findByText(new RegExp(ar))).toBeInTheDocument();
+      view.unmount();
+    }
+    render(<OfficeReportsPanel language="en" backend={withReports()} {...props} />);
+    expect(await screen.findByText(/1 of 2 asked for extra papers/)).toBeInTheDocument();
+  });
+
+  it('marks the date invalid when "Earlier this week" has no date', async () => {
+    const user = userEvent.setup();
+    render(<OfficeReportsPanel language="en" backend={fakeBackend()} {...props} />);
+    await user.click(await screen.findByRole('button', { name: 'Tell us about your visit' }));
+    await user.click(screen.getByRole('radio', { name: 'Earlier this week' }));
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    expect(screen.getByLabelText('Date of the visit')).toHaveAttribute('aria-invalid', 'true');
+  });
+
   it('shows the empty line when there are no reports', async () => {
     render(<OfficeReportsPanel language="en" backend={fakeBackend()} {...props} />);
-    expect(await screen.findByText('No reports yet in the last 14 days.')).toBeInTheDocument();
+    expect(await screen.findByText('No visits reported yet in the last 14 days.')).toBeInTheDocument();
   });
 
   it('asks a signed-out person to sign in instead of showing the form', async () => {
@@ -74,7 +99,7 @@ describe('OfficeReportsPanel', () => {
     await user.type(screen.getByLabelText(/A note/), 'Go early');
     await user.click(screen.getByRole('button', { name: 'Send' }));
     expect(backend.submitOfficeReport).toHaveBeenCalledWith({ officeId: 'rod-el-farag', visitDay: daysBefore(today, 1), wait: '1-2h', extraPapers: true, outcome: 'partly', note: 'Go early' });
-    expect(await screen.findByText(/it's on the list once one more person reports/)).toBeInTheDocument();
+    expect(await screen.findByText(/Thanks, it's sent/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Send' })).not.toBeInTheDocument();
     await waitFor(() => expect(backend.listOfficeReports).toHaveBeenCalledTimes(2));
   });
@@ -85,7 +110,7 @@ describe('OfficeReportsPanel', () => {
     render(<OfficeReportsPanel language="en" backend={backend} {...props} />);
     await fill(user);
     await user.click(screen.getByRole('button', { name: 'Send' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(/already sent a report/);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/already told us/);
     vi.mocked(backend.submitOfficeReport).mockResolvedValue({ ok: false, reason: 'personal-details' });
     await user.click(screen.getByRole('button', { name: 'Send' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/remove personal details/));
@@ -94,7 +119,7 @@ describe('OfficeReportsPanel', () => {
   it('shows nothing broken without a backend', async () => {
     const onSignIn = vi.fn();
     render(<OfficeReportsPanel language="en" backend={null} signedIn={false} onSignIn={onSignIn} />);
-    expect(screen.getByText('No reports yet in the last 14 days.')).toBeInTheDocument();
+    expect(screen.getByText('No visits reported yet in the last 14 days.')).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Sign in to tell us about your visit' }));
     expect(onSignIn).toHaveBeenCalled();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -111,15 +136,14 @@ describe('OfficeReportsPanel', () => {
   });
 
   it('is on the passport services and not on others', async () => {
-    const user = userEvent.setup();
     vi.mocked(getBackend).mockReturnValue(withReports());
     const open = async (id: string) => {
       window.history.replaceState(null, '', `/?scan=1&open=${id}`);
       render(<HomeScreen />);
       await screen.findByRole('button', { name: /ask something else/i });
     };
-    const first = (await open('passport-new'), screen);
-    expect(await first.findByRole('heading', { name: 'At the passports offices lately' })).toBeInTheDocument();
+    await open('passport-new');
+    expect(await screen.findByRole('heading', { name: 'At the passports offices lately' })).toBeInTheDocument();
     cleanup();
     await open('ration-card-replacement');
     expect(await screen.findByRole('heading', { name: /ration card/i })).toBeInTheDocument();
