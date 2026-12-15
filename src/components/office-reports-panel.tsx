@@ -84,7 +84,7 @@ export function OfficeReportsPanel({ language, backend, signedIn, onSignIn }: Pr
       setReloads(n => n + 1);
       return;
     }
-    setProblem(result.reason === 'duplicate' ? 'duplicate' : result.reason === 'personal-details' ? 'personal-details' : 'failed');
+    setProblem(result.reason === 'duplicate' ? 'duplicate' : result.reason === 'personal-details' ? 'personal-details' : result.reason === 'bad-day' ? 'need-day' : 'failed');
   }
 
   const problemText = problem === 'duplicate' ? t.duplicate : problem === 'personal-details' ? t.personal : problem === 'need-day' ? t.needDay : problem === 'failed' ? t.failedSend : '';

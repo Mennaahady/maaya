@@ -27,13 +27,18 @@ create table public.office_reports (
 );
 
 -- A check constraint must be immutable, and "today" is not, so the day range lives in a trigger. It raises the
--- same error code a check would (23514), so the app treats it as any other refused value.
--- It also decides the note status: people cannot choose it, a note always starts held.
-create function public.office_report_before_insert() returns trigger language plpgsql as $$
+-- its own error code (22008) so the app can tell a refused day from a refused note (23514).
+-- It also limits one account to one report per office per 7 days (23505, shown as "already sent"),
+-- and decides the note status: people cannot choose it, a note always starts held.
+create function public.office_report_before_insert() returns trigger language plpgsql set search_path = public as $$
 begin
   if new.visit_day is null
      or new.visit_day not between (now() at time zone 'Africa/Cairo')::date - 6 and (now() at time zone 'Africa/Cairo')::date then
-    raise exception 'The visit day must be today or in the last 6 days' using errcode = '23514';
+    raise exception 'The visit day must be today or in the last 6 days' using errcode = '22008';
+  end if;
+  if exists (select 1 from public.office_reports r
+             where r.account_id = new.account_id and r.office_id = new.office_id and abs(r.visit_day - new.visit_day) <= 6) then
+    raise exception 'You already reported this office in the last 7 days' using errcode = '23505';
   end if;
   if new.note is null or btrim(new.note) = '' then
     new.note := null;
@@ -61,18 +66,23 @@ create policy office_reports_moderate on public.office_reports for update to aut
 
 -- ---------------------------------------------------------------- public view (no account ids)
 -- Views run as their owner, so they read past row level security. This one returns visits from today and the
--- 13 days before, and only for offices that at least 2 different accounts reported in that window.
+-- 13 days before, and only for offices that at least 2 different established accounts (eligible_accounts) reported
+-- in that window. A note is also hidden once 3 established people report it and no moderator has resolved them.
 -- count(distinct) cannot be a window function, so it is counted per office in a grouped subquery and joined back.
 
 create view public.office_reports_public as
 select r.id, r.office_id, r.visit_day, r.wait, r.extra_papers, r.outcome,
-       case when r.note_status = 'published' then r.note end as note
+       case when r.note_status = 'published'
+                 and (select count(distinct x.reporter_id) from public.reports x join public.eligible_accounts e on e.id = x.reporter_id
+                      where x.target_type = 'office-note' and x.target_id = r.id::text and x.resolved_at is null) < 3
+            then r.note end as note
 from public.office_reports r
 join (
-  select office_id, count(distinct account_id) as reporters
-  from public.office_reports
-  where visit_day >= (now() at time zone 'Africa/Cairo')::date - 13
-  group by office_id
+  select o.office_id, count(distinct o.account_id) as reporters
+  from public.office_reports o
+  join public.eligible_accounts e on e.id = o.account_id
+  where o.visit_day >= (now() at time zone 'Africa/Cairo')::date - 13
+  group by o.office_id
 ) busy on busy.office_id = r.office_id
 where r.visit_day >= (now() at time zone 'Africa/Cairo')::date - 13
   and busy.reporters >= 2;

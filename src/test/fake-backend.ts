@@ -40,6 +40,7 @@ export function fakeBackend(over: Partial<Backend> = {}): Backend {
     getStory: vi.fn().mockResolvedValue({ ok: true, value: null }),
     reviewStory: vi.fn().mockResolvedValue(ok),
     listHeldOfficeNotes: vi.fn().mockResolvedValue({ ok: true, value: [] }),
+    getOfficeNote: vi.fn().mockResolvedValue({ ok: true, value: null }),
     reviewOfficeNote: vi.fn().mockResolvedValue(ok),
     listPendingPlaces: vi.fn().mockResolvedValue({ ok: true, value: [] }),
     reviewPlace: vi.fn().mockResolvedValue(ok),

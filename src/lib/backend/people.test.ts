@@ -157,6 +157,8 @@ describe('office reports', () => {
   it('submitOfficeReport says personal-details on a check violation, and failed on anything else', async () => {
     expect(await setup({ tables: { office_reports: { error: { code: '23514' } } } }).people.submitOfficeReport(input)).toEqual({ ok: false, reason: 'personal-details' });
     expect(await setup({ tables: { office_reports: { error: { code: '42501' } } } }).people.submitOfficeReport(input)).toEqual({ ok: false, reason: 'failed' });
+    // A refused visit day has its own code, so it is not mistaken for a note problem.
+    expect(await setup({ tables: { office_reports: { error: { code: '22008' } } } }).people.submitOfficeReport(input)).toEqual({ ok: false, reason: 'bad-day' });
   });
 
   it('submitOfficeReport needs a signed-in person', async () => {

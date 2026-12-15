@@ -22,7 +22,9 @@ describe('office_reports migration', () => {
   it('limits the visit day to today and 6 days back in Cairo time, in a trigger because a check must be immutable', () => {
     expect(sql).toContain(`new.visit_day not between ${CAIRO_TODAY} - 6 and ${CAIRO_TODAY}`);
     expect(sql).toContain('before insert on public.office_reports');
-    expect(sql).toContain("errcode = '23514'");
+    expect(sql).toContain("errcode = '22008'");
+    expect(sql).toContain("errcode = '23505'");
+    expect(sql).toContain('set search_path = public');
     expect(sql).not.toContain('current_date');
   });
 
@@ -39,9 +41,11 @@ describe('office_reports migration', () => {
   it('shows the public view only offices 2 different accounts reported in the last 14 days, and only published notes', () => {
     expect(sql).toContain('create view public.office_reports_public');
     expect(sql).toContain(`visit_day >= ${CAIRO_TODAY} - 13`);
-    expect(sql).toContain('count(distinct account_id)');
+    expect(sql).toContain('count(distinct o.account_id)');
+    expect(sql).toContain('join public.eligible_accounts e on e.id = o.account_id');
     expect(sql).toContain('>= 2');
-    expect(sql).toContain("case when r.note_status = 'published' then r.note end as note");
+    expect(sql).toContain("case when r.note_status = 'published' and (select count(distinct x.reporter_id)");
+    expect(sql).toContain("x.target_type = 'office-note'");
     expect(sql).toContain('grant select on public.office_reports_public to anon, authenticated');
   });
 

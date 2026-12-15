@@ -29,9 +29,9 @@ beforeAll(async () => {
 afterAll(async () => { await db.close(); });
 
 let counter = 0;
-const newUser = async () => {
+const newUser = async (ageDays = 3) => {
   const id = `00000000-0000-4000-8000-${String(++counter + 5000).padStart(12, '0')}`;
-  await db.query('insert into auth.users (id, created_at, email_confirmed_at) values ($1, now() - interval \'3 days\', now())', [id]);
+  await db.query('insert into auth.users (id, created_at, email_confirmed_at) values ($1, now() - $2::int * interval \'1 day\', now())', [id, ageDays]);
   return id;
 };
 async function as<T>(person: string | null, run: () => Promise<T>): Promise<T> {
@@ -54,13 +54,30 @@ describe('office reports in the database', () => {
     const a = await newUser();
     await send(a, 'abbasiya');
     expect(await code(() => send(a, 'abbasiya'))).toBe('23505');
-    await send(a, 'abbasiya', 1);
+    await send(a, 'heliopolis', 1);
+  });
+
+  it('allows one report per account per office in 7 days, and another a week later', async () => {
+    const a = await newUser();
+    await send(a, 'city-stars', 3);
+    // Within 6 days of the first one, on a different day: refused with the same code as a duplicate.
+    expect(await code(() => send(a, 'city-stars', 0))).toBe('23505');
+    expect(await code(() => send(a, 'city-stars', 6))).toBe('23505');
+    // Another office is its own limit.
+    await send(a, 'maxim-mall', 0);
+    // 7 or more days apart is allowed. The trigger refuses old days, so set the old one up with it switched off.
+    await db.exec('alter table public.office_reports disable trigger office_reports_before_insert');
+    await db.query(`insert into public.office_reports (account_id, office_id, visit_day, wait, extra_papers, outcome) values ($1, 'rod-el-farag', ${CAIRO_TODAY} - 7, 'under-30', false, 'done')`, [a]);
+    await db.exec('alter table public.office_reports enable trigger office_reports_before_insert');
+    await send(a, 'rod-el-farag', 0);
+    // Someone else is not affected.
+    await send(await newUser(), 'city-stars', 0);
   });
 
   it('refuses a visit more than 6 days ago or in the future', async () => {
     const a = await newUser();
-    expect(await code(() => send(a, 'heliopolis', 7))).toBe('23514');
-    expect(await code(() => send(a, 'heliopolis', -1))).toBe('23514');
+    expect(await code(() => send(a, 'heliopolis', 7))).toBe('22008');
+    expect(await code(() => send(a, 'heliopolis', -1))).toBe('22008');
     expect(await code(() => send(a, 'heliopolis', 6))).toBe('');
   });
 
@@ -73,12 +90,44 @@ describe('office reports in the database', () => {
   it('shows an office only once 2 different people reported it', async () => {
     const [a, b] = [await newUser(), await newUser()];
     await send(a, 'qubba');
-    await send(a, 'qubba', 1);
     expect(await publicRows('qubba')).toHaveLength(0);
     await send(b, 'qubba', 2);
     const seen = await publicRows('qubba');
-    expect(seen).toHaveLength(3);
+    expect(seen).toHaveLength(2);
     expect(Object.keys(seen[0]).sort()).toEqual(['extra_papers', 'id', 'note', 'office_id', 'outcome', 'visit_day', 'wait']);
+  });
+
+  it('does not count a fresh account toward the 2 people', async () => {
+    const [a, fresh] = [await newUser(), await newUser(0)];
+    await send(a, 'dar-el-salam');
+    await send(fresh, 'dar-el-salam');
+    expect(await publicRows('dar-el-salam')).toHaveLength(0);
+    await send(await newUser(), 'dar-el-salam');
+    expect(await publicRows('dar-el-salam')).toHaveLength(3);
+  });
+
+  it('hides a published note once 3 established people report it, until the reports are resolved', async () => {
+    const [a, b] = [await newUser(), await newUser()];
+    const mod = await newUser();
+    await db.query('insert into public.moderators (account_id) values ($1)', [mod]);
+    await send(a, 'new-cairo', 0, 'Quiet before ten');
+    await send(b, 'new-cairo');
+    await as(mod, () => db.query("update public.office_reports set note_status = 'published' where office_id = 'new-cairo' and note is not null"));
+    const noteId = (await rows<{ id: string }>("select id from public.office_reports where office_id = 'new-cairo' and note is not null"))[0].id;
+    const flag = (person: string) => as(person, () => db.query("insert into public.reports (target_type, target_id, reason) values ('office-note', $1, 'other')", [noteId]));
+    const notes = async () => (await publicRows('new-cairo')).map(r => r.note).sort();
+    expect(await notes()).toEqual(['Quiet before ten', null]);
+    await flag(await newUser());
+    await flag(await newUser());
+    // A fresh account does not count.
+    await flag(await newUser(0));
+    expect(await notes()).toEqual(['Quiet before ten', null]);
+    await flag(await newUser());
+    expect(await notes()).toEqual([null, null]);
+    // The row itself stays, only the note goes.
+    expect(await publicRows('new-cairo')).toHaveLength(2);
+    await db.query("update public.reports set resolved_at = now() where target_id = $1", [noteId]);
+    expect(await notes()).toEqual(['Quiet before ten', null]);
   });
 
   it('holds a note until a moderator publishes it, and lets nobody else change note_status', async () => {

@@ -78,6 +78,15 @@ describe('moderation calls', () => {
     expect(calls(lastOf(made.office_reports), 'order')[0]).toEqual(['created_at', { ascending: false }]);
   });
 
+  it('getOfficeNote reads one note with its status, and gives null when gone or empty', async () => {
+    const row = { id: 'n1', office_id: 'qubba', visit_day: '2026-12-12', note: 'Bring a photo', note_status: 'published' };
+    const { moderation, made } = setup({ tables: { office_reports: { data: row } } });
+    expect(await moderation.getOfficeNote('n1')).toEqual({ ok: true, value: { id: 'n1', officeId: 'qubba', visitDay: '2026-12-12', note: 'Bring a photo', status: 'published' } });
+    expect(calls(lastOf(made.office_reports), 'eq')[0]).toEqual(['id', 'n1']);
+    expect(await setup({ tables: { office_reports: { data: null } } }).moderation.getOfficeNote('n1')).toEqual({ ok: true, value: null });
+    expect((await setup({ tables: { office_reports: { error: { code: 'x' } } } }).moderation.getOfficeNote('n1')).ok).toBe(false);
+  });
+
   it('reviewOfficeNote updates note_status for that id', async () => {
     const { moderation, made } = setup();
     expect((await moderation.reviewOfficeNote('n1', 'published')).ok).toBe(true);

@@ -9,6 +9,8 @@ import { mapStories } from './people';
 export type HeldStory = PublicStory & { status: 'held' | 'published' | 'rejected'; displayChoice: 'anonymous' | 'first-name' };
 /** A note on an office report, waiting for a moderator. */
 export type HeldOfficeNote = { id: string; officeId: OfficeId; visitDay: string; note: string };
+/** An office note a report points at, with where it stands (null: no longer has a status). */
+export type ReportedOfficeNote = HeldOfficeNote & { status: 'held' | 'published' | 'rejected' | null };
 export type PendingPlace = { id: string; kind: PlaceKind; name: string | null; lat: number; lng: number; createdAt: string };
 export type OpenReport = { id: string; targetType: ReportTarget; targetId: string; reason: ReportReason; detail: string; createdAt: string };
 
@@ -32,6 +34,8 @@ export type Moderation = {
   getStory(id: string): Promise<Result<HeldStory | null>>;
   reviewStory(id: string, decision: 'published' | 'rejected', note?: string): Promise<Result>;
   listHeldOfficeNotes(): Promise<Result<HeldOfficeNote[]>>;
+  /** One office note by report id, for a report about it. null when it is gone or has no note. */
+  getOfficeNote(id: string): Promise<Result<ReportedOfficeNote | null>>;
   reviewOfficeNote(id: string, decision: 'published' | 'rejected'): Promise<Result>;
   listPendingPlaces(): Promise<Result<PendingPlace[]>>;
   reviewPlace(id: string, decision: 'visible' | 'rejected'): Promise<Result>;
@@ -164,6 +168,16 @@ export function createSupabaseModeration(client: SupabaseClient, getUserId: () =
       try {
         const { data, error } = await client.from('office_reports').select('*').eq('note_status', 'held').order('created_at', { ascending: false }).limit(50);
         return error ? failed() : { ok: true, value: mapHeldOfficeNotes((data ?? []) as Row[]) };
+      } catch { return failed(); }
+    },
+
+    async getOfficeNote(id) {
+      try {
+        const { data, error } = await client.from('office_reports').select('*').eq('id', id).maybeSingle();
+        if (error) return failed();
+        const note = data ? mapHeldOfficeNotes([data as Row])[0] : undefined;
+        const status = (data as Row | null)?.note_status;
+        return { ok: true, value: note ? { ...note, status: status === 'held' || status === 'published' || status === 'rejected' ? status : null } : null };
       } catch { return failed(); }
     },
 

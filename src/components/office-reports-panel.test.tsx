@@ -116,6 +116,15 @@ describe('OfficeReportsPanel', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/remove personal details/));
   });
 
+  it('asks for the visit date when the database refuses the day', async () => {
+    const backend = withReports({ submitOfficeReport: vi.fn().mockResolvedValue({ ok: false, reason: 'bad-day' }) });
+    const user = userEvent.setup();
+    render(<OfficeReportsPanel language="en" backend={backend} {...props} />);
+    await fill(user);
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/pick the date of the visit/i);
+  });
+
   it('shows nothing broken without a backend', async () => {
     const onSignIn = vi.fn();
     render(<OfficeReportsPanel language="en" backend={null} signedIn={false} onSignIn={onSignIn} />);

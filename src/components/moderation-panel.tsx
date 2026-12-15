@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { Backend, Session } from '@/lib/backend/backend';
-import type { Accounts, BannedAccount, HeldStory, OpenReport, PendingPlace, PlusOrders, PlusPerson } from '@/lib/backend/moderation';
+import type { Accounts, BannedAccount, HeldStory, OpenReport, PendingPlace, PlusOrders, PlusPerson, ReportedOfficeNote } from '@/lib/backend/moderation';
 import { OFFICES, type OfficeId } from '@/lib/office-reports/offices';
 import { findIssues } from '@/lib/share/redaction';
 import { ModeratorSignIn } from './moderator-sign-in';
@@ -11,7 +11,7 @@ type HeldOfficeNote = { id: string; officeId: OfficeId; visitDay: string; note: 
 
 type Gate = 'loading' | 'off' | 'signed-out' | 'not-moderator' | 'ready' | 'failed';
 
-type Queue = { stories: HeldStory[]; places: PendingPlace[]; reports: OpenReport[]; reported: Record<string, HeldStory | null>; banned: BannedAccount[] };
+type Queue = { stories: HeldStory[]; places: PendingPlace[]; reports: OpenReport[]; reported: Record<string, HeldStory | null>; reportedNotes: Record<string, ReportedOfficeNote | null>; banned: BannedAccount[] };
 
 const FLAG_TEXT: Record<string, string> = {
   person: 'May name a real person',
@@ -26,7 +26,7 @@ const FLAG_TEXT: Record<string, string> = {
 /** The moderator's page. Written in English: the moderator is a small team, and nothing here is shown to the public. */
 export function ModerationPanel({ backend }: { backend: Backend | null }) {
   const [gate, setGate] = useState<Gate>(backend ? 'loading' : 'off');
-  const [queue, setQueue] = useState<Queue>({ stories: [], places: [], reports: [], reported: {}, banned: [] });
+  const [queue, setQueue] = useState<Queue>({ stories: [], places: [], reports: [], reported: {}, reportedNotes: {}, banned: [] });
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   // Read apart from the queue: a missing list must not stop anyone moderating.
@@ -44,7 +44,12 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
       const story = await backend.getStory(report.targetId);
       reported[report.targetId] = story.ok ? story.value : null;
     }));
-    setQueue({ stories: stories.value, places: places.value, reports: reports.value, reported, banned: banned.value });
+    const reportedNotes: Record<string, ReportedOfficeNote | null> = {};
+    await Promise.all(reports.value.filter(report => report.targetType === 'office-note').map(async report => {
+      const found = await backend.getOfficeNote(report.targetId);
+      reportedNotes[report.targetId] = found.ok ? found.value : null;
+    }));
+    setQueue({ stories: stories.value, places: places.value, reports: reports.value, reported, reportedNotes, banned: banned.value });
     setGate('ready');
     const listed = await backend.listAccounts();
     setPeople(listed.ok ? listed.value : 'failed');
@@ -135,6 +140,7 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
           <ul>
             {officeNotes.map(item => (
               <li key={item.id} className="story-card">
+                {findIssues({ note: item.note }).length > 0 && <p className="notice fix">{[...new Set(findIssues({ note: item.note }).map(issue => issue.kind))].map(kind => FLAG_TEXT[kind] ?? kind).join(' · ')}</p>}
                 <p className="hint">{OFFICES.find(office => office.id === item.officeId)?.name.en ?? item.officeId} · {item.visitDay}</p>
                 <p dir="auto">{item.note}</p>
                 <div className="actions">
@@ -173,6 +179,7 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
         <ul>
           {queue.reports.map(report => {
             const story = report.targetType === 'story' ? queue.reported[report.targetId] : null;
+            const officeNote = report.targetType === 'office-note' ? queue.reportedNotes[report.targetId] : null;
             return (
               <li key={report.id} className="story-card">
                 <p><b>{report.targetType}</b> · {report.reason} · {dateOf(report.createdAt)}</p>
@@ -180,6 +187,9 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
                 {report.targetType === 'story' && (story
                   ? <p className="hint" dir="auto">Story ({story.status}): {story.goal}. {story.steps.slice(0, 200)}</p>
                   : <p className="hint">The story no longer exists.</p>)}
+                {report.targetType === 'office-note' && (officeNote
+                  ? <p className="hint" dir="auto">Office note ({officeNote.status ?? 'no status'}) · {OFFICES.find(office => office.id === officeNote.officeId)?.name.en ?? officeNote.officeId} · {officeNote.visitDay}: {officeNote.note}</p>
+                  : <p className="hint">The note no longer exists.</p>)}
                 {report.targetType === 'ai-answer' && <p className="hint" dir="auto">AI answer: {report.targetId}</p>}
                 {report.targetType === 'listing' && (report.targetId.startsWith('dir-')
                   ? <p className="hint">Directory listing. To take it out, add <code>{report.targetId.slice(4)}</code> to scripts/places-removed.txt, rebuild the directory and deploy, then resolve this report.</p>
@@ -187,6 +197,9 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
                 <div className="actions">
                   {report.targetType === 'story' && story && story.status !== 'rejected' && (
                     <button type="button" className="btn ghost danger" onClick={() => act(async () => { const r = await backend!.reviewStory(report.targetId, 'rejected', `Taken down after a report: ${report.reason}`); if (!r.ok) return r; return backend!.resolveReport(report.id); }, 'Story taken down and report resolved.')}>Take the story down</button>
+                  )}
+                  {report.targetType === 'office-note' && officeNote && officeNote.status !== 'rejected' && (
+                    <button type="button" className="btn ghost danger" onClick={() => act(async () => { const r = await backend!.reviewOfficeNote(report.targetId, 'rejected'); if (!r.ok) return r; return backend!.resolveReport(report.id); }, 'Note taken down and report resolved.')}>Take the note down</button>
                   )}
                   {report.targetType === 'place' && (
                     <button type="button" className="btn ghost danger" onClick={() => act(async () => { const r = await backend!.reviewPlace(report.targetId, 'rejected'); if (!r.ok) return r; return backend!.resolveReport(report.id); }, 'Place rejected and report resolved.')}>Reject the place</button>

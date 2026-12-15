@@ -49,8 +49,8 @@ export const REPORT_REASONS: ReportReason[] = ['inaccurate', 'private-info', 'ab
 export type ReportInput = { targetType: ReportTarget; targetId: string; reason: ReportReason; detail?: string };
 
 export type OfficeReportInput = { officeId: OfficeId; visitDay: string; wait: WaitBand; extraPapers: boolean; outcome: VisitOutcome; note?: string };
-/** `duplicate`: this person already reported that office that day. `personal-details`: the note was refused by the database check. */
-export type OfficeReportResult = { ok: true; value: void } | { ok: false; reason: 'failed' | 'signed-out' | 'duplicate' | 'personal-details' };
+/** `duplicate`: this person already reported that office that day. `personal-details`: the note was refused by the database check. `bad-day`: the visit day is not today or in the last 6 days. */
+export type OfficeReportResult = { ok: true; value: void } | { ok: false; reason: 'failed' | 'signed-out' | 'duplicate' | 'personal-details' | 'bad-day' };
 
 /** Something a person blocked from. `label` is what was on the screen then. No account id ever reaches the app. */
 export type Blocked = { id: string; label: string; createdAt: string };
@@ -217,7 +217,8 @@ export function createSupabasePeople(client: SupabaseClient, getUserId: () => Pr
         });
         if (!error) return okVoid();
         if (error.code === '23505') return { ok: false, reason: 'duplicate' };
-        // The visit-day trigger also raises 23514; the form only offers valid days, so a check violation here means the note.
+        // The visit-day trigger raises 22008; a check violation (23514) is the note.
+        if (error.code === '22008') return { ok: false, reason: 'bad-day' };
         if (error.code === '23514') return { ok: false, reason: 'personal-details' };
         return failed();
       } catch { return failed(); }
