@@ -352,6 +352,17 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .finds button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-weight: 800; font-size: 15px; line-height: 1.35; text-align: start; cursor: pointer; }
 .finds button:hover { background: var(--sun-tint); }
 .finds .chip-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+/* A free app we recommend, in its maker's own look, not ours. Colours and faces below are Sekka's, from sekka-eg.com. */
+.friend { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--f-line); border-top: 6px solid var(--f-accent); border-radius: 16px; background: #fff; color: var(--f-ink); font-family: var(--f-font); min-width: 0; }
+.friend p { margin: 0; color: var(--f-text); }
+.friend-head { display: flex; align-items: center; gap: 12px; }
+.friend-head img { flex: none; width: 56px; height: 56px; }
+.friend h3 { margin: 0; font-family: var(--f-head); font-size: 28px; font-weight: 700; color: var(--f-ink); }
+.friend-flag { padding: 3px 10px; border-radius: 999px; background: var(--f-mark); color: var(--f-brand); font-size: 13px; font-weight: 600; }
+.friend-get { justify-self: start; padding: 12px 24px; border-radius: 8px; background: var(--f-ink); color: #fff; font-weight: 600; text-decoration: none; }
+.friend-get:hover { background: var(--f-brand); }
+.friend-sekka { --f-ink: #0f1a14; --f-text: #36433c; --f-line: #e4e8e5; --f-brand: #1a3a2a; --f-accent: #4fc08d; --f-mark: #cdefdc; --f-head: var(--font-sekka-head), serif; --f-font: var(--font-sekka), system-ui, sans-serif; }
+
 .partner > p:first-child { margin: 0; }
 .partner h3 a { display: inline-block; max-width: 100%; }
 .partner-logo { display: block; width: 220px; max-width: 100%; height: auto; }

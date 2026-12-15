@@ -32,6 +32,8 @@ import { PeoplePanel } from './people-panel';
 import { OfflineNotice } from './offline-notice';
 import { MoreBelow } from './more-below';
 import { PartnerCard } from './partner-card';
+import { FreeAppCard } from './free-app-card';
+import { FREE_APPS, freeAppsFor } from '@/lib/partners/free-apps';
 import { partnersFor } from '@/lib/partners/partners';
 import { MakerLine } from './maker-line';
 import { usePartners } from './use-partners';
@@ -510,6 +512,7 @@ export default function HomeScreen() {
       </section>
       {/* Outside the checked steps, flagged as paid: a partner whose topics fit this service. */}
       {result.status === 'supported' && partnersFor(partners, [procedure]).map(partner => <PartnerCard key={partner.id} partner={partner} language={language} place="answer" />)}
+      {result.status === 'supported' && freeAppsFor([procedure]).map(app => <FreeAppCard key={app.id} app={app} language={language} />)}
       </>
     );
   };
@@ -699,6 +702,8 @@ export default function HomeScreen() {
               <h2 id="places-entry-title">{t.placesEntry}</h2>
               <button type="button" className="btn ghost" onClick={() => openView('places')}>{t.placesEntry}<Icon name="arrow" mirror /></button>
             </section>
+
+            {FREE_APPS.map(app => <FreeAppCard key={app.id} app={app} language={language} />)}
 
             <aside className="finds" aria-labelledby="finds-title">
               <h2 id="finds-title">{t.finds}</h2>

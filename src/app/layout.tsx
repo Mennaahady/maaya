@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
-import { Aref_Ruqaa, Baloo_Bhaijaan_2, Cairo, Lalezar } from 'next/font/google';
+import { Aref_Ruqaa, Baloo_Bhaijaan_2, Cairo, El_Messiri, IBM_Plex_Sans_Arabic, Lalezar } from 'next/font/google';
 import './globals.css';
 import { VisitCounter } from '@/components/visit-counter';
 import { countsVisits } from '@/lib/http/switches';
@@ -10,6 +10,9 @@ const display = Lalezar({ subsets: ['arabic', 'latin'], weight: '400', variable:
 const mark = Baloo_Bhaijaan_2({ subsets: ['arabic', 'latin'], weight: ['600', '800'], variable: '--font-mark', display: 'swap' });
 const ui = Cairo({ subsets: ['arabic', 'latin'], weight: ['400', '600', '700', '800'], variable: '--font-ui', display: 'swap' });
 const hand = Aref_Ruqaa({ subsets: ['arabic', 'latin'], weight: ['400', '700'], variable: '--font-hand', display: 'swap' });
+// Sekka's own two faces, for their card only. Not preloaded: a phone fetches them when the card shows.
+const sekkaHead = El_Messiri({ subsets: ['arabic', 'latin'], weight: '700', variable: '--font-sekka-head', display: 'swap', preload: false });
+const sekkaText = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '600'], variable: '--font-sekka', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   title: 'Ma’aya | Visa, residency and paperwork help for foreigners in Egypt',
@@ -21,7 +24,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // put it on a page that is rendered per request. The store apps' pages are exported once, with no server, so skip it there.
   if (process.env.MAAYA_NATIVE_BUILD !== '1') await connection();
   return (
-    <html lang="en" dir="ltr" className={`${display.variable} ${mark.variable} ${ui.variable} ${hand.variable}`}>
+    <html lang="en" dir="ltr" className={`${display.variable} ${mark.variable} ${ui.variable} ${hand.variable} ${sekkaHead.variable} ${sekkaText.variable}`}>
       <body>
         {children}
         {countsVisits(process.env) && <VisitCounter />}

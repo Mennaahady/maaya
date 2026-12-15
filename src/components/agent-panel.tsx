@@ -16,6 +16,8 @@ import type { Progress } from '@/lib/agent/context';
 import { FollowUpPlus } from './follow-up-plus';
 import { partnersFor, type Partner } from '@/lib/partners/partners';
 import { PartnerCard } from './partner-card';
+import { FreeAppCard } from './free-app-card';
+import { freeAppsFor } from '@/lib/partners/free-apps';
 import { WaitingRoad } from './ahwa/waiting-road';
 import { isUrgent } from '@/lib/agent/urgent';
 import { priceLabel } from '@/lib/plus/passes';
@@ -241,6 +243,7 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
             <PartnerCard partner={partner} language={said} place="answer" />
           </div>
         ))}
+        {(answered || answer?.kind === 'not-covered') && freeAppsFor(services, state.status === 'done' ? state.asked : '').map(app => <FreeAppCard key={app.id} app={app} language={said} />)}
         {/* The free full answer of the day: the follow-up is what Plus is offered for. */}
         {answered && answer?.nextNeedsPlus && onSignIn && backend && !isNative() && <FollowUpPlus key={state.status === 'done' ? state.asked : ''} language={said} backend={backend} signedIn={Boolean(signedIn)} onSignIn={onSignIn} />}
         {answered && !answer?.nextNeedsPlus && !(answer?.kind === 'sources-only' && (answer.reason === 'free-limit' || answer.reason === 'plus-needed')) && (
