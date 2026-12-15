@@ -1,9 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Backend, Result } from '@/lib/backend/backend';
 import { fakeBackend } from '@/test/fake-backend';
 import { AccountPanel } from './account-panel';
+
+const sheet = vi.hoisted(() => ({ result: { ok: false, reason: 'unavailable' } as unknown }));
+vi.mock('@/lib/native/apple-sign-in', () => ({ appleSheet: vi.fn(async () => sheet.result) }));
 
 const bad: Result = { ok: false, reason: 'failed' };
 
@@ -95,6 +98,51 @@ describe('AccountPanel signed out', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/did not start/i);
     await user.click(screen.getByRole('button', { name: /continue with google/i }));
     expect(backend.signInWithProvider).toHaveBeenCalledWith('google', expect.any(String));
+  });
+
+  describe("with the iPhone's own Apple sheet", () => {
+    const withSheet = (result: unknown) => { sheet.result = result; };
+    afterEach(() => withSheet({ ok: false, reason: 'unavailable' }));
+
+    it('signs in with the token from the sheet and never opens the browser page', async () => {
+      withSheet({ ok: true, token: 'apple-token', nonce: 'raw', name: { givenName: 'Nour' } });
+      const backend = fakeBackend();
+      const user = userEvent.setup();
+      setup(backend);
+      await user.click(screen.getByRole('button', { name: /continue with apple/i }));
+      expect(backend.signInWithAppleToken).toHaveBeenCalledWith('apple-token', 'raw', { givenName: 'Nour' });
+      expect(backend.signInWithProvider).not.toHaveBeenCalled();
+    });
+
+    it('says so when the token is refused', async () => {
+      withSheet({ ok: true, token: 'apple-token', nonce: 'raw' });
+      const backend = fakeBackend({ signInWithAppleToken: vi.fn().mockResolvedValue(bad) });
+      const user = userEvent.setup();
+      setup(backend);
+      await user.click(screen.getByRole('button', { name: /continue with apple/i }));
+      expect(await screen.findByRole('alert')).toHaveTextContent(/did not start/i);
+      expect(backend.signInWithProvider).not.toHaveBeenCalled();
+    });
+
+    it('does nothing when the sheet is closed', async () => {
+      withSheet({ ok: false, reason: 'cancelled' });
+      const backend = fakeBackend();
+      const user = userEvent.setup();
+      setup(backend);
+      await user.click(screen.getByRole('button', { name: /continue with apple/i }));
+      expect(backend.signInWithAppleToken).not.toHaveBeenCalled();
+      expect(backend.signInWithProvider).not.toHaveBeenCalled();
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('falls back to the browser page when the sheet cannot open', async () => {
+      withSheet({ ok: false, reason: 'failed' });
+      const backend = fakeBackend();
+      const user = userEvent.setup();
+      setup(backend);
+      await user.click(screen.getByRole('button', { name: /continue with apple/i }));
+      expect(backend.signInWithProvider).toHaveBeenCalledWith('apple', expect.any(String));
+    });
   });
 
   it('links the privacy policy, terms and support', () => {

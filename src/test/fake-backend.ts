@@ -16,6 +16,7 @@ export function fakeBackend(over: Partial<Backend> = {}): Backend {
     verifyEmailCode: vi.fn().mockResolvedValue(ok),
     signInWithProvider: vi.fn().mockResolvedValue(ok),
     signInWithGoogleToken: vi.fn().mockResolvedValue(ok),
+    signInWithAppleToken: vi.fn().mockResolvedValue(ok),
     handleAuthLink: vi.fn().mockResolvedValue(ok),
     signOut: vi.fn().mockResolvedValue(ok),
     deleteAccount: vi.fn().mockResolvedValue(ok),

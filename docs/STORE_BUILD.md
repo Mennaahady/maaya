@@ -96,6 +96,11 @@ This needs a Mac with Xcode and an Apple Developer account. It cannot be done fr
 
 Accounts are on (Supabase values in `codemagic.yaml`, Google only). Before review, add Sign in with Apple (guideline 4.8): the capability on the app id, the Apple provider in Supabase, and `apple` in `NEXT_PUBLIC_SIGN_IN_METHODS`.
 
+**Sign in with Apple in the iPhone app uses the phone's own sheet** (Face ID), not Apple's web page in a browser sheet (a blank white page on a real iPhone, 15 December 2026). The pieces: `ios/App/App/MaayaAppleSignIn.swift` (a small plugin inside the app, registered by `MaayaBridgeViewController`), `ios/App/App/App.entitlements` (`com.apple.developer.applesignin`, set as `CODE_SIGN_ENTITLEMENTS` in the Xcode project), and `src/lib/native/apple-sign-in.ts` on the page side. The identity token goes to Supabase with `signInWithIdToken({ provider: 'apple' })`. Two things must be set in the accounts, or the sheet fails and the app falls back to the browser page:
+1. The **Sign in with Apple** capability on the App ID `com.maayaapp.app` (Apple Developer, Identifiers). Enable it before the next build. Enabling it invalidates the old App Store profile, and `fetch-signing-files --create` makes a new one that carries the entitlement.
+2. In Supabase, Authentication, Sign In / Providers, Apple: add `com.maayaapp.app` to the Client IDs next to the Services ID `com.maayaapp.signin`, comma separated. The token's audience is the bundle id, and Supabase refuses a token whose audience is not listed.
+Android and the website keep the browser page (the Services ID route).
+
 The steps below are the by-hand route on a Mac.
 
 1. `npm run build:native`, `npx cap sync`, then `npx cap open ios`.
@@ -113,7 +118,7 @@ The steps below are the by-hand route on a Mac.
 | Share | The phone's share sheet, for a procedure's sourced steps | Shares only reviewed content, the official link and the date checked |
 | Location | The phone's own prompt, only when "Use my location" is pressed | Approximate only (Android asks for `ACCESS_COARSE_LOCATION`); never sent to us or saved |
 | Reminders | A local notification 2 days later, scheduled on the phone | No push service or server. The text does not say which procedure. No exact alarm (the permission is removed in the manifest), so Android may show it a little late |
-| Sign-in | Email link, Apple and Google return through `maaya://auth` | PKCE, so no session travels in a web address |
+| Sign-in | Email link, Google and (Android) Apple return through `maaya://auth`; Apple on iPhone uses the phone's sheet | PKCE, so no session travels in a web address |
 
 Push notifications from a server are not built. If wanted later, they need an Apple push key and a Firebase project, and a table of device tokens (which would also need to be in the privacy policy).
 

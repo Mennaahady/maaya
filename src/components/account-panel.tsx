@@ -1,6 +1,7 @@
 'use client';
 
 import { googleClientId } from '@/lib/auth/google-id';
+import { appleSheet } from '@/lib/native/apple-sign-in';
 import { isNative } from '@/lib/native/platform';
 import { GoogleButton } from './google-button';
 import { useEffect, useState } from 'react';
@@ -94,6 +95,16 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
   }
 
   async function provider(name: 'apple' | 'google') {
+    // iPhone app: the phone's own Apple sheet. If it is closed, nothing happens; if it cannot open, the browser sheet below is the way in.
+    if (name === 'apple') {
+      const sheet = await appleSheet();
+      if (sheet.ok) {
+        const signed = await backend.signInWithAppleToken(sheet.token, sheet.nonce, sheet.name);
+        if (!signed.ok) setNote({ kind: 'error', text: byEmail ? t.providerFailed : t.providerRetry });
+        return;
+      }
+      if (sheet.reason === 'cancelled') return;
+    }
     const result = await backend.signInWithProvider(name, redirect);
     if (!result.ok) setNote({ kind: 'error', text: byEmail ? t.providerFailed : t.providerRetry });
   }

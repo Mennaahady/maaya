@@ -24,6 +24,8 @@ export type Auth = {
   signInWithProvider(provider: Provider, redirectTo?: string): Promise<Result>;
   /** Website only: the ID token from Google's own button, and the raw nonce whose hash Google was given. */
   signInWithGoogleToken(token: string, nonce: string): Promise<Result>;
+  /** iPhone app: the identity token from the phone's own Sign in with Apple sheet, and the raw nonce whose SHA-256 Apple was given. The name is only there the first time. */
+  signInWithAppleToken(token: string, nonce: string, name?: { givenName?: string; familyName?: string }): Promise<Result>;
   /** Finish a sign-in that came back to the app as a link (maaya://auth...). Ignores any other link. */
   handleAuthLink(url: string): Promise<Result>;
   signOut(): Promise<Result>;
@@ -106,6 +108,21 @@ export function createSupabaseBackend(client: SupabaseClient, native?: NativeAut
       try {
         const { error } = await client.auth.signInWithIdToken({ provider: 'google', token, nonce });
         return error ? failed() : ok();
+      } catch { return failed(); }
+    },
+
+    async signInWithAppleToken(token, nonce, name) {
+      if (!token || !nonce) return failed();
+      try {
+        const { error } = await client.auth.signInWithIdToken({ provider: 'apple', token, nonce });
+        if (error) return failed();
+        // Apple's token carries no name, and gives it only on the first sign-in. Keep it so the app can greet by first name.
+        const given = name?.givenName?.trim();
+        if (given) {
+          const full = [given, name?.familyName?.trim()].filter(Boolean).join(' ');
+          try { await client.auth.updateUser({ data: { given_name: given, full_name: full } }); } catch { /* signed in; the greeting falls back to the email */ }
+        }
+        return ok();
       } catch { return failed(); }
     },
 

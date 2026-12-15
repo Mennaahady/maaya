@@ -46,6 +46,7 @@ function fakeClient(over: { session?: { user: { id: string; email?: string; user
     verifyOtp: vi.fn().mockResolvedValue({ error: over.authError ? new Error('auth') : null }),
     signInWithOAuth: vi.fn().mockResolvedValue({ error: over.authError ? new Error('auth') : null }),
     signInWithIdToken: vi.fn().mockResolvedValue({ error: over.authError ? new Error('auth') : null }),
+    updateUser: vi.fn().mockResolvedValue({ error: null }),
     signOut: vi.fn().mockResolvedValue({ error: over.authError ? new Error('auth') : null }),
   };
   const rpc = vi.fn().mockResolvedValue({ error: over.rpcError ? new Error('rpc') : null });
@@ -94,6 +95,28 @@ describe('createSupabaseBackend', () => {
     expect(fake.auth.signInWithIdToken).toHaveBeenCalledWith({ provider: 'google', token: 'id-token', nonce: 'raw-nonce' });
     expect((await make({ authError: true })[0].signInWithGoogleToken('id-token', 'raw-nonce')).ok).toBe(false);
     expect((await backend.signInWithGoogleToken('', 'raw-nonce')).ok).toBe(false);
+  });
+
+  it("signs in with the iPhone's own Apple sheet, passing the nonce on, and keeps the first name Apple gave", async () => {
+    const [backend, fake] = make();
+    expect((await backend.signInWithAppleToken('apple-token', 'raw-nonce', { givenName: ' Nour ', familyName: 'Adel' })).ok).toBe(true);
+    expect(fake.auth.signInWithIdToken).toHaveBeenCalledWith({ provider: 'apple', token: 'apple-token', nonce: 'raw-nonce' });
+    expect(fake.auth.updateUser).toHaveBeenCalledWith({ data: { given_name: 'Nour', full_name: 'Nour Adel' } });
+  });
+
+  it('does not ask Apple for a name it was not given, and still signs in if saving the name fails', async () => {
+    const [backend, fake] = make();
+    expect((await backend.signInWithAppleToken('apple-token', 'raw-nonce')).ok).toBe(true);
+    expect(fake.auth.updateUser).not.toHaveBeenCalled();
+    fake.auth.updateUser.mockRejectedValueOnce(new Error('offline'));
+    expect((await backend.signInWithAppleToken('apple-token', 'raw-nonce', { givenName: 'Nour' })).ok).toBe(true);
+  });
+
+  it('reports a failed Apple sheet sign-in, and refuses a missing token or nonce', async () => {
+    const [backend] = make();
+    expect((await make({ authError: true })[0].signInWithAppleToken('apple-token', 'raw-nonce')).ok).toBe(false);
+    expect((await backend.signInWithAppleToken('', 'raw-nonce')).ok).toBe(false);
+    expect((await backend.signInWithAppleToken('apple-token', '')).ok).toBe(false);
   });
 
   it('signs in with Apple and Google, and reports a failure', async () => {
