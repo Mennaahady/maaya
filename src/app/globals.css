@@ -718,6 +718,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .join-field h1, .join-field h2 { color: var(--cream); font-size: clamp(52px, 15vw, 72px); }
 .join-field .scene { inline-size: calc(100% + 48px); max-inline-size: none; block-size: 108px; margin-inline: -24px; margin-block: 0; border-radius: 0; }
 .join-ways { display: grid; gap: 10px; }
+/* Google's own sign-in button (src/components/google-button.tsx) arrives a moment after the page: keep its room so nothing jumps. */
+.google-button { min-block-size: 44px; display: flex; justify-content: center; }
 .join .account-signin .btn { justify-self: stretch; justify-content: center; }
 .hello { margin-block-end: 6px; color: var(--sun); font-size: 18px; font-weight: 800; }
 
