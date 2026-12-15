@@ -1,5 +1,8 @@
 'use client';
 
+import { googleClientId } from '@/lib/auth/google-id';
+import { isNative } from '@/lib/native/platform';
+import { GoogleButton } from './google-button';
 import { useEffect, useState } from 'react';
 import type { Backend, Session } from '@/lib/backend/backend';
 import { isEmail } from '@/lib/backend/backend';
@@ -61,6 +64,8 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
   useEffect(() => setInApp(inSocialBrowser()), []);
 
   const redirect = authRedirect();
+  // On the website, Google's own button, so Google's screen names maayaapp.com. The store apps keep the browser sheet.
+  const googleClient = isNative() ? null : googleClientId();
   // Google refuses to sign anyone in from the browser inside another app.
   const methods = offeredMethods().filter(method => !(inApp && method === 'google'));
   const byEmail = methods.includes('email');
@@ -90,6 +95,11 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
 
   async function provider(name: 'apple' | 'google') {
     const result = await backend.signInWithProvider(name, redirect);
+    if (!result.ok) setNote({ kind: 'error', text: byEmail ? t.providerFailed : t.providerRetry });
+  }
+
+  async function googleToken(token: string, nonce: string) {
+    const result = await backend.signInWithGoogleToken(token, nonce);
     if (!result.ok) setNote({ kind: 'error', text: byEmail ? t.providerFailed : t.providerRetry });
   }
 
@@ -167,7 +177,9 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
           {byEmail && methods.length > 1 && <p className="hint">{t.or}</p>}
           <div className="join-ways">
             {methods.includes('apple') && <button type="button" className="btn" onClick={() => provider('apple')}>{t.apple}</button>}
-            {methods.includes('google') && <button type="button" className="btn" onClick={() => provider('google')}>{t.google}</button>}
+            {methods.includes('google') && (googleClient
+              ? <GoogleButton clientId={googleClient} language={language} onToken={googleToken} fallback={<button type="button" className="btn" onClick={() => provider('google')}>{t.google}</button>} />
+              : <button type="button" className="btn" onClick={() => provider('google')}>{t.google}</button>)}
           </div>
           <button type="button" className="btn ghost join-skip" onClick={onBack}>{t.skip}</button>
         </section>

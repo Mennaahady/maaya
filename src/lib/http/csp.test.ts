@@ -14,12 +14,12 @@ describe('buildCsp', () => {
 
   it('allows scripts only from this site with this request’s nonce, never inline or eval, in production', () => {
     const script = directive(csp, 'script-src');
-    expect(script).toBe("script-src 'self' 'nonce-abc123' 'strict-dynamic'");
+    expect(script).toBe("script-src 'self' 'nonce-abc123' 'strict-dynamic' https://accounts.google.com/gsi/client");
     expect(script).not.toMatch(/unsafe-inline|unsafe-eval|\*/);
   });
 
   it('allows styles only from this site or with the nonce, and no style attributes', () => {
-    expect(directive(csp, 'style-src')).toBe("style-src 'self' 'nonce-abc123'");
+    expect(directive(csp, 'style-src')).toBe("style-src 'self' 'nonce-abc123' https://accounts.google.com/gsi/style");
     expect(csp).not.toContain('style-src-attr');
   });
 
@@ -29,7 +29,13 @@ describe('buildCsp', () => {
     expect(connect).toContain('https://proj.supabase.co');
     expect(connect).not.toContain('/rest');
     for (const url of OVERPASS_URLS) expect(connect).toContain(new URL(url).origin);
-    expect(connect).not.toMatch(/\*|google|anthropic/i);
+    expect(connect).not.toMatch(/\*|anthropic/i);
+    // Google only for its sign-in button, and only that path.
+    expect(connect.match(/[^ ]*google[^ ]*/gi)).toEqual(['https://accounts.google.com/gsi/']);
+  });
+
+  it("lets only Google's sign-in button open a frame", () => {
+    expect(directive(csp, 'frame-src')).toBe('frame-src https://accounts.google.com/gsi/');
   });
 
   it('allows map pictures from the tile server and nothing else outside the site', () => {
