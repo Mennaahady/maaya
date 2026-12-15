@@ -58,4 +58,11 @@ describe('summarizeOffices', () => {
     const [o] = summarizeOffices([r('abbasiya', '2026-12-16')], late);
     expect(o.thisWeek).toBe(1);
   });
+
+  it('uses Cairo summer time', () => {
+    const summer = new Date('2026-07-01T21:30:00Z'); // 2 Jul 00:30 in Cairo at UTC+3
+    const [o] = summarizeOffices([r('abbasiya', '2026-07-02'), r('abbasiya', '2026-06-26'), r('abbasiya', '2026-06-25')], summer);
+    expect(o.reports).toBe(3);
+    expect(o.thisWeek).toBe(2); // 26 Jun is the first day of the week, 25 Jun is not
+  });
 });
