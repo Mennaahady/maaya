@@ -23,6 +23,10 @@ const config: CapacitorConfig = {
       style: 'DARK',
       backgroundColor: '#FEF9EF',
     },
+    // A purchase stays open with Apple or Google until our server has checked it, so one lost on the way comes back on the next start.
+    NativePurchases: {
+      autoFinishTransactions: false,
+    },
     LocalNotifications: {
       iconColor: '#782679',
     },

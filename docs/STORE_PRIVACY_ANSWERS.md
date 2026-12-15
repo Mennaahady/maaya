@@ -15,7 +15,8 @@ Written 1 December 2026 from what the code does today. **Check each answer again
 | Stories, optional first name | Supabase | Shared after a person checks them | Yes (private); published copy has no account | Account deleted |
 | Place ratings, added places, confirmations, reports, blocked list | Supabase | What people say, moderation | Yes (private); public only as totals or without account | Account deleted |
 | Free AI questions used today | Supabase (signed in, per account and day) or a scrambled internet address (signed out, up to a day) | Keep the daily free limit | Yes if signed in | Account deleted, or a day |
-| Ma’aya Plus purchase: pass, amount, date, end date (website only, never inside the store apps) | Supabase; the card itself goes only to Kashier | Give the pass, keep a sales record | Yes while the account exists; the sales record stays without the account | Account deleted; the sales record is kept |
+| Ma’aya Plus purchase on the website: pass, amount, date, end date | Supabase; the card itself goes only to Kashier | Give the pass, keep a sales record | Yes while the account exists; the sales record stays without the account | Account deleted; the sales record is kept |
+| Ma’aya Plus purchase inside the app: the store's transaction id (Apple transaction id, or Google order id and purchase token), the product, the pass, whether it was a test, date. The person's account id is sent to the store with the purchase so the purchase can be tied to the account | Apple or Google (they take the payment and hold the card); our server checks it with them; Supabase keeps the record | Give the pass, never give one transaction twice, take time back after a refund, keep a sales record | Yes while the account exists; the record stays without the account | Account deleted; the record is kept |
 | Extra AI questions earned from published stories: a count, and a record of which story paid out and when (no story text) | Supabase | Thank people whose story a moderator published with extra free AI questions | Yes (private) | Account deleted; the count also goes if the account is banned |
 | Questions to the AI summary | Our server, then Anthropic | Write the summary | Not stored by us | Not stored by us; Anthropic's terms apply |
 | Map area (box about 3 km wide) | OpenStreetMap servers (overpass-api.de, overpass.private.coffee) | Find places | Not stored by us; the servers see an internet address | Their rules apply |
@@ -68,7 +69,8 @@ Proposed answers. Apple counts data sent to a third-party partner as collected.
 | User content: the AI question | Sent to a third party for processing, not stored by us | No | No | App functionality. Decide with the lawyer whether to declare it |
 | Location: Coarse location (the map area sent to OpenStreetMap) | Sent to a third party, not stored by us | No | No | App functionality. Decide with the lawyer whether to declare it |
 | Location: Precise location | No (stays on the device) | | | |
-| Usage data, diagnostics, purchases, contacts, health, browsing history | No | | | |
+| Purchases: Purchase history | Yes. The Plus pass bought in the app is recorded against the account (see the table above) | Yes | No | App functionality |
+| Usage data, diagnostics, contacts, health, browsing history | No | | | |
 
 Other Apple points
 - **Sign in with Apple** must be offered whenever another social sign-in is. It is built in `src/lib/backend`.
@@ -90,7 +92,8 @@ Other Apple points
 | App activity / user-generated content (stories, ratings, places) | Collected, app functionality. Published stories are shown to other people without the account |
 | Approximate location | Sent to OpenStreetMap servers for finding places, not stored by us. Declare as shared with a third party unless the lawyer treats the provider as a service provider |
 | Precise location | Not collected (stays on the device) |
-| Messages, photos, files, contacts, health, financial info, web browsing | Not collected |
+| Financial info: purchase history | Collected: which Plus pass was bought in the app and when, tied to the account. Card and payment details are handled by Google Play and never reach us. Required for the feature, app functionality, not shared |
+| Messages, photos, files, contacts, health, other financial info, web browsing | Not collected |
 | Advertising ID | No: there is no ad software, and the partner listing reads no identifier |
 | Independent security review | No |
 

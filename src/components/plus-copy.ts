@@ -3,7 +3,10 @@ import type { Language } from '@/lib/i18n/direction';
 export type PlusCopy = {
   title: string; lead: string; statusOn: string; statusFree: string;
   active: string; more: string; haveCode: string; codeLabel: string; useCode: string; codeUsedUp: string; codeAlready: string; codeInvalid: string; codeFailed: string; month: string; year: string;
-  native: string; opening: string;
+  opening: string;
+  /** Inside the iPhone and Android apps only. */
+  leadApp: string; termsApple: string; termsGoogle: string; restore: string; restoring: string; waitingStore: string; confirming: string;
+  bought: string; restoredFound: string; restoredNone: string; pendingStore: string; failedStore: string; wrongAccount: string; refundedStore: string; storeUnavailable: string; retry: string;
   needSignIn: string; unavailable: string; busy: string; loadFailed: string;
   doneTitle: string; doneBody: string; doneCheck: string; doneBack: string;
 };
@@ -25,8 +28,23 @@ export const plusCopy: Record<Language, PlusCopy> = {
     codeFailed: 'Could not check the code. Try again.',
     month: '1 month',
     year: '12 months',
-    native: 'Plus is bought on the website, maayaapp.com. Buy it there with the same account and it works here too.',
     opening: 'Opening the payment page…',
+    leadApp: 'As many AI questions as you like, every day.',
+    termsApple: 'You pay once, with your Apple account, for the time you choose. It does not renew by itself.',
+    termsGoogle: 'You pay once, with Google Play, for the time you choose. It does not renew by itself.',
+    restore: 'Restore purchases',
+    restoring: 'Checking the store…',
+    waitingStore: 'Waiting for the store…',
+    confirming: 'Confirming your purchase…',
+    bought: 'Thank you. Plus is on.',
+    restoredFound: 'Your purchase was found. Plus is on.',
+    restoredNone: 'No earlier purchase was found for this account.',
+    pendingStore: 'Your payment is waiting for the store. Plus starts as soon as the store confirms it.',
+    failedStore: 'We could not confirm the purchase yet. If you paid, tap Restore purchases in a minute.',
+    wrongAccount: 'That purchase was made with a different Ma’aya account. Sign in with that account to use it.',
+    refundedStore: 'That purchase was refunded, so it gives no time.',
+    storeUnavailable: 'The store prices could not be loaded. Try again later.',
+    retry: 'Try again',
     needSignIn: 'Sign in again, then try once more.',
     unavailable: 'Plus cannot be bought right now. Try again later.',
     busy: 'Too many tries. Wait a minute and try again.',
@@ -52,8 +70,23 @@ export const plusCopy: Record<Language, PlusCopy> = {
     codeFailed: 'معرفناش نتأكد من الكود. جرّب تاني.',
     month: 'شهر',
     year: '١٢ شهر',
-    native: 'Plus بيتشترى من الموقع maayaapp.com. اشتريه من هناك بنفس الحساب وهيشتغل هنا كمان.',
     opening: 'بفتح صفحة الدفع…',
+    leadApp: 'أسئلة ذكاء اصطناعي من غير حد كل يوم.',
+    termsApple: 'بتدفع مرة واحدة من حساب أبل بتاعك عن المدة اللي تختارها. مبيتجددش لوحده.',
+    termsGoogle: 'بتدفع مرة واحدة من Google Play عن المدة اللي تختارها. مبيتجددش لوحده.',
+    restore: 'استرجع مشترياتي',
+    restoring: 'بشوف في المتجر…',
+    waitingStore: 'مستني المتجر…',
+    confirming: 'بأكّد الشراء…',
+    bought: 'شكرًا. Plus شغّال.',
+    restoredFound: 'لقينا مشترياتك. Plus شغّال.',
+    restoredNone: 'مالقيناش مشتريات قديمة على الحساب ده.',
+    pendingStore: 'الدفع مستني المتجر. Plus بيبدأ أول ما المتجر يأكّده.',
+    failedStore: 'معرفناش نأكّد الشراء لسه. لو دفعت، دوس استرجع مشترياتي بعد دقيقة.',
+    wrongAccount: 'الشراء ده اتعمل بحساب معايا تاني. سجّل دخول بالحساب ده عشان تستخدمه.',
+    refundedStore: 'الشراء ده اتردّت فلوسه، فمبيدّيش وقت.',
+    storeUnavailable: 'مقدرناش نحمّل أسعار المتجر. جرّب بعدين.',
+    retry: 'جرّب تاني',
     needSignIn: 'سجّل دخول تاني وجرّب مرة كمان.',
     unavailable: 'مش ممكن تشتري Plus دلوقتي. جرّب بعدين.',
     busy: 'محاولات كتير. استنى دقيقة وجرّب تاني.',
