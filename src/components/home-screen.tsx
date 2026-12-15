@@ -34,7 +34,7 @@ import { OFFICE_REPORT_SERVICES } from '@/lib/office-reports/offices';
 import { OfflineNotice } from './offline-notice';
 import { MoreBelow } from './more-below';
 import { PartnerCard } from './partner-card';
-import { WeekendCard } from './weekend-card';
+import { WeekendView } from './weekend-view';
 import { FreeAppCard } from './free-app-card';
 import { FREE_APPS, freeAppsFor } from '@/lib/partners/free-apps';
 import { partnersFor } from '@/lib/partners/partners';
@@ -56,7 +56,7 @@ import { AUDIENCES, loadAudience, saveAudience, type Audience } from '@/lib/audi
 import { deviceStore, loadJourney, saveJourney as storeJourney, type Journey } from '@/lib/journey/storage';
 import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
 
-const VIEWS = ['home', 'help', 'share', 'explore', 'journeys', 'places', 'account', 'partners'] as const;
+const VIEWS = ['home', 'help', 'share', 'explore', 'journeys', 'places', 'account', 'partners', 'weekend'] as const;
 type View = (typeof VIEWS)[number];
 const OTHER = 'other';
 /** How many starting points the home screen shows before “Show more”. */
@@ -640,6 +640,8 @@ export default function HomeScreen() {
                 </h1>
                 <RoadScene pauseLabel={t.pauseRoad} />
               </div>
+              <div className="hero-side">
+              <button type="button" className="weekend-open" onClick={() => openView('weekend')}>{t.weekendTitle}<Icon name="arrow" mirror /></button>
               <form className="ask" onSubmit={e => { e.preventDefault(); submitQuestion(); }}>
                 <div className="voice"><span className="note-tag">{t.aiTag}</span></div>
                 <label htmlFor="question">{t.ask}</label>
@@ -654,6 +656,7 @@ export default function HomeScreen() {
                   <button className="btn" type="submit">{t.go}<Icon name="arrow" mirror /></button>
                 </div>
               </form>
+              </div>
             </section>
 
             <fieldset id="who-for" className="kinds audience">
@@ -679,7 +682,6 @@ export default function HomeScreen() {
               )}
             </section>
 
-            <WeekendCard language={language} t={t} />
           </div>
         )}
 
@@ -733,6 +735,8 @@ export default function HomeScreen() {
             />
           </div>
         )}
+
+        {view === 'weekend' && <WeekendView language={language} t={t} />}
 
         {view === 'partners' && (
           <div className="view partners">

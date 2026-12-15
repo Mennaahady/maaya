@@ -17,7 +17,7 @@ export type Copy = {
   notCovered: string; notCoveredInvite: string; stale: string; notConfirmed: string; noMatch: string;
   checkinTitle: string; checkinSame: string; checkinDiff: string; checkinNote: string; checkinHint: string; checkinSaved: string; checkinCounted: string; checkinSignIn: string;
   partners: string; partnersNone: string; maker: string;
-  weekendTitle: string; weekendLine: string; weekendButton: string; weekendNote: string;
+  weekendTitle: string; weekendIntro: string;
   collapseBar: string; expandBar: string; ideas: string; pauseRoad: string;
   feesTitle: string; feeNone: string; noCosts: string; costCheckin: string; costCheckinHint: string; costInvalid: string;
 };
@@ -28,7 +28,7 @@ export const copy: Record<Language, Copy> = {
     ask: 'Start with what’s on your mind', placeholder: 'Tell us what you’re trying to do…', privacy: 'Leave out ID numbers and private details.', go: 'Find my next step',
     ideas: 'Suggestions', pauseRoad: 'Pause the moving picture',
     partners: 'Partners', partnersNone: 'No partners are listed right now.', maker: 'A product of MJOAT',
-    weekendTitle: 'Weekend plans', weekendLine: 'Original art by Egyptian artists, delivered.', weekendButton: 'See the art', weekendNote: 'From Morrow, a product of MJOAT',
+    weekendTitle: 'Weekend plans', weekendIntro: 'Things to see and do when the paperwork is done. More places join as they come on board.',
     get: 'Get help', share: 'Share my experience', explore: 'Explore experiences', journeys: 'My journeys', categories: 'A few places to start', procedures: 'Everyday procedures', legal: 'Legal & paperwork',
     home: 'Home', people: 'From people, for people', today: 'A clearer next step', action: 'Choose your path', otherType: 'Something else', chooseTopic: 'Pick a topic', showOnMap: 'Show {place} on the map', continue: 'Show me what’s known',
     official: 'Steps', fromSources: 'Steps', whatPeopleSay: 'What people say', completed: 'Done', checklist: 'Your small checklist', clearJourney: 'Clear my journey from this device', shareSteps: 'Share these steps', shareFailed: 'Could not open sharing. Try again.', reminderSet: 'Remind me in 2 days', reminderOn: 'We will remind you on {date}. The reminder does not say which procedure it is.', reminderCancel: 'Cancel the reminder', reminderDenied: 'Notifications are off for Ma’aya. Turn them on in your phone settings to get a reminder.', reminderFailed: 'The reminder could not be set. Try again.',
@@ -70,7 +70,7 @@ export const copy: Record<Language, Copy> = {
     ask: 'ابدأ من اللي في بالك', placeholder: 'احكيلنا بتحاول تعمل إيه…', privacy: 'من غير أرقام هوية أو تفاصيل خاصة.', go: 'اعرف خطوتك الجاية',
     ideas: 'اقتراحات', pauseRoad: 'وقّف الصورة المتحركة',
     partners: 'شركاء', partnersNone: 'مفيش شركاء معروضين دلوقتي.', maker: 'منتج من MJOAT',
-    weekendTitle: 'خطط الويك إند', weekendLine: 'أعمال فنية أصلية من فنانين مصريين، وتوصلك لحد بيتك.', weekendButton: 'شوف الأعمال', weekendNote: 'من Morrow، منتج من MJOAT',
+    weekendTitle: 'خطط الويك إند', weekendIntro: 'حاجات تشوفها وتعملها بعد ما تخلّص الورق. أماكن تانية هتنضم أول ما تتفق معانا.',
     get: 'محتاج مساعدة', share: 'احكيلنا حصل معاك إيه', explore: 'شوف تجارب الناس', journeys: 'مشاويري', categories: 'نبدأ منين؟', procedures: 'إجراءات يومية', legal: 'ورق وحاجات قانونية',
     home: 'الرئيسية', people: 'من الناس للناس', today: 'خطوة أوضح', action: 'اختار طريقك', otherType: 'نوع تاني', chooseTopic: 'اختار الموضوع', showOnMap: 'اعرض {place} على الخريطة', continue: 'ورّيني المتاح',
     official: 'الخطوات', fromSources: 'الخطوات', whatPeopleSay: 'اللي الناس بتقوله', completed: 'تم', checklist: 'قائمة خطواتك', clearJourney: 'امسح مشواري من الجهاز ده', shareSteps: 'شارك الخطوات دي', shareFailed: 'ماقدرناش نفتح المشاركة. جرّب تاني.', reminderSet: 'فكّرني بعد يومين', reminderOn: 'هنفكّرك يوم {date}. التذكير مابيقولش الإجراء إيه.', reminderCancel: 'الغي التذكير', reminderDenied: 'الإشعارات مقفولة لمعايا. افتحها من إعدادات موبايلك عشان توصلك تذكيرات.', reminderFailed: 'ماقدرناش نظبط التذكير. جرّب تاني.',
