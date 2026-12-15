@@ -100,6 +100,53 @@ describe('fetchDirectory', () => {
   });
 });
 
+describe('cities beside Greater Cairo', () => {
+  const ALEXANDRIA = { south: 31.05, west: 29.75, north: 31.35, east: 30.1 };
+  const WITH_CITIES: DirectoryIndex = { ...INDEX, areas: [{ id: 'alexandria', bounds: ALEXANDRIA, tiles: 1, places: 1, counts: {} }] };
+  const alexBox = { south: 31.2, west: 29.9, north: 31.21, east: 29.91 };
+  const alexTile = [['b1', 'pharmacy', 31.2005, 29.9005, 'Alex Pharmacy', '', '+203', 70], ['b2', 'pharmacy', 31.3, 30.0, 'Far Pharmacy', '', '', 70]];
+  const cairoBox = { south: 30.04, west: 31.23, north: 30.05, east: 31.24 };
+
+  it('loads a city from its own folder, counting tiles from the city’s own corner', async () => {
+    const fetchMock = vi.fn(async (url: string) => (url.endsWith('index.json') ? ok(WITH_CITIES) : ok(alexTile)));
+    const result = await fetchDirectory(alexBox, ['pharmacy'], fetchMock as unknown as FetchJson);
+    expect(result.covered).toBe(true);
+    expect(result.places.map(place => place.nameEn)).toEqual(['Alex Pharmacy']);
+    const x = Math.floor((29.9 - ALEXANDRIA.west) / 0.02);
+    const y = Math.floor((31.2 - ALEXANDRIA.south) / 0.02);
+    expect(fetchMock.mock.calls.map(call => call[0])).toContain(`/places/alexandria/tiles/${x}_${y}.json`);
+  });
+
+  it('asks for no city tile when the map is over Cairo', async () => {
+    const fetchMock = vi.fn(async (url: string) => (url.endsWith('index.json') ? ok(WITH_CITIES) : ok([])));
+    await fetchDirectory(cairoBox, ['pharmacy'], fetchMock as unknown as FetchJson);
+    expect(fetchMock.mock.calls.map(call => call[0]).slice(1).every(url => url.startsWith('/places/tiles/'))).toBe(true);
+  });
+
+  it('keeps a Cairo tile and a city tile with the same numbers apart', async () => {
+    const fetchMock = vi.fn(async (url: string) => (url.endsWith('index.json') ? ok(WITH_CITIES) : ok([])));
+    // The same tile numbers in two areas: a box that touches tile 0_0 of Greater Cairo and of Alexandria.
+    await fetchDirectory({ south: 29.75, west: 30.85, north: 29.76, east: 30.86 }, ['pharmacy'], fetchMock as unknown as FetchJson);
+    await fetchDirectory({ south: 31.05, west: 29.75, north: 31.06, east: 29.76 }, ['pharmacy'], fetchMock as unknown as FetchJson);
+    const tileUrls = fetchMock.mock.calls.map(call => call[0]).filter(url => url.includes('tiles/'));
+    expect(tileUrls).toContain('/places/tiles/0_0.json');
+    expect(tileUrls).toContain('/places/alexandria/tiles/0_0.json');
+  });
+
+  it('still serves Greater Cairo when a city entry is not shaped right, and calls the city uncovered', async () => {
+    const broken = { ...INDEX, areas: [{ id: 'Not A Folder', bounds: ALEXANDRIA }, { id: 'alexandria' }, 'junk', null] };
+    const fetchMock = vi.fn(async (url: string) => (url.endsWith('index.json') ? ok(broken) : ok([['a1', 'plumber', 30.0445, 31.2358, 'Near', '', '', 70]])));
+    expect((await fetchDirectory(cairoBox, ['plumber'], fetchMock as unknown as FetchJson)).places).toHaveLength(1);
+    expect(await fetchDirectory(alexBox, ['pharmacy'], fetchMock as unknown as FetchJson)).toMatchObject({ places: [], covered: false });
+  });
+
+  it('says an area outside Cairo and every city is not covered', async () => {
+    const fetchMock = vi.fn(async (url: string) => (url.endsWith('index.json') ? ok(WITH_CITIES) : missing)) as unknown as FetchJson;
+    const luxor = { south: 25.69, west: 32.63, north: 25.7, east: 32.65 };
+    expect(await fetchDirectory(luxor, ['pharmacy'], fetchMock)).toMatchObject({ places: [], covered: false });
+  });
+});
+
 describe('mergePlaces', () => {
   const base = { lat: 30.0445, lng: 31.2358 };
   const directory: Place = { id: 'dir-1', kind: 'pharmacy', nameEn: 'Seif', ...base, source: 'directory', phone: '+20100' };
@@ -163,5 +210,55 @@ describe('the built directory files', () => {
   it('covers the kinds people ask for, and keeps only a phone number as contact', () => {
     for (const kind of ['school', 'clinic', 'pharmacy', 'mechanic', 'bank', 'hospital', 'plumber', 'electrician', 'kiosk']) expect(index.counts[kind]).toBeGreaterThan(0);
     for (const file of files.slice(0, 40)) for (const row of rowsOf(file)) expect(String(row[6])).toMatch(/^[+\d\s()-]*$/);
+  });
+
+  describe('the cities beside Greater Cairo', () => {
+    const areas = index.areas ?? [];
+    const rowsIn = (id: string, file: string) => JSON.parse(fs.readFileSync(path.join(root, id, 'tiles', file), 'utf8')) as unknown[][];
+
+    it('lists Alexandria, Hurghada and Sharm el-Sheikh, each with places', () => {
+      expect(areas.map(area => area.id)).toEqual(['alexandria', 'hurghada', 'sharm']);
+      for (const area of areas) expect(area.places).toBeGreaterThan(100);
+      expect(areas.find(area => area.id === 'alexandria')!.places).toBeGreaterThan(4000);
+    });
+
+    it('has a folder per city whose tiles and counts match the index, and no city box overlaps Greater Cairo or another city', () => {
+      const boxes = [index.bounds, ...areas.map(area => area.bounds)];
+      for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) expect(a.south <= b.north && a.north >= b.south && a.west <= b.east && a.east >= b.west).toBe(false);
+      for (const area of areas) {
+        expect(area.id).toMatch(/^[a-z][a-z-]*$/);
+        const cityFiles = fs.readdirSync(path.join(root, area.id, 'tiles'));
+        expect(cityFiles).toHaveLength(area.tiles);
+        let total = 0;
+        const counts: Record<string, number> = {};
+        for (const file of cityFiles) for (const row of rowsIn(area.id, file)) { total += 1; counts[row[1] as string] = (counts[row[1] as string] ?? 0) + 1; }
+        expect(total).toBe(area.places);
+        expect(counts).toEqual(area.counts);
+      }
+    });
+
+    it('holds only valid rows, each inside its city and in the tile it is stored in, with no place repeated anywhere', () => {
+      const ids = new Set<string>(files.flatMap(rowsOf).map(row => String(row[0])));
+      const kinds = new Set<string>(PLACE_KINDS);
+      const problems: string[] = [];
+      for (const area of areas) {
+        for (const file of fs.readdirSync(path.join(root, area.id, 'tiles'))) {
+          const [x, y] = file.replace('.json', '').split('_').map(Number);
+          const rows = rowsIn(area.id, file);
+          if (parseTile(rows).length !== rows.length) problems.push(area.id + '/' + file + ': a row the app would drop');
+          for (const row of rows) {
+            const [id, kind, lat, lng, en, ar, phone] = row as [string, string, number, number, string, string, string];
+            if (!kinds.has(kind)) problems.push(id + ': unknown kind ' + kind);
+            if (!en && !ar) problems.push(id + ': no name');
+            if (!/^[+\d\s()-]*$/.test(String(phone))) problems.push(id + ': contact is not a phone number');
+            if (!(lat >= area.bounds.south && lat < area.bounds.north && lng >= area.bounds.west && lng < area.bounds.east)) problems.push(id + ': outside ' + area.id);
+            if (Math.floor((lng - area.bounds.west) / index.cell) !== x || Math.floor((lat - area.bounds.south) / index.cell) !== y) problems.push(id + ': in the wrong tile ' + area.id + '/' + file);
+            if (ids.has(id)) problems.push(id + ': repeated');
+            ids.add(id);
+          }
+        }
+      }
+      expect(problems.slice(0, 20)).toEqual([]);
+    });
   });
 });

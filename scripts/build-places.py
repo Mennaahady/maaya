@@ -1,12 +1,15 @@
 """
-Builds the place directory for Greater Cairo from the Overture Maps Places dataset (open data, CDLA-Permissive-2.0).
+Builds the place directory from the Overture Maps Places dataset (open data, CDLA-Permissive-2.0): Greater Cairo,
+Alexandria, Hurghada and Sharm el-Sheikh.
 
     pip install duckdb
     python scripts/build-places.py 2026-11-18.0
 
-It reads only the rows inside the Greater Cairo box from Overture's public bucket, maps their categories to the
+It reads only the rows inside each area's box from Overture's public bucket, maps their categories to the
 kinds the app offers (src/lib/places/types.ts), drops closed places and low-confidence ones, and writes small
-tiles the app loads on demand: public/places/tiles/<x>_<y>.json plus public/places/index.json.
+tiles the app loads on demand: Greater Cairo in public/places/tiles/<x>_<y>.json, every other area in
+public/places/<id>/tiles/<x>_<y>.json, plus public/places/index.json. Tile numbers count cells from the south-west
+corner of the area's own box.
 
 Nothing is invented. A kind the dataset barely covers (kiosks, plumbers, electricians) stays thin, and the
 counts in index.json say so. Re-run it for each new Overture release, then commit the tiles.
@@ -27,6 +30,13 @@ OUT = Path(__file__).resolve().parent.parent / 'public' / 'places'
 
 # Greater Cairo: Cairo, Giza, 6th of October, New Cairo, Shorouk, Obour, Helwan.
 BOUNDS = {'south': 29.75, 'west': 30.85, 'north': 30.30, 'east': 31.75}
+# The other cities. The id is the folder name under public/places/ and must be lower case letters and hyphens
+# (src/lib/places/directory.ts ignores any other). The boxes cover the built-up city, not the desert around it.
+AREAS = [
+    {'id': 'alexandria', 'bounds': {'south': 31.05, 'west': 29.75, 'north': 31.35, 'east': 30.10}},
+    {'id': 'hurghada', 'bounds': {'south': 26.95, 'west': 33.70, 'north': 27.40, 'east': 33.95}},
+    {'id': 'sharm', 'bounds': {'south': 27.80, 'west': 34.25, 'north': 27.99, 'east': 34.42}},
+]
 CELL = 0.02  # degrees, about 2 km. Keep in step with CELL in src/lib/places/directory.ts
 
 # Overture category (taxonomy.primary) -> the app's kind. Order does not matter; a category maps to one kind.
@@ -72,13 +82,10 @@ REMOVED = {
 } - {''}
 
 
-def main():
-    con = duckdb.connect()
-    con.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2'; SET threads=8;")
-    con.execute('CREATE TABLE map (category VARCHAR, kind VARCHAR)')
-    con.executemany('INSERT INTO map VALUES (?, ?)', [(cat, kind) for kind, cats in CATEGORIES.items() for cat in cats])
+def build_area(con, bounds):
+    """The kept places of one area, as rows [id, kind, lat, lng, nameEn, nameAr, phone, confidence]."""
     src = f"s3://overturemaps-us-west-2/release/{RELEASE}/theme=places/type=place/*"
-    box = f"bbox.xmin BETWEEN {BOUNDS['west']} AND {BOUNDS['east']} AND bbox.ymin BETWEEN {BOUNDS['south']} AND {BOUNDS['north']}"
+    box = f"bbox.xmin BETWEEN {bounds['west']} AND {bounds['east']} AND bbox.ymin BETWEEN {bounds['south']} AND {bounds['north']}"
     names = "lower(concat_ws(' | ', p.names.primary, p.names.common['ar'], p.names.common['en']))"
     corner = f"(p.taxonomy.primary IN {CORNER_CATEGORIES} AND regexp_matches({names}, '{CORNER}') AND NOT regexp_matches({names}, '{BIG}'))"
     rows = con.execute(f"""
@@ -106,7 +113,7 @@ def main():
         floor = MIN_CONFIDENCE_LOW if kind in LOW_CONFIDENCE_KINDS or kind == 'fawry' else MIN_CONFIDENCE
         if (confidence or 0) < floor:
             continue
-        if not (BOUNDS['south'] <= lat < BOUNDS['north'] and BOUNDS['west'] <= lng < BOUNDS['east']):
+        if not (bounds['south'] <= lat < bounds['north'] and bounds['west'] <= lng < bounds['east']):
             continue
         primary = (name or '').strip()
         ar = (name_ar or (primary if ARABIC.search(primary) else '') or '').strip()
@@ -120,23 +127,39 @@ def main():
             best[key] = entry
     entries = list(best.values())
     print(f'{len(entries)} places kept')
+    return entries
 
+
+def write_tiles(entries, bounds, folder):
+    """Write one area's tiles into `folder` (replacing what was there). Returns (tile count, bytes written)."""
     tiles = defaultdict(list)
     for entry in entries:
-        x = math.floor((entry[3] - BOUNDS['west']) / CELL)
-        y = math.floor((entry[2] - BOUNDS['south']) / CELL)
+        x = math.floor((entry[3] - bounds['west']) / CELL)
+        y = math.floor((entry[2] - bounds['south']) / CELL)
         tiles[(x, y)].append(entry)
 
-    if (OUT / 'tiles').exists():
-        shutil.rmtree(OUT / 'tiles')
-    (OUT / 'tiles').mkdir(parents=True)
+    if folder.exists():
+        shutil.rmtree(folder)
+    folder.mkdir(parents=True)
     size = 0
     for (x, y), items in tiles.items():
-        items.sort(key=lambda e: (e[1], -e[7]))
+        items.sort(key=lambda e: (e[1], -e[7], e[0]))
         text = json.dumps(items, ensure_ascii=False, separators=(',', ':'))
-        (OUT / 'tiles' / f'{x}_{y}.json').write_text(text, encoding='utf-8')
+        (folder / f'{x}_{y}.json').write_text(text, encoding='utf-8')
         size += len(text.encode('utf-8'))
+    return len(tiles), size
 
+
+def main():
+    con = duckdb.connect()
+    con.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2'; SET threads=8;")
+    con.execute('CREATE TABLE map (category VARCHAR, kind VARCHAR)')
+    con.executemany('INSERT INTO map VALUES (?, ?)', [(cat, kind) for kind, cats in CATEGORIES.items() for cat in cats])
+
+    # Greater Cairo first: its tiles stay in public/places/tiles/ and its numbers are the index's own.
+    print('Greater Cairo')
+    entries = build_area(con, BOUNDS)
+    tile_count, size = write_tiles(entries, BOUNDS, OUT / 'tiles')
     counts = Counter(entry[1] for entry in entries)
     index = {
         'release': RELEASE,
@@ -146,12 +169,28 @@ def main():
         'cell': CELL,
         'bounds': BOUNDS,
         'columns': ['id', 'kind', 'lat', 'lng', 'nameEn', 'nameAr', 'phone', 'confidence'],
-        'tiles': len(tiles),
+        'tiles': tile_count,
         'places': len(entries),
         'counts': dict(sorted(counts.items(), key=lambda item: -item[1])),
+        'areas': [],
     }
+    print(f'  {tile_count} tiles, {size / 1e6:.1f} MB')
+
+    for area in AREAS:
+        print(area['id'])
+        area_entries = build_area(con, area['bounds'])
+        area_tiles, area_size = write_tiles(area_entries, area['bounds'], OUT / area['id'] / 'tiles')
+        area_counts = Counter(entry[1] for entry in area_entries)
+        index['areas'].append({
+            'id': area['id'],
+            'bounds': area['bounds'],
+            'tiles': area_tiles,
+            'places': len(area_entries),
+            'counts': dict(sorted(area_counts.items(), key=lambda item: -item[1])),
+        })
+        print(f'  {area_tiles} tiles, {area_size / 1e6:.1f} MB')
+
     (OUT / 'index.json').write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding='utf-8')
-    print(f'{len(tiles)} tiles, {size / 1e6:.1f} MB')
     for kind, n in index['counts'].items():
         print(f'  {kind:12} {n}')
 

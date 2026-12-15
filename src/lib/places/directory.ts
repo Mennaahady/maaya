@@ -2,21 +2,35 @@ import { distanceMeters } from './geo';
 import { PLACE_KINDS, type Bbox, type Place, type PlaceKind } from './types';
 
 /**
- * The place directory for Greater Cairo: schools, clinics, pharmacies, mechanics, plumbers and more, from the
- * Overture Maps Places dataset (open data). It is built by scripts/build-places.py into small tiles under
- * public/places/ and loaded here on demand, from this site, so a search needs no outside server and the store
- * apps carry it for offline use. Outside its box there is nothing, and the caller says so.
+ * The place directory for Greater Cairo, Alexandria, Hurghada and Sharm el-Sheikh: schools, clinics, pharmacies,
+ * mechanics, plumbers and more, from the Overture Maps Places dataset (open data). It is built by
+ * scripts/build-places.py into small tiles under public/places/ and loaded here on demand, from this site, so a
+ * search needs no outside server and the store apps carry it for offline use. Greater Cairo is the main area (its
+ * tiles are in public/places/tiles/); every other city is an entry in `areas`, with its own tiles in
+ * public/places/<id>/tiles/. Outside all of them there is nothing, and the caller says so.
  */
+export type DirectoryArea = {
+  /** Folder name under public/places/, lower case letters and hyphens. */
+  id: string;
+  bounds: Bbox;
+  tiles: number;
+  places: number;
+  counts: Record<string, number>;
+};
+
 export type DirectoryIndex = {
   release: string;
   builtOn: string;
   source: string;
   license: string;
   cell: number;
+  /** Greater Cairo. The `tiles`, `places` and `counts` below are for this area only. */
   bounds: Bbox;
   tiles: number;
   places: number;
   counts: Record<string, number>;
+  /** The other cities. Absent in an index built before they were added. */
+  areas?: DirectoryArea[];
 };
 
 export type FetchJson = (url: string, init?: { signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
@@ -75,9 +89,16 @@ const tileCache = new Map<string, Promise<Place[]>>();
 /** Forget what was loaded. For tests. */
 export function resetDirectoryCache() { indexPromise = null; tileCache.clear(); }
 
+const validBounds = (bounds: Partial<Bbox> | null | undefined): bounds is Bbox =>
+  Boolean(bounds && typeof bounds.south === 'number' && typeof bounds.west === 'number' && typeof bounds.north === 'number' && typeof bounds.east === 'number');
+
+/** A city entry that is not shaped as expected is left out, so one bad entry never takes the whole directory down. */
+const usableAreas = (areas: unknown): DirectoryArea[] =>
+  Array.isArray(areas) ? areas.filter((area): area is DirectoryArea => Boolean(area && typeof area.id === 'string' && /^[a-z][a-z-]*$/.test(area.id) && validBounds(area.bounds))) : [];
+
 const validIndex = (raw: unknown): raw is DirectoryIndex => {
   const value = raw as Partial<DirectoryIndex> | null;
-  return Boolean(value && typeof value.cell === 'number' && value.cell > 0 && value.bounds && typeof value.bounds.south === 'number' && typeof value.bounds.west === 'number' && typeof value.bounds.north === 'number' && typeof value.bounds.east === 'number');
+  return Boolean(value && typeof value.cell === 'number' && value.cell > 0 && validBounds(value.bounds));
 };
 
 async function loadIndex(fetchImpl: FetchJson, signal?: AbortSignal): Promise<DirectoryIndex | null> {
@@ -91,11 +112,12 @@ async function loadIndex(fetchImpl: FetchJson, signal?: AbortSignal): Promise<Di
   return indexPromise;
 }
 
-function loadTile(x: number, y: number, fetchImpl: FetchJson, signal?: AbortSignal): Promise<Place[]> {
-  const key = `${x}_${y}`;
+/** `area` is the folder of a city, or empty for Greater Cairo. */
+function loadTile(area: string, x: number, y: number, fetchImpl: FetchJson, signal?: AbortSignal): Promise<Place[]> {
+  const key = `${area ? `${area}/` : ''}tiles/${x}_${y}`;
   const cached = tileCache.get(key);
   if (cached) return cached;
-  const promise = fetchImpl(`${BASE}/tiles/${key}.json`, { signal })
+  const promise = fetchImpl(`${BASE}/${key}.json`, { signal })
     .then(async response => {
       // A tile that does not exist is an empty square on the map, not a failure.
       if (response.status === 404) return [];
@@ -112,9 +134,10 @@ export async function fetchDirectory(box: Bbox, kinds: PlaceKind[], fetchImpl: F
   if (kinds.length === 0) return { places: [], covered: true };
   const index = await loadIndex(fetchImpl, signal);
   if (!index) throw new Error('The place directory index is not in the expected shape');
-  const tiles = tilesFor(box, index);
-  if (tiles.length === 0) return { places: [], covered: false, release: index.release };
-  const loaded = await Promise.all(tiles.map(tile => loadTile(tile.x, tile.y, fetchImpl, signal)));
+  const areas = [{ id: '', bounds: index.bounds }, ...usableAreas(index.areas)];
+  const wantedTiles = areas.flatMap(area => tilesFor(box, { cell: index.cell, bounds: area.bounds }).map(tile => ({ area: area.id, ...tile })));
+  if (wantedTiles.length === 0) return { places: [], covered: false, release: index.release };
+  const loaded = await Promise.all(wantedTiles.map(tile => loadTile(tile.area, tile.x, tile.y, fetchImpl, signal)));
   const wanted = new Set<PlaceKind>(kinds);
   const inBox = loaded.flat().filter(place => wanted.has(place.kind) && place.lat >= box.south && place.lat <= box.north && place.lng >= box.west && place.lng <= box.east);
   // A place is listed once even if two tiles somehow both carry it.
