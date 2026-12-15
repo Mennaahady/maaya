@@ -70,6 +70,31 @@ describe('moderation calls', () => {
     expect((await setup({ tables: { reports: { error: { code: 'x' } } } }).moderation.resolveReport('r1')).ok).toBe(false);
   });
 
+  it('lists held office notes newest first, dropping unknown offices and empty notes', async () => {
+    const row = { id: 'n1', office_id: 'qubba', visit_day: '2026-12-12', note: 'Bring a photo', note_status: 'held' };
+    const { moderation, made } = setup({ tables: { office_reports: { data: [row, { ...row, id: 'n2', office_id: 'moon' }, { ...row, id: 'n3', note: null }] } } });
+    expect(await moderation.listHeldOfficeNotes()).toEqual({ ok: true, value: [{ id: 'n1', officeId: 'qubba', visitDay: '2026-12-12', note: 'Bring a photo' }] });
+    expect(calls(lastOf(made.office_reports), 'eq')[0]).toEqual(['note_status', 'held']);
+    expect(calls(lastOf(made.office_reports), 'order')[0]).toEqual(['created_at', { ascending: false }]);
+  });
+
+  it('getOfficeNote reads one note with its status, and gives null when gone or empty', async () => {
+    const row = { id: 'n1', office_id: 'qubba', visit_day: '2026-12-12', note: 'Bring a photo', note_status: 'published' };
+    const { moderation, made } = setup({ tables: { office_reports: { data: row } } });
+    expect(await moderation.getOfficeNote('n1')).toEqual({ ok: true, value: { id: 'n1', officeId: 'qubba', visitDay: '2026-12-12', note: 'Bring a photo', status: 'published' } });
+    expect(calls(lastOf(made.office_reports), 'eq')[0]).toEqual(['id', 'n1']);
+    expect(await setup({ tables: { office_reports: { data: null } } }).moderation.getOfficeNote('n1')).toEqual({ ok: true, value: null });
+    expect((await setup({ tables: { office_reports: { error: { code: 'x' } } } }).moderation.getOfficeNote('n1')).ok).toBe(false);
+  });
+
+  it('reviewOfficeNote updates note_status for that id', async () => {
+    const { moderation, made } = setup();
+    expect((await moderation.reviewOfficeNote('n1', 'published')).ok).toBe(true);
+    expect(calls(lastOf(made.office_reports), 'update')[0][0]).toEqual({ note_status: 'published' });
+    expect(calls(lastOf(made.office_reports), 'eq')[0]).toEqual(['id', 'n1']);
+    expect((await setup({ tables: { office_reports: { error: { code: 'x' } } } }).moderation.reviewOfficeNote('n1', 'rejected')).ok).toBe(false);
+  });
+
   it('gets one story by id, or null when it is gone', async () => {
     const found = setup({ tables: { stories: { data: { id: 's1', goal: 'G', institution: 'I', area: 'A', month: '2026-11', steps: 'S', outcome: 'done', status: 'published' } } } });
     const result = await found.moderation.getStory('s1');

@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { googleClientId } from '@/lib/auth/google-id';
 import { isEmail, type Backend, type Provider } from '@/lib/backend/backend';
+import { GoogleButton } from './google-button';
 
 /**
  * Sign-in for the moderation page. The website has no app screens, so moderators sign in here, with the same
@@ -28,6 +30,14 @@ export function ModeratorSignIn({ backend }: { backend: Backend }) {
     if (!result.ok) setNote({ ok: false, text: 'That sign-in did not work. Try again.' });
   }
 
+  async function withGoogleToken(token: string, nonce: string) {
+    const result = await backend.signInWithGoogleToken(token, nonce);
+    if (!result.ok) setNote({ ok: false, text: 'That sign-in did not work. Try again.' });
+  }
+
+  const googleClient = googleClientId();
+  const googleRedirect = <button type="button" className="btn ghost" onClick={() => withProvider('google')}>Continue with Google</button>;
+
   return (
     <section aria-labelledby="mod-sign-in">
       <h2 id="mod-sign-in">Sign in to moderate</h2>
@@ -40,7 +50,7 @@ export function ModeratorSignIn({ backend }: { backend: Backend }) {
         <button type="submit" className="btn" disabled={sending}>{sending ? 'Sending…' : 'Email me a sign-in link'}</button>
       </form>
       <div className="actions">
-        <button type="button" className="btn ghost" onClick={() => withProvider('google')}>Continue with Google</button>
+        {googleClient ? <GoogleButton clientId={googleClient} language="en" onToken={withGoogleToken} fallback={googleRedirect} /> : googleRedirect}
         <button type="button" className="btn ghost" onClick={() => withProvider('apple')}>Continue with Apple</button>
       </div>
       {note && <p className={note.ok ? 'notice' : 'notice fix'} role="status">{note.text}</p>}

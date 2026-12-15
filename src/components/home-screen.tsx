@@ -29,9 +29,14 @@ import { AccountPanel } from './account-panel';
 import { inSocialBrowser } from '@/lib/native/in-app-browser';
 import { countScreen } from './visit-counter';
 import { PeoplePanel } from './people-panel';
+import { OfficeReportsPanel } from './office-reports-panel';
+import { OFFICE_REPORT_SERVICES } from '@/lib/office-reports/offices';
 import { OfflineNotice } from './offline-notice';
 import { MoreBelow } from './more-below';
 import { PartnerCard } from './partner-card';
+import { WeekendView } from './weekend-view';
+import { FreeAppCard } from './free-app-card';
+import { FREE_APPS, freeAppsFor } from '@/lib/partners/free-apps';
 import { partnersFor } from '@/lib/partners/partners';
 import { MakerLine } from './maker-line';
 import { usePartners } from './use-partners';
@@ -51,7 +56,7 @@ import { AUDIENCES, loadAudience, saveAudience, type Audience } from '@/lib/audi
 import { deviceStore, loadJourney, saveJourney as storeJourney, type Journey } from '@/lib/journey/storage';
 import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
 
-const VIEWS = ['home', 'help', 'share', 'explore', 'journeys', 'places', 'account', 'partners'] as const;
+const VIEWS = ['home', 'help', 'share', 'explore', 'journeys', 'places', 'account', 'partners', 'weekend'] as const;
 type View = (typeof VIEWS)[number];
 const OTHER = 'other';
 /** How many starting points the home screen shows before “Show more”. */
@@ -510,6 +515,7 @@ export default function HomeScreen() {
       </section>
       {/* Outside the checked steps, flagged as paid: a partner whose topics fit this service. */}
       {result.status === 'supported' && partnersFor(partners, [procedure]).map(partner => <PartnerCard key={partner.id} partner={partner} language={language} place="answer" />)}
+      {result.status === 'supported' && freeAppsFor([procedure]).map(app => <FreeAppCard key={app.id} app={app} language={language} />)}
       </>
     );
   };
@@ -539,6 +545,9 @@ export default function HomeScreen() {
   const answerStops: Stop[] = evaluation
     ? [
         { key: 'source', state: 'here', content: (<>{dot}{sourcePanel(evaluation)}</>) },
+        ...(evaluation.status !== 'not-covered' && OFFICE_REPORT_SERVICES.includes(evaluation.procedure.id)
+          ? [{ key: 'office-reports', state: 'todo' as const, content: (<>{dot}<OfficeReportsPanel language={language} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) }]
+          : []),
         {
           key: 'people',
           state: 'todo',
@@ -631,6 +640,8 @@ export default function HomeScreen() {
                 </h1>
                 <RoadScene pauseLabel={t.pauseRoad} />
               </div>
+              <div className="hero-side">
+              <button type="button" className="weekend-open" onClick={() => openView('weekend')}>{t.weekendTitle}<Icon name="arrow" mirror /></button>
               <form className="ask" onSubmit={e => { e.preventDefault(); submitQuestion(); }}>
                 <div className="voice"><span className="note-tag">{t.aiTag}</span></div>
                 <label htmlFor="question">{t.ask}</label>
@@ -645,6 +656,7 @@ export default function HomeScreen() {
                   <button className="btn" type="submit">{t.go}<Icon name="arrow" mirror /></button>
                 </div>
               </form>
+              </div>
             </section>
 
             <fieldset id="who-for" className="kinds audience">
@@ -669,6 +681,7 @@ export default function HomeScreen() {
                 <button type="button" className="btn ghost" aria-expanded={allStarts} onClick={() => setAllStarts(value => !value)}>{allStarts ? t.fewerStarts : t.moreStarts}</button>
               )}
             </section>
+
           </div>
         )}
 
@@ -700,6 +713,8 @@ export default function HomeScreen() {
               <button type="button" className="btn ghost" onClick={() => openView('places')}>{t.placesEntry}<Icon name="arrow" mirror /></button>
             </section>
 
+            {FREE_APPS.map(app => <FreeAppCard key={app.id} app={app} language={language} />)}
+
             <aside className="finds" aria-labelledby="finds-title">
               <h2 id="finds-title">{t.finds}</h2>
               <ul>
@@ -720,6 +735,8 @@ export default function HomeScreen() {
             />
           </div>
         )}
+
+        {view === 'weekend' && <WeekendView language={language} t={t} />}
 
         {view === 'partners' && (
           <div className="view partners">

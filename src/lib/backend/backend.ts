@@ -22,6 +22,8 @@ export type Auth = {
   /** Signs in with the code from that email. It is typed where it was asked for, so it works inside another app’s browser. */
   verifyEmailCode(email: string, code: string): Promise<Result>;
   signInWithProvider(provider: Provider, redirectTo?: string): Promise<Result>;
+  /** Website only: the ID token from Google's own button, and the raw nonce whose hash Google was given. */
+  signInWithGoogleToken(token: string, nonce: string): Promise<Result>;
   /** Finish a sign-in that came back to the app as a link (maaya://auth...). Ignores any other link. */
   handleAuthLink(url: string): Promise<Result>;
   signOut(): Promise<Result>;
@@ -95,6 +97,14 @@ export function createSupabaseBackend(client: SupabaseClient, native?: NativeAut
           return ok();
         }
         const { error } = await client.auth.signInWithOAuth({ provider, options: { redirectTo } });
+        return error ? failed() : ok();
+      } catch { return failed(); }
+    },
+
+    async signInWithGoogleToken(token, nonce) {
+      if (!token || !nonce) return failed();
+      try {
+        const { error } = await client.auth.signInWithIdToken({ provider: 'google', token, nonce });
         return error ? failed() : ok();
       } catch { return failed(); }
     },

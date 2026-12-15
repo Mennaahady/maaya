@@ -243,3 +243,55 @@ describe('ModerationPanel: people who signed up', () => {
     expect(screen.getByText(/could not read the list of people/i)).toBeInTheDocument();
   });
 });
+
+describe('ModerationPanel: office notes', () => {
+  it('lists held office notes and publishes or rejects one', async () => {
+    const reviewOfficeNote = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const listHeldOfficeNotes = vi.fn().mockResolvedValueOnce({ ok: true, value: [
+      { id: 'n1', officeId: 'abbasiya', visitDay: '2026-12-14', note: 'Go before nine' },
+      { id: 'n2', officeId: 'heliopolis', visitDay: '2026-12-13', note: 'Bring copies' },
+    ] }).mockResolvedValueOnce({ ok: true, value: [
+      { id: 'n2', officeId: 'heliopolis', visitDay: '2026-12-13', note: 'Bring copies' },
+    ] }).mockResolvedValue({ ok: true, value: [] });
+    const user = userEvent.setup();
+    render(<ModerationPanel backend={moderator({ reviewOfficeNote, listHeldOfficeNotes })} />);
+    expect(await screen.findByRole('heading', { name: 'Office notes (2)' })).toBeInTheDocument();
+    expect(screen.getByText(/Abbasiya · 2026-12-14/)).toBeInTheDocument();
+    expect(screen.getByText('Go before nine')).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: /^publish note$/i })[0]);
+    expect(reviewOfficeNote).toHaveBeenCalledWith('n1', 'published');
+    expect(await screen.findByRole('heading', { name: 'Office notes (1)' })).toBeInTheDocument();
+    expect(screen.queryByText('Go before nine')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^reject note$/i }));
+    expect(reviewOfficeNote).toHaveBeenLastCalledWith('n2', 'rejected');
+    expect(await screen.findByRole('heading', { name: 'Office notes (0)' })).toBeInTheDocument();
+  });
+
+  it('flags a held note that has a phone number or a name', async () => {
+    const held = { id: 'n1', officeId: 'abbasiya', visitDay: '2026-12-14', note: 'Ask for Mr. Ahmed Hassan or call 01012345678' };
+    render(<ModerationPanel backend={moderator({ listHeldOfficeNotes: vi.fn().mockResolvedValue({ ok: true, value: [held] }) })} />);
+    expect(await screen.findByText(/looks like a phone number/i)).toBeInTheDocument();
+  });
+
+  it('shows the note a report is about and takes it down, then resolves the report', async () => {
+    const reviewOfficeNote = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const resolveReport = vi.fn().mockResolvedValue({ ok: true, value: undefined });
+    const user = userEvent.setup();
+    render(<ModerationPanel backend={moderator({
+      reviewOfficeNote, resolveReport,
+      listOpenReports: vi.fn().mockResolvedValue({ ok: true, value: [report({ id: 'r5', targetType: 'office-note', targetId: 'n7', reason: 'abuse', detail: '' })] }),
+      getOfficeNote: vi.fn().mockResolvedValue({ ok: true, value: { id: 'n7', officeId: 'abbasiya', visitDay: '2026-12-14', note: 'Rude clerk at window 3', status: 'published' } }),
+    })} />);
+    expect(await screen.findByText(/Rude clerk at window 3/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /take the note down/i }));
+    expect(reviewOfficeNote).toHaveBeenCalledWith('n7', 'rejected');
+    expect(resolveReport).toHaveBeenCalledWith('r5');
+    expect(await screen.findByText(/note taken down and report resolved/i)).toBeInTheDocument();
+  });
+
+  it('keeps the page working when the notes cannot be read', async () => {
+    render(<ModerationPanel backend={moderator({ listHeldOfficeNotes: vi.fn().mockResolvedValue({ ok: false, reason: 'failed' }) })} />);
+    expect(await screen.findByRole('heading', { name: /stories waiting/i })).toBeInTheDocument();
+    expect(screen.getByText(/could not read the office notes/i)).toBeInTheDocument();
+  });
+});

@@ -45,6 +45,7 @@ function fakeClient(over: { session?: { user: { id: string; email?: string; user
     signInWithOtp: vi.fn().mockResolvedValue({ error: over.authError ? new Error('auth') : null }),
     verifyOtp: vi.fn().mockResolvedValue({ error: over.authError ? new Error('auth') : null }),
     signInWithOAuth: vi.fn().mockResolvedValue({ error: over.authError ? new Error('auth') : null }),
+    signInWithIdToken: vi.fn().mockResolvedValue({ error: over.authError ? new Error('auth') : null }),
     signOut: vi.fn().mockResolvedValue({ error: over.authError ? new Error('auth') : null }),
   };
   const rpc = vi.fn().mockResolvedValue({ error: over.rpcError ? new Error('rpc') : null });
@@ -85,6 +86,14 @@ describe('createSupabaseBackend', () => {
     expect(fake.auth.signInWithOtp).not.toHaveBeenCalled();
     expect(await backend.signInWithEmail(' a@example.com ', 'https://maaya.example/')).toEqual({ ok: true, value: undefined });
     expect(fake.auth.signInWithOtp).toHaveBeenCalledWith({ email: 'a@example.com', options: { emailRedirectTo: 'https://maaya.example/', shouldCreateUser: true } });
+  });
+
+  it("signs in with the token from Google's own button, passing the nonce on, and reports a failure", async () => {
+    const [backend, fake] = make();
+    expect((await backend.signInWithGoogleToken('id-token', 'raw-nonce')).ok).toBe(true);
+    expect(fake.auth.signInWithIdToken).toHaveBeenCalledWith({ provider: 'google', token: 'id-token', nonce: 'raw-nonce' });
+    expect((await make({ authError: true })[0].signInWithGoogleToken('id-token', 'raw-nonce')).ok).toBe(false);
+    expect((await backend.signInWithGoogleToken('', 'raw-nonce')).ok).toBe(false);
   });
 
   it('signs in with Apple and Google, and reports a failure', async () => {
