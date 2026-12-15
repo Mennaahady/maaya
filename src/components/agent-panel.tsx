@@ -27,7 +27,7 @@ import { lockCopy } from './lock-copy';
 import { isNative } from '@/lib/native/platform';
 import { ReportButton } from './report-button';
 
-type State = { status: 'idle' } | { status: 'loading' } | { status: 'done'; answer: AgentAnswer; language: Language; asked: string } | { status: 'error'; rateLimited: boolean };
+type State = { status: 'idle' } | { status: 'loading' } | { status: 'done'; answer: AgentAnswer; language: Language; asked: string } | { status: 'error'; rateLimited: boolean; asked: string };
 
 /** The server checks that every sentence cites what it was given. The app shows the words without the marks. */
 function withoutMarks(text: string, citations: Citation[]) {
@@ -115,13 +115,13 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
       const asked = answerLanguage(text, language);
       const response = await fetch(apiUrl('/api/agent'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(device ? { 'X-Maaya-Device': device } : {}) }, body: JSON.stringify({ question: text, language: asked, audience, ...(previous.current && previous.current !== text ? { previous: previous.current, ...(about.current.length ? { about: about.current } : {}) } : {}), ...(progress ? { progress } : {}) }), signal: next.signal });
       if (next.signal.aborted) return;
-      if (!response.ok) { setState({ status: 'error', rateLimited: response.status === 429 }); return; }
+      if (!response.ok) { setState({ status: 'error', rateLimited: response.status === 429, asked: text }); return; }
       const received = (await response.json()) as AgentAnswer;
       setState({ status: 'done', answer: received, language: asked, asked: text });
       previous.current = text;
       about.current = received.kind === 'answer' || received.kind === 'sources-only' ? [...new Set(received.passages.map(passage => passage.procedureId))] : [];
     } catch {
-      if (!next.signal.aborted) setState({ status: 'error', rateLimited: false });
+      if (!next.signal.aborted) setState({ status: 'error', rateLimited: false, asked: text });
     }
   }
 
@@ -156,6 +156,10 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
   const r = agentCopy[said];
   const answered = answer?.kind === 'answer' || (answer?.kind === 'sources-only' && answer.passages.length > 0);
   useEffect(() => { onAnswered?.(answered); }, [answered, onAnswered]);
+  // The words of the question, kept after an answer and after a failure, so a partner that fits them shows whatever the answer was.
+  const askedWords = state.status === 'done' || state.status === 'error' ? state.asked : '';
+  // A card under any finished question except one refused for what it carried (an ID, a phone number); never while still waiting.
+  const showsAds = (state.status === 'done' && answer?.kind !== 'rejected') || state.status === 'error';
   const services = [...new Set((answer?.kind === 'answer' || answer?.kind === 'sources-only' ? answer.passages : []).map(passage => passage.procedureId))].map(id => findProcedure(id)).filter((procedure): procedure is NonNullable<typeof procedure> => procedure !== null);
   // Read from the box, so the numbers show while the words are typed, before any AI and whatever it says.
   const urgent = isUrgent(question) ? agentCopy[answerLanguage(question, language)] : null;
@@ -237,13 +241,13 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
         )}
         {/* Outside the answer, flagged as paid: a partner whose topics fit the services the answer came from, or the
             words of the question, also when we have nothing checked on it (a tour is no government service). */}
-        {(answered || answer?.kind === 'not-covered') && partnersFor(partners, services, 1, state.status === 'done' ? state.asked : '').map(partner => (
+        {showsAds && partnersFor(partners, services, 1, askedWords).map(partner => (
           <div key={partner.id} className="agent-partners" lang={said}>
             <p className="hint">{r.partnerNote}</p>
             <PartnerCard partner={partner} language={said} place="answer" />
           </div>
         ))}
-        {(answered || answer?.kind === 'not-covered') && freeAppsFor(services, state.status === 'done' ? state.asked : '').map(app => <FreeAppCard key={app.id} app={app} language={said} />)}
+        {showsAds && freeAppsFor(services, askedWords).map(app => <FreeAppCard key={app.id} app={app} language={said} />)}
         {/* The free full answer of the day: the follow-up is what Plus is offered for. */}
         {answered && answer?.nextNeedsPlus && onSignIn && backend && !isNative() && <FollowUpPlus key={state.status === 'done' ? state.asked : ''} language={said} backend={backend} signedIn={Boolean(signedIn)} onSignIn={onSignIn} />}
         {answered && !answer?.nextNeedsPlus && !(answer?.kind === 'sources-only' && (answer.reason === 'free-limit' || answer.reason === 'plus-needed')) && (

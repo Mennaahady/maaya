@@ -173,6 +173,30 @@ describe('Partners under an answer', () => {
     }
   });
 
+  it('shows a tours partner for the plain ways a visitor asks, with no tour word and no named sight', () => {
+    for (const question of [
+      'I am visiting Egypt next month, what should I do?', 'I am coming to Egypt for a holiday', 'how many days do I need in Egypt', 'is Luxor worth visiting',
+      'tickets to the Egyptian museum', 'I want to go to Giza', 'best time to visit Egypt', 'Egypt trip for a family with kids', 'what is there to do in Cairo',
+      'I have 3 days in Cairo', 'Cairo to Luxor trip', 'I want to explore Egypt', 'traveling to Egypt in december, any ideas', 'weekend trip from Cairo',
+      'I am a new tourist in Egypt', 'first time in Cairo',
+      'رحلة لأسوان', 'أنا جاي مصر في إجازة', 'تذاكر المتحف المصري', 'أنا سائح جديد في مصر', 'عايز أتفرج على المعالم', 'مصر فيها إيه أشوفه', 'رحلة يوم واحد من القاهرة',
+      'برنامج لـ ٥ أيام في مصر', 'ana 3ayez a3mel rehla fi masr', 'fein a7sen makan azoro fi masr', 'ana sa2e7 gdeed fi masr',
+    ]) {
+      expect(partnersFor(listed, [], 1, question).map(p => p.id), question).toEqual(['tours']);
+    }
+  });
+
+  it('keeps the tours card off paper, work, health and housing questions that use the same words', () => {
+    for (const question of [
+      'I want to visit a doctor in Cairo', 'visit the university in Cairo to enrol', 'my family is coming to Egypt, what visa do they need', 'how many days do I need to renew in Cairo',
+      'first time renting a flat in Cairo', 'how do I get from Cairo airport to the city', 'bank holiday hours in Egypt', 'I am a tourist and need a SIM card', 'is my trip insurance valid for a work permit',
+      'visit the court in Alexandria', 'I am coming to Egypt to work, which documents', 'what is there to do about a stolen phone in Cairo', 'tickets to the court hearing',
+      'أروح الجامعة في القاهرة', 'جاي مصر أشتغل وعايز عقد', 'رحلة طيران من مصر', 'رحلة لمكتب الجوازات في القاهرة', 'عايز أروح مستشفى في القاهرة', 'إجازة من الشغل في مصر', 'تأمين على رحلة',
+    ]) {
+      expect(partnersFor(listed, [], 1, question), question).toEqual([]);
+    }
+  });
+
   it('shows a rentals partner when the question is about finding a flat to rent, not for anything else in a flat', () => {
     const rentals = parsePartners(list({ ...good, id: 'rentals', topics: ['flats'] }))!;
     for (const question of ['how do I rent a flat in Maadi', 'looking for a furnished apartment', 'apartment for rent in Zamalek', 'where can I find accommodation', 'عايز شقة للإيجار في المعادي', 'بدور على سكن مفروش', 'إيجار شقة مفروشة', '3ayez sha2a lel egar']) {

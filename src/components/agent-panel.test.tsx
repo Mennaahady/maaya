@@ -455,6 +455,39 @@ describe('AgentPanel shows a matching partner under the answer', () => {
     expect(card).toHaveTextContent('Paid partner');
   });
 
+  it('still shows the tours partner when the free answers of the day are used up and no steps came with it', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply({ kind: 'sources-only', reason: 'free-limit', citations: [], passages: [] })));
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" partners={[{ ...partner, topics: ['tours'] }]} />);
+    await submit(user, 'what can I do around Egypt as a tourist');
+    expect(await screen.findByRole('complementary', { name: 'Helper Co' })).toHaveTextContent('Paid partner');
+  });
+
+  it('still shows the tours partner when the question is read as for another kind of reader', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply({ kind: 'other-audience' })));
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" partners={[{ ...partner, topics: ['tours'] }]} />);
+    await submit(user, 'I want to visit Luxor and Aswan');
+    expect(await screen.findByRole('complementary', { name: 'Helper Co' })).toHaveTextContent('Paid partner');
+  });
+
+  it('still shows the tours partner when the answer service is down, from the words of the question alone', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply({ kind: 'not-covered' }, 500)));
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" partners={[{ ...partner, topics: ['tours'] }]} />);
+    await submit(user, 'trips around Egypt');
+    expect(await screen.findByRole('complementary', { name: 'Helper Co' })).toHaveTextContent('Paid partner');
+  });
+
+  it('shows no partner under a refused or personal-details question', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply({ kind: 'rejected', reason: 'personal-details' })));
+    const user = userEvent.setup();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" partners={[{ ...partner, topics: ['tours'] }]} />);
+    await submit(user, 'tour of the pyramids, my passport number is A1234567');
+    await screen.findByText(/looks like an id/i);
+    expect(screen.queryByText('Paid partner')).not.toBeInTheDocument();
+  });
+
   it('shows none when no partner fits', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(steps)));
     const user = userEvent.setup();
