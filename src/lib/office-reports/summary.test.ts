@@ -38,6 +38,12 @@ describe('summarizeOffices', () => {
     expect(o.reports).toBe(1);
   });
 
+  it('keeps today and the 13 days before, drops 14 days ago', () => {
+    const [o] = summarizeOffices([r('abbasiya', '2026-12-02'), r('abbasiya', '2026-12-01')], now);
+    expect(o.reports).toBe(1);
+    expect(o.latestDay).toBe('2026-12-02');
+  });
+
   it('keeps notes, newest first, without empty ones', () => {
     const a = r('abbasiya', '2026-12-10', { note: 'old' });
     const b = r('abbasiya', '2026-12-14', { note: 'new' });

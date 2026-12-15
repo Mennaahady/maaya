@@ -2,7 +2,7 @@ import { OFFICES, type OfficeId, type OfficeReport, type OfficeSummary, type Wai
 
 const WAIT_ORDER: WaitBand[] = ['under-30', '30-60', '1-2h', 'over-2h'];
 const CAIRO_OFFSET_MS = 2 * 60 * 60 * 1000; // UTC+2, no daylight saving in 2026
-const WINDOW_DAYS = 14;
+const WINDOW_DAYS = 13; // today and the 13 days before = 14 days
 const WEEK_DAYS = 7;
 
 /** Today in Cairo as YYYY-MM-DD. */
