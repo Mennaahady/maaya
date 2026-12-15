@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { connection } from 'next/server';
 import { Aref_Ruqaa, Baloo_Bhaijaan_2, Cairo, El_Messiri, IBM_Plex_Sans_Arabic, Lalezar } from 'next/font/google';
 import './globals.css';
@@ -19,12 +19,17 @@ export const metadata: Metadata = {
   description: 'Guide for people new to Cairo: residence permit, visa extension, customs, SIM card and driving licence steps, in English and Arabic.',
 };
 
+// The iPhone app draws the page under the status bar and the home bar. viewport-fit=cover lets the page read those
+// sizes (env(safe-area-inset-*)), and data-native on <html> tells the stylesheet to leave room for them. The website stays as it was.
+const nativeBuild = process.env.MAAYA_NATIVE_BUILD === '1';
+export const viewport: Viewport = nativeBuild ? { width: 'device-width', initialScale: 1, viewportFit: 'cover' } : { width: 'device-width', initialScale: 1 };
+
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // The website's Content-Security-Policy carries a fresh nonce for each request (src/proxy.ts), and Next.js can only
   // put it on a page that is rendered per request. The store apps' pages are exported once, with no server, so skip it there.
   if (process.env.MAAYA_NATIVE_BUILD !== '1') await connection();
   return (
-    <html lang="en" dir="ltr" className={`${display.variable} ${mark.variable} ${ui.variable} ${hand.variable} ${sekkaHead.variable} ${sekkaText.variable}`}>
+    <html lang="en" dir="ltr" data-native={nativeBuild ? 'true' : undefined} className={`${display.variable} ${mark.variable} ${ui.variable} ${hand.variable} ${sekkaHead.variable} ${sekkaText.variable}`}>
       <body>
         {isTestCopy(process.env) && <p className="test-copy-strip" role="note">Test · <span lang="ar" dir="rtl">تجربة</span></p>}
         {children}

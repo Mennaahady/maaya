@@ -93,6 +93,12 @@ h1:focus, h2:focus { outline: none; }
 
 /* ---------- stage and views ---------- */
 .stage { padding-block-end: calc(130px + env(safe-area-inset-bottom)); }
+/* In the store apps the page is drawn under the phone's status bar. The page leaves that strip to the cream behind it,
+   and the app below is that much shorter. The bottom bar already adds the home bar's height itself. */
+html[data-native] { padding-block-start: env(safe-area-inset-top); }
+@media (min-width: 960px) {
+  html[data-native] .app { min-height: calc(100dvh - env(safe-area-inset-top)); }
+}
 /* On a phone the page itself does not scroll: the app inside it does. The header goes up with the screen and the bar
    stays. A bar fixed over a scrolling page moves on iPhone, with the browser's toolbar, with the keyboard and when the
    page changes height. */
@@ -102,6 +108,7 @@ h1:focus, h2:focus { outline: none; }
   html:has(.app) { overflow: hidden; }
   .chrome { display: contents; }
   .topbar { flex: none; }
+  html[data-native] .app { height: calc(100vh - env(safe-area-inset-top)); height: calc(100dvh - env(safe-area-inset-top)); }
   .stage { position: relative; order: 1; flex: 1 0 auto; padding-block-end: 56px; }
   .tabbar { order: 2; position: sticky; inset-block-end: 0; flex: none; }
   .tab { white-space: nowrap; }
