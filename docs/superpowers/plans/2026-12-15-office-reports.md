@@ -158,6 +158,7 @@ UI: heading "At the passports offices lately" / "في مكاتب الجوازا�
   - `sends the chosen office, day, wait, papers and outcome` (assert the `submitOfficeReport` argument).
   - `says it was already sent on duplicate, and asks to remove personal details on personal-details`.
   - `shows nothing broken without a backend` (backend `null`: empty line and sign-in button, no throw).
+  - `a published note can be reported` (the note's Report button calls `report({ targetType: 'office-note', targetId: note.id, ... })`, reusing the existing report control used for stories).
   - `is on the passport services and not on others` (render `HomeScreen`, open passport-new steps: heading present; open ration-card-replacement: absent).
   - axe check passes (follow `src/components/a11y.test.tsx`).
 - [ ] **Step 2: Run** `npx vitest run src/components/office-reports-panel.test.tsx` — Expected: FAIL.
