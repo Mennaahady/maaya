@@ -29,6 +29,8 @@ import { AccountPanel } from './account-panel';
 import { inSocialBrowser } from '@/lib/native/in-app-browser';
 import { countScreen } from './visit-counter';
 import { PeoplePanel } from './people-panel';
+import { OfficeReportsPanel } from './office-reports-panel';
+import { OFFICE_REPORT_SERVICES } from '@/lib/office-reports/offices';
 import { OfflineNotice } from './offline-notice';
 import { MoreBelow } from './more-below';
 import { PartnerCard } from './partner-card';
@@ -542,6 +544,9 @@ export default function HomeScreen() {
   const answerStops: Stop[] = evaluation
     ? [
         { key: 'source', state: 'here', content: (<>{dot}{sourcePanel(evaluation)}</>) },
+        ...(evaluation.status !== 'not-covered' && OFFICE_REPORT_SERVICES.includes(evaluation.procedure.id)
+          ? [{ key: 'office-reports', state: 'todo' as const, content: (<>{dot}<OfficeReportsPanel language={language} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) }]
+          : []),
         {
           key: 'people',
           state: 'todo',

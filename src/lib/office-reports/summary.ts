@@ -1,17 +1,17 @@
 import { OFFICES, type OfficeId, type OfficeReport, type OfficeSummary, type WaitBand } from './offices';
 
-const WAIT_ORDER: WaitBand[] = ['under-30', '30-60', '1-2h', 'over-2h'];
+export const WAIT_ORDER: WaitBand[] = ['under-30', '30-60', '1-2h', 'over-2h'];
 const CAIRO_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' });
 const WINDOW_DAYS = 13; // today and the 13 days before = 14 days
 const WEEK_DAYS = 7;
 
 /** Today in Cairo as YYYY-MM-DD. */
-function cairoDay(now: Date): string {
+export function cairoDay(now: Date): string {
   return CAIRO_DAY.format(now);
 }
 
 /** The day `days` before `day`, as YYYY-MM-DD. */
-function daysBefore(day: string, days: number): string {
+export function daysBefore(day: string, days: number): string {
   const d = new Date(`${day}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - days);
   return d.toISOString().slice(0, 10);

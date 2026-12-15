@@ -753,3 +753,13 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   .language-picker option:hover, .language-picker option:focus-visible { background: var(--sun-tint); outline: none; }
   .language-picker option:checked { background: var(--ink); color: var(--cream); }
 }
+
+/* Office reports on the passports services: a flat section from a 2px ink rule, ruled rows, no cards. */
+.office-reports { display: grid; gap: 12px; padding-top: 16px; border-top: 2px solid var(--ink); min-width: 0; }
+.office-reports h3 { font-family: var(--font-display, inherit); font-size: 22px; }
+.office-list { margin: 0; padding: 0; list-style: none; display: grid; }
+.office-list > li { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1.5px solid rgba(55, 17, 68, .2); }
+.office-line, .office-note p { margin: 0; overflow-wrap: anywhere; }
+.office-note { display: grid; gap: 2px; padding-inline-start: 14px; border-inline-start: 2px solid var(--ink); }
+.office-form { display: grid; gap: 16px; padding-top: 12px; border-top: 2px solid var(--ink); }
+.office-form .display-choice { min-width: 0; }
