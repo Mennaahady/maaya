@@ -3,8 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Backend, Session } from '@/lib/backend/backend';
 import type { Accounts, BannedAccount, HeldStory, OpenReport, PendingPlace, PlusOrders, PlusPerson } from '@/lib/backend/moderation';
+import { OFFICES, type OfficeId } from '@/lib/office-reports/offices';
 import { findIssues } from '@/lib/share/redaction';
 import { ModeratorSignIn } from './moderator-sign-in';
+
+type HeldOfficeNote = { id: string; officeId: OfficeId; visitDay: string; note: string };
 
 type Gate = 'loading' | 'off' | 'signed-out' | 'not-moderator' | 'ready' | 'failed';
 
@@ -30,6 +33,7 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
   const [people, setPeople] = useState<Accounts | 'failed' | null>(null);
   const [plus, setPlus] = useState<PlusOrders | 'failed' | null>(null);
   const [plusPeople, setPlusPeople] = useState<PlusPerson[] | 'failed' | null>(null);
+  const [officeNotes, setOfficeNotes] = useState<HeldOfficeNote[] | 'failed' | null>(null);
 
   const load = useCallback(async () => {
     if (!backend) return;
@@ -48,6 +52,8 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
     setPlus(paid.ok ? paid.value : 'failed');
     const holders = await backend.listPlusPeople();
     setPlusPeople(holders.ok ? holders.value : 'failed');
+    const held = await backend.listHeldOfficeNotes();
+    setOfficeNotes(held.ok ? held.value : 'failed');
   }, [backend]);
 
   const check = useCallback(async (session: Session | null) => {
@@ -119,6 +125,26 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
             );
           })}
         </ul>
+      </section>
+
+      <section aria-labelledby="mod-office-notes">
+        <h2 id="mod-office-notes">Office notes{Array.isArray(officeNotes) ? ` (${officeNotes.length})` : ''}</h2>
+        {officeNotes === 'failed' && <p className="hint">Could not read the office notes. Reload to try again.</p>}
+        {Array.isArray(officeNotes) && officeNotes.length === 0 && <p className="hint">Nothing waiting.</p>}
+        {Array.isArray(officeNotes) && (
+          <ul>
+            {officeNotes.map(item => (
+              <li key={item.id} className="story-card">
+                <p className="hint">{OFFICES.find(office => office.id === item.officeId)?.name.en ?? item.officeId} · {item.visitDay}</p>
+                <p dir="auto">{item.note}</p>
+                <div className="actions">
+                  <button type="button" className="btn" onClick={() => act(() => backend!.reviewOfficeNote(item.id, 'published'), 'Note published.')}>Publish note</button>
+                  <button type="button" className="btn ghost danger" onClick={() => act(() => backend!.reviewOfficeNote(item.id, 'rejected'), 'Note rejected.')}>Reject note</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section aria-labelledby="mod-places">
