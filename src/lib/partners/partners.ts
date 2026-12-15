@@ -132,6 +132,21 @@ export const WORD_TOPICS: Record<string, readonly RegExp[]> = {
     /\bnile cruise/i, /\bfelucca/i, /\bsafari\b/i, /\bsnorkel/i, /\bplaces to (visit|see|go)\b/i, /\bthings to do\b/i,
     /جول(ة|ه|ات)/, /رحل(ة|ه|ات) (سياحي|نيلي)/, /مرشد سياحي/, /مزارات/, /(ال)?[أا]هرام/, /معابد/, /سفاري/,
     /\bgawl(a|ah|at)\b/i, /\bahramat\b/i,
+    // Wider sightseeing talk. Each one is dropped when the question is about papers, so "where should I go to renew my
+    // residence" or a tourist visa never brings a tour card.
+    ...[
+      /\bitinerar/i, /\b(best|top|famous|must[- ]see) (places|sites|spots)\b/i, /\bplaces\b.*\btourists?\b/i, /\bvacation\b/i, /\bhoneymoon\b/i, /\bballoon\b/i, /\b(diving|scuba)\b/i,
+      /\btourist (attractions?|spots?|sites?|places?|destinations?|activities)\b/i,
+      /\b(private|local|hire a|book a|need a) (driver|guide)\b/i,
+      /\btrips? (around|across|through|within|to|in)\b/i,
+      /\b(travel|travell?ing|tour|explore|exploring|see|seeing|discover|visit|visiting)\b.*\b(around|across|throughout|all over|in) egypt\b/i,
+      /\b(around|across|throughout|all over) egypt\b.*\b(travel|travell?ing|tourist|see|explore|visit)/i,
+      /\b(visit|visiting|see|seeing|explore|go to|trip to|travel to)\b.*\b(luxor|aswan|abu simbel|karnak|valley of the kings|sphinx|saqqara|siwa|dahab|sharm|hurghada|red sea|sinai|st\.? catherine|white desert|fayoum|nile|grand egyptian museum|egyptian museum)\b/i,
+      /\bwhat (can|should) (i|we) (do|see|visit) (in|around|across|during)\b/i, /\bwhat to (see|visit)\b/i, /\bwhat to do (in|around)\b/i,
+      /\bwhere (to|should i|should we|can i|can we) (go|visit|travel)\b/i, /\bplaces to (go|visit|see)\b/i,
+      /سياحة/, /(أماكن|اماكن) (سياحية|للزيارة)/, /برنامج سياحي/, /(أزور|ازور|أزورها|ازورها|أسافر|اسافر|نزور)\s+(مصر|الأقصر|الاقصر|أسوان|اسوان|سيوة|دهب|شرم|الغردقة|سيناء|البحر الأحمر|أبو سمبل|ابو سمبل)/,
+      /(أماكن|اماكن).*(أزور|ازور|أروح|اروح)/, /\b(sia7a|seya7a|siyaha)\b/i, /\b(azour|azor|azoor|azor) masr\b/i,
+    ].map(words => new RegExp(`^(?!.*(\\b(visa|residen\\w*|permit|passport|renew\\w*|licen[cs]e|embassy|tax|bank|customs)\\b|تأشير|إقام|اقام|جواز|تجديد|رخصة|سفارة|جمرك|ضريب)).*(?:${words.source})`, words.flags)),
   ],
 };
 

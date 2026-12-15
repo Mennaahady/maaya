@@ -154,6 +154,25 @@ describe('Partners under an answer', () => {
     }
   });
 
+  it('shows a tours partner for the ways a tourist really asks, with no word like "tour" in them', () => {
+    for (const question of [
+      'I am a tourist, what can I do around Egypt?', 'trips around Egypt', 'I want to travel around Egypt as a tourist', 'where should I go as a tourist in Egypt',
+      'best places in Egypt for tourists', 'Egypt itinerary 10 days', 'visit Luxor and Aswan', 'I want to see Siwa and Dahab', 'hire a driver for a week',
+      'أنا سائح عايز أزور مصر', 'عايز أزور الأقصر وأسوان', 'أماكن سياحية في مصر', 'برنامج سياحي لأسبوع', 'عايز أعمل سياحة في مصر', 'ana 3ayez azour masr',
+    ]) {
+      expect(partnersFor(listed, [], 1, question).map(p => p.id), question).toEqual(['tours']);
+    }
+  });
+
+  it('keeps the tours card off paper questions that use the same words', () => {
+    for (const question of [
+      'where should I go to renew my residence permit', 'where to go for a tourist visa extension', 'what to do in Egypt if I lose my passport', 'I will visit the passport office in Aswan',
+      'visit the tax office in Luxor', 'what can I do in Egypt on a tourist visa', 'أروح فين أجدد الإقامة في الأقصر', 'تأشيرة سياحية لأسوان',
+    ]) {
+      expect(partnersFor(listed, [], 1, question), question).toEqual([]);
+    }
+  });
+
   it('shows a rentals partner when the question is about finding a flat to rent, not for anything else in a flat', () => {
     const rentals = parsePartners(list({ ...good, id: 'rentals', topics: ['flats'] }))!;
     for (const question of ['how do I rent a flat in Maadi', 'looking for a furnished apartment', 'apartment for rent in Zamalek', 'where can I find accommodation', 'عايز شقة للإيجار في المعادي', 'بدور على سكن مفروش', 'إيجار شقة مفروشة', '3ayez sha2a lel egar']) {

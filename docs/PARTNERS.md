@@ -39,7 +39,7 @@ The table is made by the migration `supabase/migrations/20261212000000_partners.
 
 **Word topics.** A topic found from the words of the question, in English, Arabic or Franco:
 
-- `tours`: tour, sightseeing, day trip, excursion, pyramids, temples, Nile cruise, felucca, safari, snorkelling, things to do, places to visit, جولة, رحلة سياحية or نيلية, مرشد سياحي, مزارات, الأهرامات, معابد, سفاري, gawla, ahramat. Not "tourist", which is said about visas too.
+- `tours`: tour, sightseeing, day trip, excursion, pyramids, temples, Nile cruise, felucca, safari, snorkelling, things to do, places to visit, جولة, رحلة سياحية or نيلية, مرشد سياحي, مزارات, الأهرامات, معابد, سفاري, gawla, ahramat; also itinerary, trips around Egypt, travel or visit with a place such as Luxor, Aswan, Siwa or Dahab, "what can I do in", "where should I go", best places, hire a driver or guide, سياحة, أماكن سياحية, أزور الأقصر, sia7a. Not "tourist" alone, which is said about visas too, and the wider phrases never match a question that also says visa, residence, permit, passport, renew, licence, embassy, tax, bank or customs (تأشيرة, إقامة, جواز, تجديد).
 - `translation`: translate, interpreter, ترجمة, targama.
 - `flats`: renting or finding a furnished flat, apartment, room or house, accommodation, a place to live, إيجار شقة, سكن مفروش, sha2a lel egar. A question about something else in a flat (a gas bill) does not count.
 
