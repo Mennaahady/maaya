@@ -6,3 +6,9 @@ export const aiSummaryEnabled = (env: Record<string, string | undefined> = proce
 
 /** Only the live website counts visits: not the phone apps, not test deployments, not a developer's machine. */
 export const countsVisits = (env: Record<string, string | undefined> = process.env) => env.VERCEL_ENV === 'production' && env.MAAYA_NATIVE_BUILD !== '1';
+
+/**
+ * A copy that is not the live website (a test deployment, a developer's machine) carries a strip saying so, so nobody
+ * mistakes it for what people see. The live website and the store apps never show it.
+ */
+export const isTestCopy = (env: Record<string, string | undefined> = process.env) => env.VERCEL_ENV !== 'production' && env.MAAYA_NATIVE_BUILD !== '1';

@@ -4,7 +4,7 @@ import { POST as agentPost } from '@/app/api/agent/route';
 import { createLimiter, handleAgentRequest } from '@/lib/agent/handler';
 import type { Complete } from '@/lib/agent/answer';
 import nextConfig from '../../../next.config';
-import { aiSummaryEnabled } from './switches';
+import { aiSummaryEnabled, isTestCopy } from './switches';
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
@@ -45,5 +45,15 @@ describe('security headers on the website build', () => {
     expect(headers['Permissions-Policy']).toContain('camera=()');
     expect(headers['Strict-Transport-Security']).toMatch(/^max-age=\d+$/);
     expect(headers['Strict-Transport-Security']).not.toContain('includeSubDomains');
+  });
+});
+
+describe('the test-copy strip', () => {
+  it('shows on a test deployment and on a developer machine, never on the live site or in the store apps', () => {
+    expect(isTestCopy({})).toBe(true);
+    expect(isTestCopy({ VERCEL_ENV: 'preview' })).toBe(true);
+    expect(isTestCopy({ VERCEL_ENV: 'development' })).toBe(true);
+    expect(isTestCopy({ VERCEL_ENV: 'production' })).toBe(false);
+    expect(isTestCopy({ MAAYA_NATIVE_BUILD: '1' })).toBe(false);
   });
 });

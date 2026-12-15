@@ -763,3 +763,12 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .office-note { display: grid; gap: 2px; padding-inline-start: 14px; border-inline-start: 2px solid var(--ink); }
 .office-form { display: grid; gap: 16px; padding-top: 12px; border-top: 2px solid var(--ink); }
 .office-form .display-choice { min-width: 0; }
+
+/* A copy that is not the live website says so across its top (src/lib/http/switches.ts, isTestCopy). It lets every
+   tap through and never appears on maayaapp.com or in the store apps. */
+.test-copy-strip {
+  /* A small tab in the middle of the top edge, in the gap between the logo and the buttons on a phone. */
+  position: fixed; z-index: 2000; inset-block-start: 0; inset-inline: 0; inline-size: fit-content; margin: 0 auto; padding: 1px 10px 2px;
+  border: 2px solid var(--ink); border-block-start: 0; border-end-start-radius: 8px; border-end-end-radius: 8px;
+  background: var(--sun); color: var(--ink); font-size: 11px; font-weight: 800; line-height: 1.5; white-space: nowrap; pointer-events: none;
+}

@@ -3,7 +3,7 @@ import { connection } from 'next/server';
 import { Aref_Ruqaa, Baloo_Bhaijaan_2, Cairo, El_Messiri, IBM_Plex_Sans_Arabic, Lalezar } from 'next/font/google';
 import './globals.css';
 import { VisitCounter } from '@/components/visit-counter';
-import { countsVisits } from '@/lib/http/switches';
+import { countsVisits, isTestCopy } from '@/lib/http/switches';
 
 // Lalezar sets the headlines, after Cairo's painted film posters; Baloo stays for the wordmark it matches; Cairo carries text; Aref Ruqaa is for people's quotes.
 const display = Lalezar({ subsets: ['arabic', 'latin'], weight: '400', variable: '--font-display', display: 'swap' });
@@ -26,6 +26,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" dir="ltr" className={`${display.variable} ${mark.variable} ${ui.variable} ${hand.variable} ${sekkaHead.variable} ${sekkaText.variable}`}>
       <body>
+        {isTestCopy(process.env) && <p className="test-copy-strip" role="note">Test · <span lang="ar" dir="rtl">تجربة</span></p>}
         {children}
         {countsVisits(process.env) && <VisitCounter />}
       </body>
