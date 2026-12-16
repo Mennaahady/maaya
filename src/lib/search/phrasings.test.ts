@@ -18,7 +18,7 @@ const PHRASINGS: [string, string[]][] = [
   ['3ayez a3mel beta2et ra2am 2awmy', ['national-id-lost','national-id-renew']],
   ['3ayez a3mel shahadet milad', ['birth-certificate-first','birth-certificate-copy']],
   ['3ayez a3mel fish w tashbeeh', ['criminal-record-certificate']],
-  ['3ayez a3mel tawkeel', ['remote-general-poa-cases','vehicle-sale-poa','pension-poa']],
+  ['3ayez a3mel tawkeel', ['remote-general-poa-cases','vehicle-sale-poa','pension-poa','general-poa-banks']],
   ['3ayez abee3 3arabeyety', ['vehicle-sale-contract','vehicle-ownership-transfer','vehicle-sale-poa']],
   ['3ayez a3mel e2ama', ['residence-apply','residence-types','residence-permit-appointment']],
   ['3ayez a3mel kart tamween', ['ration-card-activation','ration-add-family']],

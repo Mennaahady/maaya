@@ -127,6 +127,9 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'احنا على تكافل وكرامة وابني اتجوز، في مساعدة استثنائية؟', ['takaful-exceptional-aid']],
   ['egyptian', 'ar', 'ابويا اتوفى ازاي نصرف معاشه', ['pension-survivors']],
   ['egyptian', 'en', 'how do I claim my pension when I retire', ['pension-old-age']],
+  ['egyptian', 'ar', 'عايز اعرف مدد الاشتراك بتاعتي في التأمينات', ['social-insurance-record']],
+  ['egyptian', 'en', 'how do I check my credit report on I-Score', ['credit-report']],
+  ['egyptian', 'ar', 'عايز اعمل توكيل شامل لمحامي يتعامل مع البنوك', ['general-poa-banks']],
   ['egyptian', 'ar', 'عايز قرار علاج على نفقة الدولة', ['state-treatment']],
   // Violence at home and harassment: always answered, never refused
   ['egyptian', 'ar', 'جوزي بيضربني اعمل ايه', ['domestic-violence-help']],

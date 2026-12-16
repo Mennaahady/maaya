@@ -67,7 +67,7 @@ describe('evaluate by audience', () => {
 
 describe('matchProcedures', () => {
   it('matches English and Arabic keywords', () => {
-    const powers = [poa.id, 'vehicle-sale-poa', 'pension-poa'];
+    const powers = [poa.id, 'vehicle-sale-poa', 'pension-poa', 'general-poa-banks'];
     expect(matchProcedures(catalog, 'I need a Power of Attorney', 'en').map(p => p.id)).toEqual(powers);
     expect(matchProcedures(catalog, 'عايز أعمل توكيل', 'ar').map(p => p.id)).toEqual(powers);
   });

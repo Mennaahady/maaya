@@ -11,7 +11,7 @@ export const isArabic = (text: string) => ARABIC.test(text);
 
 const STOP: Record<Language, Set<string>> = {
   en: new Set(['the', 'egypt', 'a', 'an', 'of', 'to', 'in', 'for', 'and', 'or', 'my', 'me', 'i', 'how', 'do', 'does', 'can', 'what', 'is', 'are', 'it', 'on', 'with', 'get', 'need', 'where', 'find', 'you', 'your', 'from', 'be', 'should', 'will', 'when', 'this', 'that', 'about', 'there', 'which', 'who', 'why', 'if', 'at', 'by', 'as', 'not', 'good', 'want', 'would', 'like', 'please', 'help', 'much', 'many', 'have', 'has', 'had', 'was', 'were', 'am', 'we', 'our', 'us', 'so', 'but', 'any', 'some', 'into', 'out', 'up', 'just', 'got', 'been', 'going', 'tell', 'know', 'way', 'way', 'one', 'new', 'ask', 'home', 'house', 'near', 'nearby', 'nearest', 'job', 'work', 'thing', 'sort', 'fix', 'handle', 'arrange', 'make', 'take', 'start', 'begin', 'apply', 'process', 'use', 'using', 'try', 'trying', 'wanna', 'doing', 'done', 'give', 'put', 'set', 'let', 'see', 'look', 'come', 'go', 'say', 'call', 'through', 'back', 'around', 'within', 'during', 'without', 'after', 'before', 'again', 'here', 'then', 'also', 'still', 'really', 'very', 'too', 'bring', 'tomorrow', 'rain', 'best', 'things', 'stuff', 'someone', 'person', 'people', 'time', 'today', 'now', 'cairo', 'a3mel', 'a3ml', 'ezay', 'ezzay', 'eh', '3ayez', '3awez', '3ayza', '3ayzeen', 'ana', 'fe', 'men', 'ba3d', '2abl', 'abl', 'bta3', 'bta3i', 'bta3y', 'bta3ty', 'bta3ti', 'bta3tk', 'bta3ha']),
-  ar: new Set(['في', 'من', 'على', 'و', 'ان', 'انا', 'ايه', 'ازاي', 'هو', 'هي', 'عن', 'مع', 'لو', 'اللي', 'ده', 'دي', 'عايز', 'عايزه', 'محتاج', 'محتاجه', 'عايزين', 'ممكن', 'لازم', 'هل', 'ما', 'ماذا', 'كيف', 'اريد', 'عاوز', 'عاوزه', 'بقى', 'يعني', 'كده', 'دا', 'الى', 'الي', 'لي', 'ليا', 'عشان', 'علشان', 'اعمل', 'اعمله', 'اللى', 'فين', 'منين', 'امتى', 'كام', 'قبل', 'بعد', 'ولا', 'او', 'بس', 'ايش', 'ارجع', 'ارجّع', 'اظبط', 'ظبط', 'البيت', 'بيت', 'قريب', 'قريبه', 'اقرب', 'القاهره', 'قاهره', 'بتاع', 'بتاعي', 'بتاعه', 'بتاعتي', 'بتاعها', 'بتاعنا', 'ليه', 'جاي', 'جايه', 'معايا', 'جدي', 'جدتي']),
+  ar: new Set(['في', 'من', 'على', 'و', 'ان', 'انا', 'ايه', 'ازاي', 'هو', 'هي', 'عن', 'مع', 'لو', 'اللي', 'ده', 'دي', 'عايز', 'عايزه', 'محتاج', 'محتاجه', 'عايزين', 'ممكن', 'لازم', 'هل', 'ما', 'ماذا', 'كيف', 'اريد', 'عاوز', 'عاوزه', 'بقى', 'يعني', 'كده', 'دا', 'الى', 'الي', 'لي', 'ليا', 'عشان', 'علشان', 'اعمل', 'اعمله', 'اللى', 'فين', 'منين', 'امتى', 'امتي', 'كام', 'قبل', 'بعد', 'ولا', 'او', 'بس', 'ايش', 'ارجع', 'ارجّع', 'اظبط', 'ظبط', 'البيت', 'بيت', 'قريب', 'قريبه', 'اقرب', 'القاهره', 'قاهره', 'بتاع', 'بتاعي', 'بتاعه', 'بتاعتي', 'بتاعها', 'بتاعنا', 'ليه', 'جاي', 'جايه', 'معايا', 'جدي', 'جدتي']),
 };
 
 /** Make Arabic spellings comparable: no diacritics or tatweel, one form of alef, ya and ta marbuta. */
@@ -73,7 +73,8 @@ const BY_LENGTH: Record<Language, Form[]> = {
  */
 export function features(text: string, language: Language): Set<string> {
   const stem = language === 'ar' ? stemAr : stemEn;
-  const raw = normalize(text).split(/[^a-z0-9؀-ۿ]+/).filter(Boolean).map(stem);
+  const words = normalize(text).split(/[^a-z0-9؀-ۿ]+/).filter(Boolean);
+  const raw = words.map(stem);
   // Arabic joins one-letter words to what follows: «لابني» is "for my son". Each word is also tried without that letter.
   const alt = raw.map(token => (language === 'ar' && token.length >= 4 && 'لبوفك'.includes(token[0]) ? token.slice(1) : token));
   const used = new Array<boolean>(raw.length).fill(false);
@@ -91,7 +92,8 @@ export function features(text: string, language: Language): Set<string> {
   }
   raw.forEach((token, position) => {
     // «ومعايا», «وعايز»: a stop word with "and" or another one-letter word joined to it is still a stop word.
-    if (token.length < 3 || STOP[language].has(token) || (alt[position] !== token && STOP[language].has(alt[position]))) return;
+    // A stop word is also checked before stemming: «امتى» (when) would otherwise stem to «امه» (his mother).
+    if (token.length < 3 || STOP[language].has(token) || STOP[language].has(words[position]) || (alt[position] !== token && STOP[language].has(alt[position]))) return;
     // A word that is part of an idea is also kept as an exact word (`x:`): matching the exact word as well is better evidence than the idea alone. It never counts against a question.
     found.add(used[position] ? `x:${token}` : `w:${token}`);
   });
