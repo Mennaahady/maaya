@@ -33,7 +33,7 @@ const nationalities = { id: 'youm7-exception-nationalities-2026-12-13', publishe
   url: 'https://www.youm7.com/story/2025/7/12/%D8%A7%D9%84%D8%A3%D9%88%D8%B1%D8%A7%D9%82-%D8%A7%D9%84%D9%85%D8%B7%D9%84%D9%88%D8%A8%D8%A9-%D9%84%D8%B2%D9%88%D8%A7%D8%AC-%D8%A7%D9%84%D8%A3%D8%AC%D9%86%D8%A8%D9%8A%D8%A9-%D9%85%D9%86-%D8%A3%D8%AC%D9%86%D8%A8%D9%8A-%D8%AF%D8%A7%D8%AE%D9%84-%D9%85%D8%B5%D8%B1-%D8%A8%D8%A7%D9%84%D8%B9%D8%A7%D8%B5%D9%85%D8%A9-%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D9%8A%D8%A9/7053317',
   scope: L('Which nationalities go to 57 Ramses Street for an exception, and the extra rule for some divorced foreign women. The list of nationalities is not complete.', 'أنهي جنسيات بتروح 57 شارع رمسيس للاستثناء، والشرط الزيادة لبعض المطلقات الأجنبيات. قائمة الجنسيات مش كاملة.'), ...READ, publishedDate: '2025-07-12' } satisfies Source;
 const officeStep = steps(officeMoved, [
-  ['office', 'Since May 2025 the office for marriages with foreigners has been in the New Administrative Capital: building 52, second neighbourhood, third residential district.', 'من مايو 2025 مكتب توثيق زواج الأجانب في العاصمة الإدارية الجديدة: العمارة 52، المجاورة التانية، الحي السكني التالت.'],
+  ['office', 'Since May 2025 the office for marriages with foreigners has been in the New Administrative Capital: second neighbourhood, third residential district.', 'من مايو 2025 مكتب توثيق زواج الأجانب في العاصمة الإدارية الجديدة: المجاورة التانية، الحي السكني التالت.'],
 ]);
 const MARRIAGE_AUDIENCES = ['egyptian', 'expat', 'tourist'] as const;
 
@@ -178,12 +178,12 @@ export const marriageEgyptians = procedure({
       ['medical-bring', 'Take your national ID and a recent photo to the check. The certificate lasts 6 months and goes to the maazoun. Call 105 or 15335 to find a unit.', 'خد معاك البطاقة وصورة شخصية حديثة. الشهادة سارية 6 شهور وبتتقدم للمأذون. اتصل بـ105 أو 15335 عشان تعرف أقرب وحدة.'],
     ]),
     ...steps(documentList, [
-      ['ids', 'Bring both national ID cards, still valid, with three copies of each.', 'هاتوا البطاقتين، ساريين، ومعاهم 3 صور من كل بطاقة.'],
-      ['photos', 'Bring six personal photos of each of you. Some lists ask for three.', 'هاتوا 6 صور شخصية لكل واحد. في قوايم بتطلب 3 بس.'],
+      ['ids', 'Bring both national ID cards, with three copies of each.', 'هاتوا البطاقتين، ومعاهم 3 صور من كل بطاقة.'],
+      ['photos', 'Bring six personal photos of each of you.', 'هاتوا 6 صور شخصية لكل واحد.'],
       ['wakil', 'Bring the ID card of the bride’s agent (wakil), and a copy.', 'هاتوا بطاقة وكيل العروسة وصورة منها.'],
     ]),
     ...steps(fatwa, [
-      ['witnesses', 'Have two witnesses there, and the bride’s guardian. Al-Azhar’s fatwa committee holds that a marriage with no guardian and no witnesses is void.', 'لازم يحضر شاهدين وولي العروسة. لجنة الفتوى بالأزهر بتقول إن الجواز من غير ولي وشهود باطل.'],
+      ['witnesses', 'Have two witnesses there. Al-Azhar’s fatwa committee holds that a marriage with no guardian and no witnesses is void, while Egyptian law lets an adult woman marry herself.', 'لازم يحضر شاهدين. لجنة الفتوى بالأزهر بتقول إن الجواز من غير ولي وشهود باطل، لكن القانون المصري بيدي للست البالغة حق إنها تجوّز نفسها.'],
     ]),
     ...steps(documentList, [
       ['divorced', 'If the bride is divorced, bring the official divorce certificate.', 'لو العروسة مطلقة، هاتوا شهادة الطلاق الرسمية.'],

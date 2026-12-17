@@ -44,10 +44,10 @@ const trafficUnits: Place = {
   sources: [elwatanTrafficHours, elbaladTrafficRamadan],
   steps: [
     ...steps(elwatanTrafficHours, [
-      ['hours-traffic', 'Opening hours: traffic units are closed on Friday and on public holidays. On other days they work a morning shift and, at many units, an evening one; the times differ between units, so check with yours before you go.', 'المواعيد: وحدات المرور بتقفل يوم الجمعة والإجازات الرسمية. باقي الأيام بتشتغل فترة صباحية، وفي وحدات كتير فترة مسائية كمان؛ المواعيد بتختلف من وحدة للتانية، فاسأل وحدتك قبل ما تروح.'],
+      ['hours-traffic', 'Opening hours: traffic units are closed on Friday and on public holidays. A 2023 news report gave 8 a.m. to 3 p.m., Saturday to Thursday, and an evening shift from 4 to 8 p.m.; check with your unit before you go.', 'المواعيد: وحدات المرور بتقفل يوم الجمعة والإجازات الرسمية. خبر من 2023 ذكر إن المواعيد من 8 الصبح لـ 3 العصر من السبت للخميس، وفيه فترة مسائية من 4 لـ 8؛ اتأكد من وحدتك قبل ما تروح.'],
     ]),
     ...steps(elbaladTrafficRamadan, [
-      ['hours-traffic-ramadan', 'Ramadan hours are shorter: in Ramadan 2025 units opened from 9 a.m. to 2 p.m., Saturday to Thursday.', 'في رمضان المواعيد بتبقى أقصر: في رمضان 2025 الوحدات كانت فاتحة من 9 الصبح لـ 2 الضهر، من السبت للخميس.'],
+      ['hours-traffic-ramadan', 'In Ramadan 2025, units were reported open from 9 a.m. to 2 p.m., Saturday to Thursday.', 'في رمضان 2025 اتنشر إن الوحدات كانت فاتحة من 9 الصبح لـ 2 الضهر، من السبت للخميس.'],
     ]),
   ],
   hoursWords: [{
@@ -92,8 +92,8 @@ const passportsAdministration: Place = {
 };
 
 // ——— Notary offices ———
-// Reports agree on Saturday to Thursday from 9 a.m., and an evening shift at some offices; the morning closing time
-// differs (2, 4 or 4:30 p.m.).
+// Reports agree on Saturday to Thursday from 9 a.m., and an evening shift at some offices. Other reports give other
+// closing times; the step states only what the page cited says, with its year.
 
 const elwatanNotaryHours: Source = {
   id: 'elwatan-notary-hours-2026-12-11',
@@ -108,7 +108,7 @@ const elwatanNotaryHours: Source = {
 const notaryOffices: Place = {
   sources: [elwatanNotaryHours],
   steps: steps(elwatanNotaryHours, [
-    ['hours-notary', 'Opening hours: notary offices work Saturday to Thursday from 9 a.m.; the morning shift ends between 2 and 4:30 p.m. Some offices also open in the evening, from 5 to 9 p.m. They are closed on Friday.', 'المواعيد: مكاتب الشهر العقاري والتوثيق بتشتغل من السبت للخميس من 9 الصبح، والفترة الصباحية بتخلص ما بين 2 و4:30 العصر. وفي مكاتب بتفتح بالليل كمان من 5 لـ 9. وبتقفل يوم الجمعة.'],
+    ['hours-notary', 'Opening hours: notary offices work Saturday to Thursday. A 2024 news report gives the morning shift as 9 a.m. to 2 p.m., and says some offices also open from 5 to 9 p.m. They are closed on Friday.', 'المواعيد: مكاتب الشهر العقاري والتوثيق بتشتغل من السبت للخميس. خبر من 2024 بيقول إن الفترة الصباحية من 9 الصبح لـ 2 الضهر، وفي مكاتب بتفتح كمان من 5 لـ 9. وبتقفل يوم الجمعة.'],
   ]),
   hoursWords: [{
     procedureId: 'notary-appointment',

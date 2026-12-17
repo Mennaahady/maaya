@@ -11,13 +11,13 @@ const get = (id: string) => {
 };
 
 describe('metro guides', () => {
-  it('cite the metro company, read on 12 December', () => {
+  it('cite the metro company, read on 17 December', () => {
     for (const id of ['metro-tickets', 'metro-subscription']) {
       expect(get(id).category).toBe('transport');
       for (const source of get(id).sources) {
         expect(isTrustedUrl(source.url), source.url).toBe(true);
         expect(source.url).toContain('cairometro.gov.eg');
-        expect(source.checkedAt).toBe('2026-12-12');
+        expect(source.checkedAt).toBe('2026-12-17');
       }
     }
   });

@@ -290,7 +290,6 @@ export const electricityBill = procedure({
       ['high-bill', 'A high bill comes mainly from how much you use, because the price per unit rises in tiers. The amount taken when you move to another tier is a customer service charge that differs by tier.', 'الفاتورة العالية سببها الأساسي نمط الاستهلاك، لأن أسعار الشرائح متدرجة. والمبلغ اللي بيتخصم لما تنتقل لشريحة تانية هو مقابل خدمة عملاء وبيختلف من شريحة للتانية.'],
       ['prepaid', 'A prepaid meter is paid in advance: you load money onto the meter’s card.', 'العداد مسبق الدفع بيتحاسب مقدمًا: بتشحن الكارت الخاص بالعداد بقيمة الاستهلاك.'],
       ['coded', 'A coded meter has no name and no contract and gives no legal rights, though use is charged at the same prices. A contracted meter has a contract with the electricity company and the bill is in the subscriber’s name.', 'العداد الكودي من غير اسم ومن غير تعاقد ومبيترتبش عليه أي حقوق قانونية، والمحاسبة بنفس الأسعار. أما العداد القانوني فبتعاقد مع شركة الكهربا والفاتورة باسم المشترك.'],
-      ['complaints', 'For complaints or questions, call 121.', 'للشكاوى والاستفسار: 121.'],
     ]),
   ],
   notEstablished: [L('The prices per tier', 'أسعار الشرائح'), L('Where to pay in person', 'تدفع فين بنفسك'), L('Fees for a replacement card', 'رسوم الكارت البدل')],
@@ -590,7 +589,7 @@ const complaintsOffice = [...steps(unwomenComplaintsOffice, [
   ['referral', 'The office can file a report with the Public Prosecution or refer your case to the Ministry of Interior or the Ministry of Justice, and it works with volunteer lawyers who support women in court.', 'المكتب ممكن يقدم بلاغ للنيابة العامة أو يحول حالتك لوزارة الداخلية أو وزارة العدل، وبيشتغل مع محامين متطوعين بيساندوا الستات في المحاكم.'],
   ['report-early', 'Reporting early helps: the later a case is reported, the harder it is to gather evidence and what witnesses saw.', 'البلاغ بدري بيفرق: كل ما البلاغ يتأخر، كل ما يبقى أصعب تجميع الأدلة وشهادة الشهود.'],
 ]), ...steps(elbaladComplaintsHours, [
-  ['hours', 'The 15115 line answers every day from 9 a.m. to 9 p.m. Outside those hours, if you are in danger, call 122.', 'خط 15115 بيرد كل يوم من 9 الصبح لـ 9 بالليل. بره المواعيد دي، لو إنتي في خطر، كلمي 122.'],
+  ['hours', 'The 15115 line answers every day from 9 a.m. to 9 p.m.', 'خط 15115 بيرد كل يوم من 9 الصبح لـ 9 بالليل.'],
 ]), ...steps(ecwrMohamek, [
   ['free-consultation', 'The Egyptian Center for Women’s Rights, with the Mohamek legal platform, is listed as offering free legal consultations to survivors of violence and harassment. The numbers listed are 01061496144, 01066854655 and 0225242141, and 01061496144 is also on WhatsApp.', 'المركز المصري لحقوق المرأة، مع منصة محامك القانونية، مكتوب إنه بيقدم استشارات قانونية مجانية للناجيات من العنف والتحرش. الأرقام المكتوبة 01061496144 و01066854655 و0225242141، ورقم 01061496144 عليه واتساب كمان.'],
 ])];

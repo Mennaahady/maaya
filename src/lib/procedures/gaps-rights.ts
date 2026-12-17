@@ -74,8 +74,8 @@ export const visaOverstay = procedure({
   sources: [ukEntry, residenceRules],
   steps: [
     ...steps(ukEntry, [
-      ['extend', 'You can apply for a visa extension at the passport and immigration offices. Do it before the visa ends if you can.', 'تقدر تقدم على مد التأشيرة في مكاتب الجوازات والهجرة. ولو تقدر اعملها قبل ما تخلص.'],
-      ['leaving', 'Leaving on an expired visa can cause difficulties. British travellers are told to expect a fine if it expired more than 14 days ago.', 'السفر بتأشيرة منتهية ممكن يعمل مشاكل. والمسافرين البريطانيين متقال لهم إن فيه غرامة لو التأشيرة خلصت من أكتر من 14 يوم.'],
+      ['extend', 'You can apply for a visa extension at the passport and immigration offices.', 'تقدر تقدم على مد التأشيرة في مكاتب الجوازات والهجرة.'],
+      ['leaving', 'Leaving on an expired visa can cause difficulties. British travellers are told these can include a fine if it expired more than 14 days ago.', 'السفر بتأشيرة منتهية ممكن يعمل مشاكل. والمسافرين البريطانيين متقال لهم إنها ممكن تشمل غرامة لو التأشيرة خلصت من أكتر من 14 يوم.'],
     ]),
     ...steps(residenceRules, [
       ['convert', 'If you are applying for residence, change foreign currency into pounds for the card fees and any late fines, at a bank in Egypt or an approved exchange company.', 'لو بتقدم على إقامة، حول عملة أجنبية لجنيه بقيمة رسوم البطاقة وأي غرامات تخلف، في بنك في مصر أو شركة صرافة معتمدة.'],

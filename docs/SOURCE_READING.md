@@ -241,3 +241,10 @@ A Facebook comment said someone tried for weeks to register a phone and pay its 
 - The questions on the Telephony app site (telephony.gov.eg), added to the trusted list on 11 December 2026: the steps in the app (enter the IMEI, the fee shows, pay by card or e-wallet, or take a payment code and pay cash at an approved collection company), tourists on a foreign SIM pay nothing, a stopped phone works again as soon as it is paid, the hotline and WhatsApp numbers. The notice lists the last WhatsApp number as 01501592162 and the site as 01501592166: the app gives the site's.
 - Left out: the fee. News reports give 36.8%, 37.5% and 38.5% of the phone's value; no official page read states it, and the app shows the amount for each phone. Instalments: the notice says they will come; news says they started in April 2026 through consumer finance companies, which no official page read confirms.
 - Review by 10 January 2027.
+
+## Sources re-checked, 17 December 2026
+
+- 206 sources renewed to 16 January 2027 (`renewals.ts`). Each page was the same as its saved copy with its numbers found on it, or read again against every claim that cites it.
+- Claims cut back to what their page says: notary morning hours, traffic-unit hours (and Ramadan), the foreigners' marriage office address, the marriage-document papers, the guardian in an Egyptian marriage, khula, survivors' pension, owners' proof of residence, gas instalments, visa extension, school admission for non-Egyptians, state-funded treatment, the credit report, dual nationals and military service, the 15115 hours, one charity phone number, and the electricity company's 121.
+- Not renewed: the two Central Bank PDFs (the site refuses automated reading; download and read them by hand), the disability exam page (expired certificate), and the two office notices that exist only as photographs.
+- The checker does not see everything. On `moi.gov.eg`, residence sections load on a click and nationality sections have their own addresses (`.../nationality/index2/1` to `7`). The Cairo Metro prices are pictures of tables. Open these by hand when they are due.

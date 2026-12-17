@@ -15,7 +15,7 @@ describe('a guide page', () => {
     expect(screen.getByText('I’m visiting Egypt and I’m not an Egyptian citizen')).toBeInTheDocument();
     expect(container.querySelectorAll('ol li')).toHaveLength(visa.steps.length);
     expect(screen.getByText('The fee amount')).toBeInTheDocument();
-    expect(container).toHaveTextContent('12 December 2026');
+    expect(container).toHaveTextContent('17 December 2026');
     expect(container).toHaveTextContent('not a government service');
   });
 
@@ -34,7 +34,7 @@ describe('a guide page', () => {
   it('withholds the steps once a source is overdue, and says when it was last checked', () => {
     const { container } = render(<GuidePage procedure={visa} now={overdue} />);
     expect(container.querySelector('ol')).toBeNull();
-    expect(container).toHaveTextContent('12 December 2026');
+    expect(container).toHaveTextContent('17 December 2026');
     expect(container).toHaveTextContent('overdue for review');
   });
 

@@ -146,7 +146,7 @@ export const magdiYacoubHelp = procedure({
       ['reply', 'Expect a reply within 2 to 3 weeks.', 'استنى الرد خلال 2 لـ 3 أسابيع.'],
     ]),
     ...steps(myfContact, [
-      ['contact', 'Its Cairo office is at 7 Aziz Abaza Street, off 26 July Street, Zamalek. Its phone numbers are 02 27365166 and 02 27365168.', 'مكتب القاهرة في 7 شارع عزيز أباظة متفرع من شارع 26 يوليو، الزمالك. التليفونات 02 27365166 و02 27365168.'],
+      ['contact', 'Its Cairo office is at 7 Aziz Abaza Street, off 26 July Street, Zamalek. Its phone number is 02 27365166.', 'مكتب القاهرة في 7 شارع عزيز أباظة متفرع من شارع 26 يوليو، الزمالك. التليفون 02 27365166.'],
     ]),
   ],
   notEstablished: [L('Who is accepted', 'مين بيتقبل'), L('Whether treatment costs anything', 'العلاج بفلوس ولا لأ'), L('The office hours', 'مواعيد المكتب'), nationality],

@@ -13,11 +13,11 @@ const phone = () => {
 };
 
 describe('registering a phone from abroad', () => {
-  it('is in the catalog, cites trusted sites read on 11 December, and the catalog still passes its checks', () => {
+  it('is in the catalog, cites trusted sites read on 17 December, and the catalog still passes its checks', () => {
     expect(validateCatalog(catalog)).toEqual([]);
     for (const source of phone().sources) {
       expect(isTrustedUrl(source.url), source.url).toBe(true);
-      expect(source.checkedAt).toBe('2026-12-11');
+      expect(source.checkedAt).toBe('2026-12-17');
     }
   });
 

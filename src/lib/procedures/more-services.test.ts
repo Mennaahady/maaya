@@ -46,7 +46,7 @@ describe('services added on 3 December', () => {
         // The ten portal pages were read again on 6 December 2026. The ministry pages were last read on 3 December.
         const portal = PORTAL_ADDED.includes(id);
         // The lost-passport section was read on 7 December, and the administration's own office page on 11 December.
-        const round = RENEWALS.find(item => item.ids.includes(source.id));
+        const round = RENEWALS.findLast(item => item.ids.includes(source.id));
         if (round) {
           expect([source.checkedAt, source.reviewBy]).toEqual([round.checkedAt, round.reviewBy]);
         } else if (source.id.startsWith('moi-passports-headquarters')) {

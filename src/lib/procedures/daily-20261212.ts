@@ -39,7 +39,7 @@ export const nationalityForeignWife = procedure({
   audiences: ['expat', 'egyptian'],
   sources: [wifeNationality],
   steps: steps(wifeNationality, [
-    ['who', 'The wife applies with her husband present, or their lawyer applies with a special power of attorney for passports and nationality, and signs the form made for it.', 'الزوجة بتقدّم الطلب في حضور جوزها، أو وكيلهم القانوني بتوكيل خاص بالجوازات والجنسية، وبتوقّع على النموذج المعد لكده.'],
+    ['who', 'The wife applies with her husband present, or their legal agent applies with a special power of attorney for passports and nationality, and signs the form made for it.', 'الزوجة بتقدّم الطلب في حضور جوزها، أو وكيلهم القانوني بتوكيل خاص بالجوازات والجنسية، وبتوقّع على النموذج المعد لكده.'],
     ['marriage', 'Bring the marriage contract issued by the Egyptian authorities.', 'هات عقد الزواج الصادر من السلطات المصرية.'],
     ['husband', 'Bring proof the husband is Egyptian, such as his birth certificate and his father’s. The grandfather’s may be asked for in some cases, depending on the father’s age.', 'هات ما يثبت إن الزوج مصري، زي شهادة ميلاده وشهادة ميلاد والده. وممكن يطلبوا شهادة ميلاد الجد في بعض الحالات حسب سن والد الزوج.'],
     ['photos', 'Bring 4 photos of the wife and a recent photo of the husband.', 'هات 4 صور للزوجة وصورة شخصية حديثة للزوج.'],

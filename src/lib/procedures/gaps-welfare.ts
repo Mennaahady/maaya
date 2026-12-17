@@ -50,7 +50,7 @@ export const schoolForeignChild = procedure({
   sources: [unhcrSchool, decree, admission],
   steps: [
     ...steps(admission, [
-      ['where-young', 'For kindergarten and first primary, a non-Egyptian child’s parent hands the papers to the educational administration, not the online portal. The administration reviews them and tells schools who is accepted.', 'في رياض الأطفال وأولى ابتدائي، ولي أمر الطالب الوافد بيقدم الورق للإدارة التعليمية مش على البوابة الإلكترونية. الإدارة بتراجعه وتبلغ المدارس بالمقبولين.'],
+      ['where-young', 'For kindergarten and first primary, a non-Egyptian child’s parent hands the papers to the educational administration. The administration reviews them and tells schools who is accepted.', 'في رياض الأطفال وأولى ابتدائي، ولي أمر الطالب الوافد بيقدم الورق للإدارة التعليمية. الإدارة بتراجعه وتبلغ المدارس بالمقبولين.'],
     ]),
     ...steps(decree, [
       ['private-first', 'Under the ministry’s 2014 decision, non-Egyptian pupils generally join private schools, on the same age and score conditions as Egyptians.', 'حسب قرار الوزارة سنة 2014، الطالب الوافد بيلتحق في الأصل بالمدارس الخاصة، بنفس شروط السن والمجموع بتاعة المصريين.'],
@@ -94,8 +94,8 @@ export const pensionSurvivors = procedure({
   steps: [
     ...steps(survivors, [
       ['who', 'Those who can be entitled: the widow or widower, sons, daughters, parents, brothers and sisters, if they meet the conditions on the date of death. It is paid from the first of the month of death.', 'المستحقين: الأرملة أو الزوج، والأبناء والبنات، والوالدين، والإخوة والأخوات، لو الشروط متوفرة يوم الوفاة. بيتصرف من أول شهر الوفاة.'],
-      ['spouse', 'A widow’s marriage must be documented or proven by a final ruling or a sharia declaration. A widower must also not be married to someone else on the day she died.', 'الأرملة لازم جوازها يكون موثق أو ثابت بحكم نهائي أو إعلام شرعي. والزوج الأرمل كمان مايكونش متجوز واحدة تانية يوم وفاتها.'],
-      ['children', 'A son is entitled under 21, longer if a student under 26, a graduate not yet working, or unable to earn. A daughter is entitled if she is not married. Parents are entitled with no conditions.', 'الابن يستحق لو أقل من 21 سنة، وأكتر من كده لو طالب لحد 26، أو خريج لسه ما اشتغلش، أو عاجز عن الكسب. البنت تستحق لو مش متجوزة. الوالدين يستحقوا من غير شروط.'],
+      ['spouse', 'A widow’s marriage must be documented, or proven by a final ruling, or by a sharia declaration where such marriages are customarily not documented. A widower must also not be married to someone else on the day she died.', 'الأرملة لازم جوازها يكون موثق أو ثابت بحكم نهائي، أو بإعلام شرعي في الحالات اللي العادة فيها إن الجواز مش بيتوثق. والزوج الأرمل كمان مايكونش متجوز واحدة تانية يوم وفاتها.'],
+      ['children', 'A son is entitled under 21; longer if he is a student under 26 who does not work, a graduate who has not started working and is under 26 (under 24 with a lower qualification), or unable to earn. A daughter is entitled if she is not married. Parents are entitled with no conditions.', 'الابن يستحق لو أقل من 21 سنة، وأكتر من كده لو طالب ما بيشتغلش وأقل من 26، أو خريج لسه ما اشتغلش وأقل من 26 (وأقل من 24 لو مؤهله أقل من الليسانس)، أو عاجز عن الكسب. البنت تستحق لو مش متجوزة. الوالدين يستحقوا من غير شروط.'],
       ['apply', 'Go to your social insurance region office and file the claim on form 28.', 'روح منطقة التأمينات وقدم طلب صرف الحقوق التأمينية على نموذج 28.'],
       ['documents', 'Bring: the death certificate; national ID copies of those entitled who have one, and birth certificates for those with no insurance number; a school or university statement or qualification for children over 21; and a statement of any other pension.', 'هات: شهادة الوفاة، وصور بطاقات المستحقين، وشهادات ميلاد اللي ملهمش رقم تأميني، وبيان قيد أو مؤهل للأبناء فوق 21 سنة، وبيان بأي معاش تاني.'],
       ['working', 'If someone entitled was working on the date of death, add their pay statement.', 'لو حد من المستحقين كان شغال يوم الوفاة، ضيف بيان أجره.'],
@@ -171,7 +171,7 @@ export const stateTreatment = procedure({
       ['hand-in', 'Hand the papers to the hospital’s state-expense department, which sends them on. You do not take them to the medical councils, and the councils see the patient only if the letter asks for it.', 'سلم الورق لقسم العلاج على نفقة الدولة في المستشفى وهو بيبعته. متوديش الورق للمجالس الطبية، والمجالس مش بتناظر المريض إلا لو الخطاب طلب كده.'],
     ]),
     ...steps(stateNow, [
-      ['reply', 'A reply has been reported to take between two days and about a week.', 'الرد اتنشر إنه بياخد من يومين لحوالي أسبوع.'],
+      ['reply', 'A reply has been reported to take no more than about a week.', 'الرد اتنشر إنه بياخد مدة ما تزيدش عن أسبوع تقريبًا.'],
       ['hotline', 'The hotline is 105.', 'الخط الساخن 105.'],
     ]),
   ],

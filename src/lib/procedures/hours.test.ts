@@ -31,7 +31,7 @@ describe('opening hours by place', () => {
 
   it('gives notary, social insurance and labour offices their days', () => {
     const text = (id: string) => catalog.find(p => p.id === id)!.steps.map(s => s.text.en).join(' ');
-    expect(text('travel-declaration-wife')).toContain('Saturday to Thursday from 9 a.m.');
+    expect(text('travel-declaration-wife')).toContain('morning shift as 9 a.m. to 2 p.m.');
     expect(text('new-job-insurance')).toContain('Sunday to Thursday, 8 a.m. to 3 p.m.');
     expect(text('foreigner-work-permit')).toContain('Sunday to Thursday, 9 a.m. to 2 p.m.');
   });

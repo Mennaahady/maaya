@@ -109,8 +109,8 @@ export const gasNewConnection = procedure({
   sources: [gasContract],
   steps: steps(gasContract, [
     ['papers', 'Bring your lease or ownership papers (with the original to show), a recent electricity receipt in your name, and your national ID or passport with a copy.', 'هات عقد الإيجار أو مستندات الملكية (والأصل للاطلاع)، وإيصال كهربا حديث باسمك، وبطاقتك أو جواز السفر وصورة.'],
-    ['apply', 'Sign the contract with the gas company that serves your area.', 'اتعاقد مع شركة الغاز اللي بتخدم منطقتك.'],
-    ['instalments', 'Instalments without a down payment or interest, collected with the monthly bill, have been reported, over six or seven years depending on the company.', 'اتنشر إن فيه تقسيط من غير مقدم ولا فوايد بيتحصل مع الفاتورة الشهرية، على ست أو سبع سنين حسب الشركة.'],
+    ['apply', 'Sign the contract with the gas company.', 'اتعاقد مع شركة الغاز.'],
+    ['instalments', 'Instalments without a down payment or interest, collected with the monthly bill, have been reported, over seven years.', 'اتنشر إن فيه تقسيط من غير مقدم ولا فوايد بيتحصل مع الفاتورة الشهرية، على سبع سنين.'],
   ]),
   notEstablished: [L('The connection fee', 'تكلفة التوصيل'), L('How long the connection takes', 'التوصيل بياخد قد إيه')],
 });
@@ -194,7 +194,7 @@ export const divorceSteps = procedure({
       ['file', 'Then file in the Family Court: the marriage document, your ID, the no-settlement certificate, papers proving harm where that is the ground, and the claim signed by a lawyer.', 'بعدها ترفع الدعوى في محكمة الأسرة: وثيقة الجواز، والبطاقة، وشهادة عدم التسوية، ومستندات الضرر لو ده السبب، وصحيفة الدعوى موقعة من محامي.'],
     ]),
     ...steps(khula, [
-      ['khula', 'For khula, the wife returns the advance dowry by official bailiff notice, or deposits it with the court, and gives up the deferred dowry and maintenance. A lawyer quoted says it takes about six months.', 'في الخلع الزوجة بترد مقدم الصداق بإنذار على يد محضر أو تودعه في المحكمة، وبتتنازل عن المؤخر ونفقة العدة والمتعة. وفي رأي محامي بياخد حوالي ست شهور.'],
+      ['khula', 'For khula, the wife returns the advance dowry by official bailiff notice, which is deposited at the court if the husband refuses to take it, and gives up the deferred dowry and maintenance. A lawyer quoted says the case may take up to about six months.', 'في الخلع الزوجة بترد مقدم الصداق بإنذار على يد محضر ولو رفض يستلمه بيتودع في خزينة المحكمة، وبتتنازل عن المؤخر ونفقة العدة والمتعة. وفي رأي محامي القضية ممكن تاخد لحد حوالي 6 شهور.'],
     ]),
     ...steps(registerRuling, [
       ['register', 'After a ruling, take an official copy with the enforcement formula and a certificate on appeal, get the court’s letter to the civil registry and hand it in. The computerised divorce document can then be issued.', 'بعد الحكم، خد صورة رسمية بالصيغة التنفيذية وشهادة بالاستئناف، وخطاب من المحكمة للسجل المدني وسلمه. وبعدها تقدر تطلع وثيقة الطلاق المميكنة.'],

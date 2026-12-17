@@ -2,7 +2,7 @@ name: Source expiry check
 
 # Every Monday, and on demand. GitHub emails the repository owner when this fails, which is the alert:
 # a reviewed source is within a week of its review-by day, or past it, and a person needs to re-read the official page.
-# Set the repository variable HEALTH_URL to https://<your site>/api/health (Settings, Secrets and variables, Variables).
+# It asks maayaapp.com; set the repository variable HEALTH_URL only to check another site.
 on:
   schedule:
     - cron: '0 7 * * 1'
@@ -15,12 +15,8 @@ jobs:
     steps:
       - name: Ask the site how its sources are
         env:
-          HEALTH_URL: ${{ vars.HEALTH_URL }}
+          HEALTH_URL: ${{ vars.HEALTH_URL || 'https://maayaapp.com/api/health' }}
         run: |
-          if [ -z "$HEALTH_URL" ]; then
-            echo "::notice::HEALTH_URL is not set, so nothing was checked. Set it to https://<your site>/api/health."
-            exit 0
-          fi
           curl --fail --silent --show-error --max-time 30 "$HEALTH_URL" -o health.json
           jq -r '.sources[] | "\(.state)\t\(.daysLeft) days\t\(.id)"' health.json
           status=$(jq -r '.status' health.json)

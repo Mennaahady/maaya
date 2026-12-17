@@ -41,7 +41,7 @@ describe('buildPrompt', () => {
     const passages = knowledge.passages.slice(0, 2);
     const { system, user } = buildPrompt(ask, 'en', passages, knowledge.sources);
     expect(user).toContain(`1. [${SOURCE}]`);
-    expect(user).toContain('checked 2026-12-12');
+    expect(user).toContain('checked 2026-12-17');
     expect(user).toContain(`Question: ${ask}`);
     expect(system).toMatch(/ONLY the numbered passages/);
     expect(system).toContain(NOT_COVERED_MARK);

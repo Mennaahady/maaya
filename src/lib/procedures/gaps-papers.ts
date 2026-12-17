@@ -89,7 +89,7 @@ const ADDITIONS: Record<string, Addition> = {
   'tourist-stay-extension': {
     sources: [residenceReport],
     steps: steps(residenceReport, [
-      ['housing', 'A 2023 news report also lists proof of where you live: a lease registered at the real estate registry and a recent electricity bill. An owner shows the ownership contract.', 'خبر من 2023 بيذكر كمان إثبات سكن: عقد إيجار موثق من الشهر العقاري وفاتورة كهربا حديثة. والمالك بيقدم عقد الملكية.'],
+      ['housing', 'A 2023 news report also lists proof of where you live: a lease registered at the real estate registry and a recent electricity bill. An owner of a property not registered there shows the ownership contract with a court validation of signature or a ruling of validity.', 'خبر من 2023 بيذكر كمان إثبات سكن: عقد إيجار موثق من الشهر العقاري وفاتورة كهربا حديثة. ولو مالك عقار مش متسجل في الشهر العقاري، بيقدم عقد التمليك وعليه صحة توقيع من المحكمة أو حكم صحة ونفاذ.'],
     ]),
     settles: /documents, the fee amounts/,
     stillOpen: [L('The official list of documents, the fee amounts and how long it takes', 'قائمة المستندات الرسمية والرسوم والمدة')],

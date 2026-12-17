@@ -14,7 +14,7 @@ describe('two Egyptians marrying', () => {
     expect(guide().sources.length).toBeGreaterThan(0);
     for (const source of guide().sources) {
       expect(isTrustedUrl(source.url), source.url).toBe(true);
-      expect([source.checkedAt, source.reviewBy]).toEqual(['2026-12-13', '2027-01-12']);
+      expect([source.checkedAt, source.reviewBy]).toEqual(['2026-12-17', '2027-01-16']);
     }
   });
 

@@ -10,7 +10,7 @@ What a person has to do to keep the app honest and up. Written 1 December 2026 f
 | Uptime | Point a free uptime monitor at `/api/health`. Alert when it is not 200, or when the body says `"status": "attention"` | Check the host's status, then the logs |
 | Moderation queue | Open `/moderate`: stories waiting, places waiting, open reports | See "Moderation" |
 
-Set the repository variable `HEALTH_URL` once (Settings, Secrets and variables, Variables) or the source check does nothing.
+The source check asks `https://maayaapp.com/api/health`. Set the repository variable `HEALTH_URL` (Settings, Secrets and variables, Variables) only to check another site.
 
 ## Source review (monthly, and whenever the alert fires)
 
