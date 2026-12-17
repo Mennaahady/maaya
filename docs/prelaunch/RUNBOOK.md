@@ -48,7 +48,7 @@ Open `/moderate`.
 Two or more visitors said the same kind of paper was asked for. This is not an instruction yet.
 
 1. Read the responsible authority's page or call the office. Write down the date and what was said.
-2. If the authority confirms it: change the guide in `src/knowledge/procedures/`, with the source, its check date and review-by date. If saved checklists are affected, add an entry to the approved changes list in `src/knowledge/rules/changes.ts`, so people are asked to look again.
+2. If the authority confirms it: change the guide in `src/knowledge/procedures/`, with the source, its check date and review-by date. With tailored journeys or companion memory on, a saved checklist that holds a step whose English wording changed asks its owner to look again by itself.
 3. If not: change nothing. The notice leaves the app on its own 14 days after the visits.
 
 A visitor's words never change an official instruction and are never given to the AI as instructions.

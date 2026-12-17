@@ -21,6 +21,7 @@ export function ExpiryReminders({ language, expiry, journeyId }: Props) {
   const [leadText, setLeadText] = useState(DEFAULT_LEADS.join(', '));
   const locale = language === 'ar' ? 'ar-EG' : 'en-GB';
   const day = (value: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T12:00:00Z`));
+  const clock = (value: string) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(new Date(`2000-01-01T${value}:00Z`));
   const leads = parseLeads(leadText);
   const preview = date && leads.length ? alertTimes({ category, date, time, leads }, new Date()) : [];
 
@@ -61,7 +62,7 @@ export function ExpiryReminders({ language, expiry, journeyId }: Props) {
             {alerts.length === 0 ? <p className="gap">{new Date(`${item.date}T23:59:59Z`) < new Date() ? t.passed : t.none}</p> : (
               <ul>
                 {alerts.map(alert => (
-                  <li key={alert.lead}>{day(alert.day)} · {item.time} {t.cairo} <span className="hint">{expiry.supported && expiry.alerts.scheduled.includes(item.alertIds[String(alert.lead)]) ? t.onPhone : t.listOnly}</span></li>
+                  <li key={alert.lead}>{day(alert.day)} · {clock(item.time)} {t.cairo} <span className="hint">{expiry.supported && expiry.alerts.scheduled.includes(item.alertIds[String(alert.lead)]) ? t.onPhone : t.listOnly}</span></li>
                 ))}
               </ul>
             )}
@@ -100,7 +101,7 @@ export function ExpiryReminders({ language, expiry, journeyId }: Props) {
             {!date || !leads.length ? <p className="hint">{t.needDate}</p> : preview.length === 0 ? <p className="gap">{t.none}</p> : (
               <>
                 <p><b>{t.upcoming}</b></p>
-                <ul>{preview.map(alert => <li key={alert.lead}>{`${day(alert.day)} · ${time} ${t.cairo}`}</li>)}</ul>
+                <ul>{preview.map(alert => <li key={alert.lead}>{`${day(alert.day)} · ${clock(time)} ${t.cairo}`}</li>)}</ul>
                 {preview.length < leads.length && <p className="hint">{t.past}</p>}
               </>
             )}

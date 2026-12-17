@@ -98,7 +98,7 @@ export function renderReview(items: Comparison[], date: string): string {
   const unreadable = items.filter(item => item.status === 'unreadable');
   const out = [`# Source review ${date}`, '', 'Reviewer: ', '', 'A person reads each page, then decides. Nothing in this file has changed the app. See docs/prelaunch/RUNBOOK.md.', ''];
   out.push('## Errors: pages that could not be read', '');
-  if (unreadable.length) out.push('This is not evidence that the page changed, or that it stayed the same. Open it yourself.', '', ...unreadable.map(item => `- [ ] ${item.url} — ${item.reason}`));
+  if (unreadable.length) out.push('This is not evidence that the page changed, or that it stayed the same. Open it yourself.', '', ...unreadable.map(item => `- [ ] ${item.url} : ${item.reason}`));
   else out.push('None.');
   out.push('', '## Changed', '');
   if (!changed.length) out.push('None.');

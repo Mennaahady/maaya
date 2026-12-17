@@ -18,7 +18,7 @@
     "sources:check": "node scripts/sources-check.mjs",
     "sources:due": "node scripts/sources-due.mjs",
     "offices:worksheet": "node scripts/office-evidence.mjs write",
-    "offices:check": "node scripts/office-evidence.mjs check"
+    "offices:check": "node scripts/office-evidence.mjs check docs/prelaunch/office-evidence.csv"
   },
   "keywords": [],
   "author": "",

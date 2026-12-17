@@ -194,8 +194,8 @@ export function saveCollection(store: KeyValueStore | undefined, collection: Col
   // Only what this person may see goes into the older copy.
   const active = activeJourney(forOwner(collection, owner));
   const procedure = active ? find(active.procedureId) : null;
-  // A checklist waiting for review keeps the old text, and a preview cannot say which tick goes where.
-  const mirror = !active ? null : active.review ? active.legacy ?? null : procedure && !procedure.locked ? JSON.stringify(legacyView(active, procedure)) : read(store, JOURNEY_KEY);
+  // A checklist waiting for review keeps the old text. A website preview keeps every step id, so it maps as usual.
+  const mirror = !active ? null : active.review ? active.legacy ?? null : procedure ? JSON.stringify(legacyView(active, procedure)) : read(store, JOURNEY_KEY);
   try {
     const text = JSON.stringify({ ...collection, mirror });
     store.setItem(COLLECTION_KEY, text);

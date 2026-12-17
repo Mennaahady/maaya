@@ -814,6 +814,7 @@ export default function HomeScreen() {
         <OfflineNotice language={language} />
         {view === 'home' && !joining && (
           <div className="view home" aria-live="polite">
+            {companion && <NextStep language={language} journeys={mine.journeys} find={findProcedure} now={new Date()} onOpen={showJourney} onArchive={id => setCollection(current => updateJourney(current, id, item => ({ ...item, archived: true })))} onRemind={switches().expiryReminders ? showJourney : undefined} />}
             <section className="hero">
               <div className="hero-copy">
                 {session?.firstName && <p className="hello" dir="auto">{accountCopy[language].hello.replace('{name}', session.firstName)}</p>}
@@ -840,7 +841,6 @@ export default function HomeScreen() {
               </div>
             </section>
 
-            {companion && <NextStep language={language} journeys={mine.journeys} find={findProcedure} now={new Date()} onOpen={showJourney} onArchive={id => setCollection(current => updateJourney(current, id, item => ({ ...item, archived: true })))} onRemind={switches().expiryReminders ? showJourney : undefined} />}
 
             <fieldset id="who-for" className="kinds audience">
               <legend>{t.audienceTitle}</legend>

@@ -102,7 +102,7 @@ describe('the dated review file', () => {
     const text = renderReview(items, '2027-01-08');
     expect(text).toContain('# Source review 2027-01-08');
     expect(text.indexOf('## Errors')).toBeLessThan(text.indexOf('## Changed'));
-    expect(text).toContain('https://x/blocked — blocked by a bot check');
+    expect(text).toContain('https://x/blocked : blocked by a bot check');
     expect(text).toContain('not evidence that the page changed');
     expect(text).toContain('- [ ] https://x/changed');
     expect(text).toContain('+ new rule');

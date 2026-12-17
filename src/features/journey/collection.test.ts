@@ -123,6 +123,14 @@ describe('moving from the old single checklist', () => {
     expect(activeJourney(collection)!.done).toEqual(['id-card', 'student', 'military']);
   });
 
+  it('keeps the older copy right for a website preview, which has every step id but not every sentence', () => {
+    const { store, data } = memory();
+    const locked = (id: string) => (id === passport.id ? previewProcedure(passport) : findProcedure(id));
+    const collection = updateActive(start(start(EMPTY, 'residence-apply'), 'passport-new'), journey => ({ ...journey, done: ['id-card'] }));
+    saveCollection(store, collection, locked);
+    expect(parseJourney(data.get(JOURNEY_KEY)!)).toMatchObject({ procedureId: 'passport-new', checked: passport.steps.map(step => step.id === 'id-card') });
+  });
+
   it('starts empty on damaged or blocked storage, without overwriting what it cannot read', () => {
     expect(loadCollection(undefined, findProcedure, NOW)).toEqual(EMPTY);
     expect(loadCollection(memory({ [COLLECTION_KEY]: '{oops' }).store, findProcedure, NOW).journeys).toEqual([]);
