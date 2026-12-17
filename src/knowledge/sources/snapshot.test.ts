@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanText, commonLines, compareToSaved, lineChanges, MIN_READABLE, renderReport, type PageResult, type Saved } from './snapshot';
+import { cleanText, commonLines, compareToSaved, lineChanges, MIN_READABLE, renderReport, renderReview, reviewExit, type PageResult, type Saved } from './snapshot';
 
 const body = (n: string) => `${n} `.repeat(120).trim();
 
@@ -89,6 +89,30 @@ describe('compareToSaved', () => {
     const result = compareToSaved(saved(body('a'), true), read(body('b')));
     expect(result.status).toBe('changed');
     expect(result.againstBaseline).toBe(true);
+  });
+});
+
+describe('the dated review file', () => {
+  const items = [
+    { url: 'https://x/changed', status: 'changed' as const, added: ['new rule'], removed: ['old rule'] },
+    { url: 'https://x/blocked', status: 'unreadable' as const, added: [], removed: [], reason: 'blocked by a bot check' },
+  ];
+
+  it('is dated, keeps failed pages apart as errors, and leaves every decision to a person', () => {
+    const text = renderReview(items, '2027-01-08');
+    expect(text).toContain('# Source review 2027-01-08');
+    expect(text.indexOf('## Errors')).toBeLessThan(text.indexOf('## Changed'));
+    expect(text).toContain('https://x/blocked — blocked by a bot check');
+    expect(text).toContain('not evidence that the page changed');
+    expect(text).toContain('- [ ] https://x/changed');
+    expect(text).toContain('+ new rule');
+    expect(text).toContain('Reviewer:');
+  });
+
+  it('separates a failed fetch from a change in the exit code', () => {
+    expect(reviewExit(items)).toBe(2);
+    expect(reviewExit([items[0]])).toBe(1);
+    expect(reviewExit([{ url: 'https://x/ok', status: 'same', added: [], removed: [] }])).toBe(0);
   });
 });
 

@@ -88,3 +88,26 @@ export function renderReport(items: Comparison[]): string {
   if (!changed.length && !unreadable.length) out.push('No page changed and every page was read.');
   return out.join('\n');
 }
+
+/**
+ * The same result as a file a reviewer can work through, one box for each changed page. A page that could not be
+ * read is an error, never a sign of change. Writing this file changes no guide, date or saved copy.
+ */
+export function renderReview(items: Comparison[], date: string): string {
+  const changed = items.filter(item => item.status === 'changed');
+  const unreadable = items.filter(item => item.status === 'unreadable');
+  const out = [`# Source review ${date}`, '', 'Reviewer: ', '', 'A person reads each page, then decides. Nothing in this file has changed the app. See docs/prelaunch/RUNBOOK.md.', ''];
+  out.push('## Errors: pages that could not be read', '');
+  if (unreadable.length) out.push('This is not evidence that the page changed, or that it stayed the same. Open it yourself.', '', ...unreadable.map(item => `- [ ] ${item.url} — ${item.reason}`));
+  else out.push('None.');
+  out.push('', '## Changed', '');
+  if (!changed.length) out.push('None.');
+  for (const item of changed) {
+    out.push(`- [ ] ${item.url}${item.againstBaseline ? ' (compared with the first saved copy, not a person’s reading)' : ''}`, '', '```diff', ...item.removed.map(line => `- ${line}`), ...item.added.map(line => `+ ${line}`), '```', '');
+  }
+  out.push('', `Pages unchanged: ${items.filter(item => item.status === 'same').length}. New: ${items.filter(item => item.status === 'new').length}.`);
+  return `${out.join('\n')}\n`;
+}
+
+/** 2 when a page could not be read, 1 when a page changed, 0 when every page was read and none changed. */
+export const reviewExit = (items: Comparison[]) => (items.some(item => item.status === 'unreadable') ? 2 : items.some(item => item.status === 'changed') ? 1 : 0);

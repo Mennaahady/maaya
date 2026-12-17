@@ -31,6 +31,15 @@ export const OFFICE_REPORT_SERVICES: readonly string[] = [
 export type WaitBand = 'under-30' | '30-60' | '1-2h' | 'over-2h';
 export type VisitOutcome = 'done' | 'partly' | 'sent-away';
 
+/** The kinds of extra paper a visit report can name. No free text, so nothing personal fits in them. */
+export const PAPER_KINDS = ['photos', 'id-copy', 'proof-of-address', 'employer-or-school-letter', 'family-certificate', 'other'] as const;
+export type PaperKind = (typeof PAPER_KINDS)[number];
+
+/** The same kind of paper asked of 2 or more different people, at one office, for one service. */
+export type PaperPattern = { officeId: OfficeId; serviceId: ReportService; kind: PaperKind; people: number; firstDay: string; lastDay: string };
+/** The services a visit can be filed under: the launch journeys. */
+export type ReportService = 'passport-new' | 'residence-apply' | 'tourist-stay-extension';
+
 export type OfficeReport = {
   id: string;
   officeId: OfficeId;
@@ -40,6 +49,8 @@ export type OfficeReport = {
   extraPapers: boolean;
   outcome: VisitOutcome;
   note: string | null;
+  /** Only when 2 different people named the same service for this office, or on the person's own list. */
+  serviceId?: ReportService | null;
 };
 
 export type OfficeSummary = {
@@ -49,5 +60,6 @@ export type OfficeSummary = {
   usualWait: WaitBand;
   extraAsked: number;
   latestDay: string;
+  firstDay: string;
   notes: { id: string; note: string; day: string }[];
 };

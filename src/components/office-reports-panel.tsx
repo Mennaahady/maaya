@@ -3,7 +3,10 @@
 import { useEffect, useId, useState } from 'react';
 import type { Backend } from '@/infrastructure/backend/backend';
 import type { Language } from '@/shared/i18n/direction';
-import { OFFICES, type OfficeId, type OfficeReport, type VisitOutcome, type WaitBand } from '@/features/office-reports/offices';
+import { OFFICES, PAPER_KINDS, type OfficeId, type OfficeReport, type PaperKind, type PaperPattern, type ReportService, type VisitOutcome, type WaitBand } from '@/features/office-reports/offices';
+import { PILOT_SERVICES } from '@/features/offices/office-facts';
+import { findProcedure } from '@/knowledge/procedures/app-catalog';
+import { switches } from '@/shared/switches';
 import { cairoDay, daysBefore, summarizeOffices, WAIT_ORDER } from '@/features/office-reports/summary';
 import { officeCopy } from './office-copy';
 import { officeReportsCopy } from './office-reports-copy';
@@ -49,6 +52,15 @@ export function OfficeReportsPanel({ language, backend, signedIn, onSignIn, offi
   const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<Problem>(null);
+  // The additions that need the newer database columns.
+  const recent = switches().recentReports;
+  const [serviceId, setServiceId] = useState<ReportService | ''>('');
+  const [kinds, setKinds] = useState<PaperKind[]>([]);
+  const [checking, setChecking] = useState(false);
+  const [papers, setPapers] = useState<PaperPattern[]>([]);
+  const [mine, setMine] = useState<OfficeReport[]>([]);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [withdrawn, setWithdrawn] = useState(false);
 
   useEffect(() => {
     if (!backend) return;
@@ -60,6 +72,18 @@ export function OfficeReportsPanel({ language, backend, signedIn, onSignIn, offi
     })();
     return () => { alive = false; };
   }, [backend, reloads]);
+
+  useEffect(() => {
+    if (!backend || !recent) return;
+    let alive = true;
+    (async () => {
+      const [patterns, own] = await Promise.all([backend.listOfficePapers(), signedIn ? backend.listMyOfficeReports() : null]);
+      if (!alive) return;
+      if (patterns.ok) setPapers(patterns.value);
+      setMine(own?.ok ? own.value : []);
+    })();
+    return () => { alive = false; };
+  }, [backend, recent, signedIn, reloads]);
 
   const today = cairoDay(new Date());
   const summaries = state.status === 'ready' ? summarizeOffices(state.reports, new Date()).filter(summary => !here || summary.officeId === here) : [];
@@ -76,20 +100,41 @@ export function OfficeReportsPanel({ language, backend, signedIn, onSignIn, offi
     if (!backend) return;
     const chosen = visitDay();
     if (!chosen) { setProblem('need-day'); return; }
+    // First press shows what will be sent; the second sends it.
+    if (recent && !checking) { setProblem(null); setChecking(true); return; }
     setSending(true);
     setProblem(null);
     const text = note.trim();
-    const result = await backend.submitOfficeReport({ officeId, visitDay: chosen, wait, extraPapers, outcome, ...(text ? { note: text } : {}) });
+    const result = await backend.submitOfficeReport({ officeId, visitDay: chosen, wait, extraPapers, outcome, ...(text ? { note: text } : {}), ...(recent && serviceId ? { serviceId } : {}), ...(recent && extraPapers && kinds.length ? { paperKinds: kinds } : {}) });
     setSending(false);
+    setChecking(false);
     if (result.ok) {
       setOpen(false);
       setThanks(true);
       setNote('');
+      setKinds([]);
+      setWithdrawn(false);
       setReloads(n => n + 1);
       return;
     }
     setProblem(result.reason === 'duplicate' ? 'duplicate' : result.reason === 'personal-details' ? 'personal-details' : result.reason === 'bad-day' ? 'need-day' : 'failed');
   }
+
+  async function withdraw(id: string) {
+    if (!backend) return;
+    if (asking !== id) { setAsking(id); return; }
+    setAsking(null);
+    const result = await backend.withdrawOfficeReport(id);
+    if (!result.ok) { setProblem('failed'); return; }
+    setThanks(false);
+    setWithdrawn(true);
+    setReloads(n => n + 1);
+  }
+
+  const day_ = (value: string) => new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${value}T12:00:00Z`));
+  const serviceName = (id: ReportService) => findProcedure(id)?.title[language] ?? id;
+  const patterns = recent ? papers.filter(item => !here || item.officeId === here) : [];
+  const ownRecent = recent ? mine.filter(item => (!here || item.officeId === here) && item.visitDay >= daysBefore(today, 13)) : [];
 
   const problemText = problem === 'duplicate' ? t.duplicate : problem === 'personal-details' ? t.personal : problem === 'need-day' ? t.needDay : problem === 'failed' ? t.failedSend : '';
 
@@ -107,6 +152,7 @@ export function OfficeReportsPanel({ language, backend, signedIn, onSignIn, offi
               <p className="office-line">
                 <b>{officeName(s.officeId)}</b> · {t.visits(s.reports)} · {t.usually.replace('{band}', t.waits[s.usualWait])} · {t.extra.replace('{x}', numbers.format(s.extraAsked)).replace('{n}', numbers.format(s.reports))}
               </p>
+              {recent && <p className="hint">{t.range.replace('{n}', numbers.format(s.reports)).replace('{from}', day_(s.firstDay)).replace('{to}', day_(s.latestDay))}</p>}
               {s.notes.map(n => (
                 <div key={n.id} className="office-note">
                   <p dir="auto">{n.note}</p>
@@ -118,6 +164,33 @@ export function OfficeReportsPanel({ language, backend, signedIn, onSignIn, offi
         </ul>
       )}
       <p className="hint">{t.label}</p>
+      {patterns.length > 0 && (
+        <div className="notice">
+          <ul>
+            {patterns.map(item => (
+              <li key={`${item.officeId}-${item.serviceId}-${item.kind}`}>
+                {!here && <b>{officeName(item.officeId)} · </b>}
+                {t.pattern.replace('{kind}', t.kinds[item.kind]).replace('{service}', serviceName(item.serviceId)).replace('{n}', numbers.format(item.people)).replace('{from}', day_(item.firstDay)).replace('{to}', day_(item.lastDay))}
+              </li>
+            ))}
+          </ul>
+          <p>{t.patternNote}</p>
+        </div>
+      )}
+      {ownRecent.length > 0 && (
+        <div>
+          <p><b>{t.mine}</b></p>
+          {ownRecent.map(item => (
+            <div key={item.id} className="office-note">
+              <p>{officeName(item.officeId)} · {day_(item.visitDay)} · {t.waits[item.wait]} · {t.outcomes[item.outcome]}</p>
+              {asking === item.id && <p role="alert">{t.withdrawAsk}</p>}
+              <button type="button" className="link-btn" onClick={() => { void withdraw(item.id); }}>{t.withdraw}</button>
+              {asking === item.id && <button type="button" className="link-btn" onClick={() => setAsking(null)}>{t.keep}</button>}
+            </div>
+          ))}
+        </div>
+      )}
+      {withdrawn && <p className="notice" role="status">{t.withdrawn}</p>}
       {thanks && <p className="notice" role="status">{t.thanks}</p>}
 
       {!signedIn && <div className="actions"><button type="button" className="btn ghost" onClick={onSignIn}>{t.tellSignedOut}</button></div>}
@@ -125,12 +198,36 @@ export function OfficeReportsPanel({ language, backend, signedIn, onSignIn, offi
 
       {signedIn && backend && open && (
         <form className="office-form" onSubmit={send} aria-label={t.formTitle}>
+          {checking ? (
+            <div className="notice">
+              <p><b>{t.checkTitle}</b></p>
+              <ul>
+                <li>{officeName(officeId)} · {day_(visitDay() ?? today)}</li>
+                <li>{serviceId ? serviceName(serviceId) : t.serviceOther}</li>
+                <li>{t.wait} {t.waits[wait]}</li>
+                <li>{t.papers} {extraPapers ? [t.yes, ...kinds.map(kind => t.kinds[kind])].join(', ') : t.no}</li>
+                <li>{t.outcomes[outcome]}</li>
+                {note.trim() && <li dir="auto">{note.trim()}</li>}
+              </ul>
+              <button type="button" className="link-btn" onClick={() => setChecking(false)}>{t.change}</button>
+            </div>
+          ) : (
+          <>
           <div className="field">
             <label htmlFor={`${uid}-office`}>{t.office}</label>
             <select id={`${uid}-office`} value={officeId} onChange={e => setOfficeId(e.target.value as OfficeId)}>
               {OFFICES.map(o => <option key={o.id} value={o.id}>{o.name[language]}</option>)}
             </select>
           </div>
+          {recent && (
+            <div className="field">
+              <label htmlFor={`${uid}-service`}>{t.service}</label>
+              <select id={`${uid}-service`} value={serviceId} onChange={e => setServiceId(e.target.value as ReportService | '')}>
+                <option value="">{t.serviceOther}</option>
+                {PILOT_SERVICES.map(id => <option key={id} value={id}>{serviceName(id)}</option>)}
+              </select>
+            </div>
+          )}
           <fieldset className="display-choice">
             <legend>{t.day}</legend>
             {(['today', 'yesterday', 'earlier'] as Day[]).map(value => (
@@ -154,6 +251,14 @@ export function OfficeReportsPanel({ language, backend, signedIn, onSignIn, offi
             <label className="check-line"><input type="radio" name={`${uid}-papers`} checked={extraPapers} onChange={() => setExtraPapers(true)} />{t.yes}</label>
             <label className="check-line"><input type="radio" name={`${uid}-papers`} checked={!extraPapers} onChange={() => setExtraPapers(false)} />{t.no}</label>
           </fieldset>
+          {recent && extraPapers && (
+            <fieldset className="display-choice">
+              <legend>{t.paperKinds}</legend>
+              {PAPER_KINDS.map(kind => (
+                <label key={kind} className="check-line"><input type="checkbox" checked={kinds.includes(kind)} onChange={e => setKinds(current => (e.target.checked ? [...current, kind] : current.filter(item => item !== kind)))} />{t.kinds[kind]}</label>
+              ))}
+            </fieldset>
+          )}
           <fieldset className="display-choice">
             <legend>{t.outcome}</legend>
             {OUTCOMES.map(value => (
@@ -165,10 +270,12 @@ export function OfficeReportsPanel({ language, backend, signedIn, onSignIn, offi
             <textarea id={`${uid}-note`} rows={2} maxLength={NOTE_MAX} dir="auto" value={note} onChange={e => setNote(e.target.value)} aria-describedby={`${uid}-hint`} />
             <p id={`${uid}-hint`} className="hint">{t.noteHint}</p>
           </div>
+          </>
+          )}
           {problem && <p id={`${uid}-problem`} className="error" role="alert">{problemText}</p>}
           <div className="actions">
-            <button type="submit" className="btn" disabled={sending}>{sending ? t.sending : t.send}</button>
-            <button type="button" className="link-btn" onClick={() => setOpen(false)}>{t.cancel}</button>
+            <button type="submit" className="btn" disabled={sending}>{sending ? t.sending : recent && !checking ? t.check : t.send}</button>
+            <button type="button" className="link-btn" onClick={() => { setOpen(false); setChecking(false); }}>{t.cancel}</button>
           </div>
         </form>
       )}

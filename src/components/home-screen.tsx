@@ -810,7 +810,7 @@ export default function HomeScreen() {
           />
         )}
 
-        {view === 'places' && <PlacesView asked={askedPlace} language={language} audience={audience} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} backLabel={origin === 'explore' ? placesCopy[language].backExplore : origin === 'help' ? placesCopy[language].backAsk : placesCopy[language].back} onBack={() => { setAskedPlace(null); goBack(); }} />}
+        {view === 'places' && <PlacesView asked={askedPlace} language={language} audience={audience} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} backLabel={origin === 'explore' ? placesCopy[language].backExplore : origin === 'help' ? placesCopy[language].backAsk : placesCopy[language].back} onBack={() => { setAskedPlace(null); goBack(); }} extra={<OfficesButton language={language} label="short" onOpen={() => openView('offices')} />} />}
 
         {view === 'offices' && <OfficeList language={language} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} backLabel={officeCopy[language].back} onBack={goBack} onOpen={office => openView(`office-${office}`)} />}
         {officeId && <OfficeView key={officeId} officeId={officeId} language={language} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} backLabel={officeCopy[language].back} onBack={goBack} onOpenService={id => { const procedure = findProcedure(id); if (procedure) openAnswer(procedure); }} />}

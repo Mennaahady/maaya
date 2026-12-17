@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Backend, Session } from '@/infrastructure/backend/backend';
 import type { Accounts, BannedAccount, HeldStory, OpenReport, PendingPlace, PlusOrders, PlusPerson, ReportedOfficeNote } from '@/infrastructure/backend/moderation';
-import { OFFICES, type OfficeId } from '@/features/office-reports/offices';
+import { OFFICES, type OfficeId, type PaperPattern } from '@/features/office-reports/offices';
+import { switches } from '@/shared/switches';
 import { findIssues } from '@/features/share/redaction';
 import { ModeratorSignIn } from './moderator-sign-in';
 
@@ -34,6 +35,7 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
   const [plus, setPlus] = useState<PlusOrders | 'failed' | null>(null);
   const [plusPeople, setPlusPeople] = useState<PlusPerson[] | 'failed' | null>(null);
   const [officeNotes, setOfficeNotes] = useState<HeldOfficeNote[] | 'failed' | null>(null);
+  const [papers, setPapers] = useState<PaperPattern[] | 'failed' | null>(null);
 
   const load = useCallback(async () => {
     if (!backend) return;
@@ -59,6 +61,9 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
     setPlusPeople(holders.ok ? holders.value : 'failed');
     const held = await backend.listHeldOfficeNotes();
     setOfficeNotes(held.ok ? held.value : 'failed');
+    if (!switches().recentReports) return;
+    const patterns = await backend.listOfficePapers();
+    setPapers(patterns.ok ? patterns.value : 'failed');
   }, [backend]);
 
   const check = useCallback(async (session: Session | null) => {
@@ -152,6 +157,15 @@ export function ModerationPanel({ backend }: { backend: Backend | null }) {
           </ul>
         )}
       </section>
+
+      {papers && (
+        <section aria-labelledby="mod-papers">
+          <h2 id="mod-papers">Papers to check against the source{Array.isArray(papers) ? ` (${papers.length})` : ''}</h2>
+          <p className="hint">Two or more visitors said the same thing. Change a guide only after the responsible authority says so. See docs/prelaunch/RUNBOOK.md.</p>
+          {papers === 'failed' && <p className="hint">Could not load them. Reload to try again.</p>}
+          {Array.isArray(papers) && <ul>{papers.map(item => <li key={`${item.officeId}-${item.serviceId}-${item.kind}`}>{OFFICES.find(office => office.id === item.officeId)?.name.en}: {item.kind}, {item.serviceId}, {item.people} people, {item.firstDay} to {item.lastDay}</li>)}</ul>}
+        </section>
+      )}
 
       <section aria-labelledby="mod-places">
         <h2 id="mod-places">Places waiting ({queue.places.length})</h2>

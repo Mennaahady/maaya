@@ -55,6 +55,7 @@ export function summarizeOffices(reports: OfficeReport[], now: Date): OfficeSumm
       usualWait,
       extraAsked: list.filter((r) => r.extraPapers).length,
       latestDay: list.reduce((m, r) => (r.visitDay > m ? r.visitDay : m), ''),
+      firstDay: list.reduce((m, r) => (r.visitDay < m ? r.visitDay : m), list[0].visitDay),
       notes,
     });
   }

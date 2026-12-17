@@ -2,6 +2,7 @@
 //   npm run sources:check                 read all pages, print what changed
 //   npm run sources:check -- --only text  only pages whose address contains "text"
 //   npm run sources:check -- --accept     after reading the changed pages, save their new text as the reference
+// It writes data/source-reviews/<date>.md when a page changed or could not be read (exit 1 changed, 2 unreadable).
 // It never edits a procedure, a check date or a review-by day. Run it on your own computer: the portal's bot
 // protection may block cloud machines.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -28,7 +29,7 @@ const vite = await createServer({
 });
 const { catalog } = await vite.ssrLoadModule('/src/knowledge/procedures/catalog.ts');
 const { sourcePages } = await vite.ssrLoadModule('/src/knowledge/sources/pages.ts');
-const { cleanText, commonLines, compareToSaved, MIN_READABLE, renderReport } = await vite.ssrLoadModule('/src/knowledge/sources/snapshot.ts');
+const { cleanText, commonLines, compareToSaved, MIN_READABLE, renderReport, renderReview, reviewExit } = await vite.ssrLoadModule('/src/knowledge/sources/snapshot.ts');
 await vite.close();
 
 const pages = sourcePages(catalog).filter(page => page.url.includes(only));
@@ -115,4 +116,11 @@ mkdirSync(dirname(file), { recursive: true });
 writeFileSync(file, `${JSON.stringify(sorted, null, 1)}\n`);
 if (first) console.log('First run: saved the pages as a starting copy, marked "baseline". It is not a person’s reading.');
 if (accept) console.log('Saved the new text of every changed page as the reference.');
-process.exitCode = comparisons.some(item => item.status === 'changed' || item.status === 'unreadable') ? 1 : 0;
+// A dated copy to work through, only when there is something to look at.
+if (reviewExit(comparisons)) {
+  const review = resolve(root, `data/source-reviews/${today}.md`);
+  mkdirSync(dirname(review), { recursive: true });
+  writeFileSync(review, renderReview(comparisons, today));
+  console.log(`Review file: ${review}`);
+}
+process.exitCode = reviewExit(comparisons);

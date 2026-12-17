@@ -51,11 +51,13 @@ type Props = {
   onBack: () => void;
   /** Says where the back button leads. */
   backLabel?: string;
+  /** The way to the passport office screens, offered under the title. */
+  extra?: React.ReactNode;
   /** What the person asked for in the ask box. The view opens on it and lists the built-in directory at once. */
   asked?: PlaceChoice | null;
 };
 
-export function PlacesView({ language, audience = null, ratings = [], backend = null, signedIn = false, onSignIn, onBack, backLabel, asked = null }: Props) {
+export function PlacesView({ language, audience = null, ratings = [], backend = null, signedIn = false, onSignIn, onBack, backLabel, extra, asked = null }: Props) {
   const t = placesCopy[language];
   const locale = language === 'ar' ? 'ar-EG' : 'en';
   const numbers = new Intl.NumberFormat(locale);
@@ -260,6 +262,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
     <div className="view places">
       <button type="button" className="btn ghost back" onClick={onBack}>{backLabel ?? t.back}</button>
       <h2 id="view-title" tabIndex={-1} className="view-title">{t.title}</h2>
+      {extra}
 
       <div className="kind-choice">
         <Dropdown

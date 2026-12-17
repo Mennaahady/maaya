@@ -1,5 +1,5 @@
 import type { Language } from '@/shared/i18n/direction';
-import type { VisitOutcome, WaitBand } from '@/features/office-reports/offices';
+import type { PaperKind, VisitOutcome, WaitBand } from '@/features/office-reports/offices';
 
 type Copy = {
   title: string;
@@ -36,6 +36,38 @@ type Copy = {
   personal: string;
   failedSend: string;
   needDay: string;
+  range: string;
+  service: string;
+  serviceOther: string;
+  paperKinds: string;
+  kinds: Record<PaperKind, string>;
+  check: string;
+  checkTitle: string;
+  change: string;
+  mine: string;
+  withdraw: string;
+  withdrawAsk: string;
+  keep: string;
+  withdrawn: string;
+  pattern: string;
+  patternNote: string;
+  nowTitle: string;
+  nowNone: string;
+  nowPeople: string;
+  nowBand: string;
+  nowDisagree: string;
+  nowAge: string;
+  nowUnavailable: string;
+  lastChecked: string;
+  neverChecked: string;
+  refresh: string;
+  imHere: string;
+  imHereSignedOut: string;
+  howLong: string;
+  sayNow: string;
+  saidNow: string;
+  tooSoon: string;
+  tooMany: string;
 };
 
 /** Arabic has its own forms for one, two, 3 to 10, and 11 or more. */
@@ -83,6 +115,38 @@ export const officeReportsCopy: Record<Language, Copy> = {
     personal: 'Please remove personal details, such as names, phone numbers or emails, from the note.',
     failedSend: 'Could not send it now. Try again in a moment.',
     needDay: 'Pick the date of the visit.',
+    range: 'Recent visits: {n}, between {from} and {to}',
+    service: 'What was the visit for?',
+    serviceOther: 'Something else, or not sure',
+    paperKinds: 'Which kind of paper?',
+    kinds: { photos: 'Photos', 'id-copy': 'A copy of an ID or passport', 'proof-of-address': 'Proof of address', 'employer-or-school-letter': 'A letter from work or school', 'family-certificate': 'A birth or marriage certificate', other: 'Another paper' },
+    check: 'Check before sending',
+    checkTitle: 'This is what you are sending',
+    change: 'Change it',
+    mine: 'Your recent visits',
+    withdraw: 'Take it back',
+    withdrawAsk: 'Take back this visit? It leaves every total at once.',
+    keep: 'Keep it',
+    withdrawn: 'Taken back. You can send a corrected one.',
+    pattern: 'Visitors reported being asked for: {kind} ({service}). {n} people, between {from} and {to}.',
+    patternNote: 'Not part of the official list. Check before you go.',
+    nowTitle: 'Right now',
+    nowNone: 'No current word. It shows once 2 people here say so within an hour.',
+    nowPeople: 'From {n} people in the last hour:',
+    nowBand: '{band}: {n}',
+    nowDisagree: 'They do not agree.',
+    nowAge: 'Newest {m} minutes ago.',
+    nowUnavailable: 'Current wait unavailable.',
+    lastChecked: 'Last checked {time}.',
+    neverChecked: 'Not checked yet.',
+    refresh: 'Check again',
+    imHere: 'I’m here now',
+    imHereSignedOut: 'Sign in to say how it is now',
+    howLong: 'How long is the wait, as you see it?',
+    sayNow: 'Send it',
+    saidNow: 'Thanks. It counts for one hour.',
+    tooSoon: 'You said this in the last 10 minutes.',
+    tooMany: 'That is enough for one hour.',
   },
   ar: {
     title: 'في مكاتب الجوازات الفترة دي',
@@ -119,5 +183,37 @@ export const officeReportsCopy: Record<Language, Copy> = {
     personal: 'من فضلك شيل البيانات الشخصية زي الأسماء وأرقام التليفون والإيميلات من الملاحظة.',
     failedSend: 'مقدرناش نبعتها دلوقتي. جرّب كمان شوية.',
     needDay: 'اختار تاريخ الزيارة.',
+    range: 'زيارات حديثة: {n}، من {from} لـ {to}',
+    service: 'كنت رايح تعمل إيه؟',
+    serviceOther: 'حاجة تانية، أو مش متأكد',
+    paperKinds: 'ورق إيه؟',
+    kinds: { photos: 'صور', 'id-copy': 'صورة بطاقة أو جواز', 'proof-of-address': 'إثبات عنوان', 'employer-or-school-letter': 'خطاب من الشغل أو الدراسة', 'family-certificate': 'شهادة ميلاد أو قسيمة جواز', other: 'ورقة تانية' },
+    check: 'راجع قبل ما تبعت',
+    checkTitle: 'ده اللي هتبعته',
+    change: 'عدّل',
+    mine: 'زياراتك الأخيرة',
+    withdraw: 'اسحبها',
+    withdrawAsk: 'تسحب الزيارة دي؟ هتتشال من كل الأرقام على طول.',
+    keep: 'سيبها',
+    withdrawn: 'اتسحبت. تقدر تبعت واحدة متعدلة.',
+    pattern: 'ناس قالوا إنهم اتطلب منهم: {kind} ({service}). {n} أشخاص، من {from} لـ {to}.',
+    patternNote: 'ده مش من القايمة الرسمية. اتأكد قبل ما تروح.',
+    nowTitle: 'دلوقتي',
+    nowNone: 'مفيش كلام عن دلوقتي. بيظهر لما شخصين هناك يقولوا خلال ساعة.',
+    nowPeople: 'من {n} أشخاص في آخر ساعة:',
+    nowBand: '{band}: {n}',
+    nowDisagree: 'كلامهم مختلف.',
+    nowAge: 'أحدث واحدة من {m} دقيقة.',
+    nowUnavailable: 'الانتظار دلوقتي مش متاح.',
+    lastChecked: 'آخر مرة سألنا {time}.',
+    neverChecked: 'لسه ما سألناش.',
+    refresh: 'اسأل تاني',
+    imHere: 'أنا هنا دلوقتي',
+    imHereSignedOut: 'سجّل دخولك عشان تقول الوضع دلوقتي',
+    howLong: 'الانتظار قد إيه على حسب ما شايف؟',
+    sayNow: 'ابعت',
+    saidNow: 'شكرًا. هتتحسب لمدة ساعة.',
+    tooSoon: 'إنت بعت ده في آخر ١٠ دقايق.',
+    tooMany: 'كفاية كده للساعة دي.',
   },
 };

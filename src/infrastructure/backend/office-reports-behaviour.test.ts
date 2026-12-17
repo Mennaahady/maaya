@@ -94,7 +94,7 @@ describe('office reports in the database', () => {
     await send(b, 'qubba', 2);
     const seen = await publicRows('qubba');
     expect(seen).toHaveLength(2);
-    expect(Object.keys(seen[0]).sort()).toEqual(['extra_papers', 'id', 'note', 'office_id', 'outcome', 'visit_day', 'wait']);
+    expect(Object.keys(seen[0]).sort()).toEqual(['extra_papers', 'id', 'note', 'office_id', 'outcome', 'service_id', 'visit_day', 'wait']);
   });
 
   it('does not count a fresh account toward the 2 people', async () => {

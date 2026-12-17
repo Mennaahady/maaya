@@ -7,6 +7,8 @@ import { findProcedure } from '@/knowledge/procedures/app-catalog';
 import { evaluate } from '@/knowledge/procedures/evaluate';
 import { OFFICES, type OfficeId } from '@/features/office-reports/offices';
 import { officeFacts, type OfficeFact, type PilotService } from '@/features/offices/office-facts';
+import { switches } from '@/shared/switches';
+import { CurrentQueuePanel } from './current-queue';
 import { LockedSteps } from './locked-steps';
 import { officeCopy } from './office-copy';
 import { OfficeReportsPanel } from './office-reports-panel';
@@ -63,7 +65,7 @@ export function OfficeView({ language, officeId, backend, signedIn, onSignIn, ba
 
   const source = (fact: OfficeFact) => <p className="source-line">{t.official.replace('{authority}', fact.authority[language]).replace('{date}', formatDay(fact.checkedAt, language))}</p>;
   const expired = (fact: OfficeFact) => <p className="gap">{t.expired.replace('{authority}', fact.authority[language])}</p>;
-  const lock = (count: number, state: typeof areas) => count > 0 && <LockedSteps language={language} count={count} state={state.state} signedIn={signedIn} onPlus={backend ? onSignIn : undefined} onRetry={state.retry} />;
+  const lock = (count: number, state: typeof areas) => count > 0 && <LockedSteps language={language} count={count} state={state.state} signedIn={signedIn} hasFees={false} stale={null} onPlus={backend ? onSignIn : undefined} onRetry={state.retry} />;
   const name = facts.name[language];
 
   return (
@@ -131,6 +133,7 @@ export function OfficeView({ language, officeId, backend, signedIn, onSignIn, ba
         </section>
       )}
 
+      {switches().recentReports && backend && <CurrentQueuePanel key={officeId} language={language} officeId={officeId} backend={backend} signedIn={signedIn} onSignIn={onSignIn} />}
       <OfficeReportsPanel language={language} backend={backend} signedIn={signedIn} onSignIn={onSignIn} officeId={officeId} />
     </div>
   );

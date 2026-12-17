@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Observation, Stance } from '@/features/consensus/consensus';
-import type { OfficeId, OfficeReport, VisitOutcome, WaitBand } from '@/features/office-reports/offices';
+import type { OfficeId, OfficeReport, PaperKind, ReportService, VisitOutcome, WaitBand } from '@/features/office-reports/offices';
+import { PILOT_SERVICES } from '@/features/offices/office-facts';
+import { createOfficeCommunity, type OfficeCommunity } from './office-community';
 import { OFFICES } from '@/features/office-reports/offices';
 import { parseAmount, type CostReport } from '@/features/costs/costs';
 import type { Bbox, Place, PlaceKind } from '@/features/places/types';
@@ -48,7 +50,7 @@ export const REPORT_REASONS: ReportReason[] = ['inaccurate', 'private-info', 'ab
 
 export type ReportInput = { targetType: ReportTarget; targetId: string; reason: ReportReason; detail?: string };
 
-export type OfficeReportInput = { officeId: OfficeId; visitDay: string; wait: WaitBand; extraPapers: boolean; outcome: VisitOutcome; note?: string };
+export type OfficeReportInput = { officeId: OfficeId; visitDay: string; wait: WaitBand; extraPapers: boolean; outcome: VisitOutcome; note?: string; serviceId?: ReportService | null; paperKinds?: PaperKind[] };
 /** `duplicate`: this person already reported that office that day. `personal-details`: the note was refused by the database check. `bad-day`: the visit day is not today or in the last 6 days. */
 export type OfficeReportResult = { ok: true; value: void } | { ok: false; reason: 'failed' | 'signed-out' | 'duplicate' | 'personal-details' | 'bad-day' };
 
@@ -56,7 +58,7 @@ export type OfficeReportResult = { ok: true; value: void } | { ok: false; reason
 export type Blocked = { id: string; label: string; createdAt: string };
 
 /** Everything people write and read. Each call acts as the signed-in person, and the database rules decide what is allowed. */
-export type People = {
+export type People = OfficeCommunity & {
   submitCheckIn(input: CheckInInput): Promise<Result>;
   /** Check-ins for steps that at least 5 different people have checked, grouped by step. */
   listPublicCheckIns(procedureId: string): Promise<Result<Record<string, StepPeople>>>;
@@ -127,7 +129,8 @@ export function mapOfficeReports(rows: Row[]): OfficeReport[] {
     const wait = WAITS.find(value => value === row.wait);
     const outcome = VISIT_OUTCOMES.find(value => value === row.outcome);
     if (!office || !wait || !outcome || !text(row.id) || !text(row.visit_day)) return [];
-    return [{ id: text(row.id), officeId: office.id, visitDay: text(row.visit_day), wait, extraPapers: row.extra_papers === true, outcome, note: text(row.note) || null }];
+    const serviceId = PILOT_SERVICES.find(value => value === row.service_id);
+    return [{ id: text(row.id), officeId: office.id, visitDay: text(row.visit_day), wait, extraPapers: row.extra_papers === true, outcome, note: text(row.note) || null, ...(serviceId ? { serviceId } : {}) }];
   });
 }
 
@@ -165,6 +168,7 @@ export function createSupabasePeople(client: SupabaseClient, getUserId: () => Pr
   };
 
   return {
+    ...createOfficeCommunity(client, getUserId),
     async submitCheckIn(input) {
       try {
         const userId = await getUserId();
@@ -212,8 +216,11 @@ export function createSupabasePeople(client: SupabaseClient, getUserId: () => Pr
         const userId = await getUserId();
         if (!userId) return { ok: false, reason: 'signed-out' };
         // note_status is never sent: a database trigger holds every note for a moderator.
+        // The two newer columns are sent only when filled in, so this works before their migration is run.
         const { error } = await client.from('office_reports').insert({
           account_id: userId, office_id: input.officeId, visit_day: input.visitDay, wait: input.wait, extra_papers: input.extraPapers, outcome: input.outcome, note: input.note?.trim() || null,
+          ...(input.serviceId ? { service_id: input.serviceId } : {}),
+          ...(input.extraPapers && input.paperKinds?.length ? { paper_kinds: input.paperKinds } : {}),
         });
         if (!error) return okVoid();
         if (error.code === '23505') return { ok: false, reason: 'duplicate' };
