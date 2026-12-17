@@ -1,15 +1,15 @@
 'use client';
 
-import { googleClientId } from '@/lib/auth/google-id';
-import { appleSheet } from '@/lib/native/apple-sign-in';
-import { isNative } from '@/lib/native/platform';
+import { googleClientId } from '@/infrastructure/auth/google-id';
+import { appleSheet } from '@/infrastructure/native/apple-sign-in';
+import { isNative } from '@/infrastructure/native/platform';
 import { GoogleButton } from './google-button';
 import { useEffect, useState } from 'react';
-import type { Backend, Session } from '@/lib/backend/backend';
-import { isEmail } from '@/lib/backend/backend';
-import type { Language } from '@/lib/i18n/direction';
-import { authRedirect, isAndroidApp } from '@/lib/native/platform';
-import { inSocialBrowser } from '@/lib/native/in-app-browser';
+import type { Backend, Session } from '@/infrastructure/backend/backend';
+import { isEmail } from '@/infrastructure/backend/backend';
+import type { Language } from '@/shared/i18n/direction';
+import { authRedirect, isAndroidApp } from '@/infrastructure/native/platform';
+import { inSocialBrowser } from '@/infrastructure/native/in-app-browser';
 import { accountCopy } from './account-copy';
 import { RoadScene } from './ahwa/road-scene';
 import { copy } from './home-copy';

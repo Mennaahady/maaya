@@ -26,9 +26,9 @@ const vite = await createServer({
   resolve: { alias: { '@': resolve(root, 'src') } },
   optimizeDeps: { noDiscovery: true, include: [] },
 });
-const { catalog } = await vite.ssrLoadModule('/src/lib/procedures/catalog.ts');
-const { sourcePages } = await vite.ssrLoadModule('/src/lib/sources/pages.ts');
-const { cleanText, commonLines, compareToSaved, MIN_READABLE, renderReport } = await vite.ssrLoadModule('/src/lib/sources/snapshot.ts');
+const { catalog } = await vite.ssrLoadModule('/src/knowledge/procedures/catalog.ts');
+const { sourcePages } = await vite.ssrLoadModule('/src/knowledge/sources/pages.ts');
+const { cleanText, commonLines, compareToSaved, MIN_READABLE, renderReport } = await vite.ssrLoadModule('/src/knowledge/sources/snapshot.ts');
 await vite.close();
 
 const pages = sourcePages(catalog).filter(page => page.url.includes(only));

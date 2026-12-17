@@ -1,4 +1,4 @@
-import { livePartners } from '@/lib/partners/source';
+import { livePartners } from '@/features/partners/source';
 
 // Read at request time: the owner changes partners in the database, not in the code.
 export const dynamic = 'force-dynamic';

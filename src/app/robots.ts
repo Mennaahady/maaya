@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { siteUrl } from '@/lib/http/site';
+import { siteUrl } from '@/shared/site';
 
 export const dynamic = 'force-dynamic';
 

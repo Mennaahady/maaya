@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { buildCsp, newNonce } from '@/lib/http/csp';
-import { parseBackendConfig } from '@/lib/backend/config';
+import { buildCsp, newNonce } from '@/infrastructure/http/csp';
+import { parseBackendConfig } from '@/infrastructure/backend/config';
 
 /**
  * Puts a Content-Security-Policy with a fresh nonce on every page of the website. Not used in the store

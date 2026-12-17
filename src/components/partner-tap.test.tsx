@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PARTNERS } from '@/lib/partners/partners';
-import { sendTap } from '@/lib/partners/send-tap';
+import { PARTNERS } from '@/features/partners/partners';
+import { sendTap } from '@/features/partners/send-tap';
 import { PartnerCard } from './partner-card';
 
-vi.mock('@/lib/partners/send-tap', () => ({ sendTap: vi.fn() }));
+vi.mock('@/features/partners/send-tap', () => ({ sendTap: vi.fn() }));
 
 const ankhora = PARTNERS.find(partner => partner.id === 'ankhora')!;
 const logoLink = () => screen.getByRole('img', { name: 'Ankhora' }).closest('a')!;
@@ -43,7 +43,7 @@ describe('PartnerCard taps', () => {
 });
 
 describe('sendTap', async () => {
-  const { sendTap: realSendTap } = await vi.importActual<typeof import('@/lib/partners/send-tap')>('@/lib/partners/send-tap');
+  const { sendTap: realSendTap } = await vi.importActual<typeof import('@/features/partners/send-tap')>('@/features/partners/send-tap');
   const tap = { partner: 'ankhora', button: 'call', place: 'partners' } as const;
 
   it('sendTap uses a text/plain beacon', () => {

@@ -1,5 +1,5 @@
-import type { Language } from '@/lib/i18n/direction';
-import { WEEKEND_PLANS, weekendName } from '@/lib/weekend/plans';
+import type { Language } from '@/shared/i18n/direction';
+import { WEEKEND_PLANS, weekendName } from '@/features/weekend/plans';
 import { Icon } from './ahwa/icons';
 import type { Copy } from './home-copy';
 

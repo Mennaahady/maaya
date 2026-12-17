@@ -17,7 +17,7 @@ const nextConfig: NextConfig = nativeBuild
   ? { output: 'export', trailingSlash: true, images: { unoptimized: true }, pageExtensions: ['tsx', 'jsx'] }
   : {
       pageExtensions: ['web.tsx', 'tsx', 'ts', 'jsx', 'js'],
-      ...(lockSteps ? { turbopack: { resolveAlias: { '@/lib/procedures/app-catalog': './src/lib/procedures/app-catalog.preview.ts' } } } : {}),
+      ...(lockSteps ? { turbopack: { resolveAlias: { '@/knowledge/procedures/app-catalog': './src/knowledge/procedures/app-catalog.preview.ts' } } } : {}),
       // Only the live website may be listed by a search engine. Test copies and a developer's machine are kept out.
       async headers() {
         // The store apps read this from inside the app, and must always see the latest (scripts/vercel-build.mjs).

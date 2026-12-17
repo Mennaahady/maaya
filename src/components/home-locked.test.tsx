@@ -2,17 +2,17 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getBackend } from '@/lib/backend';
-import { giveAiConsent } from '@/lib/consent/ai-consent';
-import { JOURNEY_KEY } from '@/lib/journey/storage';
-import { procedureShareText } from '@/lib/native/share';
-import { findProcedure } from '@/lib/procedures/catalog';
-import { previewProcedure } from '@/lib/procedures/preview';
+import { getBackend } from '@/infrastructure/backend';
+import { giveAiConsent } from '@/features/consent/ai-consent';
+import { JOURNEY_KEY } from '@/features/journey/storage';
+import { procedureShareText } from '@/infrastructure/native/share';
+import { findProcedure } from '@/knowledge/procedures/catalog';
+import { previewProcedure } from '@/knowledge/procedures/preview';
 import { fakeBackend, signedInSession } from '@/test/fake-backend';
 import HomeScreen from './home-screen';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
-vi.mock('@/lib/procedures/app-catalog', () => import('@/lib/procedures/app-catalog.preview'));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/knowledge/procedures/app-catalog', () => import('@/knowledge/procedures/app-catalog.preview'));
 
 const residence = findProcedure('residence-apply')!;
 const metro = findProcedure('metro-tickets')!;

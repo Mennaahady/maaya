@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { Backend } from '@/lib/backend/backend';
-import { isShareable } from '@/lib/checkins/checkin';
-import type { Journey } from '@/lib/journey/storage';
+import type { Backend } from '@/infrastructure/backend/backend';
+import { isShareable } from '@/features/checkins/checkin';
+import type { Journey } from '@/features/journey/storage';
 
 /**
  * While signed in, sends each step check-in to the server a moment after the person stops typing.

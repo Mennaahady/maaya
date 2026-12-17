@@ -1,5 +1,5 @@
-import type { Audience } from '@/lib/audience/audience';
-import type { Language } from '@/lib/i18n/direction';
+import type { Audience } from '@/features/audience/audience';
+import type { Language } from '@/shared/i18n/direction';
 
 export type Copy = {
   tagline: string; title: string; ask: string; placeholder: string; privacy: string; go: string;

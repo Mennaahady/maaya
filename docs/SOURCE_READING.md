@@ -1,10 +1,10 @@
 # Reading the Digital Egypt pages again
 
-The 36 procedures in `src/lib/procedures/digital-egypt.ts` come from one page each on the Digital Egypt portal (digital.gov.eg). 26 were first read on 1 December 2026 and 10 on 3 December 2026. The pages are drawn by script, so a plain download shows nothing: they have to be read in a browser.
+The 36 procedures in `src/knowledge/procedures/digital-egypt.ts` come from one page each on the Digital Egypt portal (digital.gov.eg). 26 were first read on 1 December 2026 and 10 on 3 December 2026. The pages are drawn by script, so a plain download shows nothing: they have to be read in a browser.
 
 ## Read again on 6 December 2026
 
-All 36 pages, and the three more portal pages in `src/lib/procedures/catalog.ts` (replace and activate a ration card, the emergency numbers box), were opened in a browser and compared with the steps. They are now dated 6 December 2026, review by 5 January 2027.
+All 36 pages, and the three more portal pages in `src/knowledge/procedures/catalog.ts` (replace and activate a ration card, the emergency numbers box), were opened in a browser and compared with the steps. They are now dated 6 December 2026, review by 5 January 2027.
 
 - The comparison was a script plus a person’s reading: each page still exists and is not marked coming soon; every required document in the app is on the page; the number of terms, and every number in them (72 hours, three working days, 2030 CC, age 21, April 1962, law 2 of 2018), match. The terms of the 7 pages flagged by the script and of 29 more were read in full against the steps.
 - One page differs from the app’s record: “Pay vehicle fines, get a clearance certificate or appeal” (`vehicle-fines-pay`) was recorded with no terms. On 6 December it showed the same three delivery terms as the driving-licence fines page and a box to accept them. The procedure now says so.
@@ -28,14 +28,14 @@ On 3 December the three electricity services were marked coming soon and the pro
 
 ## Pages outside the portal
 
-`src/lib/procedures/ministries.ts` was read on 3 December 2026 (review by 2 January 2027). Open each source address in a browser and compare it with the steps and fees:
+`src/knowledge/procedures/ministries.ts` was read on 3 December 2026 (review by 2 January 2027). Open each source address in a browser and compare it with the steps and fees:
 
 - Passports: documents and fees pages on moi.gov.eg. The fee page shows no date.
 - Travel permits and residence: moi.gov.eg. The pages for each residence type did not load.
 - Vehicle transfer and first licence: traffic.moi.gov.eg. The documents are held in the page as a list.
 - University preferences: the user guide on tansik.digital.gov.eg.
 
-`src/lib/procedures/other-sites.ts` was read on the same day, after these five sites were approved:
+`src/knowledge/procedures/other-sites.ts` was read on the same day, after these five sites were approved:
 
 - Military travel permit and study deferment: tagned.mod.gov.eg (footer 2018).
 - New landline and its fees: te.eg, the English page. Other Telecom Egypt documents show different amounts.
@@ -56,7 +56,7 @@ On 3 December the three electricity services were marked coming soon and the pro
   - visa2egypt.gov.eg: e-Visa only.
   - egypt.gov.eg has a foreigners section with a service "طلب الترخيص بالإقامة للأجانب" (ID 945), but its certificate had expired that day, so it could not be read. It is not on the trusted list.
   - Law-firm articles (Mondaq, Sadany Khalifa, November 2022) list a passport with two copies, a lease certified at the real estate registry, a recent electricity bill and, for some nationalities, an embassy letter. They are not official and may be out of date, so none of this was added.
-- Adding a site to `src/lib/sources/allowlist.ts` is a person's decision.
+- Adding a site to `src/knowledge/sources/allowlist.ts` is a person's decision.
 
 ## Find which pages changed
 
@@ -74,7 +74,7 @@ On 3 December the three electricity services were marked coming soon and the pro
 
 ## UNHCR Egypt, read on 9 December 2026
 
-Five pages of `help.unhcr.org/egypt` were read in the Browser pane of a working session, with the collapsed answers included: registration, information for Sudanese nationals and its three tool pages, and residence permit in Egypt. Two services were added from them in `src/lib/procedures/other-sites.ts` (`sudanese-unhcr-appointment`, `asylum-residence-permit`), reviewed by **8 January 2027**. None of the pages shows a date, and UNHCR changes them often (the residence page announces appointment rescheduling from 31 October 2026).
+Five pages of `help.unhcr.org/egypt` were read in the Browser pane of a working session, with the collapsed answers included: registration, information for Sudanese nationals and its three tool pages, and residence permit in Egypt. Two services were added from them in `src/knowledge/procedures/other-sites.ts` (`sudanese-unhcr-appointment`, `asylum-residence-permit`), reviewed by **8 January 2027**. None of the pages shows a date, and UNHCR changes them often (the residence page announces appointment rescheduling from 31 October 2026).
 
 - The online appointment tool is only for Sudanese nationals in Egypt who arrived after April 2024, are 18 or older, and want a first registration. The app says so, and tells everyone else to use the Infoline or an office.
 - UNHCR's own pages disagree, and the app states neither side: the Infoline number (0231330000 and 0227390400), whether an appointment can be cancelled once issued, whether the residence permit is issued only at Abbasiya or also at branch offices, and what the fee of "EGP 155 – EGP 85" means.
@@ -83,18 +83,18 @@ Five pages of `help.unhcr.org/egypt` were read in the Browser pane of a working 
 
 ## Gaps from the 91-question test, read on 10 December 2026
 
-Ten services were added in `src/lib/procedures/more-topics.ts`, reviewed by **9 January 2027**, all from sites already on the trusted list. None of the pages shows a date.
+Ten services were added in `src/knowledge/procedures/more-topics.ts`, reviewed by **9 January 2027**, all from sites already on the trusted list. None of the pages shows a date.
 
 - Driving licence, new and renewal (`driving-licence-new`, `driving-licence-renew`, Egyptians and expats): the traffic portal's questions and answers (traffic.moi.gov.eg/Arabic/Pages/FAQ.aspx), which quote the traffic law and its regulations. Footer 2019. No fee amounts.
 - Tourist residence to stay longer (`tourist-stay-extension`, tourists) and the residence types (`residence-types`, expats): the residence menu of moi.gov.eg/passports/accommodation/index/1. Each section opens from the menu on the same address, so `npm run sources:check` sees only the general instructions: read the sections by hand.
 - Work permit for a foreigner (`foreigner-work-permit`, expats): the Ministry of Labour's employers' page on employment, tab "ترخيص عمل الأجانب", with the yearly fees of decree 146 of 2019 (the first three years and the exemption fee are in the app).
 - Commercial register (`commercial-register-individual`, `commercial-register-renew`, `trade-name-reservation`, Egyptians): four Digital Egypt pages (طلب-قيد-أفراد, طلب-قيد-أفراد-بنظام-البيومتري, طلب-تجديد-سجل-تجاري, طلب-حجز-اسم-تجاري).
 - Mobile line and home internet (`mobile-line-new` for all audiences, `home-internet-new` for Egyptians and expats): Telecom Egypt's questions and answers on mobile lines, eKYC and home internet. They cover WE only.
-- Not found on a readable trusted site, so not added: national ID renewal or address change (cso.moi.gov.eg asks for sign-in), driving on a foreign or international licence, how much cash a traveller may carry (not on the customs passenger pages), final property registration at the real estate registry (the portal only issues copies and certificates), the electricity bill (portal services still "coming soon"), a bank account for a foreigner, and the tax card. The search treats national ID renewal, foreign licences, cash and bank accounts as unserved ideas (`src/lib/search/concepts.ts`), so they get "not covered" instead of a neighbouring service.
+- Not found on a readable trusted site, so not added: national ID renewal or address change (cso.moi.gov.eg asks for sign-in), driving on a foreign or international licence, how much cash a traveller may carry (not on the customs passenger pages), final property registration at the real estate registry (the portal only issues copies and certificates), the electricity bill (portal services still "coming soon"), a bank account for a foreigner, and the tax card. The search treats national ID renewal, foreign licences, cash and bank accounts as unserved ideas (`src/features/search/concepts.ts`), so they get "not covered" instead of a neighbouring service.
 
 ## Five sites added to the trusted list, read on 10 December 2026
 
-The founder added five sites to `src/lib/sources/allowlist.ts` on 10 December 2026 for topics no trusted site covered. Each source was read the same day; the services are in `src/lib/procedures/added-sites.ts` (review by 9 January 2027).
+The founder added five sites to `src/knowledge/sources/allowlist.ts` on 10 December 2026 for topics no trusted site covered. Each source was read the same day; the services are in `src/knowledge/procedures/added-sites.ts` (review by 9 January 2027).
 
 - rern.gov.eg (real estate publicity and notarisation, Ministry of Justice): form 2 (registering a deal on an already registered title) and form 1 (ownership by possession). The pages are drawn by script, so read them in a browser; `sources:check` sees only the empty shell. Fee paid up front: 3,900 pounds, settled later.
 - portal.eta.gov.eg (Tax Authority): the services guide, second edition, August 2025, a 257-page PDF. The tax card is section 1/1 (printed pages 11 to 13); the simpler registration for a tax number only is section 1/2. Read with `pdftotext -enc UTF-8`.
@@ -148,7 +148,7 @@ Not established: how to apply for a shelter and where they are, which hospital t
 
 ## Opening hours, read on 11 December 2026
 
-The founder asked for the hours of every place a service sends people to. Rule: an official page where there is one; otherwise what most news reports agree on, credited to a trusted news site. The founder added youm7.com and elwatannews.com. Hours live in `src/lib/procedures/hours.ts`, one entry per place.
+The founder asked for the hours of every place a service sends people to. Rule: an official page where there is one; otherwise what most news reports agree on, credited to a trusted news site. The founder added youm7.com and elwatannews.com. Hours live in `src/knowledge/procedures/hours.ts`, one entry per place.
 
 Traffic units (driving-licence-new, driving-licence-renew, vehicle-first-licence, vehicle-licence-lost, vehicle-licence-renew, vehicle-ownership-transfer):
 - No official page gives hours (traffic.moi.gov.eg has none).
@@ -186,7 +186,7 @@ Universal health insurance offices (health-insurance-family):
 
 Left without hours, no regular hours found: the old health insurance offices (only holiday notices; hio.gov.eg failed its certificate check; medical-form-111), the degree equivalence office (degree-equivalence), electricity customer centres (hours differ by company and season; electricity-bill is online anyway), the university military liaison office (military-study-deferment). Online services are left alone: commercial-register-individual, trade-name-reservation, registered-contract-copy, the fines, data and lost-licence services.
 
-Still not covered: driving in Egypt on a foreign or international licence (the traffic portal's "international driving licence" page shows "no data to show"; only expat guides answer, and they disagree on 3 or 6 months), and each bank's account types and fees. The search keeps these as unserved ideas in `src/lib/search/concepts.ts`.
+Still not covered: driving in Egypt on a foreign or international licence (the traffic portal's "international driving licence" page shows "no data to show"; only expat guides answer, and they disagree on 3 or 6 months), and each bank's account types and fees. The search keeps these as unserved ideas in `src/features/search/concepts.ts`.
 
 ## Read the pages
 
@@ -235,7 +235,7 @@ Then set `CHECKED` and `REVIEW_BY` at the top of the file and follow the steps i
 
 ## Phones brought from abroad, read on 11 December 2026
 
-A Facebook comment said someone tried for weeks to register a phone and pay its tax and found no way. The app had only the customs allowance. `src/lib/procedures/phones.ts` adds the service from two sources:
+A Facebook comment said someone tried for weeks to register a phone and pay its tax and found no way. The app had only the customs allowance. `src/knowledge/procedures/phones.ts` adds the service from two sources:
 
 - The joint notice of the Customs Authority and the telecom regulator, 20 January 2026 (customs.gov.eg/Home/NewsDetail/161): the one-phone exemption for passengers ended at noon on 21 January 2026; Egyptians abroad and tourists stay exempt for 90 days; payment in the Telephony app, by bank or e-wallet, within 90 days of first use; no charge on phones exempted before; registration at customs cancelled.
 - The questions on the Telephony app site (telephony.gov.eg), added to the trusted list on 11 December 2026: the steps in the app (enter the IMEI, the fee shows, pay by card or e-wallet, or take a payment code and pay cash at an approved collection company), tourists on a foreign SIM pay nothing, a stopped phone works again as soon as it is paid, the hotline and WhatsApp numbers. The notice lists the last WhatsApp number as 01501592162 and the site as 01501592166: the app gives the site's.

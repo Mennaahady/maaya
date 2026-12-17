@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { resetDirectoryCache } from '@/lib/places/directory';
+import { resetDirectoryCache } from '@/features/places/directory';
 import { AgentPanel } from './agent-panel';
 import { WaitingRoad } from './ahwa/waiting-road';
 import { PlacesView } from './places-view';

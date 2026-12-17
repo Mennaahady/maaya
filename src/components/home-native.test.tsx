@@ -1,25 +1,25 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getBackend } from '@/lib/backend';
-import { listenForLinks } from '@/lib/native/app-links';
-import { closeExternal } from '@/lib/native/browser';
-import { cancelJourneyReminder, scheduleJourneyReminder } from '@/lib/native/reminders';
-import { shareProcedure } from '@/lib/native/share';
+import { getBackend } from '@/infrastructure/backend';
+import { listenForLinks } from '@/infrastructure/native/app-links';
+import { closeExternal } from '@/infrastructure/native/browser';
+import { cancelJourneyReminder, scheduleJourneyReminder } from '@/infrastructure/native/reminders';
+import { shareProcedure } from '@/infrastructure/native/share';
 import { fakeBackend } from '@/test/fake-backend';
 import HomeScreen from './home-screen';
 
 // This file runs the screen as the store app: the platform says native, and the phone pieces are stand-ins.
-vi.mock('@/lib/native/platform', async importOriginal => ({ ...(await importOriginal<typeof import('@/lib/native/platform')>()), isNative: () => true }));
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
-vi.mock('@/lib/native/share', () => ({ shareProcedure: vi.fn().mockResolvedValue('shared') }));
-vi.mock('@/lib/native/reminders', () => ({
+vi.mock('@/infrastructure/native/platform', async importOriginal => ({ ...(await importOriginal<typeof import('@/infrastructure/native/platform')>()), isNative: () => true }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/native/share', () => ({ shareProcedure: vi.fn().mockResolvedValue('shared') }));
+vi.mock('@/infrastructure/native/reminders', () => ({
   remindersAvailable: () => true,
   scheduleJourneyReminder: vi.fn(),
   cancelJourneyReminder: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('@/lib/native/app-links', () => ({ listenForLinks: vi.fn().mockResolvedValue(() => {}), listenForBack: vi.fn().mockResolvedValue(() => {}) }));
-vi.mock('@/lib/native/browser', () => ({ closeExternal: vi.fn().mockResolvedValue(undefined), openExternal: vi.fn() }));
+vi.mock('@/infrastructure/native/app-links', () => ({ listenForLinks: vi.fn().mockResolvedValue(() => {}), listenForBack: vi.fn().mockResolvedValue(() => {}) }));
+vi.mock('@/infrastructure/native/browser', () => ({ closeExternal: vi.fn().mockResolvedValue(undefined), openExternal: vi.fn() }));
 
 beforeEach(() => {
   vi.mocked(getBackend).mockReturnValue(null);

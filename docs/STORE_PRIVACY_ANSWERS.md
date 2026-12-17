@@ -1,6 +1,6 @@
 # Store privacy answers (draft)
 
-Written 1 December 2026 from what the code does today. **Check each answer against the exact wording of Apple's App Privacy questions and Google's Data safety form on the day you fill them in**: both change, and both need the lawyer's sign-off. If the code changes, these answers must change with it. The matching claims in `docs/` and in the privacy policy are guarded by `src/lib/legal/legal.test.ts`.
+Written 1 December 2026 from what the code does today. **Check each answer against the exact wording of Apple's App Privacy questions and Google's Data safety form on the day you fill them in**: both change, and both need the lawyer's sign-off. If the code changes, these answers must change with it. The matching claims in `docs/` and in the privacy policy are guarded by `src/features/legal/legal.test.ts`.
 
 ## What the app collects, in one table (a build with accounts)
 
@@ -73,7 +73,7 @@ Proposed answers. Apple counts data sent to a third-party partner as collected.
 | Usage data, diagnostics, contacts, health, browsing history | No | | | |
 
 Other Apple points
-- **Sign in with Apple** must be offered whenever another social sign-in is. It is built in `src/lib/backend`.
+- **Sign in with Apple** must be offered whenever another social sign-in is. It is built in `src/infrastructure/backend`.
 - **Account deletion** inside the app is required: built (person icon, then "Delete my account…").
 - **User-generated content** (guideline 1.2): reporting, blocking a person (under a story or an added place, undone on the account screen), banning an account, a published moderation promise, and the ability to remove content are all built.
 - **AI**: permission is asked before a question is sent, and an answer can be reported. Check the current wording of the guideline on sharing personal data with third-party AI.

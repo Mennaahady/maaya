@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 /**
  * Vercel Web Analytics, from our own address so the Content-Security-Policy stays as it is. No cookies.
- * What it records is written out in the privacy policy (src/lib/legal/content.ts).
+ * What it records is written out in the privacy policy (src/features/legal/content.ts).
  */
 export const VISIT_SCRIPT = '/_vercel/insights/script.js';
 

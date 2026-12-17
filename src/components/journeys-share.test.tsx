@@ -6,12 +6,12 @@ import HomeScreen from './home-screen';
 import { copy } from './home-copy';
 import { placesCopy } from './places-copy';
 import { shareCopy } from './share-copy';
-import { findProcedure } from '@/lib/procedures/app-catalog';
-import { JOURNEY_KEY } from '@/lib/journey/storage';
-import { getBackend } from '@/lib/backend';
+import { findProcedure } from '@/knowledge/procedures/app-catalog';
+import { JOURNEY_KEY } from '@/features/journey/storage';
+import { getBackend } from '@/infrastructure/backend';
 import { fakeBackend } from '@/test/fake-backend';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 
 afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); vi.mocked(getBackend).mockReturnValue(null); });
 

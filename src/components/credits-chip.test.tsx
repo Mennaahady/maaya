@@ -1,12 +1,12 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { getBackend } from '@/lib/backend';
+import { getBackend } from '@/infrastructure/backend';
 import { fakeBackend } from '@/test/fake-backend';
 import HomeScreen from './home-screen';
 import { CreditsChip } from './credits-chip';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 
 describe('CreditsChip', () => {
   it('is not there with none: a zero reads as if nothing can be asked', () => {

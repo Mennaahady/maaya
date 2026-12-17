@@ -5,9 +5,9 @@ import HomeScreen from './home-screen';
 import { copy } from './home-copy';
 import { shareCopy } from './share-copy';
 import { agentCopy } from './agent-copy';
-import { giveAiConsent } from '@/lib/consent/ai-consent';
+import { giveAiConsent } from '@/features/consent/ai-consent';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 
 afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); });
 

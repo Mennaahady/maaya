@@ -4,7 +4,7 @@ import { connection } from 'next/server';
 import { Aref_Ruqaa, Baloo_Bhaijaan_2, Cairo, El_Messiri, IBM_Plex_Sans_Arabic, Lalezar } from 'next/font/google';
 import './globals.css';
 import { VisitCounter } from '@/components/visit-counter';
-import { countsVisits, isTestCopy } from '@/lib/http/switches';
+import { countsVisits, isTestCopy } from '@/infrastructure/http/switches';
 
 // Lalezar sets the headlines, after Cairo's painted film posters; Baloo stays for the wordmark it matches; Cairo carries text; Aref Ruqaa is for people's quotes.
 const display = Lalezar({ subsets: ['arabic', 'latin'], weight: '400', variable: '--font-display', display: 'swap' });

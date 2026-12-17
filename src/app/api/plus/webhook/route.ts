@@ -1,6 +1,6 @@
-import { kashierConfig } from '@/lib/plus/kashier';
-import { plusEnabled, serviceClient, supabaseStore } from '@/lib/plus/server';
-import { handleWebhook } from '@/lib/plus/webhook';
+import { kashierConfig } from '@/features/plus/kashier';
+import { plusEnabled, serviceClient, supabaseStore } from '@/features/plus/server';
+import { handleWebhook } from '@/features/plus/webhook';
 
 export async function POST(request: Request) {
   const client = serviceClient();

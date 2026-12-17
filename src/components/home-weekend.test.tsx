@@ -2,8 +2,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import HomeScreen from './home-screen';
 import { copy } from './home-copy';
-import { WEEKEND_PLANS } from '@/lib/weekend/plans';
-import { LANGUAGE_KEY } from '@/lib/i18n/language-choice';
+import { WEEKEND_PLANS } from '@/features/weekend/plans';
+import { LANGUAGE_KEY } from '@/shared/i18n/language-choice';
 
 const tag = 'utm_source=maaya&utm_medium=referral&utm_campaign=weekend-plans';
 

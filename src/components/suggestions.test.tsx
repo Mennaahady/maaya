@@ -4,11 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HomeScreen from './home-screen';
 import { copy } from './home-copy';
 import { agentCopy } from './agent-copy';
-import { findProcedure } from '@/lib/procedures/catalog';
-import { giveAiConsent } from '@/lib/consent/ai-consent';
-import { resetDirectoryCache } from '@/lib/places/directory';
+import { findProcedure } from '@/knowledge/procedures/catalog';
+import { giveAiConsent } from '@/features/consent/ai-consent';
+import { resetDirectoryCache } from '@/features/places/directory';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 vi.mock('./places-map', () => ({ default: () => <div data-testid="map" /> }));
 
 const index = { release: '2026-11-18.0', builtOn: '2026-12-02', source: 'Overture', license: 'CDLA-Permissive-2.0', cell: 0.02, bounds: { south: 29.75, west: 30.85, north: 30.3, east: 31.75 }, tiles: 1, places: 1, counts: {} };

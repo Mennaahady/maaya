@@ -1,5 +1,5 @@
-import type { Language } from '@/lib/i18n/direction';
-import type { ConsensusStatus } from '@/lib/consensus/consensus';
+import type { Language } from '@/shared/i18n/direction';
+import type { ConsensusStatus } from '@/features/consensus/consensus';
 
 export type PeopleCopy = {
   loading: string;

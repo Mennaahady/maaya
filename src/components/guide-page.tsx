@@ -1,13 +1,13 @@
 import Link from 'next/link';
-import { guideProcedures, guideState } from '@/lib/guides/guides';
-import { guidePath, type GuideLang } from '@/lib/guides/metadata';
-import { SEARCH_META } from '@/lib/guides/search-meta';
-import { SEARCH_META_AR } from '@/lib/guides/search-meta-ar';
-import { priceLabel } from '@/lib/plus/passes';
-import { stepsLocked } from '@/lib/plus/lock';
-import { categoryLabel } from '@/lib/procedures/categories';
-import { previewProcedure } from '@/lib/procedures/preview';
-import type { Procedure } from '@/lib/procedures/types';
+import { guideProcedures, guideState } from '@/knowledge/guides/guides';
+import { guidePath, type GuideLang } from '@/knowledge/guides/metadata';
+import { SEARCH_META } from '@/knowledge/guides/search-meta';
+import { SEARCH_META_AR } from '@/knowledge/guides/search-meta-ar';
+import { priceLabel } from '@/features/plus/passes';
+import { stepsLocked } from '@/features/plus/lock';
+import { categoryLabel } from '@/knowledge/procedures/categories';
+import { previewProcedure } from '@/knowledge/procedures/preview';
+import type { Procedure } from '@/knowledge/procedures/types';
 import { copy } from './home-copy';
 import { lockCopy } from './lock-copy';
 

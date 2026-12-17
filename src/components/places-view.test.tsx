@@ -2,10 +2,10 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PlacesView } from './places-view';
-import type { PlaceRatingReport } from '@/lib/reviews/ratings';
-import type { Place } from '@/lib/places/types';
+import type { PlaceRatingReport } from '@/features/reviews/ratings';
+import type { Place } from '@/features/places/types';
 import { fakeBackend } from '@/test/fake-backend';
-import { resetDirectoryCache } from '@/lib/places/directory';
+import { resetDirectoryCache } from '@/features/places/directory';
 import { dropdown, optionLabels, pickOption } from '@/test/dropdown';
 
 // Leaflet needs a real browser layout. The map is a stub here; the logic around it is what is tested.

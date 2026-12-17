@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { FREE_APPS } from '@/lib/partners/free-apps';
+import { FREE_APPS } from '@/features/partners/free-apps';
 import { FreeAppCard } from './free-app-card';
 
 describe('FreeAppCard', () => {

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HomeScreen from './home-screen';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 
 const phoneSays = (languages: string[]) => vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(languages);
 

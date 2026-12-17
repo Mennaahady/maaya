@@ -1,15 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
-import { getBackend } from '@/lib/backend';
-import { deleteAccount, privacy, support, terms } from '@/lib/legal/content';
+import { getBackend } from '@/infrastructure/backend';
+import { deleteAccount, privacy, support, terms } from '@/features/legal/content';
 import { expectNoViolations } from '@/test/a11y';
 import { fakeBackend, signedInSession } from '@/test/fake-backend';
 import { LegalPage } from './legal-page';
 import { ModerationPanel } from './moderation-panel';
 import HomeScreen from './home-screen';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 // Leaflet needs a real browser layout, so the map is a stand-in. Everything around it is checked.
 vi.mock('./places-map', () => ({ default: () => <div role="application" aria-label="Map of places" /> }));
 

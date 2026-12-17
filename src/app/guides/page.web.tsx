@@ -1,5 +1,5 @@
 import { GuideIndex } from '@/components/guide-page';
-import { guideIndexMetadata } from '@/lib/guides/metadata';
+import { guideIndexMetadata } from '@/knowledge/guides/metadata';
 
 export const metadata = guideIndexMetadata('en');
 

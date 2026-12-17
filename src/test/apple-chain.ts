@@ -2,7 +2,7 @@ import { createPrivateKey, generateKeyPairSync, sign as cryptoSign, type KeyObje
 
 /**
  * Builds a throwaway certificate chain shaped like Apple's (root, intermediate, leaf, all P-256) and signs JWS with it,
- * so the checks in src/lib/plus/store/apple.ts can be tried with no Apple account. Nothing here is a real Apple key.
+ * so the checks in src/features/plus/store/apple.ts can be tried with no Apple account. Nothing here is a real Apple key.
  */
 
 const len = (n: number) => (n < 0x80 ? Buffer.from([n]) : n < 0x100 ? Buffer.from([0x81, n]) : Buffer.from([0x82, n >> 8, n & 0xff]));

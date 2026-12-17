@@ -2,7 +2,7 @@
 
 Written 1 December 2026. Ma’aya is a bilingual (Egyptian Arabic and English) app that guides people through everyday procedures in Egypt. It shows steps taken from official pages (with publisher and check date), what other people say, an AI summary grounded in those pages only, and a map of nearby places. Users are Egyptians, foreign residents and visitors.
 
-The drafts to review are in `src/lib/legal/content.ts` (privacy policy, terms, support, delete-account), shown at `/privacy`, `/terms`, `/support` and `/delete-account`. Store form answers are in `docs/STORE_PRIVACY_ANSWERS.md`. Every page showed a "draft" notice until `LEGAL_IS_DRAFT` in `src/lib/legal/config.ts` was set to `false`. That was done on 6 December 2026, after the user reported that the lawyer had signed the texts off, including the “Paid partner” wording. The sign-off itself is not in this repository.
+The drafts to review are in `src/features/legal/content.ts` (privacy policy, terms, support, delete-account), shown at `/privacy`, `/terms`, `/support` and `/delete-account`. Store form answers are in `docs/STORE_PRIVACY_ANSWERS.md`. Every page showed a "draft" notice until `LEGAL_IS_DRAFT` in `src/features/legal/config.ts` was set to `false`. That was done on 6 December 2026, after the user reported that the lawyer had signed the texts off, including the “Paid partner” wording. The sign-off itself is not in this repository.
 
 ## What the product does with personal data
 
@@ -26,7 +26,7 @@ Third parties: Supabase (database, sign-in), Vercel (hosting), Anthropic (AI), G
 7. **Content licence**: the terms give us permission to show a published story until the author deletes their account. Is that right?
 8. **Terms**: liability limits, the governing law and the court or forum. The terms leave these blank on purpose.
 9. **AI**: is the permission wording enough for Anthropic as a processor, and for the two stores? Do we need a data processing agreement with Anthropic, and what does their retention mean for what we tell people?
-10. **Official sources**: is it fine to summarise text from government pages with only a date in the app (the publishers are listed in the store description, with no link from the app), and to call the app independent? Does any page's terms restrict reuse? The sources are listed in `src/lib/procedures/catalog.ts`.
+10. **Official sources**: is it fine to summarise text from government pages with only a date in the app (the publishers are listed in the store description, with no link from the app), and to call the app independent? Does any page's terms restrict reuse? The sources are listed in `src/knowledge/procedures/catalog.ts`.
 11. **Cost reports and ratings from people** shown as ranges: any restriction on publishing prices that offices charge?
 12. **Retention**: how long backups may keep deleted data, and how long a reported item or a held story is kept after rejection (today: until the account is deleted).
 13. **Trademark**: the name Ma’aya has not been searched in Egypt (classes 9, 35, 42, 45). Separate engagement with a trademark agent. A web check on 6 December 2026 (search engines, Google Play search) found no app or business called Maaya, Ma’aya or معايا, and no Egyptian registry record, but it could not search the Egyptian register or the WIPO database, so it proves nothing. Similar marks exist: MAAYU is registered in the United States in classes 9, 35 and 42, and many apps use Maya.

@@ -11,7 +11,7 @@ const days = Number(process.argv[2] ?? 30);
 const day = offset => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 
 const vite = await createServer({ root, configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, resolve: { alias: { '@': resolve(root, 'src') } }, optimizeDeps: { noDiscovery: true, include: [] } });
-const { catalog } = await vite.ssrLoadModule('/src/lib/procedures/catalog.ts');
+const { catalog } = await vite.ssrLoadModule('/src/knowledge/procedures/catalog.ts');
 await vite.close();
 
 const sources = new Map();

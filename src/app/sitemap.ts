@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
-import { guidePaths } from '@/lib/guides/guides';
-import { PUBLIC_PAGES, siteUrl } from '@/lib/http/site';
+import { guidePaths } from '@/knowledge/guides/guides';
+import { PUBLIC_PAGES, siteUrl } from '@/shared/site';
 
 // The address is a setting on the server, so it is read when asked, not when built.
 export const dynamic = 'force-dynamic';

@@ -1,5 +1,5 @@
-import { catalog } from '@/lib/procedures/catalog';
-import { buildHealth } from '@/lib/ops/health';
+import { catalog } from '@/knowledge/procedures/catalog';
+import { buildHealth } from '@/infrastructure/ops/health';
 
 // Read at request time: the answer changes as days pass.
 export const dynamic = 'force-dynamic';

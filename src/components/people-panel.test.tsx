@@ -1,8 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { PublicStory } from '@/lib/backend/people';
-import { remoteGeneralPoaCases as poa } from '@/lib/procedures/catalog';
+import type { PublicStory } from '@/infrastructure/backend/people';
+import { remoteGeneralPoaCases as poa } from '@/knowledge/procedures/catalog';
 import { fakeBackend, signedInSession } from '@/test/fake-backend';
 import { PeoplePanel } from './people-panel';
 import { ReportButton } from './report-button';

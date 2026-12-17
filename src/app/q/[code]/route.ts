@@ -1,6 +1,6 @@
-import { rateLimiterFromEnv } from '@/lib/http/rate-limit';
-import { serviceClient } from '@/lib/plus/server';
-import { handleScan } from '@/lib/street/scans';
+import { rateLimiterFromEnv } from '@/infrastructure/http/rate-limit';
+import { serviceClient } from '@/features/plus/server';
+import { handleScan } from '@/features/street/scans';
 
 // Many phones can share one address on a mobile network, so the limit is generous. The daily cap stops padding.
 const allow = rateLimiterFromEnv('flyer-scan', 30, 20000, 'FLYER_SCAN_DAILY_LIMIT');

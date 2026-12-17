@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { googleClientId } from '@/lib/auth/google-id';
-import { isEmail, type Backend, type Provider } from '@/lib/backend/backend';
+import { googleClientId } from '@/infrastructure/auth/google-id';
+import { isEmail, type Backend, type Provider } from '@/infrastructure/backend/backend';
 import { GoogleButton } from './google-button';
 
 /**

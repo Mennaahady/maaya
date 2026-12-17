@@ -2,8 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getBackend } from '@/lib/backend';
-import { emptyDraft } from '@/lib/share/draft';
+import { getBackend } from '@/infrastructure/backend';
+import { emptyDraft } from '@/features/share/draft';
 import { fakeBackend } from '@/test/fake-backend';
 import { CHROME_ANDROID, INSTAGRAM } from '@/test/user-agents';
 import { accountCopy } from './account-copy';
@@ -12,7 +12,7 @@ import HomeScreen from './home-screen';
 import { ShareFlow } from './share-flow';
 import { shareCopy } from './share-copy';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 
 afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); vi.mocked(getBackend).mockReturnValue(null); vi.restoreAllMocks(); vi.unstubAllEnvs(); });
 

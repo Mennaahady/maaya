@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { cluster } from '@/lib/places/cluster';
-import { groupOf, type LatLng, type Place } from '@/lib/places/types';
+import { cluster } from '@/features/places/cluster';
+import { groupOf, type LatLng, type Place } from '@/features/places/types';
 
 export type PlacesMapProps = {
   center: LatLng;

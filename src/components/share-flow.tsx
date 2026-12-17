@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import type { Language } from '@/lib/i18n/direction';
-import type { Backend } from '@/lib/backend/backend';
-import { parseAmount } from '@/lib/costs/costs';
-import { draftIssues, hasBlockingIssue, validateDraft, type DraftField, type ShareDraft } from '@/lib/share/draft';
+import type { Language } from '@/shared/i18n/direction';
+import type { Backend } from '@/infrastructure/backend/backend';
+import { parseAmount } from '@/features/costs/costs';
+import { draftIssues, hasBlockingIssue, validateDraft, type DraftField, type ShareDraft } from '@/features/share/draft';
 import type { Copy } from './home-copy';
 import { shareCopy } from './share-copy';
 import { Icon } from './ahwa/icons';

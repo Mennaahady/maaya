@@ -1,11 +1,11 @@
-import { createAgentTurn, createComplete, createRoute } from '@/lib/agent/anthropic';
-import { handleAgentRequest } from '@/lib/agent/handler';
-import type { AgentTrace } from '@/lib/agent/loop';
-import { preflight, withCors } from '@/lib/http/cors';
-import { rateLimiterFromEnv } from '@/lib/http/rate-limit';
-import { aiSummaryEnabled } from '@/lib/http/switches';
-import { freeFullAnswerFromEnv, freePerDay, modelAccessFromEnv, plusCheckFromEnv, settleFromEnv, spendCreditFromEnv } from '@/lib/plus/access';
-import { stepsLocked } from '@/lib/plus/lock';
+import { createAgentTurn, createComplete, createRoute } from '@/ai/providers/anthropic';
+import { handleAgentRequest } from '@/ai/handler';
+import type { AgentTrace } from '@/ai/loop';
+import { preflight, withCors } from '@/infrastructure/http/cors';
+import { rateLimiterFromEnv } from '@/infrastructure/http/rate-limit';
+import { aiSummaryEnabled } from '@/infrastructure/http/switches';
+import { freeFullAnswerFromEnv, freePerDay, modelAccessFromEnv, plusCheckFromEnv, settleFromEnv, spendCreditFromEnv } from '@/features/plus/access';
+import { stepsLocked } from '@/features/plus/lock';
 
 // 10 questions a minute for each caller, and AI_DAILY_LIMIT (default 2000) a day in all, shared across servers.
 const allow = rateLimiterFromEnv('agent', 10, 2000, 'AI_DAILY_LIMIT');

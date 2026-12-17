@@ -1,9 +1,9 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AgentAnswer } from '@/lib/agent/answer';
-import { catalog } from '@/lib/procedures/catalog';
-import { giveAiConsent } from '@/lib/consent/ai-consent';
+import type { AgentAnswer } from '@/ai/answer';
+import { catalog } from '@/knowledge/procedures/catalog';
+import { giveAiConsent } from '@/features/consent/ai-consent';
 import { AgentPanel } from './agent-panel';
 import HomeScreen from './home-screen';
 

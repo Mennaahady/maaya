@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { GuidePage } from '@/components/guide-page';
-import { findGuide } from '@/lib/guides/guides';
-import { guideMetadata } from '@/lib/guides/metadata';
+import { findGuide } from '@/knowledge/guides/guides';
+import { guideMetadata } from '@/knowledge/guides/metadata';
 
 type Props = { params: Promise<{ id: string }> };
 

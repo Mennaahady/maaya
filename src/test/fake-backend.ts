@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Backend } from '@/lib/backend/backend';
+import type { Backend } from '@/infrastructure/backend/backend';
 
 const ok = { ok: true as const, value: undefined };
 

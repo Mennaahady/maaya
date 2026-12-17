@@ -1,6 +1,6 @@
-import { logoSrc, type Partner } from '@/lib/partners/partners';
-import { sendTap } from '@/lib/partners/send-tap';
-import type { TapButton, TapPlace } from '@/lib/partners/taps';
+import { logoSrc, type Partner } from '@/features/partners/partners';
+import { sendTap } from '@/features/partners/send-tap';
+import type { TapButton, TapPlace } from '@/features/partners/taps';
 
 type Language = 'en' | 'ar';
 const words = {

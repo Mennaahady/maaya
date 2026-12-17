@@ -29,8 +29,8 @@ npm run build
 ## How answers work
 
 - **Sources only.** The assistant answers from reviewed snapshots of official pages (62 today, in `data/source-snapshots.json`). Each source has a last-checked date and a review-by date. A source past its review-by date is skipped, so expired information is never used.
-- **Allowlisted hosts.** Sources must come from an allowlist of official or human-reviewed trusted publishers (`src/lib/sources/allowlist.ts`). Adding a host is a human decision, recorded with who added it and when.
-- **Every sentence cited.** The model (Claude, via the Anthropic SDK) must end every sentence with the id of the source it came from. `checkAnswer` in `src/lib/agent/answer.ts` rejects any reply with an uncited sentence or an unknown source. A rejected reply is never shown.
+- **Allowlisted hosts.** Sources must come from an allowlist of official or human-reviewed trusted publishers (`src/knowledge/sources/allowlist.ts`). Adding a host is a human decision, recorded with who added it and when.
+- **Every sentence cited.** The model (Claude, via the Anthropic SDK) must end every sentence with the id of the source it came from. `checkAnswer` in `src/ai/answer.ts` rejects any reply with an uncited sentence or an unknown source. A rejected reply is never shown.
 - **Honest gaps.** If the sources do not answer the question, the person sees "not covered" or the checked sources themselves, not a guess.
 - **Egyptian Arabic and Franco-Arabic.** Questions in dialect and in Latin-script Arabic are routed to the right services before retrieval.
 
@@ -38,7 +38,7 @@ npm run build
 
 - The question text is never logged or stored by the agent endpoint.
 - Questions that contain personal details, such as ID numbers, are refused before any model call.
-- Rate limits cap calls per minute and per day (`src/lib/http/rate-limit.ts`).
+- Rate limits cap calls per minute and per day (`src/infrastructure/http/rate-limit.ts`).
 - AI summaries can be switched off with `AI_SUMMARY_ENABLED=false`; the checked sources are then shown on their own.
 - The assistant does not give legal advice and is not an official government service.
 

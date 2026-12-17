@@ -1,6 +1,6 @@
 # Store listing text
 
-Paste these into Play Console and App Store Connect. `src/lib/store-listing.test.ts` checks the length limits and the wording rules.
+Paste these into Play Console and App Store Connect. `src/test/store-listing.test.ts` checks the length limits and the wording rules.
 
 Before pasting:
 - **Accounts.** The text mentions stories, ratings and blocking. They work only in a build made with the Supabase values. If you ship without them, remove the paragraph under "From people".

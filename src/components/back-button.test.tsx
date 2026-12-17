@@ -2,10 +2,10 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import HomeScreen from './home-screen';
-import { giveAiConsent } from '@/lib/consent/ai-consent';
-import { resetDirectoryCache } from '@/lib/places/directory';
+import { giveAiConsent } from '@/features/consent/ai-consent';
+import { resetDirectoryCache } from '@/features/places/directory';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 vi.mock('./places-map', () => ({ default: () => <div data-testid="map" /> }));
 
 afterEach(() => { vi.unstubAllGlobals(); window.localStorage.clear(); resetDirectoryCache(); });

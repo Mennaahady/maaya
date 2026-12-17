@@ -21,7 +21,7 @@ describe('people-first presentation safeguards', () => {
     render(<Home />);
     await user.type(screen.getByRole('textbox', { name: /what.s on your mind/i }), 'How do I settle in?');
     await user.click(screen.getByRole('button', { name: /find my next step/i }));
-    expect(screen.getByRole('heading', { name: /your next steps/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /ask ma.aya/i })).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveAttribute('lang', 'en');
   });
 });

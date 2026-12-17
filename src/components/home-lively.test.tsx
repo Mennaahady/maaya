@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import HomeScreen from './home-screen';
 import { copy } from './home-copy';
-import { findProcedure } from '@/lib/procedures/catalog';
+import { findProcedure } from '@/knowledge/procedures/catalog';
 
 afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); });
 

@@ -21,31 +21,32 @@ A reply that fails the check (a missing citation, a number the cited passage doe
 
 ## Where things are
 
-| What | File in `src/lib` |
+| What | File in `src` |
 |---|---|
-| Every instruction a model is given | `agent/prompts.ts` |
-| Model names and request settings | `agent/anthropic.ts` |
-| Services, steps, fees | `procedures/` |
-| Words that mean the same thing, in English, Arabic and Franco | `search/concepts.ts` |
-| Keyword search, used alone when no model may be called | `search/search.ts` |
-| Reviewed passages and their sources | `sources/` |
+| Every instruction a model is given | `ai/prompts.ts` |
+| Model names and request settings (the only file that loads a provider's library) | `ai/providers/anthropic.ts` |
+| The check of what a model wrote against the passages | `ai/verify/` |
+| Services, steps, fees | `knowledge/procedures/` |
+| Words that mean the same thing, in English, Arabic and Franco | `features/search/concepts.ts` |
+| Keyword search, used alone when no model may be called | `features/search/search.ts` |
+| Reviewed passages and their sources | `knowledge/sources/` |
 
 ## Tests
 
 | Test | What it proves | Cost |
 |---|---|---|
-| `agent/question-bank.test.ts` | Real questions reach the right service by keywords | Free |
-| `agent/trilingual.test.ts` | Each question in `agent/eval-questions.ts` works in English, Arabic and Franco | Free |
-| `agent/stress.test.ts` | A badly behaved model reply ends safely | Free |
-| `agent/eval-offline.test.ts` | The question bank names real services; emergencies, follow-ups and out-of-date sources behave | Free |
-| `agent/direct.test.ts`, `agent/budget.test.ts` | Fee answers, and the limit on calls and time | Free |
-| `agent/live-eval.test.ts` | The same questions through the real models | Paid, skipped unless asked |
+| `ai/question-bank.test.ts` | Real questions reach the right service by keywords | Free |
+| `ai/trilingual.test.ts` | Each question in `ai/eval-questions.ts` works in English, Arabic and Franco | Free |
+| `ai/stress.test.ts` | A badly behaved model reply ends safely | Free |
+| `ai/eval-offline.test.ts` | The question bank names real services; emergencies, follow-ups and out-of-date sources behave | Free |
+| `ai/direct.test.ts`, `ai/budget.test.ts` | Fee answers, and the limit on calls and time | Free |
+| `ai/live-eval.test.ts` | The same questions through the real models | Paid, skipped unless asked |
 
 The real-model test:
 
 ```powershell
 $env:MAAYA_LIVE_EVAL = 'dry'   # no calls: checks the test and estimates the price
-npx vitest run src/lib/agent/live-eval.test.ts
+npx vitest run src/ai/live-eval.test.ts
 ```
 
 Set `MAAYA_LIVE_EVAL` to `1`, with `ANTHROPIC_API_KEY` in the same terminal, for real calls. `MAAYA_EVAL_OUT` names a file for the full report, which shows every answer. Read the answers, not only the score: the score checks which service was used, not whether the Arabic reads well.
@@ -54,7 +55,7 @@ Set `MAAYA_LIVE_EVAL` to `1`, with `ANTHROPIC_API_KEY` in the same terminal, for
 
 1. Add it to `agent/eval-questions.ts` in all three languages and watch it fail.
 2. Add the missing words to `search/concepts.ts` or to the service's `keywords`. Prefer whole phrases: a single new word can change other searches (`القطر` is the train and not only Qatar).
-3. Run `npm test`. After a keyword change, refresh the preview list with `npx vitest run src/lib/procedures/preview.test.ts -u`.
+3. Run `npm test`. After a keyword change, refresh the preview list with `npx vitest run src/knowledge/procedures/preview.test.ts -u`.
 
 ## Switches
 

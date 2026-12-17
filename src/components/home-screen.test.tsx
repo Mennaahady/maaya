@@ -2,14 +2,14 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import HomeScreen from './home-screen';
-import { getBackend } from '@/lib/backend';
+import { getBackend } from '@/infrastructure/backend';
 import { fakeBackend } from '@/test/fake-backend';
-import { catalog } from '@/lib/procedures/catalog';
+import { catalog } from '@/knowledge/procedures/catalog';
 import { dropdown, optionLabels, pickOption } from '@/test/dropdown';
-import { giveAiConsent } from '@/lib/consent/ai-consent';
-import { CATEGORIES } from '@/lib/procedures/categories';
+import { giveAiConsent } from '@/features/consent/ai-consent';
+import { CATEGORIES } from '@/knowledge/procedures/categories';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 
 type User = ReturnType<typeof userEvent.setup>;
 

@@ -2,15 +2,15 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getBackend } from '@/lib/backend';
-import { giveAiConsent } from '@/lib/consent/ai-consent';
+import { getBackend } from '@/infrastructure/backend';
+import { giveAiConsent } from '@/features/consent/ai-consent';
 import { fakeBackend } from '@/test/fake-backend';
 import { accountCopy } from './account-copy';
 import { agentCopy } from './agent-copy';
 import { copy } from './home-copy';
 import HomeScreen from './home-screen';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 
 const QUESTION = 'How do I renew my residency?';
 const stub = () => {

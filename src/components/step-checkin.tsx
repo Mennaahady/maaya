@@ -1,9 +1,9 @@
 'use client';
 
 import { useId, useState } from 'react';
-import type { Language } from '@/lib/i18n/direction';
-import { noteIssues, NOTE_MAX, type CheckIn } from '@/lib/checkins/checkin';
-import { parseAmount } from '@/lib/costs/costs';
+import type { Language } from '@/shared/i18n/direction';
+import { noteIssues, NOTE_MAX, type CheckIn } from '@/features/checkins/checkin';
+import { parseAmount } from '@/features/costs/costs';
 import type { Copy } from './home-copy';
 import { shareCopy } from './share-copy';
 

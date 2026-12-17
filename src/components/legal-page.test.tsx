@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { deleteAccount, LEGAL_DOCUMENTS, privacy, support } from '@/lib/legal/content';
+import { deleteAccount, LEGAL_DOCUMENTS, privacy, support } from '@/features/legal/content';
 import { LegalPage } from './legal-page';
 
 const config = { operator: 'Test Operator', supportEmail: 'help@example.com' };

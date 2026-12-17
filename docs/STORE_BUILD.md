@@ -9,7 +9,7 @@ npx cap sync           →  android/ and ios/ get a fresh copy of out/ and the p
 
 ## Before the first upload (these cannot be changed later)
 
-1. **App id.** It is `com.maayaapp.app`, taken from the domain **maayaapp.com**. Both stores treat the id as permanent, so **buy the domain before the first upload**, and change the id now if you end up with a different one. It is written in these places, and `src/lib/native/app-id.test.ts` fails if they differ:
+1. **App id.** It is `com.maayaapp.app`, taken from the domain **maayaapp.com**. Both stores treat the id as permanent, so **buy the domain before the first upload**, and change the id now if you end up with a different one. It is written in these places, and `src/infrastructure/native/app-id.test.ts` fails if they differ:
    - `capacitor.config.ts` (`appId`)
    - `android/app/build.gradle` (`namespace` and `applicationId`), `android/app/src/main/res/values/strings.xml`, and the folder `android/app/src/main/java/com/maayaapp/app` with the `package` line in `MainActivity.java`
    - `ios/App/App.xcodeproj/project.pbxproj` (`PRODUCT_BUNDLE_IDENTIFIER`)
@@ -96,7 +96,7 @@ This needs a Mac with Xcode and an Apple Developer account. It cannot be done fr
 
 Accounts are on (Supabase values in `codemagic.yaml`, Google only). Before review, add Sign in with Apple (guideline 4.8): the capability on the app id, the Apple provider in Supabase, and `apple` in `NEXT_PUBLIC_SIGN_IN_METHODS`.
 
-**Sign in with Apple in the iPhone app uses the phone's own sheet** (Face ID), not Apple's web page in a browser sheet (a blank white page on a real iPhone, 15 December 2026). The pieces: `ios/App/App/MaayaAppleSignIn.swift` (a small plugin inside the app, registered by `MaayaBridgeViewController`), `ios/App/App/App.entitlements` (`com.apple.developer.applesignin`, set as `CODE_SIGN_ENTITLEMENTS` in the Xcode project), and `src/lib/native/apple-sign-in.ts` on the page side. The identity token goes to Supabase with `signInWithIdToken({ provider: 'apple' })`. Two things must be set in the accounts, or the sheet fails and the app falls back to the browser page:
+**Sign in with Apple in the iPhone app uses the phone's own sheet** (Face ID), not Apple's web page in a browser sheet (a blank white page on a real iPhone, 15 December 2026). The pieces: `ios/App/App/MaayaAppleSignIn.swift` (a small plugin inside the app, registered by `MaayaBridgeViewController`), `ios/App/App/App.entitlements` (`com.apple.developer.applesignin`, set as `CODE_SIGN_ENTITLEMENTS` in the Xcode project), and `src/infrastructure/native/apple-sign-in.ts` on the page side. The identity token goes to Supabase with `signInWithIdToken({ provider: 'apple' })`. Two things must be set in the accounts, or the sheet fails and the app falls back to the browser page:
 1. The **Sign in with Apple** capability on the App ID `com.maayaapp.app` (Apple Developer, Identifiers). Enable it before the next build. Enabling it invalidates the old App Store profile, and `fetch-signing-files --create` makes a new one that carries the entitlement.
 2. In Supabase, Authentication, Sign In / Providers, Apple: add `com.maayaapp.app` to the Client IDs next to the Services ID `com.maayaapp.signin`, comma separated. The token's audience is the bundle id, and Supabase refuses a token whose audience is not listed.
 Android and the website keep the browser page (the Services ID route).
@@ -124,7 +124,7 @@ Push notifications from a server are not built. If wanted later, they need an Ap
 
 ## What was checked, and what was not
 
-Checked in this repository: the static export builds without the API routes; the screens behave correctly with the native pieces replaced by stand-ins (`src/lib/native/native.test.ts`, `src/components/home-native.test.tsx`); the website's two routes allow only the two app origins.
+Checked in this repository: the static export builds without the API routes; the screens behave correctly with the native pieces replaced by stand-ins (`src/infrastructure/native/native.test.ts`, `src/components/home-native.test.tsx`); the website's two routes allow only the two app origins.
 
 On 2 December 2026 `./gradlew assembleDebug` succeeded on Windows with JDK 21, Android platform 37 and the loopback fix above.
 
@@ -143,7 +143,7 @@ Not checked: a signed release bundle, running on a real phone or emulator, the i
 Every production deploy also builds the app pages and publishes them at `/app-update/` (`scripts/vercel-build.mjs`). An installed app downloads a newer copy and uses it from its next start. Screens, guides, dates and wording need no new release.
 
 - A new release is still needed for a native change: a plugin, a permission, an icon, a Capacitor version.
-- Added or upgraded a native plugin? Add it to `src/lib/app-update/shell.json` and set `minBuild` to the first store build that contains it, so older apps keep their own pages. A test fails until the list matches.
-- The public values the published pages are built with are in `src/lib/app-update/app-env.json`; keep them the same as `codemagic.yaml` (a test checks).
+- Added or upgraded a native plugin? Add it to `src/infrastructure/app-update/shell.json` and set `minBuild` to the first store build that contains it, so older apps keep their own pages. A test fails until the list matches.
+- The public values the published pages are built with are in `src/infrastructure/app-update/app-env.json`; keep them the same as `codemagic.yaml` (a test checks).
 - A bad update: deploy the previous commit again. It becomes the newest one.
 - Apple guideline 2.5.2: send fixes, content and design tweaks over the air. Put a large new feature through review.

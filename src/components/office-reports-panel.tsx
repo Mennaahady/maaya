@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
-import type { Backend } from '@/lib/backend/backend';
-import type { Language } from '@/lib/i18n/direction';
-import { OFFICES, type OfficeId, type OfficeReport, type VisitOutcome, type WaitBand } from '@/lib/office-reports/offices';
-import { cairoDay, daysBefore, summarizeOffices, WAIT_ORDER } from '@/lib/office-reports/summary';
+import type { Backend } from '@/infrastructure/backend/backend';
+import type { Language } from '@/shared/i18n/direction';
+import { OFFICES, type OfficeId, type OfficeReport, type VisitOutcome, type WaitBand } from '@/features/office-reports/offices';
+import { cairoDay, daysBefore, summarizeOffices, WAIT_ORDER } from '@/features/office-reports/summary';
 import { officeReportsCopy } from './office-reports-copy';
 import { ReportButton } from './report-button';
 

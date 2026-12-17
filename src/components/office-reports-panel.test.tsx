@@ -1,15 +1,15 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getBackend } from '@/lib/backend';
-import type { OfficeReport } from '@/lib/office-reports/offices';
-import { cairoDay, daysBefore } from '@/lib/office-reports/summary';
+import { getBackend } from '@/infrastructure/backend';
+import type { OfficeReport } from '@/features/office-reports/offices';
+import { cairoDay, daysBefore } from '@/features/office-reports/summary';
 import { expectNoViolations } from '@/test/a11y';
 import { fakeBackend } from '@/test/fake-backend';
 import HomeScreen from './home-screen';
 import { OfficeReportsPanel } from './office-reports-panel';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 vi.mock('./places-map', () => ({ default: () => <div role="application" aria-label="Map of places" /> }));
 
 beforeEach(() => window.localStorage.setItem('maaya.welcome.v1', 'seen'));

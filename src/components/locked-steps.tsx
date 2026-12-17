@@ -1,5 +1,5 @@
-import type { Language } from '@/lib/i18n/direction';
-import { priceLabel } from '@/lib/plus/passes';
+import type { Language } from '@/shared/i18n/direction';
+import { priceLabel } from '@/features/plus/passes';
 import { lockCopy } from './lock-copy';
 import type { FullState } from './use-full-procedure';
 

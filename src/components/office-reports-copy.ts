@@ -1,5 +1,5 @@
-import type { Language } from '@/lib/i18n/direction';
-import type { VisitOutcome, WaitBand } from '@/lib/office-reports/offices';
+import type { Language } from '@/shared/i18n/direction';
+import type { VisitOutcome, WaitBand } from '@/features/office-reports/offices';
 
 type Copy = {
   title: string;

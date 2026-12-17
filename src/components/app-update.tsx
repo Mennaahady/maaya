@@ -4,9 +4,9 @@ import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import { useEffect } from 'react';
-import { startUpdates } from '@/lib/app-update/update';
-import { apiBase } from '@/lib/http/api-base';
-import { isNative } from '@/lib/native/platform';
+import { startUpdates } from '@/infrastructure/app-update/update';
+import { apiBase } from '@/infrastructure/http/api-base';
+import { isNative } from '@/infrastructure/native/platform';
 
 const LOOKED = 'maaya.update-looked';
 let running = false;

@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import type { Backend } from '@/lib/backend/backend';
-import type { Language } from '@/lib/i18n/direction';
-import { PASSES, priceLabel, type PassId } from '@/lib/plus/passes';
-import { startCheckout } from '@/lib/plus/client';
-import { saveWaiting } from '@/lib/plus/waiting-question';
-import { deviceStore } from '@/lib/journey/storage';
+import type { Backend } from '@/infrastructure/backend/backend';
+import type { Language } from '@/shared/i18n/direction';
+import { PASSES, priceLabel, type PassId } from '@/features/plus/passes';
+import { startCheckout } from '@/features/plus/client';
+import { saveWaiting } from '@/features/plus/waiting-question';
+import { deviceStore } from '@/features/journey/storage';
 import { followUpCopy } from './follow-up-copy';
 import { plusCopy } from './plus-copy';
 

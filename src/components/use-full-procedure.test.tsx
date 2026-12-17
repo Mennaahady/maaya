@@ -1,8 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Backend } from '@/lib/backend/backend';
-import { findProcedure } from '@/lib/procedures/catalog';
-import { previewProcedure } from '@/lib/procedures/preview';
+import type { Backend } from '@/infrastructure/backend/backend';
+import { findProcedure } from '@/knowledge/procedures/catalog';
+import { previewProcedure } from '@/knowledge/procedures/preview';
 import { useFullProcedure } from './use-full-procedure';
 
 const full = findProcedure('residence-apply')!;

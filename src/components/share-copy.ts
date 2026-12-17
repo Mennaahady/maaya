@@ -1,5 +1,5 @@
-import type { Language } from '@/lib/i18n/direction';
-import type { IssueKind } from '@/lib/share/redaction';
+import type { Language } from '@/shared/i18n/direction';
+import type { IssueKind } from '@/features/share/redaction';
 
 export type ShareCopy = {
   optional: string;

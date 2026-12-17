@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeBackend } from '@/test/fake-backend';
-import { StoreError, reportPurchase, syncPurchases, type StoreBridge, type StoreTransaction } from '@/lib/plus/store-client';
+import { StoreError, reportPurchase, syncPurchases, type StoreBridge, type StoreTransaction } from '@/features/plus/store-client';
 import { PlusPanel } from './plus-panel';
 
 afterEach(() => vi.unstubAllGlobals());

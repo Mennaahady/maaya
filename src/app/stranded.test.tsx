@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoViolations } from '@/test/a11y';
-import { PUBLIC_PAGES, siteUrl } from '@/lib/http/site';
+import { PUBLIC_PAGES, siteUrl } from '@/shared/site';
 import PageError from './error';
 import NotFound from './not-found';
 import robots from './robots';

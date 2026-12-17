@@ -1,4 +1,4 @@
-import type { FreeApp } from '@/lib/partners/free-apps';
+import type { FreeApp } from '@/features/partners/free-apps';
 
 type Language = 'en' | 'ar';
 const words = {

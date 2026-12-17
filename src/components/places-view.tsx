@@ -2,17 +2,17 @@
 
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import type { Language } from '@/lib/i18n/direction';
-import type { Backend } from '@/lib/backend/backend';
-import { PLACE_DEFAULTS, PLACE_DEFAULTS_UNSET, type Audience } from '@/lib/audience/audience';
-import { getPosition } from '@/lib/native/location';
-import { bboxAround, directionsUrl, distanceMeters, formatDistance, isValidPoint } from '@/lib/places/geo';
-import { fetchDirectory, mergePlaces } from '@/lib/places/directory';
-import { firstPage } from '@/lib/places/first-page';
-import { fetchPlaces } from '@/lib/places/overpass';
-import { rankPlaces, summarizeRatings, verdictOf, type PlaceRatingReport, type RankMode, type RatingSummary } from '@/lib/reviews/ratings';
-import type { PlaceChoice } from '@/lib/places/intent';
-import { groupOf, PLACE_GROUPS, type LatLng, type Place, type PlaceKind } from '@/lib/places/types';
+import type { Language } from '@/shared/i18n/direction';
+import type { Backend } from '@/infrastructure/backend/backend';
+import { PLACE_DEFAULTS, PLACE_DEFAULTS_UNSET, type Audience } from '@/features/audience/audience';
+import { getPosition } from '@/infrastructure/native/location';
+import { bboxAround, directionsUrl, distanceMeters, formatDistance, isValidPoint } from '@/features/places/geo';
+import { fetchDirectory, mergePlaces } from '@/features/places/directory';
+import { firstPage } from '@/features/places/first-page';
+import { fetchPlaces } from '@/features/places/overpass';
+import { rankPlaces, summarizeRatings, verdictOf, type PlaceRatingReport, type RankMode, type RatingSummary } from '@/features/reviews/ratings';
+import type { PlaceChoice } from '@/features/places/intent';
+import { groupOf, PLACE_GROUPS, type LatLng, type Place, type PlaceKind } from '@/features/places/types';
 import { placesCopy } from './places-copy';
 import { Dropdown } from './dropdown';
 import { BlockButton } from './block-button';

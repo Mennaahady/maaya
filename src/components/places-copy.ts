@@ -1,6 +1,6 @@
-import type { Language } from '@/lib/i18n/direction';
-import type { PlaceGroup, PlaceKind } from '@/lib/places/types';
-import type { Verdict } from '@/lib/reviews/ratings';
+import type { Language } from '@/shared/i18n/direction';
+import type { PlaceGroup, PlaceKind } from '@/features/places/types';
+import type { Verdict } from '@/features/reviews/ratings';
 
 export type PlacesCopy = {
   title: string;

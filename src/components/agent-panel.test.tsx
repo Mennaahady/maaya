@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AgentAnswer } from '@/lib/agent/answer';
-import { catalog } from '@/lib/procedures/catalog';
+import type { AgentAnswer } from '@/ai/answer';
+import { catalog } from '@/knowledge/procedures/catalog';
 import { AgentPanel } from './agent-panel';
 import { fakeBackend } from '@/test/fake-backend';
-import { giveAiConsent } from '@/lib/consent/ai-consent';
+import { giveAiConsent } from '@/features/consent/ai-consent';
 
 const source = catalog[0].sources[0];
 const citation = { id: source.id, title: source.title, publisher: source.publisher, url: source.url, checkedAt: source.checkedAt };

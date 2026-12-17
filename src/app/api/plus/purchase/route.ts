@@ -1,11 +1,11 @@
-import { parseBackendConfig } from '@/lib/backend/config';
-import { preflight, withCors } from '@/lib/http/cors';
-import { rateLimiterFromEnv } from '@/lib/http/rate-limit';
-import { serviceClient, supabaseStore } from '@/lib/plus/server';
-import { checkAppleTransaction } from '@/lib/plus/store/apple';
-import { acknowledgeGooglePurchase, checkGooglePurchase, googleKey } from '@/lib/plus/store/google';
-import { handlePurchase } from '@/lib/plus/store/purchase';
-import { allowTestPurchases, purchaseStore } from '@/lib/plus/store/server';
+import { parseBackendConfig } from '@/infrastructure/backend/config';
+import { preflight, withCors } from '@/infrastructure/http/cors';
+import { rateLimiterFromEnv } from '@/infrastructure/http/rate-limit';
+import { serviceClient, supabaseStore } from '@/features/plus/server';
+import { checkAppleTransaction } from '@/features/plus/store/apple';
+import { acknowledgeGooglePurchase, checkGooglePurchase, googleKey } from '@/features/plus/store/google';
+import { handlePurchase } from '@/features/plus/store/purchase';
+import { allowTestPurchases, purchaseStore } from '@/features/plus/store/server';
 
 // A person buys a pass rarely, but the app also sends old purchases when it opens or when Restore is tapped.
 const allow = rateLimiterFromEnv('plus-purchase', 20, 5000, 'PLUS_PURCHASE_DAILY_LIMIT');

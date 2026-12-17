@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { findGuide } from '@/lib/guides/guides';
-import { findProcedure } from '@/lib/procedures/catalog';
+import { findGuide } from '@/knowledge/guides/guides';
+import { findProcedure } from '@/knowledge/procedures/catalog';
 import { GuideIndex, GuidePage } from './guide-page';
 
 const visa = findGuide('egypt-e-visa')!;

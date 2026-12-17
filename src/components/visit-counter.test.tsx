@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { countsVisits } from '@/lib/http/switches';
+import { countsVisits } from '@/infrastructure/http/switches';
 import { countScreen, VisitCounter, VISIT_SCRIPT } from './visit-counter';
 
 type Event = { type: 'pageview'; url: string };

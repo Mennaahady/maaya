@@ -13,9 +13,9 @@ if (process.env.VERCEL_ENV === 'production' || process.env.MAAYA_PUBLISH_APP ===
   // Only the public values the store builds use: none of the website's switches or Vercel's own build settings.
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(NEXT_PUBLIC_|NEXT_PRIVATE_|NEXT_ADAPTER_)/.test(name)));
   const builtAt = Date.now();
-  Object.assign(env, JSON.parse(readFileSync('src/lib/app-update/app-env.json', 'utf8')), { NEXT_PUBLIC_APP_BUILT_AT: String(builtAt), NEXT_PUBLIC_GOOGLE_CLIENT_ID: '' });
+  Object.assign(env, JSON.parse(readFileSync('src/infrastructure/app-update/app-env.json', 'utf8')), { NEXT_PUBLIC_APP_BUILT_AT: String(builtAt), NEXT_PUBLIC_GOOGLE_CLIENT_ID: '' });
   run('node', ['scripts/build-native.mjs'], env);
-  const { minBuild } = JSON.parse(readFileSync('src/lib/app-update/shell.json', 'utf8'));
+  const { minBuild } = JSON.parse(readFileSync('src/infrastructure/app-update/shell.json', 'utf8'));
   const manifest = packBundle({ out: 'out', dest: 'public/app-update', builtAt, minBuild });
   console.log(`App update ${manifest.version} published.`);
   // Start the website build clean, keeping the cache.

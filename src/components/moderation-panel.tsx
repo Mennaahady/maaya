@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import type { Backend, Session } from '@/lib/backend/backend';
-import type { Accounts, BannedAccount, HeldStory, OpenReport, PendingPlace, PlusOrders, PlusPerson, ReportedOfficeNote } from '@/lib/backend/moderation';
-import { OFFICES, type OfficeId } from '@/lib/office-reports/offices';
-import { findIssues } from '@/lib/share/redaction';
+import type { Backend, Session } from '@/infrastructure/backend/backend';
+import type { Accounts, BannedAccount, HeldStory, OpenReport, PendingPlace, PlusOrders, PlusPerson, ReportedOfficeNote } from '@/infrastructure/backend/moderation';
+import { OFFICES, type OfficeId } from '@/features/office-reports/offices';
+import { findIssues } from '@/features/share/redaction';
 import { ModeratorSignIn } from './moderator-sign-in';
 
 type HeldOfficeNote = { id: string; officeId: OfficeId; visitDay: string; note: string };

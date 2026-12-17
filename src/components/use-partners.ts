@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { deviceStore } from '@/lib/journey/storage';
-import { PARTNERS, fetchPartners, savePartners, savedPartners, type Partner } from '@/lib/partners/partners';
+import { deviceStore } from '@/features/journey/storage';
+import { PARTNERS, fetchPartners, savePartners, savedPartners, type Partner } from '@/features/partners/partners';
 
 /**
  * The partners to show. The website is asked each time the Partners screen is opened, and not before. Until it

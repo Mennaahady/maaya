@@ -6,7 +6,7 @@ import HomeScreen from './home-screen';
 import { copy } from './home-copy';
 import { placesCopy } from './places-copy';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 // Stands in for the map, with a way to say its pictures are not arriving.
 vi.mock('./places-map', () => ({ default: ({ onTiles }: { onTiles?: (failed: boolean) => void }) => <button type="button" data-testid="map" onClick={() => onTiles?.(true)}>fail tiles</button> }));
 

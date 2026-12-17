@@ -1,6 +1,6 @@
 'use client';
 
-import type { Language } from '@/lib/i18n/direction';
+import type { Language } from '@/shared/i18n/direction';
 import { creditsCopy, formatCount } from './credits-copy';
 
 type Props = { language: Language; count: number | null; onClick: () => void };

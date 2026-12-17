@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CheckIn } from '@/lib/checkins/checkin';
-import type { Journey } from '@/lib/journey/storage';
+import type { CheckIn } from '@/features/checkins/checkin';
+import type { Journey } from '@/features/journey/storage';
 import { fakeBackend } from '@/test/fake-backend';
 import { useCheckInSync } from './use-checkin-sync';
 

@@ -1,13 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GuideIndex, GuidePage } from '@/components/guide-page';
-import { getBackend } from '@/lib/backend';
-import { findGuide } from '@/lib/guides/guides';
+import { getBackend } from '@/infrastructure/backend';
+import { findGuide } from '@/knowledge/guides/guides';
 import { fakeBackend } from '@/test/fake-backend';
 import { accountCopy } from './account-copy';
 import HomeScreen from './home-screen';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 vi.mock('./places-map', () => ({ default: () => <div data-testid="map" /> }));
 
 afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); vi.mocked(getBackend).mockReturnValue(null); });

@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { Backend } from '@/lib/backend/backend';
-import type { Blocked } from '@/lib/backend/people';
-import type { Language } from '@/lib/i18n/direction';
+import type { Backend } from '@/infrastructure/backend/backend';
+import type { Blocked } from '@/infrastructure/backend/people';
+import type { Language } from '@/shared/i18n/direction';
 import { accountCopy } from './account-copy';
 
 type State = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; items: Blocked[] };

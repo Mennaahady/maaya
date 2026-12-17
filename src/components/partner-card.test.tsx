@@ -5,10 +5,10 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HomeScreen from './home-screen';
 import { copy } from './home-copy';
-import { PARTNERS } from '@/lib/partners/partners';
-import { privacy, terms } from '@/lib/legal/content';
+import { PARTNERS } from '@/features/partners/partners';
+import { privacy, terms } from '@/features/legal/content';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 vi.mock('./places-map', () => ({ default: () => <div data-testid="map" /> }));
 
 const served = (body: unknown, ok = true) => vi.fn().mockResolvedValue({ ok, status: ok ? 200 : 404, json: async () => body });

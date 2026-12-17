@@ -1,9 +1,9 @@
-import { preflight, withCors } from '@/lib/http/cors';
-import { rateLimiterFromEnv } from '@/lib/http/rate-limit';
-import { siteUrl } from '@/lib/http/site';
-import { handleCheckout } from '@/lib/plus/checkout';
-import { createSession, kashierConfig } from '@/lib/plus/kashier';
-import { plusEnabled, serviceClient, supabaseStore } from '@/lib/plus/server';
+import { preflight, withCors } from '@/infrastructure/http/cors';
+import { rateLimiterFromEnv } from '@/infrastructure/http/rate-limit';
+import { siteUrl } from '@/shared/site';
+import { handleCheckout } from '@/features/plus/checkout';
+import { createSession, kashierConfig } from '@/features/plus/kashier';
+import { plusEnabled, serviceClient, supabaseStore } from '@/features/plus/server';
 
 // Starting a payment is rare. 5 a minute for each caller is plenty.
 const allow = rateLimiterFromEnv('plus-checkout', 5, 500, 'PLUS_CHECKOUT_DAILY_LIMIT');

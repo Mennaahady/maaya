@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { Backend } from '@/lib/backend/backend';
+import type { Backend } from '@/infrastructure/backend/backend';
 
 /**
  * The signed-in person's banked AI questions, or null when there is no count to show: signed out, loading, the

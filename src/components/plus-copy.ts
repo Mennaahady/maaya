@@ -1,4 +1,4 @@
-import type { Language } from '@/lib/i18n/direction';
+import type { Language } from '@/shared/i18n/direction';
 
 export type PlusCopy = {
   title: string; lead: string; statusOn: string; statusFree: string;

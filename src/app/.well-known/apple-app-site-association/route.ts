@@ -1,4 +1,4 @@
-import { appleSiteAssociation } from '@/lib/http/app-links';
+import { appleSiteAssociation } from '@/infrastructure/http/app-links';
 
 export const dynamic = 'force-dynamic';
 

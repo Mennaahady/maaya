@@ -1,4 +1,4 @@
-import { assetLinks } from '@/lib/http/app-links';
+import { assetLinks } from '@/infrastructure/http/app-links';
 
 export const dynamic = 'force-dynamic';
 

@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { Backend } from '@/lib/backend/backend';
-import type { PublicStory, StepPeople } from '@/lib/backend/people';
-import { computeConsensus, DEFAULT_OPTIONS } from '@/lib/consensus/consensus';
-import { summarizeCosts } from '@/lib/costs/costs';
-import type { Language } from '@/lib/i18n/direction';
-import type { Procedure } from '@/lib/procedures/types';
+import type { Backend } from '@/infrastructure/backend/backend';
+import type { PublicStory, StepPeople } from '@/infrastructure/backend/people';
+import { computeConsensus, DEFAULT_OPTIONS } from '@/features/consensus/consensus';
+import { summarizeCosts } from '@/features/costs/costs';
+import type { Language } from '@/shared/i18n/direction';
+import type { Procedure } from '@/knowledge/procedures/types';
 import { BlockButton } from './block-button';
 import { peopleCopy } from './people-copy';
 import { ReportButton } from './report-button';

@@ -12,7 +12,7 @@ Nothing here was tried against a real Apple or Google test environment. See "Wha
 - iPhone: StoreKit 2, iOS 15 and up (our project targets iOS 16). Android: Google Play Billing Library 9.1.0 (`android/build.gradle` in the package), `minSdk 26`, `compileSdk 37`, the same as `android/variables.gradle`.
 - It hands the app exactly what a server can check: on iPhone the signed transaction (`jwsRepresentation`) and the `appAccountToken`; on Android the `purchaseToken` and the obfuscated account id. It can leave a purchase open until our server has answered (`autoFinishTransactions: false`), then `finishTransaction` (iPhone) or `consumePurchase` (Android).
 - Why not the others: `capacitor-plugin-cdv-purchase` lists peer `@capacitor/core ^6 || ^7 || ^8`, not 9. `@revenuecat/purchases-capacitor` needs RevenueCat, which the founder ruled out. The Capawesome plugin needs a paid licence key and a private registry, and we have no budget.
-- Risk: it is a small project (one company). If it is dropped, the only code that touches it is `src/lib/plus/store-client.ts`; the server does not depend on it.
+- Risk: it is a small project (one company). If it is dropped, the only code that touches it is `src/features/plus/store-client.ts`; the server does not depend on it.
 
 ### Products
 
@@ -23,7 +23,7 @@ Nothing here was tried against a real Apple or Google test environment. See "Wha
 
 Both are bought once and never renew, exactly like the website passes. A Consumable on Apple also works: the server accepts both types. On Google a one-time product can be bought again only after it is consumed, so the app consumes it once the server has granted it. Buying again adds time to what is left (same as the website).
 
-Prices are set in the stores and the app shows the store's own price text (`Product.priceString`). `src/lib/plus/passes.ts` is used only by the website. The stores take a share, so the founder decides whether to match the website prices.
+Prices are set in the stores and the app shows the store's own price text (`Product.priceString`). `src/features/plus/passes.ts` is used only by the website. The stores take a share, so the founder decides whether to match the website prices.
 
 ### How a purchase is tied to the signed-in account
 
@@ -33,7 +33,7 @@ Prices are set in the stores and the app shows the store's own price text (`Prod
 4. The server asks the store, and reads the account the store holds for that purchase (Apple's signed `appAccountToken`, Google's `obfuscatedExternalAccountId`). If it is missing or is not the signed-in account, nothing is granted (`wrong-account`). That stops one account using another account's purchase, and a purchase restored on a second account.
 5. `grant_store_pass` records the store transaction id, and adds the time once.
 
-### What the server checks (`src/lib/plus/store/`)
+### What the server checks (`src/features/plus/store/`)
 
 Apple (`apple.ts`), no Apple key needed:
 - The signed transaction's header carries a three certificate chain. It must end in Apple Root CA - G3, pinned by its SHA-256 fingerprint (`63:34:3A:BF:...:91:79`, as Apple publishes it). Each certificate must be signed by the next and be in date, the leaf and intermediate must carry Apple's two receipt signing marks, and the ES256 signature must verify with the leaf. This uses Node's `crypto` only.
@@ -54,7 +54,7 @@ Refunds (the stores' messages are never believed without a check):
 - Google: Real-time developer notifications through Pub/Sub push to `/api/plus/google-notifications?token=<secret>`. A voided one-time purchase of our app takes the time back. The address carries a secret because the push is not otherwise signed in this setup.
 - Not handled: Apple `REFUND_REVERSED` (the time stays taken back; write to support), and Google chargeback review requests.
 
-### The app (`src/lib/plus/store-client.ts`, `src/components/plus-panel.tsx`)
+### The app (`src/features/plus/store-client.ts`, `src/components/plus-panel.tsx`)
 
 - Buy buttons for the two passes show the store's price. Under them: "You pay once ... It does not renew by itself." A Restore purchases button is always shown in the app.
 - States: waiting for the store, confirming, bought, pending (the store holds the payment, for example cash or carrier billing on Android), failed (kept open, retried on the next start), purchase made with another account, refunded, store prices not loaded (with Try again). Closing the store sheet shows nothing.
@@ -123,7 +123,7 @@ Run `supabase/migrations/20261218000000_store_purchases.sql` in the SQL editor. 
 
 ### Before any store submission
 - Rebuild both apps from this branch's code (the 11 December builds are 79 commits behind, and have no purchase code): `npm run build:native`, `npx cap sync`, then the Android and Codemagic iOS builds.
-- The legal pages (`src/lib/legal/content.ts`) still say Plus is paid by card on Kashier's page, that in the apps all steps stay free "with free AI questions", and that a refund is asked of our support address. They need to say, with the lawyer's sign-off, that in the apps Plus is bought through Apple or Google Play, that the store takes the payment and handles refunds under its own terms, and that we keep the transaction id and the account id. `src/lib/legal/legal.test.ts` guards that text, so change the text and the test together. This was not changed here.
+- The legal pages (`src/features/legal/content.ts`) still say Plus is paid by card on Kashier's page, that in the apps all steps stay free "with free AI questions", and that a refund is asked of our support address. They need to say, with the lawyer's sign-off, that in the apps Plus is bought through Apple or Google Play, that the store takes the payment and handles refunds under its own terms, and that we keep the transaction id and the account id. `src/features/legal/legal.test.ts` guards that text, so change the text and the test together. This was not changed here.
 
 ## 4. Store listing, App Privacy and Data safety changes
 

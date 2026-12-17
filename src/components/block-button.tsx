@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import type { Backend } from '@/lib/backend/backend';
-import type { Language } from '@/lib/i18n/direction';
+import type { Backend } from '@/infrastructure/backend/backend';
+import type { Language } from '@/shared/i18n/direction';
 import { peopleCopy } from './people-copy';
 
 type Props = {

@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import type { Backend } from '@/lib/backend/backend';
-import type { Language } from '@/lib/i18n/direction';
-import { isNative } from '@/lib/native/platform';
-import { PASSES, priceLabel, type PassId } from '@/lib/plus/passes';
-import { startCheckout } from '@/lib/plus/client';
-import { nativeBridge, StoreError, syncPurchases, type StoreBridge, type SyncSummary } from '@/lib/plus/store-client';
+import type { Backend } from '@/infrastructure/backend/backend';
+import type { Language } from '@/shared/i18n/direction';
+import { isNative } from '@/infrastructure/native/platform';
+import { PASSES, priceLabel, type PassId } from '@/features/plus/passes';
+import { startCheckout } from '@/features/plus/client';
+import { nativeBridge, StoreError, syncPurchases, type StoreBridge, type SyncSummary } from '@/features/plus/store-client';
 import { plusCopy } from './plus-copy';
 
 type Props = {

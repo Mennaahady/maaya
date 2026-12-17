@@ -7,7 +7,7 @@ describe('home navigator shell', () => {
   it('leads with people figuring out everyday life together', () => {
     render(<Home />);
 
-    expect(screen.getByRole('heading', { name: /what do you need to get done today/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /what do you need help with/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /start here/i })).toBeInTheDocument();
   });
 
@@ -33,7 +33,7 @@ describe('home navigator shell', () => {
 
     await user.selectOptions(screen.getByRole('combobox', { name: /language/i }), 'ar');
 
-    expect(screen.getByRole('heading', { name: /محتاج تخلّص إيه النهارده/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /محتاج مساعدة في إيه/i })).toBeInTheDocument();
     expect(document.documentElement).toHaveAttribute('lang', 'ar');
     expect(document.documentElement).toHaveAttribute('dir', 'rtl');
   });

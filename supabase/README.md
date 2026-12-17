@@ -1,7 +1,7 @@
 # Supabase setup for Ma’aya
 
 The database lives in `migrations/`. The security rules are tested in a real Postgres by
-`src/lib/backend/rules.test.ts` (run `npm test`), with no Supabase account needed.
+`src/infrastructure/backend/rules.test.ts` (run `npm test`), with no Supabase account needed.
 
 ## First time
 

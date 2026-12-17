@@ -1,4 +1,4 @@
-import { LOGO_TYPES, logoUrl } from '@/lib/partners/source';
+import { LOGO_TYPES, logoUrl } from '@/features/partners/source';
 
 export const dynamic = 'force-dynamic';
 

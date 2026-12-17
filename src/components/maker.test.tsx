@@ -7,7 +7,7 @@ import { GetTheApp } from './get-app';
 import HomeScreen from './home-screen';
 import { copy } from './home-copy';
 
-vi.mock('@/lib/backend', () => ({ getBackend: vi.fn(() => null) }));
+vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 vi.mock('./places-map', () => ({ default: () => <div data-testid="map" /> }));
 
 afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); });

@@ -782,7 +782,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .office-form { display: grid; gap: 16px; padding-top: 12px; border-top: 2px solid var(--ink); }
 .office-form .display-choice { min-width: 0; }
 
-/* A copy that is not the live website says so across its top (src/lib/http/switches.ts, isTestCopy). It lets every
+/* A copy that is not the live website says so across its top (src/infrastructure/http/switches.ts, isTestCopy). It lets every
    tap through and never appears on maayaapp.com or in the store apps. */
 .test-copy-strip {
   /* A small tab in the middle of the top edge, in the gap between the logo and the buttons on a phone. */

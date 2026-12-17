@@ -2,11 +2,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AgentAnswer } from '@/lib/agent/answer';
+import type { AgentAnswer } from '@/ai/answer';
 import { fakeBackend } from '@/test/fake-backend';
 import { AgentPanel } from './agent-panel';
 
-vi.mock('@/lib/procedures/app-catalog', () => import('@/lib/procedures/app-catalog.preview'));
+vi.mock('@/knowledge/procedures/app-catalog', () => import('@/knowledge/procedures/app-catalog.preview'));
 afterEach(() => { vi.unstubAllGlobals(); window.localStorage.clear(); });
 
 const passage = { id: 'residence-apply:one', procedureId: 'residence-apply', sourceId: 's', kind: 'step' as const, text: { en: 'The first step.', ar: 'أول خطوة.' }, audiences: ['expat' as const] };

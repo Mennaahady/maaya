@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { LEGAL_IS_DRAFT, LEGAL_UPDATED, type LegalConfig } from '@/lib/legal/config';
-import { fillText, LEGAL_DOCUMENTS, type LegalDocument } from '@/lib/legal/content';
+import { LEGAL_IS_DRAFT, LEGAL_UPDATED, type LegalConfig } from '@/features/legal/config';
+import { fillText, LEGAL_DOCUMENTS, type LegalDocument } from '@/features/legal/content';
 
 const DRAFT = {
   en: 'Draft: a lawyer is still reviewing this text, so it may change before launch.',

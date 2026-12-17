@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GetTheApp } from '@/components/get-app';
 import { ModerationPanel } from '@/components/moderation-panel';
-import { showsTheApp, storeLinks } from '@/lib/http/web-home';
+import { showsTheApp, storeLinks } from '@/infrastructure/http/web-home';
 import { expectNoViolations } from '@/test/a11y';
 import { fakeBackend, signedInSession } from '@/test/fake-backend';
 import Home from './page';

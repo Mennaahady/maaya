@@ -6,7 +6,7 @@ Alexandria, Hurghada and Sharm el-Sheikh.
     python scripts/build-places.py 2026-11-18.0
 
 It reads only the rows inside each area's box from Overture's public bucket, maps their categories to the
-kinds the app offers (src/lib/places/types.ts), drops closed places and low-confidence ones, and writes small
+kinds the app offers (src/features/places/types.ts), drops closed places and low-confidence ones, and writes small
 tiles the app loads on demand: Greater Cairo in public/places/tiles/<x>_<y>.json, every other area in
 public/places/<id>/tiles/<x>_<y>.json, plus public/places/index.json. Tile numbers count cells from the south-west
 corner of the area's own box.
@@ -31,13 +31,13 @@ OUT = Path(__file__).resolve().parent.parent / 'public' / 'places'
 # Greater Cairo: Cairo, Giza, 6th of October, New Cairo, Shorouk, Obour, Helwan.
 BOUNDS = {'south': 29.75, 'west': 30.85, 'north': 30.30, 'east': 31.75}
 # The other cities. The id is the folder name under public/places/ and must be lower case letters and hyphens
-# (src/lib/places/directory.ts ignores any other). The boxes cover the built-up city, not the desert around it.
+# (src/features/places/directory.ts ignores any other). The boxes cover the built-up city, not the desert around it.
 AREAS = [
     {'id': 'alexandria', 'bounds': {'south': 31.05, 'west': 29.75, 'north': 31.35, 'east': 30.10}},
     {'id': 'hurghada', 'bounds': {'south': 26.95, 'west': 33.70, 'north': 27.40, 'east': 33.95}},
     {'id': 'sharm', 'bounds': {'south': 27.80, 'west': 34.25, 'north': 27.99, 'east': 34.42}},
 ]
-CELL = 0.02  # degrees, about 2 km. Keep in step with CELL in src/lib/places/directory.ts
+CELL = 0.02  # degrees, about 2 km. Keep in step with CELL in src/features/places/directory.ts
 
 # Overture category (taxonomy.primary) -> the app's kind. Order does not matter; a category maps to one kind.
 CATEGORIES = {

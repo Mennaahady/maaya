@@ -1,6 +1,6 @@
 # Partners
 
-Partners live in the `partners` table in Supabase. The website serves the listings that are live today at `/partners/list.json`, and the website and the store apps read it from there. **Adding, changing or removing a partner needs no deploy and no app release:** change the row in the Supabase dashboard and it shows within a few minutes. If the database cannot be read, the app shows the copy built into it (`src/lib/partners/built-list.json`).
+Partners live in the `partners` table in Supabase. The website serves the listings that are live today at `/partners/list.json`, and the website and the store apps read it from there. **Adding, changing or removing a partner needs no deploy and no app release:** change the row in the Supabase dashboard and it shows within a few minutes. If the database cannot be read, the app shows the copy built into it (`src/features/partners/built-list.json`).
 
 The table is made by the migration `supabase/migrations/20261212000000_partners.sql`, run once in the Supabase SQL editor. It also adds Ankhora, the partner listed before, and the `partner-logos` storage bucket.
 
@@ -46,7 +46,7 @@ The table is made by the migration `supabase/migrations/20261212000000_partners.
 
 No card shows under a question from someone hurt or just robbed.
 
-The list is `WORD_TOPICS` in `src/lib/partners/partners.ts`; a new word topic needs a code change.
+The list is `WORD_TOPICS` in `src/features/partners/partners.ts`; a new word topic needs a code change.
 
 **Where a card shows.** Under an AI answer when one of the partner's topics is a service the answer comes from, or a word topic of the question, also when we have nothing checked to answer it (a tour is no government service). Under a service's steps when one of its topics is that service. At most one card, flagged "Paid partner" (or "Pilot partner"), apart from the answer: the AI's own words never mention a partner.
 

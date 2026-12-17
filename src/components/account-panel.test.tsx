@@ -2,12 +2,12 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Capacitor } from '@capacitor/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Backend, Result } from '@/lib/backend/backend';
+import type { Backend, Result } from '@/infrastructure/backend/backend';
 import { fakeBackend } from '@/test/fake-backend';
 import { AccountPanel } from './account-panel';
 
 const sheet = vi.hoisted(() => ({ result: { ok: false, reason: 'unavailable' } as unknown }));
-vi.mock('@/lib/native/apple-sign-in', () => ({ appleSheet: vi.fn(async () => sheet.result) }));
+vi.mock('@/infrastructure/native/apple-sign-in', () => ({ appleSheet: vi.fn(async () => sheet.result) }));
 
 const bad: Result = { ok: false, reason: 'failed' };
 

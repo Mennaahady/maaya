@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { loadGoogleId, newSignInNonce } from '@/lib/auth/google-id';
-import type { Language } from '@/lib/i18n/direction';
+import { loadGoogleId, newSignInNonce } from '@/infrastructure/auth/google-id';
+import type { Language } from '@/shared/i18n/direction';
 
 type Props = {
   clientId: string;

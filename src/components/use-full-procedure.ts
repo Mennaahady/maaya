@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import type { Backend } from '@/lib/backend/backend';
-import type { Procedure } from '@/lib/procedures/types';
-import { fetchFullProcedure, type FullResult } from '@/lib/steps/client';
+import type { Backend } from '@/infrastructure/backend/backend';
+import type { Procedure } from '@/knowledge/procedures/types';
+import { fetchFullProcedure, type FullResult } from '@/features/steps/client';
 
 export type FullState = 'open' | 'loading' | 'full' | 'locked' | 'failed' | 'stale';
 
