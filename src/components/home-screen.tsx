@@ -59,6 +59,9 @@ import { savedRows } from './saved-steps';
 import { SavedControls } from './saved-controls';
 import { TailorForm } from './tailor-form';
 import { journeysCopy } from './journeys-copy';
+import { useExpiry } from './use-expiry';
+import { ExpiryReminders } from './expiry-reminders';
+import { onExpiryAlertTap } from '@/infrastructure/native/expiry-alerts';
 import { accountCopy } from './account-copy';
 import { getBackend } from '@/infrastructure/backend';
 import { withdrawAiConsent } from '@/features/consent/ai-consent';
@@ -291,6 +294,7 @@ export default function HomeScreen() {
 
   // Sharing and reminders are checked after the first render, so the server and the phone render the same page.
   const [canShare, setCanShare] = useState(false);
+  const expiry = useExpiry(switches().expiryReminders, language);
   const [canRemind, setCanRemind] = useState(false);
   const [reminderAt, setReminderAt] = useState<string | null>(null);
   const [nativeNote, setNativeNote] = useState<string | null>(null);
@@ -626,6 +630,21 @@ export default function HomeScreen() {
     requestAnimationFrame(() => document.getElementById('browse')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
   }
 
+  // A tap on an expiry alert opens My journeys, on the checklist it was set from.
+  const openRef = useRef<(journeyId: string | null) => void>(() => {});
+  useEffect(() => {
+    openRef.current = journeyId => {
+      if (journeyId) setCollection(current => (current.journeys.some(item => item.id === journeyId) ? { ...current, activeId: journeyId } : current));
+      openView('journeys');
+    };
+  });
+  useEffect(() => {
+    let stop = () => {};
+    let alive = true;
+    void onExpiryAlertTap(journeyId => openRef.current(journeyId)).then(remove => { if (alive) stop = remove; else remove(); });
+    return () => { alive = false; stop(); };
+  }, []);
+
   /** From an empty My journeys: to the list of services, where a checklist starts. */
   function startChecklist() {
     setPicked(false);
@@ -868,7 +887,7 @@ export default function HomeScreen() {
             session={session}
             onLanguage={chooseLanguage}
             onBack={() => { if (!session) passWelcome(); if (view !== 'home') openView('home'); }}
-            onDeleted={() => { setJourney(null); setCollection(EMPTY); clearCollection(deviceStore()); setAudience(null); withdrawAiConsent(deviceStore()); }}
+            onDeleted={() => { void expiry.clear(); setJourney(null); setCollection(EMPTY); clearCollection(deviceStore()); setAudience(null); withdrawAiConsent(deviceStore()); }}
           />
         )}
 
@@ -933,6 +952,7 @@ export default function HomeScreen() {
                 <button type="button" className="btn" onClick={startChecklist}>{t.startChecklist}<Icon name="arrow" mirror /></button>
               </div>
             )}
+            {switches().expiryReminders && <ExpiryReminders language={language} expiry={expiry} journeyId={active?.id} />}
           </div>
         )}
 
