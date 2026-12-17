@@ -461,6 +461,16 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 
 /* places: map, filters, list */
 .places-entry { display: grid; gap: 8px; justify-items: start; padding-top: 16px; border-top: 2px solid var(--ink); }
+/* Passport offices: the list, and one office's ruled sections. */
+.view.offices, .view.office { align-content: start; }
+.view.offices > .btn, .view.office > .btn { justify-self: start; }
+.office-index, .office-services { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.office-index .start-row > span { display: grid; gap: 4px; text-align: start; min-width: 0; }
+.office-index small { color: var(--muted); font-size: 14px; font-weight: 500; }
+.view.office section { display: grid; gap: 8px; padding-block-start: 14px; border-top: 2px solid var(--ink); }
+.view.office section.office-reports { border-top-width: 2px; }
+.view.office h2 { margin: 0; font-size: 22px; }
+.view.office ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; }
 .places .back { justify-self: start; min-height: 44px; }
 .kinds { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
 .kinds legend { padding: 0; margin-bottom: 8px; font-weight: 800; font-size: 17px; }

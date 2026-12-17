@@ -30,7 +30,10 @@ import { inSocialBrowser } from '@/infrastructure/native/in-app-browser';
 import { countScreen } from './visit-counter';
 import { PeoplePanel } from './people-panel';
 import { OfficeReportsPanel } from './office-reports-panel';
-import { OFFICE_REPORT_SERVICES } from '@/features/office-reports/offices';
+import { OFFICE_REPORT_SERVICES, OFFICES, type OfficeId } from '@/features/office-reports/offices';
+import { OfficeList, OfficeView } from './office-view';
+import { OfficesButton } from './office-entry';
+import { officeCopy } from './office-copy';
 import { OfflineNotice } from './offline-notice';
 import { PartnerCard } from './partner-card';
 import { WeekendView } from './weekend-view';
@@ -56,8 +59,10 @@ import { AUDIENCES, loadAudience, saveAudience, type Audience } from '@/features
 import { deviceStore, loadJourney, saveJourney as storeJourney, type Journey } from '@/features/journey/storage';
 import { emptyDraft, type ShareDraft } from '@/features/share/draft';
 
-const VIEWS = ['home', 'help', 'share', 'explore', 'journeys', 'places', 'account', 'partners', 'weekend'] as const;
-type View = (typeof VIEWS)[number];
+/** Each office has its own address, so it can be shared, reloaded and come back to. */
+const OFFICE_VIEWS = OFFICES.map(office => `office-${office.id}` as const);
+const VIEWS = ['home', 'help', 'share', 'explore', 'journeys', 'places', 'account', 'partners', 'weekend', 'offices', ...OFFICE_VIEWS] as const;
+type View = 'home' | 'help' | 'share' | 'explore' | 'journeys' | 'places' | 'account' | 'partners' | 'weekend' | 'offices' | `office-${OfficeId}`;
 const OTHER = 'other';
 /** How many starting points the home screen shows before “Show more”. */
 const FIRST_STARTS = 4;
@@ -101,6 +106,7 @@ export default function HomeScreen() {
   // Where to scroll after going back. Anything else starts at the top.
   const restore = useRef<number | null>(null);
   const [view, setView, goBack, origin] = useViewHistory<View>(VIEWS, 'home', (_next, scroll) => { setAskNonce(0); restore.current = scroll; });
+  const officeId = view.startsWith('office-') ? (view.slice('office-'.length) as OfficeId) : null;
   const [question, setQuestion] = useState('');
   const [selected, setSelected] = useState<string>(catalog[0].id);
   const [answers, setAnswers] = useState<Answers>({});
@@ -150,7 +156,8 @@ export default function HomeScreen() {
   // The sign-up page stands alone: first thing for a new visitor, and wherever the account is asked for while signed out.
   const joining = Boolean(backend) && !session && (view === 'account' || (view === 'home' && !welcomed && sessionKnown));
   // Which screens people open. The first, the home screen, is already counted as the page itself.
-  const screenName = !joining ? view : view === 'account' ? 'account' : 'welcome';
+  // The twelve office screens are counted as one.
+  const screenName = !joining ? (officeId ? 'office' : view) : view === 'account' ? 'account' : 'welcome';
   const counted = useRef<string>('home');
   useEffect(() => {
     if (counted.current === screenName) return;
@@ -583,7 +590,7 @@ export default function HomeScreen() {
     ? [
         { key: 'source', state: 'here', content: (<>{dot}{sourcePanel(evaluation)}</>) },
         ...(evaluation.status !== 'not-covered' && OFFICE_REPORT_SERVICES.includes(evaluation.procedure.id)
-          ? [{ key: 'office-reports', state: 'todo' as const, content: (<>{dot}<OfficeReportsPanel language={language} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) }]
+          ? [{ key: 'office-reports', state: 'todo' as const, content: (<>{dot}<OfficesButton language={language} onOpen={() => openView('offices')} /><OfficeReportsPanel language={language} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) }]
           : []),
         {
           key: 'people',
@@ -751,6 +758,7 @@ export default function HomeScreen() {
             <section className="places-entry" aria-labelledby="places-entry-title">
               <h2 id="places-entry-title">{t.placesEntry}</h2>
               <button type="button" className="btn ghost" onClick={() => openView('places')}>{t.openMap}<Icon name="arrow" mirror /></button>
+              <OfficesButton language={language} label="short" onOpen={() => openView('offices')} />
             </section>
 
             <aside className="finds" aria-labelledby="finds-title">
@@ -803,6 +811,9 @@ export default function HomeScreen() {
         )}
 
         {view === 'places' && <PlacesView asked={askedPlace} language={language} audience={audience} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} backLabel={origin === 'explore' ? placesCopy[language].backExplore : origin === 'help' ? placesCopy[language].backAsk : placesCopy[language].back} onBack={() => { setAskedPlace(null); goBack(); }} />}
+
+        {view === 'offices' && <OfficeList language={language} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} backLabel={officeCopy[language].back} onBack={goBack} onOpen={office => openView(`office-${office}`)} />}
+        {officeId && <OfficeView key={officeId} officeId={officeId} language={language} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} backLabel={officeCopy[language].back} onBack={goBack} onOpenService={id => { const procedure = findProcedure(id); if (procedure) openAnswer(procedure); }} />}
 
         {view === 'journeys' && (
           <div className="view journeys">

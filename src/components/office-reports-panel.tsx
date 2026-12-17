@@ -5,6 +5,7 @@ import type { Backend } from '@/infrastructure/backend/backend';
 import type { Language } from '@/shared/i18n/direction';
 import { OFFICES, type OfficeId, type OfficeReport, type VisitOutcome, type WaitBand } from '@/features/office-reports/offices';
 import { cairoDay, daysBefore, summarizeOffices, WAIT_ORDER } from '@/features/office-reports/summary';
+import { officeCopy } from './office-copy';
 import { officeReportsCopy } from './office-reports-copy';
 import { ReportButton } from './report-button';
 
@@ -13,6 +14,8 @@ type Props = {
   backend: Backend | null;
   signedIn: boolean;
   onSignIn: () => void;
+  /** On an office's own screen: only that office's visits, and the form starts on it. */
+  officeId?: OfficeId;
 };
 
 type Day = 'today' | 'yesterday' | 'earlier';
@@ -26,8 +29,9 @@ const NOTE_MAX = 200;
  * What people said about recent visits to the passports offices, from the public view (an office shows only once
  * 2 different people reported it), and the form to add a visit. Never called "verified" or "official".
  */
-export function OfficeReportsPanel({ language, backend, signedIn, onSignIn }: Props) {
-  const t = officeReportsCopy[language];
+export function OfficeReportsPanel({ language, backend, signedIn, onSignIn, officeId: here }: Props) {
+  const base = officeReportsCopy[language];
+  const t = here ? { ...base, title: officeCopy[language].visitsHere, empty: officeCopy[language].noVisits, tell: officeCopy[language].shareVisit } : base;
   const uid = useId();
   const numbers = new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en');
   const [state, setState] = useState<Loaded>({ status: 'loading' });
@@ -36,7 +40,7 @@ export function OfficeReportsPanel({ language, backend, signedIn, onSignIn }: Pr
   const [open, setOpen] = useState(false);
   const [thanks, setThanks] = useState(false);
 
-  const [officeId, setOfficeId] = useState<OfficeId>(OFFICES[0].id);
+  const [officeId, setOfficeId] = useState<OfficeId>(here ?? OFFICES[0].id);
   const [day, setDay] = useState<Day>('today');
   const [earlierDate, setEarlierDate] = useState('');
   const [wait, setWait] = useState<WaitBand>('under-30');
@@ -58,7 +62,7 @@ export function OfficeReportsPanel({ language, backend, signedIn, onSignIn }: Pr
   }, [backend, reloads]);
 
   const today = cairoDay(new Date());
-  const summaries = state.status === 'ready' ? summarizeOffices(state.reports, new Date()) : [];
+  const summaries = state.status === 'ready' ? summarizeOffices(state.reports, new Date()).filter(summary => !here || summary.officeId === here) : [];
   const officeName = (id: OfficeId) => OFFICES.find(o => o.id === id)?.name[language] ?? id;
 
   function visitDay(): string | null {
