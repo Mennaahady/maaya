@@ -55,8 +55,10 @@ export function OfficeView({ language, officeId, backend, signedIn, onSignIn, ba
   const t = officeCopy[language];
   const uid = useId();
   const areas = useFullProcedure(findProcedure('passport-offices-cairo') ?? null, backend, signedIn, officeId);
-  // Someone with Plus on the website reads the whole area list; everyone else reads what is in the build.
-  const find = (id: string) => (id === 'passport-offices-cairo' ? areas.procedure : findProcedure(id) ?? null);
+  // The one office with stated hours takes them from the residence guide.
+  const hoursGuide = useFullProcedure(officeId === 'abbasiya' ? findProcedure('residence-apply') : null, backend, signedIn, officeId);
+  // Someone with Plus on the website reads the whole text; everyone else reads what is in the build.
+  const find = (id: string) => (id === 'passport-offices-cairo' ? areas.procedure : id === 'residence-apply' && hoursGuide.procedure ? hoursGuide.procedure : findProcedure(id) ?? null);
   const facts = officeFacts(officeId, find);
   const [chosen, setChosen] = useState<PilotService | null>(null);
   const service = facts.services.find(item => item.id === chosen)?.id ?? facts.services[0]?.id ?? null;
@@ -66,6 +68,7 @@ export function OfficeView({ language, officeId, backend, signedIn, onSignIn, ba
   const source = (fact: OfficeFact) => <p className="source-line">{t.official.replace('{authority}', fact.authority[language]).replace('{date}', formatDay(fact.checkedAt, language))}</p>;
   const expired = (fact: OfficeFact) => <p className="gap">{t.expired.replace('{authority}', fact.authority[language])}</p>;
   const lock = (count: number, state: typeof areas) => count > 0 && <LockedSteps language={language} count={count} state={state.state} signedIn={signedIn} hasFees={false} stale={null} onPlus={backend ? onSignIn : undefined} onRetry={state.retry} />;
+  const factLock = (state: typeof areas) => <LockedSteps fact language={language} count={1} state={state.state} signedIn={signedIn} hasFees={false} stale={null} onPlus={backend ? onSignIn : undefined} onRetry={state.retry} />;
   const name = facts.name[language];
 
   return (
@@ -78,7 +81,7 @@ export function OfficeView({ language, officeId, backend, signedIn, onSignIn, ba
         <h2 id={`${uid}-served`}>{t.served}</h2>
         {facts.served.status === 'expired' ? expired(facts.served) : (
           <>
-            {facts.served.locked ? lock(1, areas) : <p dir="auto">{facts.served.text[language]}</p>}
+            {facts.served.locked ? factLock(areas) : <p dir="auto">{facts.served.text[language]}</p>}
             {source(facts.served)}
           </>
         )}
@@ -104,7 +107,7 @@ export function OfficeView({ language, officeId, backend, signedIn, onSignIn, ba
 
       <section aria-labelledby={`${uid}-hours`}>
         <h2 id={`${uid}-hours`}>{t.hours}</h2>
-        {!facts.hours ? <p className="gap">{t.hoursUnknown}</p> : facts.hours.status === 'expired' ? expired(facts.hours) : <><p dir="auto">{facts.hours.locked ? null : facts.hours.text[language]}</p>{source(facts.hours)}</>}
+        {!facts.hours ? <p className="gap">{t.hoursUnknown}</p> : facts.hours.status === 'expired' ? expired(facts.hours) : <>{facts.hours.locked ? factLock(hoursGuide) : <p dir="auto">{facts.hours.text[language]}</p>}{source(facts.hours)}</>}
       </section>
 
       <section aria-labelledby={`${uid}-place`}>
