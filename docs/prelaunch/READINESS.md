@@ -16,6 +16,10 @@ Read `BASELINE.md` for what existed before, and `RUNBOOK.md` for running it.
 **Before any deploy:** this branch also holds the improvement work of 17 December and three services of 15 December
 that are not live. A deploy from this branch publishes those too.
 
+**Owner's decision, 17 December:** every feature is switched on in `.env.production`, including the two recommended to stay
+off. Before this is deployed: run the migrations, name the moderator and backup, have the lawyer read the new privacy
+paragraphs, and test phone notifications on a real Android phone and a real iPhone before the store submissions.
+
 ## Readiness
 
 | Capability | Built | Tested | Ready for public use |

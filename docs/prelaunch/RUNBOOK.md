@@ -9,7 +9,7 @@ Keep public contributions off until both names are filled in. The office guides 
 
 ## Turning the new features on
 
-All switches are off by default and are read **when the app is built**, so a change needs a new web deploy (the store apps then pick it up as an over-the-air update).
+The code leaves every switch off. On 17 December 2026 the owner asked for all of them on, so `.env.production` sets them, and the website, the app update and both store builds read that file. They are read **when the app is built**, so a change needs a new web deploy (the store apps then pick it up as an over-the-air update).
 
 | Setting (value `1`) | What it turns on | Needs first |
 |---|---|---|
@@ -21,7 +21,7 @@ All switches are off by default and are read **when the app is built**, so a cha
 
 Run the database migrations before the switch, in file-name order. The migrations only add; they never remove a table or an older column.
 
-To turn a feature off, remove the setting and deploy again. Do not drop its tables: reports, journeys and reminders stay where they are.
+To turn a feature off, delete its line in `.env.production` and deploy again. Do not drop its tables: reports, journeys and reminders stay where they are.
 
 ## Moderation
 

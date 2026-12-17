@@ -5,6 +5,8 @@ coverage/
 .env
 .env.*
 !.env.example
+# Public feature switches only, so that every build gets the same ones.
+!.env.production
 .DS_Store
 *.tsbuildinfo
 

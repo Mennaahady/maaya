@@ -54,6 +54,16 @@ describe('the privacy policy matches what the code does', () => {
   const en = textOf(privacy, 'en');
   const ar = textOf(privacy, 'ar');
 
+  it('describes what the switched-on features keep and send', () => {
+    for (const claim of ['several checklists', 'expiry date', 'no document number or photo', 'visit report', 'at least 2 different people', 'separate yes']) expect(en).toContain(claim);
+    for (const claim of ['قايمة خطوات', 'تاريخ انتهاء', 'تقرير الزيارة', 'شخصين مختلفين', 'موافقة منفصلة']) expect(ar).toContain(claim);
+  });
+
+  it('is built with every feature it describes switched on, by a file that holds public switches only', () => {
+    const lines = read('.env.production').split(/\r?\n/).filter(line => line && !line.startsWith('#'));
+    expect(lines.sort()).toEqual(['ALERTS_ANDROID', 'ALERTS_IOS', 'COMPANION_MEMORY', 'EXPIRY_REMINDERS', 'RECENT_REPORTS', 'TAILORED_JOURNEYS'].map(name => `NEXT_PUBLIC_MAAYA_${name}=1`));
+  });
+
   it('names every outside service the code talks to', () => {
     for (const url of OVERPASS_URLS) expect(en).toContain(new URL(url).hostname);
     expect(read('src/components/places-map.tsx')).toContain('tile.openstreetmap.org');
