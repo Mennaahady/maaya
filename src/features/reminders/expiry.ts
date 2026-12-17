@@ -7,7 +7,7 @@ import type { KeyValueStore } from '@/features/journey/storage';
 export const CATEGORIES = ['passport', 'residence', 'visa', 'national-id', 'licence', 'other'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-export type Draft = { category: Category; date: string; time: string; leads: number[]; /** The saved checklist a tap should open. */ journeyId?: string };
+export type Draft = { category: Category; date: string; time: string; leads: number[]; /** The saved checklist a tap should open. */ journeyId?: string; /** The account that saved it; absent for a guest. */ owner?: string };
 export type ExpiryItem = Draft & { id: string; /** The phone's notification number for each lead. */ alertIds: Record<string, number> };
 export type ExpiryState = { version: 1; nextAlertId: number; items: ExpiryItem[] };
 
@@ -67,6 +67,9 @@ export function upsertItem(state: ExpiryState, draft: Draft, id?: string): Expir
 }
 
 export const removeItem = (state: ExpiryState, id: string): ExpiryState => ({ ...state, items: state.items.filter(item => item.id !== id) });
+
+/** The dates this person may see: saved without an account, or their own. */
+export const forOwner = (state: ExpiryState, owner: string | null): ExpiryState => ({ ...state, items: state.items.filter(item => !item.owner || item.owner === owner) });
 
 /** Everything the phone should be holding, soonest first, within what it can hold. */
 export function plannedAlerts(state: ExpiryState, now: Date): PlannedAlert[] {

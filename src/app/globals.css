@@ -473,7 +473,10 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .current-queue ul { margin: 0; padding-inline-start: 22px; }
 .current-queue .link-btn { justify-self: start; }
 .saved-controls, .tailor, .expiry { display: grid; gap: 12px; }
-.expiry h2 { margin: 0; font-size: 22px; }
+.expiry h2, .next-step h2 { margin: 0; font-size: 22px; }
+.next-step { display: grid; gap: 10px; }
+.memory { display: grid; gap: 10px; }
+.memory h3 { margin: 12px 0 0; font-size: 18px; }
 .expiry ul { margin: 0; padding-inline-start: 22px; }
 .tailor ol, .tailor ul, .saved-controls ul { margin: 0; padding-inline-start: 22px; }
 .view.office ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; }

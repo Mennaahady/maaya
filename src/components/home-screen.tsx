@@ -51,7 +51,7 @@ import { isNative } from '@/infrastructure/native/platform';
 import { cancelJourneyReminder, remindersAvailable, scheduleJourneyReminder } from '@/infrastructure/native/reminders';
 import { shareProcedure as shareWithPhone } from '@/infrastructure/native/share';
 import { useCheckInSync } from './use-checkin-sync';
-import { activeJourney, clearCollection, diffPlan, EMPTY, forget, legacyView, loadCollection, markSeen, saveCollection, startJourney, updateActive, type Collection } from '@/features/journey/collection';
+import { activeJourney, clearCollection, diffPlan, EMPTY, forget, forOwner, legacyView, loadCollection, markSeen, saveCollection, startJourney, updateJourney, type Collection } from '@/features/journey/collection';
 import { planSteps, questionsFor } from '@/knowledge/rules/rules';
 import type { CheckIn } from '@/features/checkins/checkin';
 import { switches } from '@/shared/switches';
@@ -62,6 +62,11 @@ import { journeysCopy } from './journeys-copy';
 import { useExpiry } from './use-expiry';
 import { ExpiryReminders } from './expiry-reminders';
 import { onExpiryAlertTap } from '@/infrastructure/native/expiry-alerts';
+import { loadAiConsent } from '@/features/consent/ai-consent';
+import { loadProgressShare, saveProgressShare } from '@/features/consent/progress-share';
+import { MemoryPanel } from './memory-panel';
+import { NextStep } from './next-step';
+import { memoryCopy } from './memory-copy';
 import { accountCopy } from './account-copy';
 import { getBackend } from '@/infrastructure/backend';
 import { withdrawAiConsent } from '@/features/consent/ai-consent';
@@ -132,6 +137,12 @@ export default function HomeScreen() {
   const [single, setJourney] = useState<Journey | null>(null);
   const [collection, setCollection] = useState<Collection>(EMPTY);
   const [tailoring, setTailoring] = useState<Procedure | null>(null);
+  // What Ma'aya remembers uses the same store, and adds owners, a next step and a separate yes for the AI.
+  const companion = switches().companionMemory;
+  const collectionOn = tailored || companion;
+  const [remembering, setRemembering] = useState<string | null>(null);
+  const [shareTicks, setShareTicks] = useState(false);
+  const [consented, setConsented] = useState(false);
   const [audience, setAudience] = useState<Audience | null>(null);
   const [category, setCategory] = useState<CategoryId>(catalog[0].category);
   // The place the person asked for in the ask box, if that is why the map is opening.
@@ -206,9 +217,12 @@ export default function HomeScreen() {
   const t = copy[language];
   const dir = getDirection(language);
   const numbers = new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en');
-  const active = tailored ? activeJourney(collection) : null;
+  const me = session?.userId ?? null;
+  // What this person may see: another account's checklists stay out of sight.
+  const mine = useMemo(() => forOwner(collection, me), [collection, me]);
+  const active = collectionOn ? activeJourney(mine) : null;
   const activeProcedure = active ? findProcedure(active.procedureId) : null;
-  const journey = useMemo(() => (!tailored ? single : active && activeProcedure ? legacyView(active, activeProcedure) : null), [tailored, single, active, activeProcedure]);
+  const journey = useMemo(() => (!collectionOn ? single : active && activeProcedure ? legacyView(active, activeProcedure) : null), [collectionOn, single, active, activeProcedure]);
   const saved = journey ? findProcedure(journey.procedureId) : null;
   const checked = journey?.checked ?? [];
   const done = checked.filter(Boolean).length;
@@ -230,19 +244,25 @@ export default function HomeScreen() {
   // The journey and the audience choice live on this device. They are read after the first render so the server and browser render the same page.
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect */
-    if (switches().tailoredJourneys) setCollection(loadCollection(deviceStore(), findProcedure, new Date()));
+    setShareTicks(loadProgressShare(deviceStore()));
+    if (switches().tailoredJourneys || switches().companionMemory) setCollection(loadCollection(deviceStore(), findProcedure, new Date()));
     else setJourney(loadJourney(deviceStore()));
     setAudience(loadAudience(deviceStore()));
     /* eslint-enable react-hooks/set-state-in-effect */
     deviceLoaded.current = true;
   }, []);
   useEffect(() => {
-    if (deviceLoaded.current && !tailored) storeJourney(deviceStore(), single);
-  }, [single, tailored]);
+    if (deviceLoaded.current && !collectionOn) storeJourney(deviceStore(), single);
+  }, [single, collectionOn]);
   useEffect(() => {
     // An empty list is not written over storage that has not been read yet.
-    if (deviceLoaded.current && tailored && collection !== EMPTY) saveCollection(deviceStore(), collection, findProcedure);
-  }, [collection, tailored]);
+    if (deviceLoaded.current && collectionOn && collection !== EMPTY) saveCollection(deviceStore(), collection, findProcedure, me);
+  }, [collection, collectionOn, me]);
+  useEffect(() => {
+    // Read when My journeys opens: the agreement is given and withdrawn on the Ask screen.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (view === 'journeys') setConsented(Boolean(loadAiConsent(deviceStore())));
+  }, [view]);
   useEffect(() => {
     if (deviceLoaded.current) saveAudience(deviceStore(), audience);
   }, [audience]);
@@ -294,7 +314,7 @@ export default function HomeScreen() {
 
   // Sharing and reminders are checked after the first render, so the server and the phone render the same page.
   const [canShare, setCanShare] = useState(false);
-  const expiry = useExpiry(switches().expiryReminders, language);
+  const expiry = useExpiry(switches().expiryReminders, language, me);
   const [canRemind, setCanRemind] = useState(false);
   const [reminderAt, setReminderAt] = useState<string | null>(null);
   const [nativeNote, setNativeNote] = useState<string | null>(null);
@@ -453,18 +473,22 @@ export default function HomeScreen() {
   const findFull = (id: string) => [answerService.procedure, journeyService.procedure].find(item => item?.id === id && !item.locked) ?? findProcedure(id);
 
   function saveChecklist(procedureId: string, plan = planSteps(findFull(procedureId)!, {}, findFull, new Date()).steps) {
-    setCollection(current => startJourney(current, procedureId, plan, findFull, new Date(), null));
+    // A change keeps its owner; a new checklist belongs to the account only when memory is on.
+    const owner = mine.journeys.find(item => item.procedureId === procedureId)?.owner ?? (companion ? me : null);
+    setCollection(current => startJourney(current, procedureId, plan, findFull, new Date(), owner));
     setTailoring(null);
+    setRemembering(null);
   }
 
   function saveJourney(procedureId: string, stepCount: number) {
-    if (tailored) {
+    if (collectionOn) {
       const procedure = findFull(procedureId);
       if (!procedure) return;
-      const kept = collection.journeys.some(item => item.procedureId === procedureId);
+      const kept = mine.journeys.find(item => item.procedureId === procedureId);
       // Already saved: show it as it is. New, with questions to ask: ask them first.
-      if (kept) setCollection(current => ({ ...current, activeId: current.journeys.find(item => item.procedureId === procedureId)!.id }));
-      else if (!procedure.locked && questionsFor(procedureId).length > 0) setTailoring(procedure);
+      if (kept) setCollection(current => ({ ...current, activeId: kept.id }));
+      else if (tailored && !procedure.locked && questionsFor(procedureId).length > 0) setTailoring(procedure);
+      else if (companion) setRemembering(procedureId);
       else saveChecklist(procedureId);
       return;
     }
@@ -502,21 +526,45 @@ export default function HomeScreen() {
   const here = rows.findIndex(row => !row.checked);
   const reworded = active ? diffPlan(active, active.steps, findFull).changed.length > 0 : false;
   function tick(ref: string, on: boolean) {
-    if (tailored) { setCollection(current => updateActive(current, item => ({ ...item, done: on ? [...item.done.filter(done => done !== ref), ref] : item.done.filter(done => done !== ref) }))); return; }
+    if (collectionOn) { if (active) setCollection(current => updateJourney(current, active.id, item => ({ ...item, done: on ? [...item.done.filter(done => done !== ref), ref] : item.done.filter(done => done !== ref) }))); return; }
     const index = keptSteps.findIndex(step => step.id === ref);
     setJourney(current => (current ? { ...current, checked: current.checked.map((value, i) => (i === index ? on : value)) } : current));
   }
   function checkIn(stepId: string, next: CheckIn) {
-    if (tailored) { setCollection(current => updateActive(current, item => ({ ...item, checkIns: { ...item.checkIns, [stepId]: next } }))); return; }
+    if (collectionOn) { if (active) setCollection(current => updateJourney(current, active.id, item => ({ ...item, checkIns: { ...item.checkIns, [stepId]: next } }))); return; }
     setJourney(current => (current ? { ...current, checkIns: { ...current.checkIns, [stepId]: next } } : current));
   }
   function clearActive() {
-    if (tailored) setCollection(current => (current.activeId ? forget(current, current.activeId) : current));
+    if (collectionOn) { if (active) forgetJourney(active.id); return; }
     else setJourney(null);
     setTailoring(null);
     void cancelJourneyReminder();
     setReminderAt(null);
   }
+
+  function forgetJourney(id: string) {
+    setCollection(current => forget(current, id));
+    if (switches().expiryReminders) void expiry.removeForJourney(id);
+    askMemory.current = null;
+    setTailoring(null);
+    void cancelJourneyReminder();
+    setReminderAt(null);
+  }
+  function forgetEverything() {
+    void expiry.clear();
+    setJourney(null);
+    setCollection(EMPTY);
+    clearCollection(deviceStore());
+    setAudience(null);
+    withdrawAiConsent(deviceStore());
+    setConsented(false);
+    saveProgressShare(deviceStore(), false);
+    setShareTicks(false);
+    askMemory.current = null;
+    void cancelJourneyReminder();
+    setReminderAt(null);
+  }
+  const showJourney = (id: string) => { setCollection(current => ({ ...current, activeId: id })); openView('journeys'); };
 
   // What an empty My journeys shows: how a checklist looks, with nothing to tick and nothing kept.
   const sampleStops: Stop[] = t.sampleSteps.map((text, index) => ({ key: `sample-${index}`, state: index === 0 ? 'here' : 'todo', content: (<>{dot}<p className="stop-text">{text}</p></>) }));
@@ -610,6 +658,16 @@ export default function HomeScreen() {
         {result.status === 'supported' && canShare && <button type="button" className="btn ghost" onClick={() => share(procedure)}>{t.shareSteps}</button>}
         {nativeNote && <p className="error" role="alert">{nativeNote}</p>}
         {result.status === 'supported' && journey?.procedureId === procedure.id && <p className="notice" role="status">{t.saved}</p>}
+        {remembering === procedure.id && (
+          <div className="notice">
+            <p><b>{memoryCopy[language].rememberTitle}</b></p>
+            <p>{memoryCopy[language].rememberWhat}</p>
+            <div className="actions">
+              <button type="button" className="btn" onClick={() => saveChecklist(procedure.id)}>{memoryCopy[language].remember}</button>
+              <button type="button" className="link-btn" onClick={() => setRemembering(null)}>{memoryCopy[language].cancel}</button>
+            </div>
+          </div>
+        )}
         {tailoring?.id === procedure.id && <TailorForm language={language} procedure={tailoring} find={findFull} now={new Date()} onSave={plan => saveChecklist(tailoring.id, plan)} onCancel={() => setTailoring(null)} />}
       </section>
       {/* Outside the checked steps, flagged as paid: a partner whose topics fit this service. */}
@@ -634,7 +692,7 @@ export default function HomeScreen() {
   const openRef = useRef<(journeyId: string | null) => void>(() => {});
   useEffect(() => {
     openRef.current = journeyId => {
-      if (journeyId) setCollection(current => (current.journeys.some(item => item.id === journeyId) ? { ...current, activeId: journeyId } : current));
+      if (journeyId) setCollection(current => (forOwner(current, me).journeys.some(item => item.id === journeyId) ? { ...current, activeId: journeyId } : current));
       openView('journeys');
     };
   });
@@ -662,7 +720,7 @@ export default function HomeScreen() {
   );
 
   // The steps saved on this device and the ones ticked off, so a question about what is next carries on from there.
-  const progress = saved && journey ? { procedureId: saved.id, done: saved.steps.filter((_, index) => journey.checked[index]).map(step => step.id) } : null;
+  const progress = saved && journey && (!companion || shareTicks) ? { procedureId: saved.id, done: saved.steps.filter((_, index) => journey.checked[index]).map(step => step.id) } : null;
   // Before there is anything to follow, the screen is for asking.
   const hasResults = picked || agentAnswered || Boolean(evaluation);
   const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel titled={hasResults} memory={askMemory} onDraft={setQuestion} language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} onAnswered={onAgentAnswered} progress={progress} partners={partners} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} onChangeAudience={() => { toSetting.current = true; openView('home'); }} /></>) };
@@ -782,6 +840,8 @@ export default function HomeScreen() {
               </div>
             </section>
 
+            {companion && <NextStep language={language} journeys={mine.journeys} find={findProcedure} now={new Date()} onOpen={showJourney} onArchive={id => setCollection(current => updateJourney(current, id, item => ({ ...item, archived: true })))} onRemind={switches().expiryReminders ? showJourney : undefined} />}
+
             <fieldset id="who-for" className="kinds audience">
               <legend>{t.audienceTitle}</legend>
               <div className="chips">
@@ -887,7 +947,7 @@ export default function HomeScreen() {
             session={session}
             onLanguage={chooseLanguage}
             onBack={() => { if (!session) passWelcome(); if (view !== 'home') openView('home'); }}
-            onDeleted={() => { void expiry.clear(); setJourney(null); setCollection(EMPTY); clearCollection(deviceStore()); setAudience(null); withdrawAiConsent(deviceStore()); }}
+            onDeleted={forgetEverything}
           />
         )}
 
@@ -899,8 +959,8 @@ export default function HomeScreen() {
         {view === 'journeys' && (
           <div className="view journeys">
             <h1 id="view-title" tabIndex={-1} className="view-title">{t.checklist}</h1>
-            {saved && !tailored && <button type="button" className="btn ghost" onClick={clearActive}>{t.clearJourney}</button>}
-            {active && <SavedControls language={language} collection={collection} find={findProcedure} full={kept && !kept.locked ? kept : null} reworded={reworded} onSelect={id => { setTailoring(null); setCollection(current => ({ ...current, activeId: id })); }} onSeen={() => setCollection(current => markSeen(current, findFull))} onTailor={() => setTailoring(kept)} onRemove={clearActive} onOffices={() => openView('offices')} />}
+            {saved && !collectionOn && <button type="button" className="btn ghost" onClick={clearActive}>{t.clearJourney}</button>}
+            {active && <SavedControls language={language} collection={mine} find={findProcedure} full={tailored && kept && !kept.locked ? kept : null} reworded={reworded} onSelect={id => { setTailoring(null); setCollection(current => ({ ...current, activeId: id })); }} onSeen={() => setCollection(current => markSeen(current, findFull))} onTailor={() => setTailoring(kept)} onRemove={clearActive} onOffices={() => openView('offices')} />}
             {active && kept && tailoring?.id === kept.id && <TailorForm language={language} procedure={tailoring} find={findFull} now={new Date()} current={active} onSave={plan => saveChecklist(tailoring.id, plan)} onCancel={() => setTailoring(null)} />}
             {saved && canRemind && (reminderAt
               ? (
@@ -953,6 +1013,25 @@ export default function HomeScreen() {
               </div>
             )}
             {switches().expiryReminders && <ExpiryReminders language={language} expiry={expiry} journeyId={active?.id} />}
+            {companion && (
+              <MemoryPanel
+                language={language}
+                journeys={mine.journeys}
+                dates={expiry.state.items}
+                audienceName={audience ? t.audienceLabels[audience] : null}
+                find={findProcedure}
+                account={me}
+                share={shareTicks}
+                consented={consented}
+                onShare={on => { saveProgressShare(deviceStore(), on); setShareTicks(on); }}
+                onWithdraw={() => { withdrawAiConsent(deviceStore()); setConsented(false); askMemory.current = null; }}
+                onForgetJourney={forgetJourney}
+                onForgetDate={id => { void expiry.remove(id); }}
+                onForgetAudience={() => setAudience(null)}
+                onClaim={id => setCollection(current => updateJourney(current, id, item => ({ ...item, owner: me })))}
+                onClear={forgetEverything}
+              />
+            )}
           </div>
         )}
 

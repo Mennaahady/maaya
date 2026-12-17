@@ -20,6 +20,8 @@ export type SavedJourney = {
   savedAt: string;
   /** Whose it is: null for a guest, otherwise the account. */
   owner: string | null;
+  /** Finished and put away: kept, but no longer offered as what to do next. */
+  archived?: true;
   /** Set when an old checklist could not be matched step for step. Nothing is ticked until the person looks. */
   review?: 'migrated';
   /** The old stored text of such a checklist, kept so nothing is lost. */
@@ -52,6 +54,19 @@ export const nextStep = (journey: SavedJourney): SavedStep | null => journey.ste
 
 export const updateActive = (collection: Collection, change: (journey: SavedJourney) => SavedJourney): Collection =>
   ({ ...collection, journeys: collection.journeys.map(journey => (journey.id === collection.activeId ? change(journey) : journey)) });
+
+export const updateJourney = (collection: Collection, id: string, change: (journey: SavedJourney) => SavedJourney): Collection =>
+  ({ ...collection, journeys: collection.journeys.map(journey => (journey.id === id ? change(journey) : journey)) });
+
+/**
+ * What one person may see on a shared device: what was saved without an account, and their own. Another account's
+ * checklists stay stored but out of sight.
+ */
+export function forOwner(collection: Collection, owner: string | null): Collection {
+  const journeys = collection.journeys.filter(journey => journey.owner === null || journey.owner === owner);
+  const activeId = journeys.some(journey => journey.id === collection.activeId) ? collection.activeId : journeys[journeys.length - 1]?.id ?? null;
+  return { ...collection, journeys, activeId };
+}
 
 export const forget = (collection: Collection, id: string): Collection => {
   const journeys = collection.journeys.filter(journey => journey.id !== id);
@@ -138,7 +153,7 @@ function parse(raw: string | null): Collection | null {
       id: item.id, procedureId: item.procedureId, ruleVersion: Number(item.ruleVersion) || 0, steps,
       done: item.done.filter((ref): ref is string => typeof ref === 'string'), checkIns: parseCheckIns(item.checkIns),
       savedAt: typeof item.savedAt === 'string' ? item.savedAt : '', owner: typeof item.owner === 'string' ? item.owner : null,
-      ...(item.review === 'migrated' ? { review: 'migrated' as const } : {}), ...(typeof item.legacy === 'string' ? { legacy: item.legacy } : {}),
+      ...(item.archived === true ? { archived: true as const } : {}), ...(item.review === 'migrated' ? { review: 'migrated' as const } : {}), ...(typeof item.legacy === 'string' ? { legacy: item.legacy } : {}),
     }];
   });
   const activeId = journeys.some(journey => journey.id === data.activeId) ? (data.activeId as string) : journeys[journeys.length - 1]?.id ?? null;
@@ -152,7 +167,8 @@ function takeIn(collection: Collection, raw: string, find: Find, now: Date): Col
   if (!isRecord(data) || typeof data.procedureId !== 'string' || !Array.isArray(data.checked)) return collection;
   const procedure = find(data.procedureId);
   if (!procedure) return collection;
-  const existing = collection.journeys.find(journey => journey.procedureId === procedure.id);
+  const same = collection.journeys.filter(journey => journey.procedureId === procedure.id);
+  const existing = same.find(journey => journey.id === collection.activeId) ?? same.find(journey => journey.owner === null);
   const plan = existing?.steps ?? procedure.steps.map(step => ({ ref: step.id, status: 'required' as const }));
   const started = existing ? { ...collection, activeId: existing.id } : startJourney(collection, procedure.id, plan, find, now, null);
   const checked = data.checked;
@@ -173,9 +189,10 @@ export function loadCollection(store: KeyValueStore | undefined, find: Find, now
  * Write the collection, read it back, and only then update the older copy. Returns false if the new copy could
  * not be written; the older one is then left as it was.
  */
-export function saveCollection(store: KeyValueStore | undefined, collection: Collection, find: Find): boolean {
+export function saveCollection(store: KeyValueStore | undefined, collection: Collection, find: Find, owner: string | null = null): boolean {
   if (!store) return false;
-  const active = activeJourney(collection);
+  // Only what this person may see goes into the older copy.
+  const active = activeJourney(forOwner(collection, owner));
   const procedure = active ? find(active.procedureId) : null;
   // A checklist waiting for review keeps the old text, and a preview cannot say which tick goes where.
   const mirror = !active ? null : active.review ? active.legacy ?? null : procedure && !procedure.locked ? JSON.stringify(legacyView(active, procedure)) : read(store, JOURNEY_KEY);
