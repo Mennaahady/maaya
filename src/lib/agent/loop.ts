@@ -1,10 +1,11 @@
+import { checkGroundedAnswer, NUMBER_RULE } from './grounding';
 import type Anthropic from '@anthropic-ai/sdk';
 import type { Audience } from '@/lib/audience/audience';
 import type { Procedure } from '@/lib/procedures/types';
 import { searchProcedures } from '@/lib/search/search';
 import type { Knowledge, Passage } from '@/lib/sources/knowledge';
 import { retrieveFor } from '@/lib/sources/retrieve';
-import { checkAnswer, NOT_COVERED_MARK, type AgentAnswer, type Citation, type Language } from './answer';
+import { NOT_COVERED_MARK, type AgentAnswer, type Citation, type Language } from './answer';
 import { routableEntries, type RouteEntry } from './route';
 
 /**
@@ -65,6 +66,7 @@ export function buildLoopSystem(language: Language, entries: RouteEntry[]): stri
     'The reader may know little English or Arabic. Use everyday words and very short sentences, and explain any official word.',
     'Write short plain sentences only: no headings, no lists and no bold or other markdown. Never join two clauses with a dash. Put the source id before the full stop of each sentence.',
     'The person sees only your answer, with the bracketed ids removed. Never mention a source, a page or a service id, and never tell them to open or read one.',
+    NUMBER_RULE,
     `Write the answer in ${language === 'ar' ? 'Egyptian Arabic' : 'plain English'}. Be short. Do not give legal advice and do not invent fees, dates, offices or documents.`,
     '',
     'Services (id | English title | Arabic title):',
@@ -123,7 +125,7 @@ export async function runAgent(input: AgentInput): Promise<AgentAnswer | null> {
   const open = (id: string): { content: string; error: boolean } => {
     if (!known.has(id)) return { content: `There is no service "${id}". Use an id from the list or from search_services.`, error: true };
     if (!opened.has(id) && opened.size >= OPEN_MAX) return { content: `You have opened ${OPEN_MAX} services, the most for one question. Answer now from what you opened, or answer NOT_COVERED.`, error: true };
-    const found = retrieveFor(input.knowledge, [id], input.audience);
+    const found = retrieveFor(input.knowledge, [id], input.audience, input.question);
     if (found.status === 'other-audience') return { content: 'This service is for another kind of reader, not the person asking. Do not use it.', error: true };
     if (found.status === 'none') return { content: 'This service has no reviewed passages right now. Do not use it.', error: true };
     opened.set(id, found.passages);
@@ -174,11 +176,11 @@ export async function runAgent(input: AgentInput): Promise<AgentAnswer | null> {
       return finish('not-covered', { kind: 'not-covered' });
     }
     const passages = [...opened.values()].flat();
-    const checked = checkAnswer(text, [...new Set(passages.map(passage => passage.sourceId))]);
+    const checked = checkGroundedAnswer(text, passages, input.language);
     if (!checked.ok) {
       if (!citedAgain && text) {
         citedAgain = true;
-        messages.push({ role: 'assistant', content: reply.content }, { role: 'user', content: CITE_AGAIN });
+        messages.push({ role: 'assistant', content: reply.content }, { role: 'user', content: checked.reason === 'unsupported-number' ? NUMBER_RULE + ' Correct the previous answer or reply NOT_COVERED.' : CITE_AGAIN });
         continue;
       }
       // Only why it failed is logged, never the answer, which could repeat the question.

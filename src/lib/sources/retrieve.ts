@@ -1,3 +1,4 @@
+import { selectPassages } from './select';
 import type { Audience } from '@/lib/audience/audience';
 import type { Procedure } from '@/lib/procedures/types';
 import { searchProcedures } from '@/lib/search/search';
@@ -48,18 +49,18 @@ export function retrieve(knowledge: Knowledge, catalog: Procedure[], question: s
   // Only services nearly as good as the best one: a looser neighbour would put unrelated steps in the answer.
   const all = searchProcedures(catalog, question, language);
   const hits = all.filter(hit => hit.score >= (all[0]?.score ?? 0) * CLOSE_TO_BEST);
-  return passagesFor(knowledge, hits.map(hit => hit.procedure.id), audience);
+  return passagesFor(knowledge, hits.map(hit => hit.procedure.id), audience, question);
 }
 
 /**
  * The passages of named services, first service first, with the same audience rule as a search. Used when a model
  * has picked the services: it can only name ids from the catalog, and the passages are still only reviewed ones.
  */
-export function retrieveFor(knowledge: Knowledge, procedureIds: string[], audience: Audience | null): Retrieval {
-  return passagesFor(knowledge, procedureIds, audience);
+export function retrieveFor(knowledge: Knowledge, procedureIds: string[], audience: Audience | null, question = ''): Retrieval {
+  return passagesFor(knowledge, procedureIds, audience, question);
 }
 
-function passagesFor(knowledge: Knowledge, procedureIds: string[], audience: Audience | null): Retrieval {
+function passagesFor(knowledge: Knowledge, procedureIds: string[], audience: Audience | null, question = ''): Retrieval {
   const rank = new Map(procedureIds.map((id, index) => [id, index]));
 
   const found = knowledge.passages
@@ -70,5 +71,5 @@ function passagesFor(knowledge: Knowledge, procedureIds: string[], audience: Aud
   if (found.length === 0) return { status: 'none' };
   const fitting = found.filter(item => !audience || item.passage.audiences.includes(audience));
   if (fitting.length === 0) return { status: 'other-audience' };
-  return { status: 'ok', passages: fitting.slice(0, MAX_PASSAGES).map(item => item.passage) };
+  return { status: 'ok', passages: selectPassages(fitting.map(item => item.passage), MAX_PASSAGES, question) };
 }
