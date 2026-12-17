@@ -96,9 +96,9 @@ describe('The back button', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.click(screen.getByRole('button', { name: /explore experiences/i }));
-    await user.click(screen.getByRole('button', { name: /find a place near me/i }));
+    await user.click(screen.getByRole('button', { name: /open map/i }));
     expect(window.location.hash).toBe('#places');
     back();
-    await waitFor(() => expect(screen.getByRole('button', { name: /find a place near me/i })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('button', { name: /open map/i })).toBeInTheDocument());
   });
 });

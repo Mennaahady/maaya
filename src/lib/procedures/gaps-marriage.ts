@@ -164,7 +164,7 @@ export const marriageEgyptians = procedure({
   category: 'papers',
   title: L('Two Egyptians marrying: the papers for the maazoun', 'كتب الكتاب بين مصريين: الورق المطلوب للمأذون'),
   keywords: {
-    en: ['marriage papers', 'two egyptians marry', 'get married in egypt', 'maazoun', 'katb el ketab', 'wedding papers', 'netgawez', 'nktb el ketab'],
+    en: ['atgawez', 'netgawez', '3ayez atgawez', 'marriage papers', 'two egyptians marry', 'get married in egypt', 'maazoun', 'katb el ketab', 'wedding papers', 'netgawez', 'nktb el ketab'],
     ar: ['كتب الكتاب', 'ورق المأذون', 'المأذون', 'عقد القران', 'ورق الجواز', 'نتجوز', 'عايزة اتجوز', 'اتجوز'],
   },
   audiences: ['egyptian'],

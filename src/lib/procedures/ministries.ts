@@ -232,7 +232,7 @@ export const universityPreferences = procedure({
   id: 'university-preferences',
   category: 'education',
   title: L('Register your university admission preferences', 'تسجيل رغبات تنسيق الجامعات'),
-  keywords: { en: ['university admission', 'tansik', 'university preferences'], ar: ['تنسيق الجامعات', 'التنسيق', 'تسجيل الرغبات'] },
+  keywords: { en: ['tanseeq el gam3a', 'tanseeq', 'university admission', 'tansik', 'university preferences'], ar: ['تنسيق الجامعات', 'التنسيق', 'تسجيل الرغبات'] },
   audiences: ['egyptian'],
   sources: [preferences],
   steps: steps(preferences, [

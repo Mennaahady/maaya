@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { cluster } from '@/lib/places/cluster';
 import { groupOf, type LatLng, type Place } from '@/lib/places/types';
 
 export type PlacesMapProps = {
@@ -12,6 +13,10 @@ export type PlacesMapProps = {
   label: string;
   /** Called when the person stops moving or zooming the map. */
   onMove: (center: LatLng, zoom: number) => void;
+  /** The language's numerals, for the count on a group of places. */
+  locale?: string;
+  /** True when pictures of the map are not arriving. */
+  onTiles?: (failed: boolean) => void;
   /** Moves the map when this changes (for example after "use my location"). */
   focus?: { point: LatLng; nonce: number } | null;
 };
@@ -26,24 +31,29 @@ function markerIcon(place: Place) {
   });
 }
 
-export default function PlacesMap({ center, zoom, places, label, onMove, focus }: PlacesMapProps) {
+export default function PlacesMap({ center, zoom, places, label, onMove, focus, locale = 'en', onTiles }: PlacesMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
   const moveHandler = useRef(onMove);
+  const tileHandler = useRef(onTiles);
+  const [level, setLevel] = useState(zoom);
 
-  useEffect(() => { moveHandler.current = onMove; }, [onMove]);
+  useEffect(() => { moveHandler.current = onMove; tileHandler.current = onTiles; }, [onMove, onTiles]);
 
   useEffect(() => {
     if (!container.current || map.current) return;
     const instance = L.map(container.current, { center: [center.lat, center.lng], zoom, zoomControl: true, attributionControl: true });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors',
     }).addTo(instance);
+    tiles.on('tileerror', () => tileHandler.current?.(true));
+    tiles.on('tileload', () => tileHandler.current?.(false));
     layer.current = L.layerGroup().addTo(instance);
     instance.on('moveend', () => {
       const at = instance.getCenter();
+      setLevel(instance.getZoom());
       moveHandler.current({ lat: at.lat, lng: at.lng }, instance.getZoom());
     });
     map.current = instance;
@@ -56,11 +66,20 @@ export default function PlacesMap({ center, zoom, places, label, onMove, focus }
     const group = layer.current;
     if (!group) return;
     group.clearLayers();
-    for (const place of places) {
-      const name = place.nameEn ?? place.nameAr ?? '';
-      L.marker([place.lat, place.lng], { icon: markerIcon(place), title: name, keyboard: false }).addTo(group);
+    const numbers = new Intl.NumberFormat(locale);
+    // Pins that would cover each other are one counted pin, which opens them up when pressed. The list below has them all.
+    for (const { point, places: together } of cluster(places, level)) {
+      if (together.length === 1) {
+        const [place] = together;
+        L.marker([place.lat, place.lng], { icon: markerIcon(place), title: place.nameEn ?? place.nameAr ?? '', keyboard: false }).addTo(group);
+        continue;
+      }
+      const count = numbers.format(together.length);
+      L.marker([point.lat, point.lng], { icon: L.divIcon({ className: 'place-cluster', html: `<span>${count}</span>`, iconSize: [44, 44], iconAnchor: [22, 22] }), title: count, keyboard: false })
+        .on('click', () => map.current?.setView([point.lat, point.lng], Math.min(level + 2, 18)))
+        .addTo(group);
     }
-  }, [places]);
+  }, [places, level, locale]);
 
   useEffect(() => {
     if (focus && map.current) map.current.setView([focus.point.lat, focus.point.lng], Math.max(map.current.getZoom(), 15));

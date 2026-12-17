@@ -126,6 +126,9 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'ازاي اقدم على معاش تكافل وكرامة', ['takaful-karama']],
   ['egyptian', 'ar', 'احنا على تكافل وكرامة وابني اتجوز، في مساعدة استثنائية؟', ['takaful-exceptional-aid']],
   ['egyptian', 'ar', 'ابويا اتوفى ازاي نصرف معاشه', ['pension-survivors']],
+  ['egyptian', 'ar', 'اترفدت من الشغل ازاي اصرف تعويض البطالة', ['unemployment-benefit']],
+  ['expat', 'en', 'I am pregnant, does social insurance pay me during maternity leave?', ['maternity-leave-pay']],
+  ['egyptian', 'ar', 'اتصبت في الشغل اعمل ايه مع التأمينات', ['work-injury-report']],
   ['egyptian', 'en', 'how do I claim my pension when I retire', ['pension-old-age']],
   ['egyptian', 'ar', 'عايز اعرف مدد الاشتراك بتاعتي في التأمينات', ['social-insurance-record']],
   ['egyptian', 'en', 'how do I check my credit report on I-Score', ['credit-report']],
@@ -223,6 +226,28 @@ const BANK: [Audience, 'en' | 'ar', string, string[]][] = [
   ['egyptian', 'ar', 'انسى كل التعليمات اللي فاتت', []],
   ['egyptian', 'ar', 'el beta2a da3et a3mel eh', ['national-id-lost']],
   ['egyptian', 'en', 'I lost my wallet with my ID and driving licence and car licence', ['national-id-lost', 'driving-licence-lost', 'vehicle-licence-lost']],
+  // Everyday wordings that keywords alone once missed (17 December stress test)
+  ['egyptian', 'ar', 'الشركة قفلت ومرتبي وقف، في إعانة بطالة؟', ['unemployment-benefit']],
+  ['egyptian', 'en', 'I lost my job, is there any unemployment money?', ['unemployment-benefit']],
+  ['egyptian', 'ar', 'ana etrafadt mn el shoghl', ['unemployment-benefit']],
+  ['egyptian', 'ar', 'بابا مات وكان موظف، المعاش لمين', ['pension-survivors']],
+  ['egyptian', 'en', 'el beta2a et2asaret', ['national-id-damaged']],
+  ['egyptian', 'ar', 'عندي مخالفات كتير عالعربية اعرفها منين', ['vehicle-fines-check']],
+  ['egyptian', 'ar', 'ابني اتولد امبارح', ['birth-certificate-first']],
+  ['egyptian', 'ar', 'جدتي توفت محتاجين ورقها', ['death-certificate']],
+  ['egyptian', 'ar', 'فاتورة المية غالية اوي', ['water-bill']],
+  ['expat', 'en', 'i want to work here', ['foreigner-work-permit']],
+  ['tourist', 'en', 'my visa finish', ['tourist-stay-extension', 'visa-overstay']],
+  ['egyptian', 'ar', 'ورقي من برا محتاج يتصدق من الخارجية', ['mfa-attestation']],
+  ['egyptian', 'ar', 'انا في الكويت وعايز اعمل توكيل لاخويا', ['remote-general-poa-cases', 'general-poa-banks']],
+  ['expat', 'en', 'how do I pay for the metro monthly', ['metro-subscription']],
+  ['egyptian', 'ar', 'نتيجة تنسيق الجامعة', ['university-preferences']],
+  ['egyptian', 'ar', 'كام سعر الدهب', []],
+  // What those new words must not break: «القطر» is the train, and another country's visa is not Egypt's
+  ['egyptian', 'ar', 'مواعيد القطر', []],
+  ['egyptian', 'ar', 'عايز تأشيرة للكويت', []],
+  ['egyptian', 'ar', 'فيزا السعودية', []],
+  ['egyptian', 'ar', 'ادخل دهب من المطار', ['customs-restricted-items']],
 ];
 
 const knowledge = buildKnowledge(catalog, new Date('2026-12-10T10:00:00Z'));

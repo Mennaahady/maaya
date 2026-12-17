@@ -9,7 +9,27 @@ type Env = Record<string, string | undefined>;
  * plus: no limit. free: one of today's free AI questions was used. credit: today's free ones are used up,
  * so one question banked from a published story was spent. limit: nothing is left.
  */
-export type ModelAccess = 'plus' | 'free' | 'credit' | 'limit';
+export type ModelAccess = 'plus' | 'free' | 'credit' | 'limit' | 'running';
+
+/** One request's payment: the app's id for it, and the hold the database gave, to be settled when it ends. */
+export type Charge = { requestId: string; hold?: string };
+
+const serviceKey = (env: Env) => env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+
+/**
+ * Takes a free question or a credit, to be given back if no answer is delivered. Null when the database has no
+ * holds yet, so the older way is used and nothing depends on which is deployed first. 'none' is an expired sign-in.
+ */
+async function hold(client: { rpc(fn: string, args?: Record<string, unknown>): PromiseLike<unknown> }, free: number, charge: Charge): Promise<ModelAccess | 'none' | null> {
+  const { data, error, status } = await client.rpc('hold_ai_question', { p_free: free, p_request: charge.requestId }) as { data: unknown; error: { code?: string } | null; status: number };
+  if (error?.code === 'PGRST202') return null;
+  if (error && (status === 401 || error.code === '28000' || String(error.code).startsWith('PGRST30'))) return 'none';
+  if (error) return 'free';
+  const row = (Array.isArray(data) ? data[0] : data) as { access?: unknown; hold?: unknown } | null;
+  if (typeof row?.hold === 'string') charge.hold = row.hold;
+  if (row?.access === 'running') return 'running';
+  return row?.access === 'replay' ? 'free' : accessFromAnswer(row?.access);
+}
 
 /** What the database said, as an access. Anything unexpected lets the question through, as other trouble does. */
 export function accessFromAnswer(data: unknown): ModelAccess {
@@ -18,7 +38,7 @@ export function accessFromAnswer(data: unknown): ModelAccess {
 
 export type AccessDeps = {
   /** Asks about the signed-in person. Null means the sign-in token was not valid, so the caller counts as signed out. */
-  account(token: string): Promise<ModelAccess | null>;
+  account(token: string, charge?: Charge): Promise<ModelAccess | null>;
   /**
    * One of today's free questions for a signed-out caller. False when used up. The device code, when the app
    * sends one, is what is counted: many people in Egypt share one internet address (mobile networks, offices),
@@ -37,11 +57,11 @@ export function deviceCode(request: Request): string | null {
 export const DEVICES_PER_ADDRESS = 20;
 
 /** Decides whether this request may use the AI model. Plus is checked first, then the free question for the day. */
-export function createModelAccess(deps: AccessDeps): (request: Request) => Promise<ModelAccess> {
-  return async request => {
+export function createModelAccess(deps: AccessDeps): (request: Request, charge?: Charge) => Promise<ModelAccess> {
+  return async (request, charge) => {
     const token = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
     if (token) {
-      const known = await deps.account(token);
+      const known = await deps.account(token, charge);
       if (known) return known;
     }
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
@@ -68,15 +88,31 @@ export function plusCheckFromEnv(env: Env = process.env): (token: string) => Pro
 }
 
 /** Spends one story credit of the person behind a token. False when they have none, or the database is in trouble. */
-export function spendCreditFromEnv(env: Env = process.env): (token: string) => Promise<boolean> {
+export function spendCreditFromEnv(env: Env = process.env): (token: string, charge?: Charge) => Promise<boolean | 'running'> {
   const config = parseBackendConfig(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   if (!config) return async () => false;
-  return async token => {
+  return async (token, charge) => {
     const client = createClient(config.url, config.anonKey, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
     try {
+      const held = charge && serviceKey(env) ? await hold(client, 0, charge) : null;
+      if (held === 'running') return 'running';
+      if (held !== null) return held === 'credit' || held === 'plus' || (held === 'free' && !charge?.hold);
       const { data, error } = await client.rpc('spend_ai_credit');
       return !error && data === true;
     } catch { return false; }
+  };
+}
+
+/** Says how a held question ended. Only the server's key may. Absent without it, and then nothing is held. */
+export function settleFromEnv(env: Env = process.env): ((hold: string, delivered: boolean) => Promise<void>) | undefined {
+  const config = parseBackendConfig(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const key = serviceKey(env);
+  if (!config || !key) return undefined;
+  const client = createClient(config.url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return async (id, delivered) => {
+    const { error } = await client.rpc('settle_ai_question', { p_hold: id, p_delivered: delivered });
+    // A hold left open is given back by the database after five minutes.
+    if (error) console.error('[agent] could not settle a held question');
   };
 }
 
@@ -131,7 +167,7 @@ export function freeFullAnswerFromEnv(env: Env = process.env): (request: Request
 }
 
 /** The limit built from the settings. Without accounts there is nothing to count against, so the AI stays as open as it was. */
-export function modelAccessFromEnv(env: Env = process.env): (request: Request) => Promise<ModelAccess> {
+export function modelAccessFromEnv(env: Env = process.env): (request: Request, charge?: Charge) => Promise<ModelAccess> {
   const free = freePerDay(env);
   const config = parseBackendConfig(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   if (free === 'unlimited' || !config) return async () => 'free';
@@ -143,9 +179,11 @@ export function modelAccessFromEnv(env: Env = process.env): (request: Request) =
   const anon = createClient(config.url, config.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
   return createModelAccess({
-    async account(token) {
+    async account(token, charge) {
       const client = createClient(config.url, config.anonKey, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
       try {
+        const held = charge && serviceKey(env) ? await hold(client, free, charge) : null;
+        if (held !== null) return held === 'none' ? null : held;
         const { data, error, status } = await client.rpc('use_ai_question', { p_free: free });
         // A token that is not valid, or expired: the caller is treated as signed out.
         if (error && (status === 401 || error.code === '28000' || String(error.code).startsWith('PGRST30'))) return null;

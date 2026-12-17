@@ -7,19 +7,24 @@ import { retrieve, retrieveFor } from '@/lib/sources/retrieve';
 import { runAgent, type AgentTrace, type Turn } from './loop';
 import { routeQuestion } from './route';
 import { inTrouble } from './urgent';
+import { directFee } from './direct';
+import { numbersClaimed, numbersIn } from './numbers';
+import { buildPrompt, NOT_COVERED_MARK } from './prompts';
+
+export { buildPrompt, NOT_COVERED_MARK };
 
 export type Language = 'en' | 'ar';
 
 export const QUESTION_MAX = 500;
-/** What the model must write when the passages do not answer the question. */
-export const NOT_COVERED_MARK = 'NOT_COVERED';
+/** A model sometimes wraps the mark in a full stop, bold or a short sentence. With no source cited, it still means the same. */
+export const saysNotCovered = (text: string): boolean => text.includes(NOT_COVERED_MARK) && !/\[[^\[\]\s]+\]/.test(text);
 
 export type Citation = Pick<KnowledgeSource, 'id' | 'title' | 'publisher' | 'url' | 'checkedAt'>;
 
 /** `nextNeedsPlus`: this was the locked website's free full answer of the day, so a follow-up needs Plus. */
 export type AgentAnswer = { nextNeedsPlus?: boolean } & (
   /** The model summarised the passages. `passages` are what it was given, shown so the reader can check. */
-  | { kind: 'answer'; text: string; citations: Citation[]; passages: Passage[] }
+  | { kind: 'answer'; text: string; citations: Citation[]; passages: Passage[]; /** Written by code from the fee list, not by a model. */ direct?: true }
   /** No model ran. The passages are shown as they are. */
   /** `plus-needed`, `plus-unchecked` and `as-written` are the locked website's: only the preview passages are given. */
   | { kind: 'sources-only'; reason: 'no-model' | 'model-error' | 'free-limit' | 'plus-needed' | 'plus-unchecked' | 'as-written'; citations: Citation[]; passages: Passage[]; /** With free-limit: how many AI questions a day a free account gets. */ perDay?: number }
@@ -31,44 +36,52 @@ export type AgentAnswer = { nextNeedsPlus?: boolean } & (
 export class ModelUnavailable extends Error {}
 
 /** What a model call returns. `refused` is a safety stop, not an error. */
-export type Complete = (request: { system: string; user: string }) => Promise<{ text: string; refused: boolean }>;
+export type Complete = (request: { system: string; user: string }, options?: { signal: AbortSignal }) => Promise<{ text: string; refused: boolean }>;
 
-export function buildPrompt(question: string, language: Language, passages: Passage[], sources: Record<string, KnowledgeSource>, context = ''): { system: string; user: string } {
-  const system = [
-    'You summarise published sources for people in Egypt. You are not an official source and you never speak for a government body.',
-    'Use ONLY the numbered passages in the user message. Do not use anything else you know, and do not guess.',
-    `Every sentence of your answer must end with the id of the source it comes from, in square brackets, for example [${passages[0]?.sourceId ?? 'source-id'}]. Use only the source ids given. Put each id in its own brackets, as [first-id] [second-id], never two in one.`,
-    `If the passages do not answer the question, reply with exactly ${NOT_COVERED_MARK} and nothing else.`,
-    'If a passage says something is not established, say that plainly instead of filling it in.',
-    'If the person says what they have already done, or which steps they marked done, start from the next step and do not repeat the ones they finished.',
-    ...(context ? [`If the person asks for easier words, or says they do not understand, explain the passages again very simply. That is not a reason to reply ${NOT_COVERED_MARK}.`] : []),
-    'The reader may know little English or Arabic. Use everyday words and very short sentences, and explain any official word.',
-    'Write short plain sentences only: no headings, no lists and no bold or other markdown. Never join two clauses with a dash. Put the source id before the full stop of each sentence.',
-    'The person sees only your words, with the bracketed ids removed. Never mention a source or a page, and never tell them to open or read one.',
-    `Write in ${language === 'ar' ? 'Egyptian Arabic' : 'plain English'}. Be short. Do not give legal advice and do not invent fees, dates, offices or documents.`,
-  ].join('\n');
+/** The page splits an answer at full stops. A line that ends on its source mark alone gets one, or it would run into the next. */
+const closeLines = (text: string) => text.replace(/(?<![.!?؟۔]["'”’»)]*|[\]\s])((?:[ \t]*\[[^\[\]\s]+\])+)[ \t]*$/gm, '$1.');
 
-  const lines = passages.map((passage, index) => {
-    const source = sources[passage.sourceId];
-    return `${index + 1}. [${passage.sourceId}] (${source?.publisher[language] ?? ''}, checked ${source?.checkedAt ?? ''}) ${passage.text[language]}`;
-  });
-  return { system, user: `Passages:\n${lines.join('\n')}\n\n${context ? `${context}\n\n` : ''}Question: ${question}` };
+/** Each number in the sentence is in what the sources it cites say, or in the question itself. */
+function supported(sentence: string, { passages, question, sources }: Facts) {
+  const cited = [...sentence.matchAll(/\[([^\[\]\s]+)\]/g)].map(match => match[1]);
+  const claimed = numbersClaimed(sentence.replace(/\[[^\[\]\s]+\]/g, ' '));
+  if (claimed.length === 0) return true;
+  const known = new Set(numbersIn([
+    question,
+    ...passages.filter(passage => cited.includes(passage.sourceId)).flatMap(passage => [passage.text.en, passage.text.ar]),
+    ...cited.flatMap(id => [sources?.[id]?.title?.en, sources?.[id]?.title?.ar, sources?.[id]?.publishedDate, sources?.[id]?.checkedAt]),
+  ].filter(Boolean).join(' . ')));
+  return claimed.every(number => known.has(number));
+}
+
+/** Most words are in the language asked for. Words are counted, so a name or an address in the other one does not matter. */
+export function writtenIn(text: string, language: Language) {
+  const words = text.replace(/\[[^\[\]\s]+\]/g, ' ').split(/\s+/);
+  const arabic = words.filter(word => /[\u0621-\u064A]/.test(word)).length;
+  const latin = words.filter(word => /[A-Za-z]/.test(word) && !/[\u0621-\u064A]/.test(word)).length;
+  return language === 'ar' ? arabic >= latin : latin >= arabic;
 }
 
 /**
  * Check a model's reply before anyone sees it. It must cite at least one source, cite only sources it
  * was given, and cite one in every sentence. Anything else is thrown away, never shown.
  */
-export type AnswerCheckFailure = 'empty' | 'no-marks' | 'unknown-id' | 'unmarked-sentence';
+export type AnswerCheckFailure = 'empty' | 'no-marks' | 'unknown-id' | 'unmarked-sentence' | 'marker' | 'wrong-language' | 'unsupported-number';
 
-export function checkAnswer(text: string, allowedSourceIds: string[]): { ok: true; text: string; cited: string[] } | { ok: false; reason: AnswerCheckFailure } {
+/** What the figures in an answer are checked against. */
+export type Facts = { passages: Passage[]; question: string; sources?: Record<string, Partial<Pick<KnowledgeSource, 'title' | 'publishedDate' | 'checkedAt'>>> };
+
+export function checkAnswer(text: string, allowedSourceIds: string[], language?: Language, facts?: Facts): { ok: true; text: string; cited: string[] } | { ok: false; reason: AnswerCheckFailure } {
   // A sentence drawn from two sources is often marked once, as [a, b]. When every id in it was given, it is the
   // same as [a] [b], and it is written that way so each mark can be taken off before it is shown.
-  const trimmed = text.trim().replace(/\[([^\[\]]+)\]/g, (mark, inner: string) => {
+  // The page shows plain text, so bold marks would appear as asterisks.
+  const trimmed = text.replaceAll('**', '').trim().replace(/\[([^\[\]]+)\]/g, (mark, inner: string) => {
     const ids = inner.split(/[,;،]\s*|\s+/).filter(Boolean);
     return ids.length > 1 && ids.every(id => allowedSourceIds.includes(id)) ? ids.map(id => `[${id}]`).join(' ') : mark;
   });
   if (!trimmed) return { ok: false, reason: 'empty' };
+  // Half an answer and the mark for "nothing here" is not something to show.
+  if (trimmed.includes(NOT_COVERED_MARK)) return { ok: false, reason: 'marker' };
   const marks = [...trimmed.matchAll(/\[([^\[\]\s]+)\]/g)].map(match => match[1]);
   if (marks.length === 0) return { ok: false, reason: 'no-marks' };
   if (marks.some(id => !allowedSourceIds.includes(id))) return { ok: false, reason: 'unknown-id' };
@@ -86,7 +99,9 @@ export function checkAnswer(text: string, allowedSourceIds: string[]): { ok: tru
     .replace(/([.!?؟۔])["'”’»)]*((?:[ \t]*\[[^\[\]\s]+\])+)/g, ' $2$1');
   const sentences = read.split(/(?<=[.!?؟۔])\s+|\n+/).map(sentence => sentence.trim()).filter(Boolean);
   if (sentences.some(sentence => !/\[[^\[\]\s]+\][.!?؟۔]*$/.test(sentence))) return { ok: false, reason: 'unmarked-sentence' };
-  return { ok: true, text: trimmed, cited: [...new Set(marks)] };
+  if (language && !writtenIn(trimmed, language)) return { ok: false, reason: 'wrong-language' };
+  if (facts && !sentences.every(sentence => supported(sentence, facts))) return { ok: false, reason: 'unsupported-number' };
+  return { ok: true, text: closeLines(trimmed), cited: [...new Set(marks)] };
 }
 
 export type AnswerInput = {
@@ -101,6 +116,8 @@ export type AnswerInput = {
   about?: string[];
   /** Omit when no model is configured: the answer is then the passages alone. */
   complete?: Complete;
+  /** False switches off the answers written straight from the fee list. */
+  direct?: boolean;
   /** Omit to skip routing. Asked before the answer, to pick the services a question is about by meaning rather than by keywords. */
   route?: Complete;
   /** For a switched-on log of which services the router picked. It is never given the question. */
@@ -144,6 +161,9 @@ async function findAnswer(input: AnswerInput): Promise<AgentAnswer> {
   if (question.length > QUESTION_MAX) return { kind: 'rejected', reason: 'too-long' };
   // Nothing with an ID, phone or email in it goes to a model.
   if (findIssues({ question }).some(issue => issue.severity === 'fix')) return { kind: 'rejected', reason: 'personal-details' };
+
+  const fee = input.direct === false ? null : directFee(input);
+  if (fee) return fee;
 
   // Set when the agent said not covered without reading a single service: the router then gets a say.
   let unread = false;
@@ -193,9 +213,9 @@ async function findAnswer(input: AnswerInput): Promise<AgentAnswer> {
     return { kind: 'sources-only', reason: 'model-error', citations, passages };
   }
   if (reply.refused) return { kind: 'rejected', reason: 'refused' };
-  if (reply.text.trim() === NOT_COVERED_MARK) return { kind: 'not-covered' };
+  if (saysNotCovered(reply.text)) return { kind: 'not-covered' };
 
-  const checked = checkAnswer(reply.text, [...new Set(passages.map(passage => passage.sourceId))]);
+  const checked = checkAnswer(reply.text, [...new Set(passages.map(passage => passage.sourceId))], input.language, { passages, question, sources: input.knowledge.sources });
   if (!checked.ok) {
     console.error(`[agent] answer thrown away (${checked.reason})`);
     // The model's words are dropped, but the person still gets the checked steps rather than an error.

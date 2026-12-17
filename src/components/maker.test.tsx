@@ -19,7 +19,7 @@ describe('Who makes Ma’aya', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     expect(footer()).toHaveTextContent('A product of MJOAT');
-    for (const name of [copy.en.partners, copy.en.share, copy.en.journeys]) {
+    for (const name of [copy.en.explore, copy.en.share, copy.en.journeys]) {
       await user.click(screen.getByRole('button', { name }));
       expect(footer()).toHaveTextContent('A product of MJOAT');
     }

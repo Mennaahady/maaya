@@ -44,7 +44,7 @@ async function openJourney(user: User) {
 describe('Ma’aya core experience', () => {
   it('introduces the product and offers the four core actions', () => {
     render(<HomeScreen />);
-    expect(screen.getByRole('heading', { name: /what do you need to get done today/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /what do you need help with/i })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: /main navigation/i })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /get help/i }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: /share my experience/i }).length).toBeGreaterThan(0);
@@ -233,7 +233,7 @@ describe('Ma’aya core experience', () => {
     render(<HomeScreen />);
     fireEvent.change(screen.getByRole('combobox', { name: /language/i }), { target: { value: 'ar' } });
     expect(screen.getByRole('main')).toHaveAttribute('dir', 'rtl');
-    expect(screen.getByRole('heading', { name: /محتاج تخلّص إيه/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /محتاج مساعدة في إيه/i })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /محتاج مساعدة/i }).length).toBeGreaterThan(0);
   });
 
@@ -347,10 +347,10 @@ describe('Places entry', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.click(screen.getByRole('button', { name: /explore experiences/i }));
-    await user.click(screen.getByRole('button', { name: /find a place near me/i }));
+    await user.click(screen.getByRole('button', { name: /open map/i }));
     expect(screen.getByRole('heading', { name: /find a place nearby/i })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /back to home/i }));
-    expect(screen.getByRole('heading', { name: /what do you need to get done today/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /back to explore/i }));
+    expect(await screen.findByRole('button', { name: /open map/i })).toBeInTheDocument();
   });
 });
 
@@ -442,7 +442,7 @@ describe('Audience choice', () => {
     render(<HomeScreen />);
     await user.click(screen.getByRole('radio', { name: /i am visiting/i }));
     await user.click(screen.getByRole('button', { name: /explore experiences/i }));
-    await user.click(screen.getByRole('button', { name: /find a place near me/i }));
+    await user.click(screen.getByRole('button', { name: /open map/i }));
     expect(dropdown(/what are you looking for/i)).toHaveTextContent('Everyday essentials');
     expect(screen.getByText('Banks and ATMs, Supermarkets and groceries, Kiosks and corner shops, Pharmacies, Hospitals')).toBeInTheDocument();
   });
@@ -543,12 +543,12 @@ describe('Asking a question at the top', () => {
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     render(<HomeScreen />);
-    await user.type(screen.getByLabelText(/start with what.s on your mind/i), 'my ID card was stolen');
-    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    await user.type(screen.getByLabelText(/start with what.s on your mind/i), 'I lost my national ID');
+    await user.click(screen.getByRole('button', { name: /find my next step/i }));
     // The help screen also reads the partner list; only the question goes to the AI, once.
     const asked = () => fetchMock.mock.calls.filter(call => String(call[0]).includes('/api/agent'));
     await vi.waitFor(() => expect(asked()).toHaveLength(1));
-    expect(JSON.parse(asked()[0][1].body)).toMatchObject({ question: 'my ID card was stolen', language: 'en' });
+    expect(JSON.parse(asked()[0][1].body)).toMatchObject({ question: 'I lost my national ID', language: 'en' });
     const asking = screen.getByText('Ask Ma’aya');
     const topics = dropdown(/pick a topic/i);
     expect(asking.compareDocumentPosition(topics) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -567,7 +567,7 @@ describe('An answer with steps is the answer', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.type(screen.getByLabelText(/start with what.s on your mind/i), 'مواعيد الشهر العقاري ايه؟');
-    await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
+    await user.click(screen.getByRole('button', { name: /find my next step/i }));
     expect(await screen.findByText('المواعيد: مكاتب الشهر العقاري بتشتغل من السبت للخميس.')).toBeInTheDocument();
     expect(screen.queryByText('What kind of paperwork?')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: name => name.includes(catalog.find(p => p.id === id)!.title.ar) }));
@@ -590,8 +590,8 @@ describe('Accounts', () => {
     render(<HomeScreen />);
     await user.click(screen.getByRole('button', { name: /^account$/i }));
     expect(screen.getByRole('heading', { name: /join ma’aya/i })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /look around first/i }));
-    expect(screen.getByRole('heading', { name: /what do you need to get done today/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /continue as guest/i }));
+    expect(screen.getByRole('heading', { name: /what do you need help with/i })).toBeInTheDocument();
   });
 
   it('saves the audience to the account when signed in, and adopts the saved one on a new device', async () => {

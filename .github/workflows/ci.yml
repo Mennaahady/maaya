@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # feat/store-build is the branch that is deployed, and it is pushed to directly.
+    branches: [main, feat/store-build]
   pull_request:
 
 jobs:

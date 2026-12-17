@@ -69,4 +69,7 @@ export const SEARCH_META: Record<string, { title: string; description: string }>
   'nationality-certificate': { title: 'Egyptian nationality certificate', description: 'Proving Egyptian nationality: the form and the photos to bring.' },
   'instapay': { title: 'InstaPay in Egypt: instant transfers and limits', description: 'What the app does, the banks that take part and the transfer limits.' },
   'charity-resala-donate': { title: 'Where to donate old clothes in Cairo: Resala', description: 'Call for a pickup with a receipt, volunteer at sorting, and the addresses of Resala clothes shops.' },
+  'unemployment-benefit': { title: 'Unemployment compensation in Egypt: how to claim', description: 'Who qualifies, how long it lasts, the share of your wage, and forms 6, 29 and 30.' },
+  'maternity-leave-pay': { title: 'Maternity leave pay from social insurance in Egypt', description: '75% of your insured wage, the 10 month condition, and how to claim it.' },
+  'work-injury-report': { title: 'Report a work injury to social insurance in Egypt', description: 'Who reports it, what counts as a work injury, and the papers for each case.' },
 };

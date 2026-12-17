@@ -76,7 +76,7 @@ export const mfaAttestation = procedure({
   category: 'legal',
   title: L('Get a document attested by the Foreign Ministry', 'تصديق مستند من وزارة الخارجية'),
   keywords: {
-    en: ['attest a document', 'attestation', 'apostille', 'tasdeeq', 'foreign ministry stamp', 'authenticate a certificate'],
+    en: ['yetsada2 men el 5aregeya', '5aregeya', 'khargeya', 'attest a document', 'attestation', 'apostille', 'tasdeeq', 'foreign ministry stamp', 'authenticate a certificate'],
     ar: ['تصديق الخارجية', 'تصديقات الخارجية', 'مكتب التصديقات', 'أصدق الشهادة', 'تصديق الشهادة'],
   },
   audiences: ['egyptian', 'expat'],

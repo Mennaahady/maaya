@@ -162,6 +162,8 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
 
         <div className="join-field">
           <h1 id="view-title" tabIndex={-1}>{t.joinTitle}</h1>
+          {/* First, so nobody has to scroll past the sign-in form to find that they need no account. */}
+          <button type="button" className="btn on-dark join-skip" onClick={onBack}>{t.skip}</button>
           <RoadScene pauseLabel={copy[language].pauseRoad} />
         </div>
 
@@ -169,6 +171,7 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
 
         <section className="account-signin" aria-labelledby="signin-title">
           <h2 id="signin-title">{t.signInTitle}</h2>
+          <p className="hint">{t.signInWhy}</p>
           {inApp && <p className="notice">{byEmail ? t.useEmail : t.openInBrowser}</p>}
           {byEmail && (
             <form onSubmit={sendLink} noValidate>
@@ -196,7 +199,6 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
               ? <GoogleButton clientId={googleClient} language={language} onToken={googleToken} fallback={<button type="button" className="btn" onClick={() => provider('google')}>{t.google}</button>} />
               : <button type="button" className="btn" onClick={() => provider('google')}>{t.google}</button>)}
           </div>
-          <button type="button" className="btn ghost join-skip" onClick={onBack}>{t.skip}</button>
         </section>
 
         {legal}

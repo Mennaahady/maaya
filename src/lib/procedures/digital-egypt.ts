@@ -238,7 +238,7 @@ export const nationalIdDamaged = service({
   category: 'papers',
   slug: 'بدل-تالف-بطاقة-الرقم-القومي',
   title: L('Replace a damaged national ID card', 'بدل تالف بطاقة الرقم القومي'),
-  keywords: { en: ['damaged national id', 'my id is damaged', 'damaged id card', 'replace damaged id'], ar: ['بدل تالف بطاقة', 'بطاقة تالفة', 'بطاقة الرقم القومي تالف'] },
+  keywords: { en: ['broken id card', 'my id card is broken', 'damaged national id', 'my id is damaged', 'damaged id card', 'replace damaged id'], ar: ['بدل تالف بطاقة', 'بطاقة تالفة', 'بطاقة الرقم القومي تالف'] },
   does: L('Issues a replacement for your damaged national ID card from where you are and delivers it to your address.', 'بتطلعلك بدل تالف لبطاقة الرقم القومي من مكانك وبتوصلها لعنوانك.'),
   notEstablished: [
     L('Which conditions or documents apply (none are published)', 'إيه الشروط أو المستندات (مفيش حاجة معلنة)'),
@@ -268,7 +268,7 @@ export const birthCertificateFirst = service({
   category: 'papers',
   slug: 'اصدار-شهادة-ميلاد-مميكنة-لأول-مرة',
   title: L('Birth certificate, computerised, first time', 'إصدار شهادة ميلاد مميكنة لأول مرة'),
-  keywords: { en: ['register my baby', 'baby birth certificate', 'newborn birth certificate', 'first birth certificate', 'new birth certificate', 'birth certificate first time'], ar: ['تسجيل مولود', 'شهادة ميلاد لمولود', 'شهادة ميلاد لأول مرة', 'شهادة ميلاد جديدة'] },
+  keywords: { en: ['my son was born', 'my daughter was born', 'ebny etwalad', 'benty etwaladet', 'register my baby', 'baby birth certificate', 'newborn birth certificate', 'first birth certificate', 'new birth certificate', 'birth certificate first time'], ar: ['تسجيل مولود', 'ابني اتولد', 'بنتي اتولدت', 'شهادة ميلاد لمولود', 'شهادة ميلاد لأول مرة', 'شهادة ميلاد جديدة'] },
   does: L('Issues a computerised birth certificate for the first time from where you are.', 'بتطلعلك شهادة ميلاد مميكنة لأول مرة من مكانك.'),
   conditions: [
     L('It is issued only if no computerised birth certificate has been issued before.', 'بتتطلع بشرط إن مفيش شهادة ميلاد مميكنة اتطلعت قبل كده.'),
@@ -283,7 +283,7 @@ export const deathCertificate = service({
   category: 'papers',
   slug: 'اصدار-شهادة-وفاة-مميكنة-مطبوعة-مسبقا',
   title: L('Death certificate (computerised, printed before)', 'إصدار شهادة وفاة مميكنة مطبوعة مسبقًا'),
-  keywords: { en: ['death certificate', 'copy of death certificate'], ar: ['شهادة وفاة', 'استخراج شهادة وفاة'] },
+  keywords: { en: ['died and we need the papers', 'death certificate', 'copy of death certificate'], ar: ['شهادة وفاة', 'استخراج شهادة وفاة'] },
   does: L('Issues a computerised death certificate from where you are and delivers it to your address.', 'بتطلعلك شهادة وفاة مميكنة من مكانك وبتوصلها لعنوانك.'),
   conditions: [
     L('The death certificate must already have been printed before.', 'لازم شهادة الوفاة تكون اتطبعت قبل كده.'),
@@ -330,7 +330,7 @@ export const criminalRecord = service({
   category: 'papers',
   slug: 'إصدار-صحيفة-حالة-جنائية-مميكنة',
   title: L('Criminal record certificate (computerised)', 'طلب إصدار صحيفة حالة جنائية مميكنة'),
-  keywords: { en: ['criminal record', 'criminal record certificate', 'police clearance', 'good conduct certificate', 'fish and tashbih', 'criminal record papers for a new job', 'criminal record for a new hire'], ar: ['صحيفة حالة جنائية', 'فيش وتشبيه', 'فيش جنائي', 'صحيفة جنائية', 'فيش ضمن ورق التعيين', 'فيش ضمن مسوغات التعيين', 'فيش للشغل الجديد'] },
+  keywords: { en: ['feesh w tashbeeh', 'fesh w tashbih', 'criminal record', 'criminal record certificate', 'police clearance', 'good conduct certificate', 'fish and tashbih', 'criminal record papers for a new job', 'criminal record for a new hire'], ar: ['صحيفة حالة جنائية', 'فيش وتشبيه', 'فيش جنائي', 'صحيفة جنائية', 'فيش ضمن ورق التعيين', 'فيش ضمن مسوغات التعيين', 'فيش للشغل الجديد'] },
   does: L('Lets you ask for a computerised criminal record certificate from where you are.', 'بتخليك تطلب صحيفة حالة جنائية مميكنة من مكانك.'),
   conditions: [
     L('You apply yourself and for yourself, using the data on your national ID card.', 'بتقدم بنفسك ولنفسك، من بيانات بطاقة الرقم القومي.'),

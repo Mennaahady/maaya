@@ -13,6 +13,7 @@ import { dailyCoverage20261214 } from './daily-20261214';
 import { charityProcedures } from './charities';
 import { dailyCoverage20261213 } from './daily-20261213';
 import { dailyCoverage20261216 } from './daily-20261216';
+import { dailyCoverage20261215 } from './daily-20261215';
 import { gapsHomeProcedures } from './gaps-home';
 import { gapsMarriageProcedures } from './gaps-marriage';
 import { gapsWorkProcedures } from './gaps-work';
@@ -95,6 +96,7 @@ export const remoteGeneralPoaCases: Procedure = {
     { en: 'Eligibility edge cases', ar: 'حالات الأهلية الخاصة' },
     { en: 'Other types of power of attorney', ar: 'أنواع التوكيل التانية' },
     { en: 'Use by foreign residents', ar: 'استخدام الأجانب المقيمين' },
+    { en: 'Whether it can be used from outside Egypt', ar: 'لو ينفع تتعمل من بره مصر' },
   ],
 };
 
@@ -740,6 +742,6 @@ export const residencePermitAppointment: Procedure = {
   ],
 };
 
-export const catalog: Procedure[] = withRenewals(withHours(withPapers([remoteGeneralPoaCases, egyptEVisa, rationCardReplacement, rationCardActivation, helpNumbers, customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck, residencePermitAppointment, ...digitalEgyptProcedures, ...ministryProcedures, ...otherSiteProcedures, ...gapsWorkProcedures, ...workProcedures, ...moreTopicProcedures, ...addedSiteProcedures, ...phoneProcedures, ...transportProcedures, ...dailyCoverage20261212, ...gapsWelfareProcedures, ...gapsMarriageProcedures, ...gapsPapersProcedures, ...gapsHomeProcedures, ...gapsServiceProcedures, ...gapsRightsProcedures, ...dailyCoverage20261214, ...dailyCoverage20261213, ...charityProcedures, ...dailyCoverage20261216])));
+export const catalog: Procedure[] = withRenewals(withHours(withPapers([remoteGeneralPoaCases, egyptEVisa, rationCardReplacement, rationCardActivation, helpNumbers, customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck, residencePermitAppointment, ...digitalEgyptProcedures, ...ministryProcedures, ...otherSiteProcedures, ...gapsWorkProcedures, ...workProcedures, ...moreTopicProcedures, ...addedSiteProcedures, ...phoneProcedures, ...transportProcedures, ...dailyCoverage20261212, ...gapsWelfareProcedures, ...gapsMarriageProcedures, ...gapsPapersProcedures, ...gapsHomeProcedures, ...gapsServiceProcedures, ...gapsRightsProcedures, ...dailyCoverage20261214, ...dailyCoverage20261213, ...charityProcedures, ...dailyCoverage20261216, ...dailyCoverage20261215])));
 
 export const findProcedure = (id: string): Procedure | null => catalog.find(procedure => procedure.id === id) ?? null;

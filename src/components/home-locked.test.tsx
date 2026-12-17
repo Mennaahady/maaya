@@ -21,7 +21,6 @@ const signedIn = () => vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSe
 const server = (status: number, body: unknown = {}) => vi.stubGlobal('fetch', vi.fn(async (url: string | URL) => (String(url).includes('/api/steps') ? Response.json(body, { status }) : Response.json({}, { status: 404 }))));
 const openService = (id: string) => window.history.pushState({}, '', `/?scan=guide&open=${id}`);
 const lockMessage = /come with Plus/;
-const source = () => screen.getByRole('heading', { name: /what we read|checked|steps/i, level: 2 }).closest('section')!;
 const shownSteps = () => [...document.querySelectorAll('section.source ol li')].map(item => item.textContent);
 
 beforeEach(() => { window.localStorage.setItem('maaya.welcome.v1', 'seen'); server(403); });

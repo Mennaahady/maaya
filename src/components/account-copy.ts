@@ -10,6 +10,7 @@ export type AccountCopy = {
   codeChecking: string;
   codeFailed: string;
   skip: string;
+  signInWhy: string;
   hello: string;
   providerRetry: string;
   back: string;
@@ -57,7 +58,8 @@ export const accountCopy: Record<Language, AccountCopy> = {
     codeSubmit: 'Sign in',
     codeChecking: 'Checking…',
     codeFailed: 'That code did not work. Check it, or send a new one.',
-    skip: 'Look around first',
+    skip: 'Continue as guest',
+    signInWhy: 'You only need an account to share your experience, count your check-ins and keep Plus on any phone.',
     hello: 'Hi, {name}',
     providerRetry: 'Sign-in did not start. Try again.',
     back: 'Back to home',
@@ -103,7 +105,8 @@ export const accountCopy: Record<Language, AccountCopy> = {
     codeSubmit: 'دخول',
     codeChecking: 'بنتأكد…',
     codeFailed: 'الكود مانفعش. راجعه، أو ابعت واحد جديد.',
-    skip: 'اتفرج الأول',
+    skip: 'كمّل من غير حساب',
+    signInWhy: 'الحساب محتاجه بس عشان تحكي تجربتك، وتتحسب تقييماتك، وتحتفظ بـ Plus على أي موبايل.',
     hello: 'أهلاً يا {name}',
     providerRetry: 'الدخول ماابتداش. جرّب تاني.',
     back: 'ارجع للرئيسية',

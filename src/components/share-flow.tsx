@@ -9,6 +9,9 @@ import type { Copy } from './home-copy';
 import { shareCopy } from './share-copy';
 import { Icon } from './ahwa/icons';
 
+/** Drafts on their way to the server, so leaving Share and coming back cannot send one twice. */
+const inFlight = new WeakSet<ShareDraft>();
+
 export type ShareStage = 'write' | 'review' | 'submitted';
 
 type Props = {
@@ -93,8 +96,11 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend
     event.preventDefault();
     if (blocked) return;
     if (!signedIn) { setSendState('signin'); return; }
+    if (inFlight.has(draft)) return;
+    inFlight.add(draft);
     setSendState('sending');
     const result = await backend.submitStory(draft, procedureId);
+    inFlight.delete(draft);
     if (result.ok) { setSendState('idle'); onStage('submitted'); } else setSendState(result.reason === 'signed-out' ? 'signin' : 'failed');
   }
 
@@ -111,6 +117,7 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend
     return (
       <form className="write" onSubmit={review} noValidate>
         {missing && <p className="error summary" role="alert">{s.errorSummary}</p>}
+        <p className="notice">{s.publicNote}</p>
         <p className="hint">{s.creditsNote}</p>
         {onProcedure && procedures.length > 0 && (
           <div className="field">

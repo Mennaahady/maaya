@@ -15,7 +15,7 @@ describe('a home screen with only what is needed to start', () => {
     expect(screen.getByLabelText(copy.en.ask)).toBeInTheDocument();
     expect(screen.getByRole('group', { name: copy.en.audienceTitle })).toBeInTheDocument();
     expect(starts()).toBeInTheDocument();
-    for (const title of [copy.en.finds, copy.en.placesEntry, copy.en.roadTitle, copy.en.whatPeopleSay]) {
+    for (const title of [copy.en.finds, copy.en.placesEntry, copy.en.sampleTitle, copy.en.whatPeopleSay]) {
       expect(screen.queryByRole('heading', { name: title }), title).not.toBeInTheDocument();
     }
   });
@@ -33,17 +33,12 @@ describe('a home screen with only what is needed to start', () => {
     expect(rows()).toEqual(all.slice(0, 4));
   });
 
-  it('says nothing about a demo where the road is still shown', () => {
-    expect(copy.en.roadEmpty).not.toMatch(/demo/i);
-    expect(copy.ar.roadEmpty).not.toContain('تجريب');
-  });
-
   it('keeps places near you on the Explore screen', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.click(screen.getByRole('button', { name: copy.en.explore }));
 
-    expect(screen.getByRole('button', { name: copy.en.placesEntry })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: copy.en.openMap })).toBeInTheDocument();
     expect(screen.getByRole('complementary', { name: copy.en.finds })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: copy.en.whatPeopleSay })).toBeInTheDocument();
   });

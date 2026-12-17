@@ -20,6 +20,7 @@ export type ShareCopy = {
   review: string;
   previewTitle: string;
   previewIntro: string;
+  publicNote: string;
   sentTitle: string;
   fixBefore: string;
   holdNote: string;
@@ -48,9 +49,9 @@ export const shareCopy: Record<Language, ShareCopy> = {
     optional: '(optional)',
     aboutLabel: 'Is this about one of these?',
     aboutNone: 'Something else',
-    goal: { label: 'What were you trying to get done?', placeholder: 'For example: put the electricity in my name' },
-    institution: { label: 'Which office or provider?', hint: 'Name the place, not a person.', placeholder: 'For example: the electricity company branch' },
-    area: { label: 'Which area?', hint: 'Neighbourhood or district. Not your street address.', placeholder: 'For example: Maadi' },
+    goal: { label: 'What were you trying to get done?', placeholder: 'Transfer an electricity bill' },
+    institution: { label: 'Which office or provider?', hint: 'Name the place, not a person.', placeholder: 'Electricity company branch' },
+    area: { label: 'Which area?', hint: 'Neighbourhood or district. Not your street address.', placeholder: 'Maadi' },
     month: { label: 'Which month?', hint: 'The month it happened.' },
     steps: { label: 'What happened when you tried it?', hint: 'Steps in the order they happened. Include visits and what each one needed.' },
     requirements: { label: 'What were you asked to bring or do?' },
@@ -66,6 +67,7 @@ export const shareCopy: Record<Language, ShareCopy> = {
     review: 'Review my story',
     previewTitle: 'Check your story before it goes anywhere',
     previewIntro: 'This is how it would read.',
+    publicNote: 'If a moderator approves your story, anyone can read it. It stays anonymous unless you choose to show your first name.',
     sentTitle: 'Sent for review',
     fixBefore: 'Fix these before you continue',
     holdNote: 'A moderator will read these first',
@@ -96,9 +98,9 @@ export const shareCopy: Record<Language, ShareCopy> = {
     optional: '(اختياري)',
     aboutLabel: 'هل الحكاية عن واحد من دول؟',
     aboutNone: 'حاجة تانية',
-    goal: { label: 'كنت بتحاول تخلّص إيه؟', placeholder: 'مثلًا: أنقل الكهربا على اسمي' },
-    institution: { label: 'أنهي مكان أو جهة؟', hint: 'اكتب اسم المكان، مش اسم شخص.', placeholder: 'مثلًا: فرع شركة الكهربا' },
-    area: { label: 'في أنهي منطقة؟', hint: 'الحي أو المنطقة. مش عنوان الشارع.', placeholder: 'مثلًا: المعادي' },
+    goal: { label: 'كنت بتحاول تخلّص إيه؟', placeholder: 'أنقل عداد الكهربا باسمي' },
+    institution: { label: 'أنهي مكان أو جهة؟', hint: 'اكتب اسم المكان، مش اسم شخص.', placeholder: 'فرع شركة الكهربا' },
+    area: { label: 'في أنهي منطقة؟', hint: 'الحي أو المنطقة. مش عنوان الشارع.', placeholder: 'المعادي' },
     month: { label: 'في أنهي شهر؟', hint: 'الشهر اللي حصل فيه الموضوع.' },
     steps: { label: 'حصل إيه لما جرّبت؟', hint: 'الخطوات بالترتيب. اكتب الزيارات وكل زيارة احتاجت إيه.' },
     requirements: { label: 'طلبوا منك تجيب أو تعمل إيه؟' },
@@ -114,6 +116,7 @@ export const shareCopy: Record<Language, ShareCopy> = {
     review: 'راجع حكايتي',
     previewTitle: 'راجع حكايتك قبل ما تروح لأي مكان',
     previewIntro: 'كده هتتقرا.',
+    publicNote: 'لو المراجع وافق على حكايتك، أي حد هيقدر يقراها. ومن غير اسمك، إلا لو اخترت تظهر اسمك الأول.',
     sentTitle: 'اتبعتت للمراجعة',
     fixBefore: 'صلّح دول قبل ما تكمّل',
     holdNote: 'مراجع هيقرا دول الأول',

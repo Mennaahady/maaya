@@ -11,6 +11,9 @@ export const DEFAULT_LOOP_MODEL = 'claude-haiku-5-5';
 
 type Env = Record<string, string | undefined>;
 
+/** One retry, not the usual two: a person is waiting. The signal stops a call that is over its time or unwanted. */
+const sending = (options?: { signal: AbortSignal }) => ({ maxRetries: 1, signal: options?.signal });
+
 /**
  * A `Complete` backed by the Claude API, or undefined when no key is set so the caller can fall back to
  * showing the sources alone. The SDK reads the key from the environment; it is never sent to the browser.
@@ -20,7 +23,7 @@ export function createComplete(env: Env = process.env, client?: Anthropic): Comp
   const api = client ?? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
   const model = env.MAAYA_AGENT_MODEL || DEFAULT_MODEL;
 
-  return async ({ system, user }) => {
+  return async ({ system, user }, options) => {
     const response = await api.beta.messages.create({
       model,
       max_tokens: 4000,
@@ -31,7 +34,7 @@ export function createComplete(env: Env = process.env, client?: Anthropic): Comp
       // If a safety classifier declines, the API retries on a fallback model inside the same call.
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
-    });
+    }, sending(options));
     if (response.stop_reason === 'refusal') return { text: '', refused: true };
     // A reply cut off at the limit may be missing its citations, so it is treated as a failure.
     if (response.stop_reason === 'max_tokens') throw new Error('The reply was cut off');
@@ -49,8 +52,9 @@ export function createRoute(env: Env = process.env, client?: Anthropic): Complet
   const api = client ?? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
   const model = env.MAAYA_ROUTER_MODEL || DEFAULT_ROUTER_MODEL;
 
-  return async ({ system, user }) => {
-    const response = await api.messages.create({ model, max_tokens: 200, system, messages: [{ role: 'user', content: user }] });
+  return async ({ system, user }, options) => {
+    // The model thinks before it replies and the thinking counts toward the limit, so the limit leaves room for both.
+    const response = await api.messages.create({ model, max_tokens: 2000, output_config: { effort: 'low' }, system, messages: [{ role: 'user', content: user }] }, sending(options));
     if (response.stop_reason === 'refusal') return { text: '', refused: true };
     const text = response.content.flatMap(block => (block.type === 'text' ? [block.text] : [])).join('\n');
     return { text, refused: false };
@@ -67,12 +71,12 @@ export function createAgentTurn(env: Env = process.env, client?: Anthropic): Tur
   const api = client ?? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
   const model = env.MAAYA_LOOP_MODEL || DEFAULT_LOOP_MODEL;
 
-  return ({ system, tools, messages }) =>
+  return ({ system, tools, messages }, options) =>
     api.messages.create({
       model,
       max_tokens: 8000,
       system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
       tools,
       messages,
-    });
+    }, sending(options));
 }

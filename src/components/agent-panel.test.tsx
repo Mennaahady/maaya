@@ -46,7 +46,7 @@ describe('AgentPanel', () => {
     const user = userEvent.setup();
     render(<AgentPanel language="en" audience="egyptian" initialQuestion="" />);
     await submit(user);
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ question: 'remote power of attorney', language: 'en', audience: 'egyptian' });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ question: 'remote power of attorney', language: 'en', audience: 'egyptian', requestId: expect.any(String) });
     expect(await screen.findByText('Sign in first.')).toBeInTheDocument();
     expect(screen.queryByText(`[${source.id}]`, { exact: false })).not.toBeInTheDocument();
     expect(document.querySelector('.agent-result a, .agent-result sup, .agent-sources')).toBeNull();
@@ -253,7 +253,7 @@ describe('AgentPanel answers a question asked elsewhere on the page', () => {
     render(<AgentPanel language="en" audience="egyptian" initialQuestion="my ID card was stolen" askNow={1} />);
     await screen.findByText(/no ai is connected here/i);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ question: 'my ID card was stolen', language: 'en', audience: 'egyptian' });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ question: 'my ID card was stolen', language: 'en', audience: 'egyptian', requestId: expect.any(String) });
   });
 
   it('waits for the person to agree first, and says so, instead of sending anything', async () => {
@@ -495,5 +495,27 @@ describe('AgentPanel shows a matching partner under the answer', () => {
     await submit(user);
     await screen.findByText('Pay the fee shown on the service.');
     expect(screen.queryByText('Paid partner')).not.toBeInTheDocument();
+  });
+});
+
+describe('asking again after a failure', () => {
+  it('sends the same id, so it is not paid for twice, and a new one for new words', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockRejectedValue(new Error('offline'));
+    vi.stubGlobal('fetch', fetchMock);
+    giveAiConsent(window.localStorage);
+    render(<AgentPanel language="en" audience="egyptian" initialQuestion="remote power of attorney" />);
+    const press = () => user.click(screen.getByRole('button', { name: /^Ask/ }));
+    const ids = () => fetchMock.mock.calls.map(call => JSON.parse(call[1].body).requestId);
+    await press();
+    await screen.findByText(/Something went wrong/);
+    await press();
+    await screen.findByText(/Something went wrong/);
+    expect(ids()).toHaveLength(2);
+    expect(ids()[1]).toBe(ids()[0]);
+    await user.type(screen.getByRole('textbox'), ' for cases');
+    await press();
+    await screen.findByText(/Something went wrong/);
+    expect(ids()[2]).not.toBe(ids()[0]);
   });
 });

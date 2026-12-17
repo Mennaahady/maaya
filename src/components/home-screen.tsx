@@ -20,7 +20,7 @@ import { StepCheckIn } from './step-checkin';
 import { LockedSteps } from './locked-steps';
 import { useFullProcedure } from './use-full-procedure';
 import { PlacesView } from './places-view';
-import { AgentPanel } from './agent-panel';
+import { AgentPanel, type AskMemory } from './agent-panel';
 import { Dropdown } from './dropdown';
 import { placeIntent, type PlaceChoice } from '@/lib/places/intent';
 import { groupOf } from '@/lib/places/types';
@@ -32,9 +32,9 @@ import { PeoplePanel } from './people-panel';
 import { OfficeReportsPanel } from './office-reports-panel';
 import { OFFICE_REPORT_SERVICES } from '@/lib/office-reports/offices';
 import { OfflineNotice } from './offline-notice';
-import { MoreBelow } from './more-below';
 import { PartnerCard } from './partner-card';
 import { WeekendView } from './weekend-view';
+import { weekendName } from '@/lib/weekend/plans';
 import { FreeAppCard } from './free-app-card';
 import { FREE_APPS, freeAppsFor } from '@/lib/partners/free-apps';
 import { partnersFor } from '@/lib/partners/partners';
@@ -87,12 +87,20 @@ export default function HomeScreen() {
   const chooseLanguage = (next: Language) => { saveLanguage(deviceStore(), next); setLanguage(next); };
   // Goes up each time a question is submitted at the top, so the assistant answers it at once.
   const [askNonce, setAskNonce] = useState(0);
+  // Each submission has its own number, so one that was already sent is never taken for a new one.
+  const submissions = useRef(0);
+  const submit = () => { submissions.current += 1; setAskNonce(submissions.current); };
+  // The last answer on Ask, kept while other screens show.
+  const askMemory = useRef<AskMemory | null>(null);
+  const homeBox = useRef<HTMLTextAreaElement | null>(null);
   // An AI answer with steps is the answer: the ways to browse below it stay out of the way until asked for.
   const [agentAnswered, setAgentAnswered] = useState(false);
   const [browseOpen, setBrowseOpen] = useState(false);
   const onAgentAnswered = useCallback((answered: boolean) => { setAgentAnswered(answered); if (answered) setBrowseOpen(false); }, []);
   // Going back must not send the last question to the assistant again, so the signal to answer is cleared.
-  const [view, setView] = useViewHistory<View>(VIEWS, 'home', () => setAskNonce(0));
+  // Where to scroll after going back. Anything else starts at the top.
+  const restore = useRef<number | null>(null);
+  const [view, setView, goBack, origin] = useViewHistory<View>(VIEWS, 'home', (_next, scroll) => { setAskNonce(0); restore.current = scroll; });
   const [question, setQuestion] = useState('');
   const [selected, setSelected] = useState<string>(catalog[0].id);
   const [answers, setAnswers] = useState<Answers>({});
@@ -123,6 +131,13 @@ export default function HomeScreen() {
   const deviceLoaded = useRef(false);
   const [backend] = useState(() => getBackend());
   const [session, setSession] = useState<Session | null>(null);
+  // An answer belongs to whoever asked for it: it goes when the person signs in or out.
+  const owner = useRef<string | null>(null);
+  useEffect(() => {
+    const next = session?.userId ?? null;
+    if (owner.current && owner.current !== next) askMemory.current = null;
+    owner.current = next;
+  }, [session]);
   const [sessionKnown, setSessionKnown] = useState(false);
   // Starts as passed, so the server and a returning visitor draw the app straight away.
   const [welcomed, setWelcomed] = useState(true);
@@ -157,7 +172,7 @@ export default function HomeScreen() {
       setSelected(matchProcedures(catalog, waiting, language)[0]?.id ?? OTHER);
       setEvaluation(null);
       setView('help');
-      setAskNonce(count => count + 1);
+      submit();
     });
     return () => { alive = false; };
     // Runs when the person is known to be signed in; the language only picks which service is shown beside it.
@@ -290,6 +305,12 @@ export default function HomeScreen() {
     if (firstRender.current) { firstRender.current = false; return; }
     toTop();
     document.getElementById('view-title')?.focus({ preventScroll: true });
+    if (restore.current) {
+      const app = document.getElementById('app');
+      if (app) app.scrollTop = restore.current;
+      document.documentElement.scrollTop = restore.current;
+    }
+    restore.current = null;
     if (toSetting.current && view === 'home') document.getElementById('who-for')?.scrollIntoView?.({ block: 'center' });
     toSetting.current = false;
   }, [view]);
@@ -299,22 +320,27 @@ export default function HomeScreen() {
     if (next === view) toTop();
     setAskedPlace(null);
     setPicked(false);
-    if (next === 'help') {
-      const matches = matchProcedures(catalog, question, language);
-      const place = placeIntent(question);
-      // "Find me a plumber" is about the map, not paperwork: open it there, and send the question nowhere.
-      if (place && matches.length === 0) {
-        setAskedPlace(place);
-        setView('places');
-        setEvaluation(null);
-        return;
-      }
-      setSelected(matches[0]?.id ?? (question.trim() ? OTHER : catalog[0].id));
-      if (matches[0]) setCategory(matches[0].category);
-      // Arriving with a question typed: the assistant answers it now.
-      if (question.trim()) setAskNonce(count => count + 1);
-    }
+    // Moving between screens sends nothing: only asking does.
+    setAskNonce(0);
+    if (next === 'help') preselect();
     setView(next);
+    setEvaluation(null);
+  }
+
+  /** Points the list of services on Ask at what was typed. */
+  function preselect() {
+    const match = matchProcedures(catalog, question, language)[0];
+    setSelected(match?.id ?? (question.trim() ? OTHER : catalog[0].id));
+    if (match) setCategory(match.category);
+  }
+
+  /** The person asked: go to Ask with their words, which answers them once they have agreed to use the AI. */
+  function ask() {
+    setAskedPlace(null);
+    setPicked(false);
+    preselect();
+    if (question.trim()) submit();
+    setView('help');
     setEvaluation(null);
   }
 
@@ -322,8 +348,17 @@ export default function HomeScreen() {
   // Several fits, none, or a place named alongside: the assistant screen, which can narrow it down or answer in words.
   function submitQuestion() {
     const matches = matchProcedures(catalog, question, language);
-    if (matches.length === 1 && !placeIntent(question)) return openAnswer(matches[0]);
-    openView('help');
+    const place = placeIntent(question);
+    if (matches.length === 1 && !place) return openAnswer(matches[0]);
+    // "Find me a plumber" is about the map, not paperwork: open it there, and send the question nowhere.
+    if (place && matches.length === 0) {
+      setAskNonce(0);
+      setAskedPlace(place);
+      setView('places');
+      setEvaluation(null);
+      return;
+    }
+    ask();
   }
 
   // What someone ticked for one procedure must not count for another, so a new choice starts with no answers.
@@ -345,7 +380,6 @@ export default function HomeScreen() {
     const matches = matchProcedures(catalog, text, language);
     const match = matches.find(fits) ?? matches[0];
     if (match) return openAnswer(match);
-    setQuestion('');
     setAskNonce(0);
     setAskedPlace(placeIntent(text));
     setEvaluation(null);
@@ -353,7 +387,6 @@ export default function HomeScreen() {
   }
 
   function openAnswer(match: Procedure) {
-    setQuestion('');
     setAskNonce(0);
     setCategory(match.category);
     choose(match.id);
@@ -394,7 +427,8 @@ export default function HomeScreen() {
   // showing. While typing: what we have that fits, so one tap gets there. Both come from our own list, not from the AI.
   const ideas: { label: string; open: () => void }[] = question.trim()
     ? matchProcedures(catalog, question, language).sort((a, b) => Number(!fits(a)) - Number(!fits(b))).slice(0, IDEAS).map(procedure => ({ label: procedure.title[language], open: () => openAnswer(procedure) }))
-    : allStarts ? [] : t.starts[audience ?? 'expat'].slice(FIRST_STARTS, FIRST_STARTS + IDEAS).map(text => ({ label: text, open: () => startWith(text) }));
+    // An example fills the box, to be changed to fit, and sends nothing.
+    : t.examples[audience ?? 'expat'].map(text => ({ label: text, open: () => { setQuestion(text); homeBox.current?.focus(); } }));
 
   const nav: { id: View; icon: IconName; label: string; name: string }[] = [
     { id: 'home', icon: 'home', label: t.home, name: t.home },
@@ -412,16 +446,8 @@ export default function HomeScreen() {
 
   const kept = journeyService.procedure;
   const keptSteps = kept ? kept.steps.filter(step => !step.locked) : [];
-  const roadStops: Stop[] = saved
-    ? keptSteps.map((step, index) => ({
-        key: `home-${step.id}`,
-        state: stateOf(index),
-        content: (<>{dot}<p className="stop-text">{checked[index] && <span className="sr-only">{t.completed}: </span>}{step.text[language]}</p></>),
-      }))
-    : [
-        { key: 'start', state: 'here', content: (<>{dot}<p className="stop-text"><strong>{t.roadHere}</strong> {t.roadStart}</p></>) },
-        { key: 'next', state: 'todo', content: (<>{dot}<p className="stop-text muted">{t.roadEmpty}</p></>) },
-      ];
+  // What an empty My journeys shows: how a checklist looks, with nothing to tick and nothing kept.
+  const sampleStops: Stop[] = t.sampleSteps.map((text, index) => ({ key: `sample-${index}`, state: index === 0 ? 'here' : 'todo', content: (<>{dot}<p className="stop-text">{text}</p></>) }));
 
   const assistant = (
     <section className="assistant" id="browse" aria-label={t.assistant}>
@@ -531,6 +557,15 @@ export default function HomeScreen() {
     requestAnimationFrame(() => document.getElementById('browse')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
   }
 
+  /** From an empty My journeys: to the list of services, where a checklist starts. */
+  function startChecklist() {
+    setPicked(false);
+    setEvaluation(null);
+    setBrowseOpen(true);
+    openView('help');
+    requestAnimationFrame(() => document.getElementById('browse')?.scrollIntoView?.({ block: 'start' }));
+  }
+
   const placeAsked = placeIntent(question);
   const placeName = (choice: PlaceChoice) => (choice.startsWith('group:') ? placesCopy[language].groups[choice.slice(6) as keyof typeof placesCopy.en.groups] : placesCopy[language].kinds[choice as keyof typeof placesCopy.en.kinds]);
   // A question about paperwork that also names a place keeps the answer and offers the map beside it.
@@ -540,7 +575,9 @@ export default function HomeScreen() {
 
   // The steps saved on this device and the ones ticked off, so a question about what is next carries on from there.
   const progress = saved && journey ? { procedureId: saved.id, done: saved.steps.filter((_, index) => journey.checked[index]).map(step => step.id) } : null;
-  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} onAnswered={onAgentAnswered} progress={progress} partners={partners} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} onChangeAudience={() => { toSetting.current = true; openView('home'); }} /></>) };
+  // Before there is anything to follow, the screen is for asking.
+  const hasResults = picked || agentAnswered || Boolean(evaluation);
+  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel titled={hasResults} memory={askMemory} onDraft={setQuestion} language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} onAnswered={onAgentAnswered} progress={progress} partners={partners} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} onChangeAudience={() => { toSetting.current = true; openView('home'); }} /></>) };
 
   const answerStops: Stop[] = evaluation
     ? [
@@ -593,7 +630,6 @@ export default function HomeScreen() {
             </span>
           </a>
           <div className="topbar-actions">
-            <button type="button" className="partners-button" aria-current={view === 'partners' ? 'page' : undefined} onClick={() => openView('partners')}>{t.partners}</button>
             {backend && <CreditsChip language={language} count={credits} onClick={() => openView('share')} />}
             {backend && (
               <button type="button" className="account-button" aria-label={accountCopy[language].entry} aria-current={view === 'account' ? 'page' : undefined} onClick={() => openView('account')}>
@@ -641,20 +677,19 @@ export default function HomeScreen() {
                 <RoadScene pauseLabel={t.pauseRoad} />
               </div>
               <div className="hero-side">
-              <button type="button" className="weekend-open" onClick={() => openView('weekend')}>{t.weekendTitle}<Icon name="arrow" mirror /></button>
               <form className="ask" onSubmit={e => { e.preventDefault(); submitQuestion(); }}>
                 <div className="voice"><span className="note-tag">{t.aiTag}</span></div>
-                <label htmlFor="question">{t.ask}</label>
+                <label htmlFor="question" className="sr-only">{t.ask}</label>
+                <textarea ref={homeBox} id="question" rows={2} maxLength={500} value={question} onChange={e => setQuestion(e.target.value)} placeholder={t.placeholder} />
+                <div className="ask-foot">
+                  <span className="privacy">{t.privacy}</span>
+                  <button className="btn" type="submit">{t.go}<Icon name="arrow" mirror /></button>
+                </div>
                 {ideas.length > 0 && (
                   <div className="ideas" role="group" aria-label={t.ideas} aria-live="off">
                     {ideas.map(idea => <button key={idea.label} type="button" className="idea" onClick={idea.open}>{idea.label}</button>)}
                   </div>
                 )}
-                <textarea id="question" rows={2} maxLength={500} value={question} onChange={e => setQuestion(e.target.value)} placeholder={t.placeholder} />
-                <div className="ask-foot">
-                  <span className="privacy">{t.privacy}</span>
-                  <button className="btn" type="submit">{t.go}<Icon name="arrow" mirror /></button>
-                </div>
               </form>
               </div>
             </section>
@@ -687,10 +722,10 @@ export default function HomeScreen() {
 
         {view === 'help' && (
           <div className="view help" aria-live="polite">
-            <h1 id="view-title" tabIndex={-1} className="view-title">{t.resultTitle}</h1>
-            {question && <p className="you"><span>{t.youAsked}</span>{question}</p>}
-            <Road stops={helpStops} label={t.resultTitle} animate={Boolean(evaluation)} />
-            {picked && <button type="button" className="btn ghost" onClick={() => openView('help')}>{t.askElse}</button>}
+            <h1 id="view-title" tabIndex={-1} className="view-title">{hasResults ? t.resultTitle : t.askTitle}</h1>
+            <Road stops={helpStops} label={hasResults ? t.resultTitle : t.askTitle} animate={Boolean(evaluation)} />
+            {picked && question.trim() !== '' && <button type="button" className="btn" onClick={ask}>{t.askAbout}<Icon name="arrow" mirror /></button>}
+            {picked && <button type="button" className="btn ghost" onClick={() => { setQuestion(''); askMemory.current = null; openView('help'); }}>{t.askElse}</button>}
           </div>
         )}
 
@@ -701,7 +736,12 @@ export default function HomeScreen() {
               <>
                 <ShareFlow language={language} t={t} draft={draft} onDraft={setDraft} stage={shareStage} onStage={setShareStage} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} accountName={session?.firstName} procedureId={shareProcedure} onProcedure={setShareProcedure} procedures={CATEGORIES.flatMap(topic => catalog.filter(procedure => procedure.category === topic.id).map(procedure => ({ id: procedure.id, title: procedure.title[language], group: topic.label[language] })))} />
               </>
-            ) : <p className="lede dark">{t.shareClosed}</p>}
+            ) : (
+              <>
+                <p className="lede dark">{t.shareClosed}</p>
+                <button type="button" className="btn ghost" onClick={() => openView('explore')}>{placesCopy[language].backExplore}</button>
+              </>
+            )}
           </div>
         )}
 
@@ -710,10 +750,8 @@ export default function HomeScreen() {
             <h1 id="view-title" tabIndex={-1} className="view-title">{t.learnTitle}</h1>
             <section className="places-entry" aria-labelledby="places-entry-title">
               <h2 id="places-entry-title">{t.placesEntry}</h2>
-              <button type="button" className="btn ghost" onClick={() => openView('places')}>{t.placesEntry}<Icon name="arrow" mirror /></button>
+              <button type="button" className="btn ghost" onClick={() => openView('places')}>{t.openMap}<Icon name="arrow" mirror /></button>
             </section>
-
-            {FREE_APPS.map(app => <FreeAppCard key={app.id} app={app} language={language} />)}
 
             <aside className="finds" aria-labelledby="finds-title">
               <h2 id="finds-title">{t.finds}</h2>
@@ -725,6 +763,7 @@ export default function HomeScreen() {
                 ))}
               </ul>
             </aside>
+            {FREE_APPS.map(app => <FreeAppCard key={app.id} app={app} language={language} />)}
             <PeoplePanel
               className="community-block"
               language={language}
@@ -733,6 +772,12 @@ export default function HomeScreen() {
               onSignIn={() => openView('account')}
               legacy={{ title: t.whatPeopleSay, empty: t.empty, noCosts: t.noCosts }}
             />
+            {/* After what helps with the errand: the art, and the businesses that pay to be listed. */}
+            <section className="also-here" aria-labelledby="also-title">
+              <h2 id="also-title">{t.alsoHere}</h2>
+              <button type="button" className="btn ghost" onClick={() => openView('weekend')}>{weekendName(t)}<Icon name="arrow" mirror /></button>
+              <button type="button" className="btn ghost" onClick={() => openView('partners')}>{t.paidPartners}<Icon name="arrow" mirror /></button>
+            </section>
           </div>
         )}
 
@@ -757,7 +802,7 @@ export default function HomeScreen() {
           />
         )}
 
-        {view === 'places' && <PlacesView asked={askedPlace} language={language} audience={audience} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} onBack={() => openView('home')} />}
+        {view === 'places' && <PlacesView asked={askedPlace} language={language} audience={audience} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} backLabel={origin === 'explore' ? placesCopy[language].backExplore : origin === 'help' ? placesCopy[language].backAsk : placesCopy[language].back} onBack={() => { setAskedPlace(null); goBack(); }} />}
 
         {view === 'journeys' && (
           <div className="view journeys">
@@ -774,6 +819,7 @@ export default function HomeScreen() {
             {nativeNote && <p className="error" role="alert">{nativeNote}</p>}
             {saved ? (
               <>
+                <p className="proc" dir="auto">{saved.title[language]}</p>
                 <p className="progress">{numbers.format(done)} / {numbers.format(checked.length)}</p>
                 <Road
                   label={t.checklist}
@@ -786,6 +832,7 @@ export default function HomeScreen() {
                           <input className="stop-dot" type="checkbox" checked={checked[index] === true} onChange={e => setJourney(current => (current ? { ...current, checked: current.checked.map((value, i) => (i === index ? e.target.checked : value)) } : current))} />
                           <span className="stop-text"><b>{numbers.format(index + 1)}</b> {step.text[language]}</span>
                         </label>
+                        {index === hereIndex && <button type="button" className="btn step-continue" onClick={() => openAnswer(saved)}>{t.continueStep}<Icon name="arrow" mirror /></button>}
                         {checked[index] === true && (
                           <StepCheckIn
                             language={language}
@@ -804,8 +851,10 @@ export default function HomeScreen() {
               </>
             ) : (
               <div className="empty">
-                <Road label={t.roadTitle} stops={roadStops} />
-                <button type="button" className="btn" onClick={() => openView('help')}>{t.get}<Icon name="arrow" mirror /></button>
+                <h2>{t.sampleTitle}</h2>
+                <p className="muted">{t.sampleNote}</p>
+                <Road label={t.sampleTitle} stops={sampleStops} />
+                <button type="button" className="btn" onClick={startChecklist}>{t.startChecklist}<Icon name="arrow" mirror /></button>
               </div>
             )}
           </div>
@@ -822,7 +871,6 @@ export default function HomeScreen() {
           </nav>
         </footer>}
       </div>
-      {!joining && <MoreBelow target="app" label={t.moreBelow} />}
     </main>
   );
 }

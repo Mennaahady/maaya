@@ -70,14 +70,14 @@ export const generalPoaBanks = procedure({
   audiences: ['egyptian'],
   sources: [generalPoaPage],
   steps: steps(generalPoaPage, [
-    ['what', 'This power of attorney lets your agent, a lawyer when made this way, carry out legal acts for you and deal for you with banks, to withdraw and deposit, and with all government bodies.', 'التوكيل ده بيخلي الوكيل (المحامي في الحالة دي) يعمل التصرفات القانونية بالنيابة عنك، ويتعامل مع البنوك في السحب والإيداع، ومع كل الجهات الحكومية.'],
+    ['what', 'Made this way, your agent is a lawyer: the power of attorney lets that lawyer carry out legal acts for you and deal for you with banks, to withdraw and deposit, and with all government bodies.', 'بالطريقة دي الوكيل بيكون محامي: التوكيل بيخلي المحامي ده يعمل التصرفات القانونية بالنيابة عنك، ويتعامل مع البنوك في السحب والإيداع، ومع كل الجهات الحكومية.'],
     ['ids', 'The national ID cards of both sides must be valid, and you enter the second side’s national ID number.', 'لازم بطاقة الرقم القومي للطرفين تكون سارية، وبتدخّل الرقم القومي للطرف التاني.'],
     ['who', 'You must be one of the first parties to the document. If you make it out to one or more lawyers, choose only from the options offered.', 'لازم تكون أحد الأطراف الأولى للمحرر. ولو هتعمله لمحامي أو أكتر، التزم بالاختيارات المتاحة.'],
     ['draft', 'Draft it on the Digital Egypt portal: accept the terms and sign in.', 'حرّره من بوابة مصر الرقمية: وافق على الشروط وسجّل دخول.'],
     ['bring', 'You need your own national ID card and the national ID numbers of everyone named in it.', 'محتاج بطاقة الرقم القومي بتاعتك، والأرقام القومية لكل أطراف التوكيل.'],
     ['visit', 'Keep the request number you get, and go to the notary office or branch on the day and time you chose.', 'احتفظ برقم الطلب اللي بتاخده، وروح مكتب أو فرع التوثيق في اليوم والميعاد اللي اخترته.'],
   ]),
-  notEstablished: [noFee, L('How long the power of attorney stays valid', 'التوكيل بيفضل ساري قد إيه'), L('How to cancel it', 'إزاي يتلغي')],
+  notEstablished: [noFee, L('How long the power of attorney stays valid', 'التوكيل بيفضل ساري قد إيه'), L('How to cancel it', 'إزاي يتلغي'), L('Whether it can be done from outside Egypt', 'لو ينفع يتعمل من بره مصر')],
 });
 
 // ——— Your social insurance record ———

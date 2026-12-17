@@ -61,7 +61,7 @@ h1:focus, h2:focus { outline: none; }
 
 /* ---------- chrome: top bar, tab bar ---------- */
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 6px 20px; }
-.brand { display: block; line-height: 0; }
+.brand { display: flex; align-items: center; min-height: 44px; line-height: 0; }
 .lockup { display: inline-flex; align-items: center; gap: 9px; direction: ltr; }
 .lockup-mark { width: auto; height: 38px; display: block; }
 .lockup-text { display: grid; line-height: 1; }
@@ -112,7 +112,6 @@ html[data-native] { padding-block-start: env(safe-area-inset-top); }
   .stage { position: relative; order: 1; flex: 1 0 auto; padding-block-end: 56px; }
   .tabbar { order: 2; position: sticky; inset-block-end: 0; flex: none; }
   .tab { white-space: nowrap; }
-  .more-below { position: sticky; inset-block-end: calc(66px + env(safe-area-inset-bottom)); flex: none; }
 }
 /* On a phone "My journeys", the longest label, fills its column and ran nearer its edge than "Home" ran to the other. The two end
    tabs sit against the bar's padding instead, which leaves the same room on both sides; the three in the middle stay centred.
@@ -128,20 +127,8 @@ html[data-native] { padding-block-start: env(safe-area-inset-top); }
 /* On the narrowest phones "Share" and "My journeys" would touch, so the bar gives up some of its side room. */
 @media (max-width: 339px) { .tabbar { padding-inline: 12px; } }
 /* An iPhone shows no scrollbar until a finger moves, so what is further down is pointed at, just above the bar. */
-.more-below { order: 1; z-index: 20; height: 0; }
-@media (min-width: 960px) { .more-below { position: relative; } }
-.more-below button {
-  /* A round arrow, not a labelled pill: the pill sat on the home screen's main button and over labels on the others. Its
-     words stay as its name for screen readers. */
-  position: absolute; inset-block-end: 28px; inset-inline-end: 12px; display: inline-grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0;
-  border: 2px solid var(--cream); border-radius: 50%; background: var(--coral-deep); color: var(--cream); cursor: pointer;
-  box-shadow: 0 6px 18px rgba(55, 17, 68, .28);
-}
-.more-below .icon { transform: rotate(90deg); }
 @media (prefers-reduced-motion: no-preference) {
-  .more-below .icon { animation: nudge 1.4s ease-in-out infinite; }
 }
-@keyframes nudge { 0%, 100% { transform: rotate(90deg) translateX(-2px); } 50% { transform: rotate(90deg) translateX(3px); } }
 .view { display: grid; gap: 44px; }
 .view:not(.home) { padding: 24px 20px 0; gap: 22px; }
 .home > :not(.hero) { margin-inline: 20px; }
@@ -186,9 +173,8 @@ textarea::placeholder { color: #7F6A86; }
 .van-wheel { fill: var(--sun); stroke: var(--ink); stroke-width: 2; }
 /* The picture fills its box and trims the top, so a wide, short box would cut the sun off. */
 @media (min-width: 521px) and (max-width: 959px) { .scene { inline-size: 100%; max-inline-size: 480px; block-size: 108px; margin-inline: 0; border-radius: 8px; overflow: hidden; } }
-/* One row that slides sideways on a phone, so the button below stays on the first screen. */
-.ideas { display: flex; gap: 8px; overflow-x: auto; min-width: 0; padding-block: 3px; scrollbar-width: none; }
-.idea { flex: none; }
+/* Under the button, and wrapped, so each one is read whole. */
+.ideas { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; padding-block: 3px; }
 .idea { min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--plum); border-radius: 8px; background: var(--lilac); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; text-align: start; cursor: pointer; transition: background .15s, color .15s; }
 .idea:hover { background: var(--ink); color: var(--cream); }
 @media (prefers-reduced-motion: no-preference) {
@@ -273,6 +259,7 @@ input.stop-dot:checked {
 .stop-text { font-weight: 600; font-size: 17px; }
 .step { display: block; cursor: pointer; }
 .step b { color: var(--coral-deep); }
+.step-continue { margin-block-start: 10px; }
 .is-done .stop-text { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
 /* step check-ins: two taps, then an optional note */
 .checkin { display: grid; gap: 12px; margin: 14px 0 0; padding: 14px 0 0; border: 0; border-top: 1.5px solid rgba(55, 17, 68, .28); min-width: 0; }
@@ -294,7 +281,7 @@ input.stop-dot:checked {
 .options { display: grid; gap: 8px; }
 .option { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid rgba(254, 249, 239, .45); border-radius: 8px; cursor: pointer; font-weight: 700; }
 .option.selected { background: var(--cream); color: var(--ink); border-color: var(--cream); }
-.check-line { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; }
+.check-line { display: flex; align-items: flex-start; gap: 10px; padding-block: 11px; font-size: 15px; }
 input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--plum); flex: none; }
 .assistant input { accent-color: var(--sun); }
 .option.selected input { accent-color: var(--plum); }
@@ -375,15 +362,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .partner h3 a { display: inline-block; max-width: 100%; }
 .partner-logo { display: block; width: 220px; max-width: 100%; height: auto; }
 .partner .btn { justify-self: start; text-decoration: none; }
-/* Weekend plans: a light pill in the hero, and a page of ruled rows (src/components/weekend-view.tsx). */
+/* Weekend plans: a page of ruled rows (src/components/weekend-view.tsx). */
 .hero-side { display: grid; min-width: 0; }
-.weekend-open {
-  justify-self: end; display: inline-flex; align-items: center; gap: 8px; margin-block-start: 20px; padding: 7px 16px;
-  border: 2px solid var(--cream); border-radius: 999px; background: transparent; color: var(--cream); font: inherit; font-weight: 800; cursor: pointer;
-}
-.weekend-open:hover, .weekend-open:focus-visible { background: var(--sun); border-color: var(--sun); color: var(--ink); }
-.weekend-open:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
-.weekend-open + .ask { margin-top: 12px; }
 .weekend-intro { max-width: 52ch; margin: 0 0 8px; }
 .weekend-list { margin: 0; padding: 0; list-style: none; display: grid; border-top: 2px solid var(--ink); }
 .weekend-list > li { padding: 18px 0; border-bottom: 1.5px solid rgba(55, 17, 68, .2); }
@@ -409,7 +389,6 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   .lockup-text b { font-size: 30px; color: var(--cream); }
   .lockup-text span { font-size: 17px; color: var(--cream); }
   .topbar-actions { order: 3; width: 100%; margin: auto 0 0; gap: 8px; }
-  .topbar-actions .partners-button { flex: 1; }
   .language-picker select { background: transparent; color: var(--cream); border-color: var(--cream); }
   .language-picker select option { background: var(--cream); color: var(--ink); }
   .tabbar { order: 2; position: static; display: grid; grid-template-columns: 1fr; gap: 10px; padding: 0; background: none; border-radius: 0; }
@@ -419,8 +398,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   /* Each row is a small ink arch standing on the plum, with a hard edge under it. No blur: depth is colour. */
   .tab { background: var(--ink); box-shadow: 0 4px 0 rgba(0, 0, 0, .22); }
   .tab:hover { box-shadow: 0 6px 0 rgba(0, 0, 0, .22); }
-  .topbar-actions .partners-button, .topbar-actions .account-button, .topbar-actions select { background: var(--ink); border-color: var(--ink); box-shadow: 0 3px 0 rgba(0, 0, 0, .22); }
-  .topbar-actions .partners-button[aria-current="page"] { background: var(--sun); border-color: var(--sun); }
+  .topbar-actions .account-button, .topbar-actions select { background: var(--ink); border-color: var(--ink); box-shadow: 0 3px 0 rgba(0, 0, 0, .22); }
   /* The page you are on is a raised key: sun on a coral edge. */
   .tab[aria-current="page"] { background: var(--sun); color: var(--ink); box-shadow: 0 5px 0 var(--coral); }
   .tab[aria-current="page"] .tab-icon { background: var(--ink); color: var(--sun); box-shadow: none; }
@@ -445,7 +423,6 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   .rail-closed .tab-label, .rail-closed .lockup-text { display: none; }
   .rail-closed .topbar-actions { flex-direction: column; gap: 8px; }
   .rail-closed .topbar-actions > * { width: 100%; }
-  .rail-closed .topbar-actions .partners-button { flex: none; padding: 0; font-size: 12px; }
   .rail-closed .language-picker select { width: 100%; padding: 0 4px; }
   .rail-closed .account-button { align-self: center; width: 44px; }
   @media (prefers-reduced-motion: no-preference) { .tab { transition: background .15s, box-shadow .15s, translate .15s; } .tab:hover { translate: 0 -2px; } }
@@ -454,17 +431,14 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   .home > :not(.hero) { margin-inline: 0; }
   .hero { padding: 40px 40px 36px; border-radius: 56px 56px 12px 12px; }
   .hero-copy { min-width: 0; }
-  .ideas { flex-wrap: wrap; overflow: visible; }
   .scene { inline-size: 100%; margin-inline: 0; margin-block-start: 20px; block-size: 128px; border-radius: 8px; overflow: hidden; }
   .site-footer { margin-inline: 0; }
-  .more-below { display: none; }
 }
 /* The heading and the ask box sit side by side only where both fit beside the rail. */
 @media (min-width: 1160px) {
   .hero { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(340px, 440px); gap: 40px; align-items: end; }
   .hero .ask { margin-top: 0; clear: none; }
   .hero-side { align-self: stretch; align-content: space-between; }
-  .weekend-open { margin-block-start: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .road-animate .road-path { clip-path: inset(0 0 100% 0); animation: lay .7s cubic-bezier(.16, 1, .3, 1) forwards; }
@@ -570,9 +544,6 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .account-button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 2px solid var(--ink); border-radius: 8px; background: transparent; color: var(--ink); cursor: pointer; }
 .account-button:hover { background: var(--sun-tint); }
 .account-button .icon { width: 24px; height: 24px; }
-.partners-button { min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 8px; background: transparent; color: var(--ink); font-weight: 800; font-size: 14px; white-space: nowrap; cursor: pointer; }
-.partners-button:hover { background: var(--sun-tint); }
-.partners-button[aria-current="page"] { background: var(--sun); }
 .credits-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 8px; background: var(--sun-tint); color: var(--ink); font-weight: 800; font-size: 13px; white-space: nowrap; cursor: pointer; }
 .credits-chip b { font-size: 16px; }
 .credits-chip:hover { background: var(--sun); }
@@ -585,8 +556,12 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   .lockup-text b { font-size: 21px; }
   .lockup-text span { font-size: 13px; }
   .topbar-actions { gap: 6px; }
-  .partners-button { padding: 0 8px; }
   .language-picker select { padding: 0 6px; }
+  /* The road takes less of the width, so the steps get more of it. */
+  .road-stop { padding-inline-start: 50px; }
+  .road-path { width: 40px; }
+  .stop-dot { inset-inline-start: 0; }
+  .side-b .stop-dot { inset-inline-start: 19px; }
 }
 .account-signin { display: grid; gap: 14px; }
 .account-signin form { display: grid; gap: 14px; }
@@ -602,9 +577,6 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 @media (min-width: 960px) {
   .account-button { border-color: var(--cream); color: var(--cream); }
   .account-button:hover { background: rgba(255, 255, 255, .12); }
-  .partners-button { border-color: var(--cream); color: var(--cream); }
-  .partners-button:hover { background: rgba(255, 255, 255, .12); }
-  .partners-button[aria-current="page"] { background: var(--sun); border-color: var(--sun); color: var(--ink); }
   /* In the side bar the chip has a row of its own above partners, the account and the language. */
   .topbar-actions { flex-wrap: wrap; }
   .credits-chip { order: -1; flex: 1 1 100%; background: var(--sun); border-color: var(--sun); box-shadow: 0 3px 0 rgba(0, 0, 0, .22); }
@@ -649,10 +621,10 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 
 .site-footer .maker { flex-basis: 100%; }
 /* The name MJOAT opens the maker’s website. The padding makes it easy to press without changing the line. */
-.maker a { color: var(--plum); font-weight: 800; text-decoration: underline; padding-block: 10px; }
+.maker a { color: var(--plum); font-weight: 800; text-decoration: underline; padding-block: 10px; padding-inline: 4px; }
 .site-footer .legal-links { flex-basis: 100%; border-top: 0; padding-top: 0; font-size: 13px; }
 /* The footer links were 21px tall on a phone. The padding makes each one easy to press without moving the text. */
-.site-footer .legal-links a { display: inline-block; padding-block: 11px; }
+.site-footer .legal-links a { display: inline-block; min-width: 44px; min-height: 44px; padding-block: 11px; text-align: center; }
 .check-line-wrap { display: grid; gap: 4px; }
 
 .notice.offline { margin: 12px 20px 0; border: 2px solid var(--ink); }
@@ -725,7 +697,23 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .join-field { display: grid; gap: 12px; padding: 36px 24px 0; overflow: hidden; border-radius: 56px 56px 12px 12px; background: var(--plum); color: var(--cream); }
 .join-field h1, .join-field h2 { color: var(--cream); font-size: clamp(52px, 15vw, 72px); }
 .join-field .scene { inline-size: calc(100% + 48px); max-inline-size: none; block-size: 108px; margin-inline: -24px; margin-block: 0; border-radius: 0; }
+/* Several places drawn as one pin, with how many. */
+.place-cluster span { display: grid; place-items: center; width: 100%; height: 100%; border: 3px solid var(--cream); border-radius: 50%; background: var(--plum); color: var(--cream); font-weight: 800; box-shadow: 0 4px 10px rgba(55, 17, 68, .3); }
 .join-ways { display: grid; gap: 10px; }
+.join-field .join-skip { justify-self: stretch; justify-content: center; }
+
+/* Under what helps with the errand on Explore: the art and the paid listings. */
+.also-here { display: grid; gap: 10px; justify-items: start; padding-block-start: 14px; border-top: 2px solid var(--ink); }
+.also-here h2 { margin: 0; }
+
+/* A short phone (360 by 640): the question box and its button fit on the first screen. */
+@media (max-width: 959px) and (max-height: 700px) {
+  .hero { padding-block: 14px 18px; }
+  .hero h1 { font-size: clamp(34px, 10vw, 44px); }
+  .scene { block-size: 56px; margin-block: 2px 0; }
+  .ask { margin-top: 10px; padding: 12px 14px; gap: 6px; }
+  .ask textarea { min-height: 58px; }
+}
 /* Google's own sign-in button (src/components/google-button.tsx) arrives a moment after the page: keep its room so nothing jumps. */
 .google-button { min-block-size: 44px; display: flex; justify-content: center; }
 .join .account-signin .btn { justify-self: stretch; justify-content: center; }

@@ -85,7 +85,7 @@ describe('Asking for a place at the top of the home page', () => {
     await screen.findByText(/from the built-in directory around the middle/i);
     await user.click(screen.getByRole('button', { name: /back to home/i }));
     await user.click(screen.getByRole('button', { name: /explore experiences/i }));
-    await user.click(screen.getByRole('button', { name: /find a place near me/i }));
+    await user.click(screen.getByRole('button', { name: /open map/i }));
     expect(dropdown(/what are you looking for/i)).toHaveTextContent('Everyday essentials');
     expect(screen.queryByText(/from the built-in directory around the middle/i)).not.toBeInTheDocument();
   });

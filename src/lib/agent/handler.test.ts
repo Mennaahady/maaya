@@ -74,7 +74,7 @@ describe('handleAgentRequest', () => {
     expect((await handleAgentRequest(post('{nope'), open)).status).toBe(400);
     expect((await handleAgentRequest(post({ language: 'en' }), open)).status).toBe(400);
     expect((await handleAgentRequest(post({ question: ask, language: 'fr' }), open)).status).toBe(400);
-    expect((await handleAgentRequest(post({ question: 'x'.repeat(9000), language: 'en' }), open)).status).toBe(413);
+    expect((await handleAgentRequest(post({ question: 'x'.repeat(20_000), language: 'en' }), open)).status).toBe(413);
   });
 
   it('turns a caller away once they pass the limit, and does not call the model for them', async () => {
@@ -169,5 +169,49 @@ describe('createLimiter', () => {
     expect([allow('a'), allow('a'), allow('a'), allow('b')]).toEqual([true, true, false, true]);
     t = 1500;
     expect(allow('a')).toBe(true);
+  });
+});
+
+describe('paying only for an answer that arrives', () => {
+  const access = async (_request: Request, charge?: { hold?: string }) => { if (charge) charge.hold = 'h1'; return 'credit' as const; };
+  const body = { question: ask, language: 'en', audience: 'egyptian', requestId: '11111111-1111-4111-8111-111111111111' };
+
+  it.each([
+    ['a written answer', `Sign in first [${SOURCE}].`, true],
+    ['one thrown away', 'Sign in first.', false],
+    ['nothing found', 'NOT_COVERED', false],
+  ])('settles %s', async (_name, text, delivered) => {
+    const settle = vi.fn(async () => {});
+    await handleAgentRequest(post(body), { ...open, access, settle, complete: async () => ({ text, refused: false }) });
+    expect(settle).toHaveBeenCalledExactlyOnceWith('h1', delivered);
+  });
+
+  it('releases when the model fails', async () => {
+    const settle = vi.fn(async () => {});
+    await handleAgentRequest(post(body), { ...open, access, settle, complete: async () => { throw new Error('down'); } });
+    expect(settle).toHaveBeenCalledExactlyOnceWith('h1', false);
+  });
+
+  it('asks for nothing twice while the first is still being answered', async () => {
+    const complete = vi.fn<Complete>();
+    const response = await handleAgentRequest(post(body), { ...open, access: async () => 'running', complete });
+    expect(response.status).toBe(409);
+    expect(complete).not.toHaveBeenCalled();
+  });
+});
+
+describe('the size of a request', () => {
+  it('is counted in bytes and stops being read at the limit, whatever the headers say', async () => {
+    let pulled = 0;
+    const endless = new ReadableStream({ pull(controller) { pulled += 1; controller.enqueue(new Uint8Array(4096).fill(97)); } });
+    const request = new Request('http://localhost/api/agent', { method: 'POST', body: endless, duplex: 'half' } as RequestInit & { duplex: 'half' });
+    expect((await handleAgentRequest(request, open)).status).toBe(413);
+    expect(pulled).toBeLessThan(8);
+  });
+
+  it('allows for Arabic, two bytes a letter, up to the limit', async () => {
+    const body = (letters: number) => post({ question: ask, language: 'en', previous: 'س'.repeat(letters) });
+    expect((await handleAgentRequest(body(5000), open)).status).toBe(200);
+    expect((await handleAgentRequest(body(9000), open)).status).toBe(413);
   });
 });

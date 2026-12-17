@@ -84,7 +84,7 @@ describe('accessibility: no automatic violations on any screen', () => {
     vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue(signedInSession) }));
     const { container } = render(<HomeScreen />);
     await user.click(screen.getByRole('button', { name: /explore experiences/i }));
-    await user.click(screen.getByRole('button', { name: /find a place near me/i }));
+    await user.click(screen.getByRole('button', { name: /open map/i }));
     await expectNoViolations(container);
     await user.click(screen.getByRole('button', { name: /find places here/i }));
     await screen.findAllByRole('listitem');

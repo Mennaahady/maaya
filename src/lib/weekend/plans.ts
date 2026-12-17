@@ -25,3 +25,6 @@ export const WEEKEND_PLANS: readonly WeekendPlan[] = [
     url: language => `https://morrow-gallery.com/${language}?${TAG}`,
   },
 ];
+
+/** While the only thing listed is art, the page is named for that rather than promising plans. */
+export const weekendName = (words: { weekendTitle: string; egyptianArt: string }) => (WEEKEND_PLANS.every(plan => plan.id === 'morrow') ? words.egyptianArt : words.weekendTitle);

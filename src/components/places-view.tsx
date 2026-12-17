@@ -49,17 +49,20 @@ type Props = {
   signedIn?: boolean;
   onSignIn?: () => void;
   onBack: () => void;
+  /** Says where the back button leads. */
+  backLabel?: string;
   /** What the person asked for in the ask box. The view opens on it and lists the built-in directory at once. */
   asked?: PlaceChoice | null;
 };
 
-export function PlacesView({ language, audience = null, ratings = [], backend = null, signedIn = false, onSignIn, onBack, asked = null }: Props) {
+export function PlacesView({ language, audience = null, ratings = [], backend = null, signedIn = false, onSignIn, onBack, backLabel, asked = null }: Props) {
   const t = placesCopy[language];
   const locale = language === 'ar' ? 'ar-EG' : 'en';
   const numbers = new Intl.NumberFormat(locale);
 
   const [center, setCenter] = useState<LatLng>(CAIRO);
   const [zoom, setZoom] = useState(13);
+  const [tilesFailed, setTilesFailed] = useState(false);
   const [choice, setChoice] = useState<Choice>(asked ?? 'common');
   // True while the list holds only the built-in directory, shown on arrival without asking any outside server.
   const [directoryOnly, setDirectoryOnly] = useState(false);
@@ -255,7 +258,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
 
   return (
     <div className="view places">
-      <button type="button" className="btn ghost back" onClick={onBack}>{t.back}</button>
+      <button type="button" className="btn ghost back" onClick={onBack}>{backLabel ?? t.back}</button>
       <h2 id="view-title" tabIndex={-1} className="view-title">{t.title}</h2>
 
       <div className="kind-choice">
@@ -276,9 +279,10 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
 
       <div className="places-map-wrap">
         <Suspense fallback={<div className="places-map places-map-loading" aria-hidden="true" />}>
-          <PlacesMap center={center} zoom={zoom} places={shown.map(item => item.place)} label={t.mapLabel} focus={focus} onMove={(point, level) => { setCenter(point); setZoom(level); }} />
+          <PlacesMap center={center} zoom={zoom} places={shown.map(item => item.place)} label={t.mapLabel} locale={locale} onTiles={setTilesFailed} focus={focus} onMove={(point, level) => { setCenter(point); setZoom(level); }} />
         </Suspense>
       </div>
+      {tilesFailed && <p className="notice" role="status">{t.tilesFailed}</p>}
 
       <div className="actions">
         <button type="button" className="btn" onClick={search} disabled={status === 'loading'}>

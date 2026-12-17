@@ -37,7 +37,19 @@ function withoutMarks(text: string, citations: Citation[]) {
 // One sentence to a line, which is far easier to follow on a phone. "2 p.m." and "e.g." are not ends of one.
 const SENTENCE_END = /(?<=[.!?؟۔])(?<!\b[ap]\.m\.|\be\.g\.|\bi\.e\.)\s+/i;
 
+/** What Ask keeps while another screen shows. In memory only: a question is never written to the device. */
+export type AskMemory = {
+  state: State; previous: string; about: string[]; audience: Audience | null;
+  attempt: { text: string; id: string; running: boolean } | null;
+};
+
 type Props = {
+  /** False where the screen's own heading already says "Ask Ma'aya". */
+  titled?: boolean;
+  /** Keeps the last answer across screens. */
+  memory?: { current: AskMemory | null };
+  /** Told what is in the box, so Home shows the same words. */
+  onDraft?: (question: string) => void;
   language: Language;
   audience: Audience | null;
   initialQuestion: string;
@@ -59,10 +71,12 @@ type Props = {
   onAnswered?: (answered: boolean) => void;
 };
 
-export function AgentPanel({ language, audience, initialQuestion, backend = null, signedIn = false, onSignIn, onChangeAudience, askNow = 0, onOpenService, onAnswered, progress = null, partners = [] }: Props) {
+export function AgentPanel({ titled = true, memory, onDraft, language, audience, initialQuestion, backend = null, signedIn = false, onSignIn, onChangeAudience, askNow = 0, onOpenService, onAnswered, progress = null, partners = [] }: Props) {
   const t = agentCopy[language];
   const [question, setQuestion] = useState(initialQuestion);
-  const [state, setState] = useState<State>({ status: 'idle' });
+  // What was on screen before, unless it was for someone else or was still on its way.
+  const [kept] = useState(() => (memory?.current && memory.current.audience === audience ? memory.current : null));
+  const [state, setState] = useState<State>(kept && kept.state.status !== 'loading' ? kept.state : { status: 'idle' });
   const [empty, setEmpty] = useState(false);
   // The AI summary stays off until the person agrees. The agreement is kept on their device and read after the first render.
   const [consent, setConsent] = useState<AiConsent | null>(null);
@@ -74,12 +88,18 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
   const [reportId] = useState(() => `ai-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
   const controller = useRef<AbortController | null>(null);
   // The question answered last, sent with the next one so a follow-up such as "and after that?" makes sense.
-  const previous = useRef('');
+  const previous = useRef(kept?.previous ?? '');
   // The services that answer came from.
-  const about = useRef<string[]>([]);
+  const about = useRef<string[]>(kept?.about ?? []);
+  // Asking the same thing again after a failure sends the same id, so it is not paid for twice.
+  const attempt = useRef<AskMemory['attempt']>(kept?.attempt ? { ...kept.attempt, running: false } : null);
   const box = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => {
+    if (memory) memory.current = { state, previous: previous.current, about: about.current, audience, attempt: attempt.current };
+  }, [memory, state, audience]);
+  const write = (next: string) => { setQuestion(next); onDraft?.(next); };
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setConsent(loadAiConsent(deviceStore()));
@@ -102,6 +122,11 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
   }
 
   async function run(text: string) {
+    // A second press while the same question is on its way adds nothing.
+    if (attempt.current?.running && attempt.current.text === text) return;
+    if (attempt.current?.text !== text) attempt.current = { text, id: globalThis.crypto?.randomUUID?.() ?? '', running: false };
+    const mine = attempt.current;
+    mine.running = true;
     controller.current?.abort();
     const next = new AbortController();
     controller.current = next;
@@ -113,15 +138,19 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
       const device = token ? null : deviceCode(deviceStore());
       // A question in Arabic is answered in Arabic, as the server also does, whatever language the app shows.
       const asked = answerLanguage(text, language);
-      const response = await fetch(apiUrl('/api/agent'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(device ? { 'X-Maaya-Device': device } : {}) }, body: JSON.stringify({ question: text, language: asked, audience, ...(previous.current && previous.current !== text ? { previous: previous.current, ...(about.current.length ? { about: about.current } : {}) } : {}), ...(progress ? { progress } : {}) }), signal: next.signal });
+      const response = await fetch(apiUrl('/api/agent'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(device ? { 'X-Maaya-Device': device } : {}) }, body: JSON.stringify({ question: text, language: asked, audience, ...(previous.current && previous.current !== text ? { previous: previous.current, ...(about.current.length ? { about: about.current } : {}) } : {}), ...(progress ? { progress } : {}), ...(mine.id ? { requestId: mine.id } : {}) }), signal: next.signal });
       if (next.signal.aborted) return;
       if (!response.ok) { setState({ status: 'error', rateLimited: response.status === 429, asked: text }); return; }
       const received = (await response.json()) as AgentAnswer;
       setState({ status: 'done', answer: received, language: asked, asked: text });
+      // Delivered: the next press of the same words is a new question.
+      if (received.kind === 'answer') attempt.current = null;
       previous.current = text;
       about.current = received.kind === 'answer' || received.kind === 'sources-only' ? [...new Set(received.passages.map(passage => passage.procedureId))] : [];
     } catch {
       if (!next.signal.aborted) setState({ status: 'error', rateLimited: false, asked: text });
+    } finally {
+      mine.running = false;
     }
   }
 
@@ -175,18 +204,18 @@ export function AgentPanel({ language, audience, initialQuestion, backend = null
   const saved = progress ? findProcedure(progress.procedureId) : null;
 
   function askAgain() {
-    setQuestion('');
+    write('');
     box.current?.focus();
   }
 
   return (
-    <section className="agent" aria-labelledby="agent-title">
-      <div className="voice"><b id="agent-title">{t.title}</b><span className="note-tag">{t.tag}</span></div>
+    <section className="agent" aria-label={t.title}>
+      <div className="voice">{titled && <b>{t.title}</b>}<span className="note-tag">{t.tag}</span></div>
       {saved && <p className="notice" role="status">{t.continuing.replace('{service}', saved.title[language]).replace('{done}', String(saved.steps.filter(step => progress?.done.includes(step.id)).length)).replace('{total}', String(saved.steps.length))}</p>}
       <form onSubmit={ask} className="agent-form">
         <div className="field">
           <label htmlFor="agent-question">{t.label}</label>
-          <textarea ref={box} id="agent-question" rows={2} maxLength={500} value={question} onChange={e => setQuestion(e.target.value)} aria-invalid={empty} />
+          <textarea ref={box} id="agent-question" rows={2} maxLength={500} value={question} onChange={e => write(e.target.value)} aria-invalid={empty} />
           {empty && <span className="error" role="alert">{t.empty}</span>}
         </div>
         {urgent && (

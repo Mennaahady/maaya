@@ -8,10 +8,13 @@ const FRANCO_WORDS = new Set([
   'tayeb', 'ahe', 'aho', 'ehna', 'howa', 'heya', 'dah', 'deh', 'ely', 'elly', 'illi', 'fe', 'fi', 'mn', 'ala', 'ba3d', 'abl',
 ]);
 
+/** Paper and photo sizes, product codes and units mix digits with letters too. */
+const NOT_A_SOUND = /^\d+x\d+[a-z]*$|^\d+(st|nd|rd|th|am|pm|h|k|m|s|g|d|gb|mb|tb|kg|km|cm|mm|ml|ghz)$|^[a-z]+\d{2,}$|^([abf][2-9]|g\d|mp3|mp4|co2|h2o|b2b|b2c|p2p)$/;
+
 /** True for Egyptian Arabic in Latin letters: a word that mixes letters with the digits Franco uses for sounds, or two Franco words. */
 export function isFranco(text: string): boolean {
   const words = text.toLowerCase().match(/[a-z0-9']+/g) ?? [];
-  if (words.some(word => /[a-z]/.test(word) && /[235789]/.test(word) && !/\d{3}/.test(word) && !/^\d+(st|nd|rd|th|am|pm|h|k|m|s)?$/.test(word))) return true;
+  if (words.some(word => /[a-z]/.test(word) && /[235789]/.test(word) && !/\d{3}/.test(word) && !NOT_A_SOUND.test(word))) return true;
   return words.filter(word => FRANCO_WORDS.has(word)).length >= 2;
 }
 

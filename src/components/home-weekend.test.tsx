@@ -10,19 +10,22 @@ const tag = 'utm_source=maaya&utm_medium=referral&utm_campaign=weekend-plans';
 describe('weekend plans', () => {
   beforeEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); });
 
-  it('the home hero has one weekend plans button, and Morrow is not on home itself', () => {
+  const explore = () => fireEvent.click(screen.getByRole('button', { name: copy.en.explore }));
+
+  it('is on Explore, named for what is listed, and not on home', () => {
     render(<HomeScreen />);
-    const hero = document.querySelector('.hero') as HTMLElement;
-    expect(within(hero).getByRole('button', { name: copy.en.weekendTitle })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: copy.en.egyptianArt })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /See the art/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('complementary', { name: copy.en.weekendTitle })).not.toBeInTheDocument();
+    explore();
+    expect(screen.getByRole('button', { name: copy.en.egyptianArt })).toBeInTheDocument();
   });
 
   it('the button opens the page, which lists Morrow with its own link', () => {
     render(<HomeScreen />);
-    fireEvent.click(within(document.querySelector('.hero') as HTMLElement).getByRole('button', { name: copy.en.weekendTitle }));
+    explore();
+    fireEvent.click(screen.getByRole('button', { name: copy.en.egyptianArt }));
 
-    expect(screen.getByRole('heading', { level: 1, name: copy.en.weekendTitle })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: copy.en.egyptianArt })).toBeInTheDocument();
     expect(window.location.hash).toBe('#weekend');
     const morrow = screen.getByRole('article', { name: 'Morrow' });
     const link = within(morrow).getByRole('link', { name: /See the art/ });
@@ -36,7 +39,7 @@ describe('weekend plans', () => {
     window.localStorage.setItem(LANGUAGE_KEY, 'ar');
     window.history.replaceState(null, '', '/#weekend');
     render(<HomeScreen />);
-    await screen.findByRole('heading', { level: 1, name: copy.ar.weekendTitle });
+    await screen.findByRole('heading', { level: 1, name: copy.ar.egyptianArt });
     const morrow = screen.getByRole('article', { name: 'Morrow' });
     expect(within(morrow).getByRole('link', { name: /شوف الأعمال/ })).toHaveAttribute('href', `https://morrow-gallery.com/ar?${tag}`);
   });

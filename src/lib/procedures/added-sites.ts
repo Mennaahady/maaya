@@ -208,7 +208,7 @@ export const nationalIdRenew = procedure({
   title: L('Renew your national ID card or change its details', 'تجديد بطاقة الرقم القومي أو تغيير بياناتها'),
   keywords: {
     en: ['renew national id', 'national id renewal', 'id card renewal', 'id expired', 'change address on id', 'update id details'],
-    ar: ['تجديد البطاقة', 'تجديد بطاقة الرقم القومي', 'البطاقة منتهية', 'تغيير العنوان في البطاقة', 'تغيير بيانات البطاقة'],
+    ar: ['تجديد البطاقة', 'تجديد بطاقة الرقم القومي', 'البطاقة منتهية', 'تغيير العنوان في البطاقة', 'تغيير بيانات البطاقة', 'اغير البطاقة'],
   },
   audiences: ['egyptian'],
   sources: [csoQuestions, csoHome],

@@ -1,5 +1,5 @@
 import type { Language } from '@/lib/i18n/direction';
-import { WEEKEND_PLANS } from '@/lib/weekend/plans';
+import { WEEKEND_PLANS, weekendName } from '@/lib/weekend/plans';
 import { Icon } from './ahwa/icons';
 import type { Copy } from './home-copy';
 
@@ -7,7 +7,7 @@ import type { Copy } from './home-copy';
 export function WeekendView({ language, t }: { language: Language; t: Copy }) {
   return (
     <div className="view weekend-view">
-      <h1 id="view-title" tabIndex={-1} className="view-title">{t.weekendTitle}</h1>
+      <h1 id="view-title" tabIndex={-1} className="view-title">{weekendName(t)}</h1>
       <p className="weekend-intro">{t.weekendIntro}</p>
       <ul className="weekend-list">
         {WEEKEND_PLANS.map(plan => (

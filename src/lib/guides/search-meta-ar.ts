@@ -65,4 +65,7 @@ export const SEARCH_META_AR: Record<string, { title: string; description: string
   'nationality-certificate': { title: 'شهادة الجنسية المصرية', description: 'إثبات الجنسية المصرية: النموذج والصور المطلوبة.' },
   'instapay': { title: 'إنستاباي: التحويل اللحظي وحدوده', description: 'التطبيق بيعمل إيه، والبنوك المشتركة، وحدود التحويل.' },
   'charity-resala-donate': { title: 'اتبرع بالهدوم القديمة لجمعية رسالة', description: 'مندوب ييجي لحد عندك بإيصال، والتطوع في الفرز، وعناوين معارض رسالة.' },
+  'unemployment-benefit': { title: 'تعويض البطالة من التأمينات', description: 'مين يستحقه، ومدته، ونسبته من الأجر، واستمارة 6 ونموذج 29 و30.' },
+  'maternity-leave-pay': { title: 'تعويض الأجر عن إجازة الوضع من التأمينات', description: '75% من أجر الاشتراك، وشرط الـ 10 شهور، وإزاي تطلبيه.' },
+  'work-injury-report': { title: 'إبلاغ التأمينات بإصابة العمل', description: 'مين يبلغ، وإيه اللي يتحسب إصابة عمل، والورق المطلوب لكل حالة.' },
 };

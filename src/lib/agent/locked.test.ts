@@ -82,7 +82,7 @@ describe('AI answers on the locked website', () => {
   it('spends a story credit for a full answer', async () => {
     const t = setup('none', true);
     await read(post(ask), t.deps);
-    expect(t.lock.spendCredit).toHaveBeenCalledWith('tok');
+    expect(t.lock.spendCredit).toHaveBeenCalledWith('tok', expect.objectContaining({ requestId: expect.any(String) }));
     expect(t.agent).toHaveBeenCalled();
     expect(t.access).not.toHaveBeenCalled();
   });

@@ -20,41 +20,43 @@ beforeEach(() => { vi.stubGlobal('fetch', served(null, false)); });
 afterEach(() => { vi.unstubAllGlobals(); window.localStorage.clear(); window.history.replaceState(null, '', '/'); });
 
 const card = () => screen.queryByRole('complementary', { name: /ankhora/i });
-const button = () => screen.getByRole('button', { name: copy.en.partners });
+const button = () => screen.getByRole('button', { name: copy.en.paidPartners });
+/** Partners are reached from Explore. */
+async function toPartners(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: copy.en.explore }));
+  await user.click(button());
+}
 const read = (file: string) => readFileSync(resolve(process.cwd(), file), 'utf8');
 
 async function openPartners() {
   const user = userEvent.setup();
   render(<HomeScreen />);
-  await user.click(button());
+  await toPartners(user);
   return user;
 }
 
 describe('The partner listing', () => {
-  it('has a Partners button on every screen, and the listing nowhere else', async () => {
+  it('is reached from Explore, not from the top bar, and the listing is nowhere else', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
-    expect(copy.en.partners).toBe('Partners');
-    expect(button()).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: copy.en.partners })).not.toBeInTheDocument();
     expect(card()).toBeNull();
     for (const name of [copy.en.share, copy.en.explore, copy.en.journeys]) {
       await user.click(screen.getByRole('button', { name }));
-      expect(button()).toBeInTheDocument();
       expect(card()).toBeNull();
     }
   });
 
-  it('opens from that button for everyone, whatever they said about themselves', async () => {
+  it('opens from Explore for everyone, whatever they said about themselves', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
-    await user.click(button());
+    await toPartners(user);
     expect(card()).toBeInTheDocument();
-    expect(button()).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('heading', { level: 1, name: copy.en.partners })).toBeInTheDocument();
     for (const label of Object.values(copy.en.audienceLabels)) {
       await user.click(screen.getByRole('button', { name: copy.en.home }));
       await user.click(screen.getByRole('radio', { name: label }));
-      await user.click(button());
+      await toPartners(user);
       expect(card()).toBeInTheDocument();
     }
   });
@@ -62,7 +64,6 @@ describe('The partner listing', () => {
   it('keeps the top bar inside a narrow phone with the button in it', () => {
     const narrow = /@media \(max-width: 419px\) \{([\s\S]*?)\n\}/.exec(read('src/app/globals.css'))![1];
     expect(narrow).toMatch(/\.topbar \{[^}]*flex-wrap: wrap/);
-    expect(narrow).toMatch(/\.partners-button \{[^}]*padding: 0 8px/);
   });
 
   // The user took both lines off on 5 December 2026: the one under the heading and the one on the card.
@@ -89,13 +90,12 @@ describe('The partner listing', () => {
     vi.stubGlobal('fetch', served({ version: 1, partners: [...PARTNERS, { ...second, pilot: true }] }));
     const user = userEvent.setup();
     render(<HomeScreen />);
-    await user.click(button());
+    await toPartners(user);
     const trial = await screen.findByRole('complementary', { name: 'Second Business' });
     expect(within(trial).getByText('Pilot partner')).toHaveClass('paid-flag');
     expect(trial).not.toHaveTextContent(/paid/i);
     expect(within(card()!).getByText('Paid partner')).toBeInTheDocument();
     await user.selectOptions(screen.getByRole('combobox', { name: /language/i }), 'ar');
-    await user.click(screen.getByRole('button', { name: 'شركاء' }));
     const arabic = await screen.findByRole('complementary', { name: 'Second Business' });
     expect(within(arabic).getByText('شريك تجريبي')).toBeInTheDocument();
     expect(arabic).not.toHaveTextContent('مدفوعة');
@@ -134,7 +134,8 @@ describe('The partner listing', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.selectOptions(screen.getByRole('combobox', { name: /language/i }), 'ar');
-    await user.click(screen.getByRole('button', { name: 'شركاء' }));
+    await user.click(screen.getByRole('button', { name: copy.ar.explore }));
+    await user.click(screen.getByRole('button', { name: copy.ar.paidPartners }));
     const box = card()!;
     expect(within(box).getByText('شراكة مدفوعة')).toHaveClass('paid-flag');
     expect(box).toHaveTextContent('جولات خاصة');
@@ -151,7 +152,7 @@ describe('The partner listing', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     expect(asked(fetcher)).toBe(0);
-    await user.click(button());
+    await toPartners(user);
     const added = await screen.findByRole('complementary', { name: 'Second Business' });
     expect(added).toHaveTextContent('Something new.');
     expect(card()).toBeInTheDocument();

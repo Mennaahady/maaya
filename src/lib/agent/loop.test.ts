@@ -79,7 +79,7 @@ describe('runAgent', () => {
     expect(new Set(result.passages.map(passage => passage.procedureId))).toEqual(new Set([SERVICE]));
     // The question goes in the first user message, the model's own turn goes back unchanged, and the
     // tool's answer comes back as one tool result naming the reviewed source ids.
-    expect(seen[0].messages[0]).toEqual({ role: 'user', content: `Question: ${base.question}` });
+    expect(seen[0].messages[0]).toEqual({ role: 'user', content: `The person asking said they are an Egyptian.\n\nQuestion: ${base.question}` });
     expect(seen[1].messages[1]).toMatchObject({ role: 'assistant', content: [{ type: 'text', text: 'Let me look.' }, { type: 'tool_use', id: 't1' }] });
     const results = seen[1].messages[2].content as Anthropic.ToolResultBlockParam[];
     expect(results).toHaveLength(1);
@@ -238,5 +238,38 @@ describe('answerQuestion with the agent', () => {
     const agent = vi.fn();
     expect(await answerQuestion({ ...base, question: 'my number is 01012345678', agent })).toEqual({ kind: 'rejected', reason: 'personal-details' });
     expect(agent).not.toHaveBeenCalled();
+  });
+});
+
+describe('a reply that cites the service instead of its source', () => {
+  // Seen from the real model, in Franco: it wrote [birth-certificate-first] and the answer was thrown away.
+  const sourcesOf = (id: string) => new Set(knowledge.passages.filter(passage => passage.procedureId === id).map(passage => passage.sourceId));
+  const pick = (count: (n: number) => boolean) => knowledge.passages.find(passage => passage.audiences.includes('egyptian') && count(sourcesOf(passage.procedureId).size))!.procedureId;
+
+  it('is read as that source when the opened service has only one', async () => {
+    const id = pick(n => n === 1);
+    const [source] = sourcesOf(id);
+    const { turn, seen } = script(message('tool_use', call('t1', 'open_service', { id })), say(`Go to the office [${id}].`));
+    const result = await runAgent({ ...base, turn });
+    expect(result).toMatchObject({ kind: 'answer', text: `Go to the office [${source}].`, citations: [{ id: source }] });
+    expect(seen).toHaveLength(2);
+  });
+
+  it('is still refused when the service has several sources, since it does not say which', async () => {
+    const id = pick(n => n > 1);
+    const { turn } = script(message('tool_use', call('t1', 'open_service', { id })), say(`Go to the office [${id}].`), say(`Go to the office [${id}].`));
+    expect(await runAgent({ ...base, turn })).toBeNull();
+  });
+});
+
+describe('a reply in the wrong language', () => {
+  it('is asked for once more in the right one', async () => {
+    const { turn, seen } = script(
+      message('tool_use', call('t1', 'open_service', { id: SERVICE })),
+      say(`روح المكتب بنفسك [${SOURCE}].`),
+      say(`Go to the office in person [${SOURCE}].`),
+    );
+    expect(await runAgent({ ...base, turn })).toMatchObject({ kind: 'answer', text: `Go to the office in person [${SOURCE}].` });
+    expect(String(seen[2].messages.at(-1)!.content)).toContain('plain English');
   });
 });

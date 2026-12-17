@@ -189,12 +189,15 @@ describe('createRoute', () => {
     expect(createRoute({})).toBeUndefined();
   });
 
-  it('asks the small model for a short reply, with no tools and no extras', async () => {
+  it('asks the small model at low effort, with room to think before its short reply', async () => {
     const { create, client } = fake({ stop_reason: 'end_turn', content: [{ type: 'text', text: '["a"]' }] });
     expect(await createRoute({}, client)!({ system: 'S', user: 'U' })).toEqual({ text: '["a"]', refused: false });
     const request = create.mock.calls[0][0];
     expect(request).toMatchObject({ model: DEFAULT_ROUTER_MODEL, system: 'S', messages: [{ role: 'user', content: 'U' }] });
-    expect(request.max_tokens).toBeLessThanOrEqual(300);
+    // Haiku 5.5 thinks unless told otherwise, and thinking counts toward the limit: 200 could leave no reply.
+    expect(request.max_tokens).toBeGreaterThanOrEqual(1024);
+    expect(request.output_config).toEqual({ effort: 'low' });
+    expect(request.tools).toBeUndefined();
   });
 
   it('honours MAAYA_ROUTER_MODEL and reports a refusal', async () => {

@@ -5,6 +5,9 @@ import type { Verdict } from '@/lib/reviews/ratings';
 export type PlacesCopy = {
   title: string;
   back: string;
+  backExplore: string;
+  backAsk: string;
+  tilesFailed: string;
   locate: string;
   locating: string;
   locateDenied: string;
@@ -72,6 +75,9 @@ export const placesCopy: Record<Language, PlacesCopy> = {
   en: {
     title: 'Find a place nearby',
     back: 'Back to home',
+    backExplore: 'Back to Explore',
+    backAsk: 'Back to Ask',
+    tilesFailed: 'The map picture is not loading. The list below still works, and each place has directions.',
     locate: 'Use my location',
     locating: 'Finding where you are…',
     locateDenied: 'Location is blocked. Move the map to your area instead.',
@@ -143,6 +149,9 @@ export const placesCopy: Record<Language, PlacesCopy> = {
   ar: {
     title: 'دوّر على مكان قريب',
     back: 'ارجع للرئيسية',
+    backExplore: 'ارجع لاستكشف',
+    backAsk: 'ارجع لاسأل',
+    tilesFailed: 'صورة الخريطة مش بتحمّل. القائمة اللي تحت شغالة، وكل مكان له اتجاهات.',
     locate: 'استخدم موقعي',
     locating: 'بدوّر على مكانك…',
     locateDenied: 'الموقع مقفول. حرّك الخريطة لمنطقتك بدل كده.',

@@ -4,7 +4,7 @@ import type { AgentTrace } from '@/lib/agent/loop';
 import { preflight, withCors } from '@/lib/http/cors';
 import { rateLimiterFromEnv } from '@/lib/http/rate-limit';
 import { aiSummaryEnabled } from '@/lib/http/switches';
-import { freeFullAnswerFromEnv, freePerDay, modelAccessFromEnv, plusCheckFromEnv, spendCreditFromEnv } from '@/lib/plus/access';
+import { freeFullAnswerFromEnv, freePerDay, modelAccessFromEnv, plusCheckFromEnv, settleFromEnv, spendCreditFromEnv } from '@/lib/plus/access';
 import { stepsLocked } from '@/lib/plus/lock';
 
 // 10 questions a minute for each caller, and AI_DAILY_LIMIT (default 2000) a day in all, shared across servers.
@@ -21,13 +21,14 @@ const onAgentTrace = process.env.MAAYA_ROUTER_LOG === '1'
 // AI_FREE_SIGNED_OUT_PER_DAY (default 1) free questions a day without an account, AI_FREE_PER_DAY (default 1) with
 // one, and no limit with Plus.
 const access = modelAccessFromEnv();
+const settle = settleFromEnv();
 const perDay = freePerDay();
 const accountPerDay = perDay === 'unlimited' ? undefined : perDay;
 // With STEPS_NEED_PLUS=1 the website gives one full answer a day, and further ones with Plus or a story credit.
 const lock = stepsLocked() ? { plus: plusCheckFromEnv(), spendCredit: spendCreditFromEnv(), freeToday: freeFullAnswerFromEnv() } : undefined;
 
 export async function POST(request: Request) {
-  return withCors(await handleAgentRequest(request, { complete: createComplete(), route: createRoute(), agent: createAgentTurn(), onRoute, onAgentTrace, allow, enabled: aiSummaryEnabled(), access, accountPerDay, lock }), request);
+  return withCors(await handleAgentRequest(request, { complete: createComplete(), route: createRoute(), agent: createAgentTurn(), onRoute, onAgentTrace, allow, enabled: aiSummaryEnabled(), direct: process.env.MAAYA_DIRECT_ANSWERS !== '0', access, settle, accountPerDay, lock }), request);
 }
 
 /** The store apps call this from another origin, so the browser asks first. */
