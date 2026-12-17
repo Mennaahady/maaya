@@ -20,12 +20,18 @@ export function RoadScene({ pauseLabel }: { pauseLabel: string }) {
 
   return (
     <button ref={ref} type="button" className={paused || away ? 'scene held' : 'scene'} aria-label={pauseLabel} aria-pressed={paused} onClick={() => setPaused(value => !value)}>
-      <svg viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-        <circle className="scene-sun" cx="296" cy="44" r="19" />
-        <path className="scene-far" d="M0 62Q70 30 150 58T300 52T400 46V100H0Z" />
-        <path className="scene-road" d="M-10 86Q200 70 410 86" />
-        <path className="scene-lane" d="M-10 86Q200 70 410 86" />
-        <Microbus />
+      <svg aria-hidden="true" focusable="false">
+        {/* The sun is its own drawing, sized by the height of the box. The landscape is sized by the width and
+            trims its top in a wide or short box, which would slice the sun flat. */}
+        <svg x="49%" width="50%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet">
+          <circle className="scene-sun" cx="50" cy="36" r="21" />
+        </svg>
+        <svg viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice">
+          <path className="scene-far" d="M0 62Q70 30 150 58T300 52T400 46V100H0Z" />
+          <path className="scene-road" d="M-10 86Q200 70 410 86" />
+          <path className="scene-lane" d="M-10 86Q200 70 410 86" />
+          <Microbus />
+        </svg>
       </svg>
     </button>
   );

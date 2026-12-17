@@ -172,9 +172,9 @@ html[data-native] { padding-block-start: env(safe-area-inset-top); }
 textarea::placeholder { color: #7F6A86; }
 /* The home road. The sun of the mark, a road and a microbus, drawn with the palette. */
 .scene { display: block; inline-size: calc(100% + 40px); block-size: clamp(72px, 12vh, 108px); margin-inline: -20px; margin-block: 6px 4px; padding: 0; border: 0; background: none; cursor: pointer; }
-.scene svg { display: block; inline-size: 100%; block-size: 100%; }
+.scene > svg { display: block; inline-size: 100%; block-size: 100%; }
 .scene:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
-[dir="rtl"] .scene svg { transform: scaleX(-1); }
+[dir="rtl"] .scene > svg { transform: scaleX(-1); }
 .scene-sun { fill: var(--sun); }
 .scene-far { fill: var(--ink); }
 .scene-road { fill: none; stroke: var(--coral); stroke-width: 22; }
@@ -213,7 +213,7 @@ textarea::placeholder { color: #7F6A86; }
   .idea:active { transform: scale(.96); }
 }
 @keyframes pop { from { opacity: 0; transform: translateY(.55em); } }
-@keyframes sunrise { from { transform: translateY(30px); } to { transform: translateY(-14px); } }
+@keyframes sunrise { from { transform: translateY(26px); } to { transform: translateY(-13px); } }
 @keyframes drive { from { transform: translateX(-60px); } to { transform: translateX(410px); } }
 @keyframes rumble { to { transform: translateY(-1.5px); } }
 @keyframes lane { to { stroke-dashoffset: -21; } }
