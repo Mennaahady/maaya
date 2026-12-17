@@ -12,13 +12,13 @@ What a person has to do to keep the app honest and up. Written 1 December 2026 f
 
 The source check asks `https://maayaapp.com/api/health`. Set the repository variable `HEALTH_URL` (Settings, Secrets and variables, Variables) only to check another site.
 
-## Source review (monthly, and whenever the alert fires)
+## Source review (whenever a batch is due, and whenever the alert fires)
 
 A source past its review-by day disappears from the app and from the AI summary on its own, so a late review is safe but leaves a gap.
 
 1. Open the official page the procedure cites (its URL is in `src/lib/procedures/catalog.ts`, or `digital-egypt.ts` for the 26 Digital Egypt services: see `docs/SOURCE_READING.md` for reading them in one go).
 2. Compare it with the steps. Anything the page states that the catalog does not, or the other way round, changes the catalog. Never add a step, fee, date or eligibility rule the page does not state.
-3. For a page that still says the same, add its source id to a new round in `src/lib/procedures/renewals.ts`, so the id keeps its first date. Where the steps change, update `checkedAt` to today and `reviewBy` to 30 days later. Edit `notEstablished` if the page now states a fee or similar.
+3. For a page that still says the same, add its source id to a new round in `src/lib/procedures/renewals.ts`, so the id keeps its first date. Where the steps change, update `checkedAt` to today. A government or Central Bank page that states no price gets a `reviewBy` up to 90 days later; news, prices, charities, companies and agencies abroad get up to 30. Give the batches different days: the tests fail if more than a fifth of all sources fall due on one day. Edit `notEstablished` if the page now states a fee or similar.
 4. If the page no longer exists or says something different, change the steps or remove the procedure. Tell people through the support page if it affects someone mid-journey.
 5. `npm test`, deploy, check `/api/health` says `ok`.
 

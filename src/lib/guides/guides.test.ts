@@ -23,7 +23,7 @@ describe('guides for people who are not Egyptian', () => {
   it('shows steps while the sources are fresh, and withholds them once a source is overdue', () => {
     const visa = findGuide('egypt-e-visa')!;
     expect(guideState(visa, day('2026-12-09'))).toMatchObject({ kind: 'steps' });
-    expect(guideState(visa, day('2027-02-01'))).toEqual({ kind: 'stale', checkedAt: '2026-12-17' });
+    expect(guideState(visa, day('2027-04-01'))).toEqual({ kind: 'stale', checkedAt: '2026-12-17' });
   });
 
   it('puts only guides with fresh steps in the sitemap, plus the index', () => {

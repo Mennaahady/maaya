@@ -217,7 +217,7 @@ describe('Ma’aya core experience', () => {
 
   it('withholds the steps and says why once the source is overdue for review', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2027-02-01T10:00:00Z'));
+    vi.setSystemTime(new Date('2027-04-01T10:00:00Z'));
     const user = userEvent.setup();
     render(<HomeScreen />);
     await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);

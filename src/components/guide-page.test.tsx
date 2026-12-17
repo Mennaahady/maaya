@@ -6,7 +6,7 @@ import { GuideIndex, GuidePage } from './guide-page';
 
 const visa = findGuide('egypt-e-visa')!;
 const fresh = new Date('2026-12-09T10:00:00Z');
-const overdue = new Date('2027-02-01T10:00:00Z');
+const overdue = new Date('2027-04-01T10:00:00Z');
 
 describe('a guide page', () => {
   it('shows the steps with who they cover, what is not known, the date they were read, and that this is not the government', () => {

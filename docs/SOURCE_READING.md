@@ -244,7 +244,7 @@ A Facebook comment said someone tried for weeks to register a phone and pay its 
 
 ## Sources re-checked, 17 December 2026
 
-- 206 sources renewed to 16 January 2027 (`renewals.ts`). Each page was the same as its saved copy with its numbers found on it, or read again against every claim that cites it.
+- 206 sources renewed (`renewals.ts`). Government pages with no price: due 14 February, 28 February or 14 March 2027. News, prices and everyone else: due 10, 13 or 16 January. Each page was the same as its saved copy with its numbers found on it, or read again against every claim that cites it.
 - Claims cut back to what their page says: notary morning hours, traffic-unit hours (and Ramadan), the foreigners' marriage office address, the marriage-document papers, the guardian in an Egyptian marriage, khula, survivors' pension, owners' proof of residence, gas instalments, visa extension, school admission for non-Egyptians, state-funded treatment, the credit report, dual nationals and military service, the 15115 hours, one charity phone number, and the electricity company's 121.
 - Not renewed: the two Central Bank PDFs (the site refuses automated reading; download and read them by hand), the disability exam page (expired certificate), and the two office notices that exist only as photographs.
 - The checker does not see everything. On `moi.gov.eg`, residence sections load on a click and nationality sections have their own addresses (`.../nationality/index2/1` to `7`). The Cairo Metro prices are pictures of tables. Open these by hand when they are due.

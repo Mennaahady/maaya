@@ -78,7 +78,7 @@ describe('services added on 3 December', () => {
       const procedure = get(id);
       const answers = Object.fromEntries(procedure.questions.map(question => [question.id, true]));
       expect(evaluate(procedure, answers, FRESH, procedure.audiences[0]).status, id).toBe('supported');
-      expect(evaluate(procedure, answers, new Date('2027-02-01T00:00:00Z'), procedure.audiences[0]).status, id).toBe('stale');
+      expect(evaluate(procedure, answers, new Date('2027-04-01T00:00:00Z'), procedure.audiences[0]).status, id).toBe('stale');
     }
   });
 

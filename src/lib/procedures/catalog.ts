@@ -25,7 +25,7 @@ import type { Procedure } from './types';
 /**
  * Reviewed procedures. A procedure ships only with sources that name a publisher, a check date, a
  * review-by date and an owner (see validateCatalog). Do not add a step without a source.
- * reviewBy follows a proposed 30-day policy (docs/PLAN.md); change it when the founder sets one.
+ * reviewBy: up to 90 days for a government page with no price, up to 30 for the rest (docs/OPERATIONS.md, source review).
  */
 export const remoteGeneralPoaCases: Procedure = {
   id: 'remote-general-poa-cases',

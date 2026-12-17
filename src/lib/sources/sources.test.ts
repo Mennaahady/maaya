@@ -50,7 +50,7 @@ describe('buildKnowledge', () => {
   });
 
   it('leaves out a stale source, and one on a host that is not trusted', () => {
-    const stale = buildKnowledge(catalog, new Date('2027-02-01T10:00:00Z'));
+    const stale = buildKnowledge(catalog, new Date('2027-04-01T10:00:00Z'));
     expect(stale.passages).toEqual([]);
     expect(stale.skipped).toEqual(catalog.flatMap(procedure => procedure.sources).map(source => ({ sourceId: source.id, reason: 'stale' })));
 
