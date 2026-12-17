@@ -1,3 +1,4 @@
+import { checkGroundedAnswer, NUMBER_RULE } from './grounding';
 import type { Audience } from '@/lib/audience/audience';
 import type { Procedure } from '@/lib/procedures/types';
 import { findIssues } from '@/lib/share/redaction';
@@ -36,6 +37,7 @@ export type Complete = (request: { system: string; user: string }) => Promise<{ 
 export function buildPrompt(question: string, language: Language, passages: Passage[], sources: Record<string, KnowledgeSource>, context = ''): { system: string; user: string } {
   const system = [
     'You summarise published sources for people in Egypt. You are not an official source and you never speak for a government body.',
+    NUMBER_RULE,
     'Use ONLY the numbered passages in the user message. Do not use anything else you know, and do not guess.',
     `Every sentence of your answer must end with the id of the source it comes from, in square brackets, for example [${passages[0]?.sourceId ?? 'source-id'}]. Use only the source ids given. Put each id in its own brackets, as [first-id] [second-id], never two in one.`,
     `If the passages do not answer the question, reply with exactly ${NOT_COVERED_MARK} and nothing else.`,
@@ -55,39 +57,7 @@ export function buildPrompt(question: string, language: Language, passages: Pass
   return { system, user: `Passages:\n${lines.join('\n')}\n\n${context ? `${context}\n\n` : ''}Question: ${question}` };
 }
 
-/**
- * Check a model's reply before anyone sees it. It must cite at least one source, cite only sources it
- * was given, and cite one in every sentence. Anything else is thrown away, never shown.
- */
-export type AnswerCheckFailure = 'empty' | 'no-marks' | 'unknown-id' | 'unmarked-sentence';
-
-export function checkAnswer(text: string, allowedSourceIds: string[]): { ok: true; text: string; cited: string[] } | { ok: false; reason: AnswerCheckFailure } {
-  // A sentence drawn from two sources is often marked once, as [a, b]. When every id in it was given, it is the
-  // same as [a] [b], and it is written that way so each mark can be taken off before it is shown.
-  const trimmed = text.trim().replace(/\[([^\[\]]+)\]/g, (mark, inner: string) => {
-    const ids = inner.split(/[,;،]\s*|\s+/).filter(Boolean);
-    return ids.length > 1 && ids.every(id => allowedSourceIds.includes(id)) ? ids.map(id => `[${id}]`).join(' ') : mark;
-  });
-  if (!trimmed) return { ok: false, reason: 'empty' };
-  const marks = [...trimmed.matchAll(/\[([^\[\]\s]+)\]/g)].map(match => match[1]);
-  if (marks.length === 0) return { ok: false, reason: 'no-marks' };
-  if (marks.some(id => !allowedSourceIds.includes(id))) return { ok: false, reason: 'unknown-id' };
-  // Read it the way it was meant: a list number is not a sentence, and a mark just after the full stop belongs to
-  // the sentence before it. Only this copy is rearranged. What is shown is what the model wrote.
-  const read = trimmed
-    // "8 a.m. to 2 p.m." and "e.g." are not ends of sentences.
-    .replace(/\b([aApP])\.[mM]\.(?=\s+[a-z0-9])/g, '$1m')
-    .replace(/\b(e\.g|i\.e)\.(?=\s)/gi, '$1')
-    // Nor are "no. 19680", "Mr. Ahmed" or "the U.S.".
-    .replace(/\b(Mr|Mrs|Ms|Dr)\.(?=\s+[A-Z])/g, '$1')
-    .replace(/\b(No|no|vs|approx)\.(?=\s+[a-z0-9])/g, '$1')
-    .replace(/\b([A-Z])\.([A-Z])\.(?=\s)/g, '$1$2')
-    .replace(/^[ \t]*(?:\d+[.)]|[-*•])[ \t]+/gm, '')
-    .replace(/([.!?؟۔])["'”’»)]*((?:[ \t]*\[[^\[\]\s]+\])+)/g, ' $2$1');
-  const sentences = read.split(/(?<=[.!?؟۔])\s+|\n+/).map(sentence => sentence.trim()).filter(Boolean);
-  if (sentences.some(sentence => !/\[[^\[\]\s]+\][.!?؟۔]*$/.test(sentence))) return { ok: false, reason: 'unmarked-sentence' };
-  return { ok: true, text: trimmed, cited: [...new Set(marks)] };
-}
+export { checkAnswer, type AnswerCheckFailure } from './grounding';
 
 export type AnswerInput = {
   question: string;
@@ -174,10 +144,10 @@ async function findAnswer(input: AnswerInput): Promise<AgentAnswer> {
   // or fails, the keyword result stands.
   if (input.route && input.complete) {
     const picked = afterTheft(await routeQuestion({ question, knowledge: input.knowledge, catalog: input.catalog, route: input.route, onPicked: input.onRoute }), input, question);
-    if (picked.length > 0) found = retrieveFor(input.knowledge, picked, input.audience);
+    if (picked.length > 0) found = retrieveFor(input.knowledge, picked, input.audience, input.question);
     // A follow-up's own words ("what i pay?") match anything. With no new subject picked, it is about the last one.
     // Trouble is never a follow-up: someone robbed is not asking more about their visa.
-    else if (input.about?.length && !inTrouble(question)) found = retrieveFor(input.knowledge, input.about, input.audience);
+    else if (input.about?.length && !inTrouble(question)) found = retrieveFor(input.knowledge, input.about, input.audience, input.question);
   }
   if (found.status === 'none') return { kind: 'not-covered' };
   if (found.status === 'other-audience') return { kind: 'other-audience' };
@@ -195,7 +165,7 @@ async function findAnswer(input: AnswerInput): Promise<AgentAnswer> {
   if (reply.refused) return { kind: 'rejected', reason: 'refused' };
   if (reply.text.trim() === NOT_COVERED_MARK) return { kind: 'not-covered' };
 
-  const checked = checkAnswer(reply.text, [...new Set(passages.map(passage => passage.sourceId))]);
+  const checked = checkGroundedAnswer(reply.text, passages, input.language);
   if (!checked.ok) {
     console.error(`[agent] answer thrown away (${checked.reason})`);
     // The model's words are dropped, but the person still gets the checked steps rather than an error.
