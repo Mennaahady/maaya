@@ -20,6 +20,8 @@ const nextConfig: NextConfig = nativeBuild
       ...(lockSteps ? { turbopack: { resolveAlias: { '@/lib/procedures/app-catalog': './src/lib/procedures/app-catalog.preview.ts' } } } : {}),
       // Only the live website may be listed by a search engine. Test copies and a developer's machine are kept out.
       async headers() {
+        // The store apps read this from inside the app, and must always see the latest (scripts/vercel-build.mjs).
+        const appUpdate = { source: '/app-update/latest.json', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }, { key: 'Cache-Control', value: 'no-store' }] };
         const noindex = { key: 'X-Robots-Tag', value: 'noindex, nofollow' };
         return [
           {
@@ -37,6 +39,7 @@ const nextConfig: NextConfig = nativeBuild
           // The moderators' page is never listed, whatever the rule above says.
           { source: '/moderate', headers: [noindex] },
           // The partner list is public, and the store apps read it from their own origin.
+          appUpdate,
           { source: '/partners/list.json', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
         ];
       },

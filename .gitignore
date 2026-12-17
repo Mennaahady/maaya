@@ -18,3 +18,6 @@ firebase-debug.log*
 .vercel
 
 .vercel
+# Built on each production deploy (scripts/vercel-build.mjs).
+public/app-update/
+android/.kotlin/

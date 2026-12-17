@@ -1,3 +1,4 @@
+import { AppUpdate } from '@/components/app-update';
 import type { Metadata, Viewport } from 'next';
 import { connection } from 'next/server';
 import { Aref_Ruqaa, Baloo_Bhaijaan_2, Cairo, El_Messiri, IBM_Plex_Sans_Arabic, Lalezar } from 'next/font/google';
@@ -34,6 +35,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {isTestCopy(process.env) && <p className="test-copy-strip" role="note">Test · <span lang="ar" dir="rtl">تجربة</span></p>}
         {children}
         {countsVisits(process.env) && <VisitCounter />}
+        {nativeBuild && <AppUpdate />}
       </body>
     </html>
   );

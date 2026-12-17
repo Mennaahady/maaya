@@ -137,3 +137,13 @@ Not checked: a signed release bundle, running on a real phone or emulator, the i
 - Create the review account with sample data, and say in the review notes how to reach each feature and that moderation is by a person.
 - Say in the review notes where blocking is: “Block this person” under a story or an added place, undone on the account screen.
 - Run through `docs/STORE_PRIVACY_ANSWERS.md` against the forms' current wording.
+
+## Updates without a store release
+
+Every production deploy also builds the app pages and publishes them at `/app-update/` (`scripts/vercel-build.mjs`). An installed app downloads a newer copy and uses it from its next start. Screens, guides, dates and wording need no new release.
+
+- A new release is still needed for a native change: a plugin, a permission, an icon, a Capacitor version.
+- Added or upgraded a native plugin? Add it to `src/lib/app-update/shell.json` and set `minBuild` to the first store build that contains it, so older apps keep their own pages. A test fails until the list matches.
+- The public values the published pages are built with are in `src/lib/app-update/app-env.json`; keep them the same as `codemagic.yaml` (a test checks).
+- A bad update: deploy the previous commit again. It becomes the newest one.
+- Apple guideline 2.5.2: send fixes, content and design tweaks over the air. Put a large new feature through review.

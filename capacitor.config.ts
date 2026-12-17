@@ -27,6 +27,15 @@ const config: CapacitorConfig = {
     NativePurchases: {
       autoFinishTransactions: false,
     },
+    // New pages come from maayaapp.com (src/lib/app-update). The app does the asking itself; nothing goes to Capgo.
+    CapacitorUpdater: {
+      autoUpdate: 'off',
+      statsUrl: '',
+      updateUrl: '',
+      channelUrl: '',
+      autoDeleteFailed: false,
+      appReadyTimeout: 20000,
+    },
     LocalNotifications: {
       iconColor: '#782679',
     },

@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import type { Backend, Session } from '@/lib/backend/backend';
 import { isEmail } from '@/lib/backend/backend';
 import type { Language } from '@/lib/i18n/direction';
-import { authRedirect } from '@/lib/native/platform';
+import { authRedirect, isAndroidApp } from '@/lib/native/platform';
 import { inSocialBrowser } from '@/lib/native/in-app-browser';
 import { accountCopy } from './account-copy';
 import { RoadScene } from './ahwa/road-scene';
@@ -63,12 +63,16 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
   const [inApp, setInApp] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setInApp(inSocialBrowser()), []);
+  // Updated pages are built once for both phones; Apple sign-in is offered on the iPhone and the website only.
+  const [android, setAndroid] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setAndroid(isAndroidApp()), []);
 
   const redirect = authRedirect();
   // On the website, Google's own button, so Google's screen names maayaapp.com. The store apps keep the browser sheet.
   const googleClient = isNative() ? null : googleClientId();
   // Google refuses to sign anyone in from the browser inside another app.
-  const methods = offeredMethods().filter(method => !(inApp && method === 'google'));
+  const methods = offeredMethods().filter(method => !(inApp && method === 'google') && !(android && method === 'apple'));
   const byEmail = methods.includes('email');
 
   async function sendLink(event: React.FormEvent) {

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Capacitor } from '@capacitor/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Backend, Result } from '@/lib/backend/backend';
 import { fakeBackend } from '@/test/fake-backend';
@@ -57,6 +58,19 @@ describe('signing in with the code from the email', () => {
   it('shows no code box when the email could not be sent', async () => {
     await askForCode(fakeBackend({ signInWithEmail: vi.fn().mockResolvedValue(bad) }));
     expect(screen.queryByLabelText(/code from the email/i)).not.toBeInTheDocument();
+  });
+});
+
+describe('the Android app', () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
+
+  // Updated pages are built once for both phones, with the iPhone list of sign-in ways.
+  it('offers Google and not Apple, even from pages built for both phones', () => {
+    vi.stubEnv('NEXT_PUBLIC_SIGN_IN_METHODS', 'google,apple');
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+    setup(fakeBackend());
+    expect(screen.queryByRole('button', { name: /apple/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /google/i })).toBeInTheDocument();
   });
 });
 
