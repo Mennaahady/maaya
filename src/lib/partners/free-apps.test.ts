@@ -25,4 +25,23 @@ describe('free apps we recommend', () => {
     expect(sekka.offer.ar).toContain('القاهرة الكبرى وإسكندرية');
     expect([sekka.website.en, sekka.website.ar]).toEqual(['https://sekka-eg.com/en/', 'https://sekka-eg.com']);
   });
+
+  it('shows InEgypt when a visitor asks about travel or getting around', () => {
+    for (const question of ['things to do in Luxor', 'is there a train to Aswan', 'how do tourists get around Cairo', 'أماكن أزورها في مصر', 'ميعاد القطار لأسوان']) expect(names([], question), question).toContain('inegypt');
+  });
+
+  it('keeps InEgypt off papers, the metro guides and other questions', () => {
+    for (const question of ['how do I renew my passport', 'tourist visa extension', 'where do I train my staff', 'عايز أجدد الإقامة']) expect(names([], question), question).not.toContain('inegypt');
+    expect(names(['metro-tickets'])).toEqual(['sekka']);
+    expect(names(['tourist-stay-extension'])).toEqual([]);
+  });
+
+  it('gives InEgypt’s own line, says it is for iPhone and has a paid tier', () => {
+    const app = FREE_APPS.find(entry => entry.id === 'inegypt')!;
+    expect(app.offer.en).toContain('Free iPhone app for visiting and getting around Egypt');
+    expect(app.offer.en).toContain('optional paid');
+    expect(app.offer.ar).toContain('للآيفون');
+    expect(app.offer.ar).toContain('اختياري');
+    expect([app.website.en, app.website.ar]).toEqual(['https://inegypt.app/', 'https://inegypt.app/ar/']);
+  });
 });

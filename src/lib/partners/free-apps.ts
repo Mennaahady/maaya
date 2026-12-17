@@ -1,3 +1,4 @@
+import { topicsIn } from './partners';
 import type { Localized } from '@/lib/procedures/types';
 
 /**
@@ -16,6 +17,8 @@ export type FreeApp = {
   services: readonly string[];
   /** Words of a question that the card shows under, matched on the phone. */
   words: readonly RegExp[];
+  /** Word topics of a question (partners.ts) that the card shows under too. */
+  topics?: readonly string[];
 };
 
 export const FREE_APPS: readonly FreeApp[] = [
@@ -34,10 +37,25 @@ export const FREE_APPS: readonly FreeApp[] = [
       /مواصلات/, /ميكروباص/, /(إ|ا)زاي (أ|ا)روح/, /(أ|ا)روح .{1,40}(إ|ا)زاي/,
     ],
   },
+  {
+    id: 'inegypt',
+    name: { en: 'InEgypt', ar: 'InEgypt' },
+    // The first sentence of each is the maker's own line (their long dash is a colon here). The second is ours: what is paid is said on the card.
+    offer: {
+      en: 'Free iPhone app for visiting and getting around Egypt: day-by-day trip plans, Cairo Metro/train/bus routes, and dated fair prices & scam tips. Free to download, with an optional paid Pro tier.',
+      ar: 'تطبيق مجاني للآيفون للسفر والتنقل في مصر: خطط رحلتك يومًا بيوم، واعرف مسارات المترو والقطارات والأتوبيسات، والأسعار العادلة وأشهر طرق الاحتيال قبل الدفع. التحميل ببلاش، وفيه اشتراك Pro مدفوع اختياري.',
+    },
+    website: { en: 'https://inegypt.app/', ar: 'https://inegypt.app/ar/' },
+    logo: '/partners/inegypt.svg',
+    services: [],
+    topics: ['tours'],
+    words: [/\btrains?\b(?! (my|our|the|new|a|an|staff|employees)\b)/i, /\bget(ting)? around\b/i, /قطار/],
+  },
 ];
 
 /** The free apps that fit the services on screen or the words of the question. */
 export function freeAppsFor(services: { id: string }[], question = ''): FreeApp[] {
   const ids = new Set(services.map(service => service.id));
-  return FREE_APPS.filter(app => app.services.some(id => ids.has(id)) || app.words.some(words => words.test(question)));
+  const topics = topicsIn(question);
+  return FREE_APPS.filter(app => app.services.some(id => ids.has(id)) || app.words.some(words => words.test(question)) || app.topics?.some(topic => topics.includes(topic)));
 }
