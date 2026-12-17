@@ -472,6 +472,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .view.office h2, .view.office h3 { margin: 0; font-size: 22px; }
 .current-queue ul { margin: 0; padding-inline-start: 22px; }
 .current-queue .link-btn { justify-self: start; }
+.saved-controls, .tailor { display: grid; gap: 12px; }
+.tailor ol, .tailor ul, .saved-controls ul { margin: 0; padding-inline-start: 22px; }
 .view.office ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; }
 .places .back { justify-self: start; min-height: 44px; }
 .kinds { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }

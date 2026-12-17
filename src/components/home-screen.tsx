@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { getDirection, type Language } from '@/shared/i18n/direction';
 import { browserLanguages, loadLanguage, saveLanguage } from '@/shared/i18n/language-choice';
@@ -51,6 +51,14 @@ import { isNative } from '@/infrastructure/native/platform';
 import { cancelJourneyReminder, remindersAvailable, scheduleJourneyReminder } from '@/infrastructure/native/reminders';
 import { shareProcedure as shareWithPhone } from '@/infrastructure/native/share';
 import { useCheckInSync } from './use-checkin-sync';
+import { activeJourney, clearCollection, diffPlan, EMPTY, forget, legacyView, loadCollection, markSeen, saveCollection, startJourney, updateActive, type Collection } from '@/features/journey/collection';
+import { planSteps, questionsFor } from '@/knowledge/rules/rules';
+import type { CheckIn } from '@/features/checkins/checkin';
+import { switches } from '@/shared/switches';
+import { savedRows } from './saved-steps';
+import { SavedControls } from './saved-controls';
+import { TailorForm } from './tailor-form';
+import { journeysCopy } from './journeys-copy';
 import { accountCopy } from './account-copy';
 import { getBackend } from '@/infrastructure/backend';
 import { withdrawAiConsent } from '@/features/consent/ai-consent';
@@ -116,7 +124,11 @@ export default function HomeScreen() {
   const [draft, setDraft] = useState<ShareDraft>(emptyDraft);
   const [shareStage, setShareStage] = useState<ShareStage>('write');
   const [shareProcedure, setShareProcedure] = useState<string | null>(null);
-  const [journey, setJourney] = useState<Journey | null>(null);
+  // With tailored checklists on, several are kept and the active one stands in for the single one below.
+  const tailored = switches().tailoredJourneys;
+  const [single, setJourney] = useState<Journey | null>(null);
+  const [collection, setCollection] = useState<Collection>(EMPTY);
+  const [tailoring, setTailoring] = useState<Procedure | null>(null);
   const [audience, setAudience] = useState<Audience | null>(null);
   const [category, setCategory] = useState<CategoryId>(catalog[0].category);
   // The place the person asked for in the ask box, if that is why the map is opening.
@@ -191,10 +203,12 @@ export default function HomeScreen() {
   const t = copy[language];
   const dir = getDirection(language);
   const numbers = new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en');
+  const active = tailored ? activeJourney(collection) : null;
+  const activeProcedure = active ? findProcedure(active.procedureId) : null;
+  const journey = useMemo(() => (!tailored ? single : active && activeProcedure ? legacyView(active, activeProcedure) : null), [tailored, single, active, activeProcedure]);
   const saved = journey ? findProcedure(journey.procedureId) : null;
   const checked = journey?.checked ?? [];
   const done = checked.filter(Boolean).length;
-  const hereIndex = checked.findIndex(value => !value);
   const selectedProcedure = findProcedure(selected);
   // Procedures are grouped by topic. Topics with something for this person come first, and inside a topic so do their procedures.
   const fits = (procedure: Procedure) => !audience || procedure.audiences.includes(audience);
@@ -213,14 +227,19 @@ export default function HomeScreen() {
   // The journey and the audience choice live on this device. They are read after the first render so the server and browser render the same page.
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect */
-    setJourney(loadJourney(deviceStore()));
+    if (switches().tailoredJourneys) setCollection(loadCollection(deviceStore(), findProcedure, new Date()));
+    else setJourney(loadJourney(deviceStore()));
     setAudience(loadAudience(deviceStore()));
     /* eslint-enable react-hooks/set-state-in-effect */
     deviceLoaded.current = true;
   }, []);
   useEffect(() => {
-    if (deviceLoaded.current) storeJourney(deviceStore(), journey);
-  }, [journey]);
+    if (deviceLoaded.current && !tailored) storeJourney(deviceStore(), single);
+  }, [single, tailored]);
+  useEffect(() => {
+    // An empty list is not written over storage that has not been read yet.
+    if (deviceLoaded.current && tailored && collection !== EMPTY) saveCollection(deviceStore(), collection, findProcedure);
+  }, [collection, tailored]);
   useEffect(() => {
     if (deviceLoaded.current) saveAudience(deviceStore(), audience);
   }, [audience]);
@@ -426,7 +445,25 @@ export default function HomeScreen() {
     if (selectedProcedure?.questions.every(q => next[q.id] === true)) setEvaluation(evaluate(selectedProcedure, next, new Date(), audience));
   }
 
+  /** A service in full where it is here, so that a checklist is never built from a website preview. */
+  const findFull = (id: string) => [answerService.procedure, journeyService.procedure].find(item => item?.id === id && !item.locked) ?? findProcedure(id);
+
+  function saveChecklist(procedureId: string, plan = planSteps(findFull(procedureId)!, {}, findFull, new Date()).steps) {
+    setCollection(current => startJourney(current, procedureId, plan, findFull, new Date(), null));
+    setTailoring(null);
+  }
+
   function saveJourney(procedureId: string, stepCount: number) {
+    if (tailored) {
+      const procedure = findFull(procedureId);
+      if (!procedure) return;
+      const kept = collection.journeys.some(item => item.procedureId === procedureId);
+      // Already saved: show it as it is. New, with questions to ask: ask them first.
+      if (kept) setCollection(current => ({ ...current, activeId: current.journeys.find(item => item.procedureId === procedureId)!.id }));
+      else if (!procedure.locked && questionsFor(procedureId).length > 0) setTailoring(procedure);
+      else saveChecklist(procedureId);
+      return;
+    }
     setJourney(current => (current?.procedureId === procedureId ? current : { procedureId, checked: Array(stepCount).fill(false), checkIns: {} }));
   }
 
@@ -445,7 +482,6 @@ export default function HomeScreen() {
     { id: 'journeys', icon: 'journeys', label: t.journeys, name: t.journeys },
   ];
 
-  const stateOf = (index: number): Stop['state'] => (checked[index] ? 'done' : index === hereIndex ? 'here' : 'todo');
   const money = new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en', { style: 'currency', currency: 'EGP', maximumFractionDigits: 2 });
   const dot = <span className="stop-dot" aria-hidden="true" />;
   // The app shows what was read and links to no page. The day it was checked stays: it says how fresh it is.
@@ -453,6 +489,31 @@ export default function HomeScreen() {
 
   const kept = journeyService.procedure;
   const keptSteps = kept ? kept.steps.filter(step => !step.locked) : [];
+  // The rows of the saved checklist, from step ids when tailored and from positions otherwise.
+  const rows = active
+    ? savedRows(active, language, findFull, new Date())
+    : keptSteps.map((step, index) => ({ ref: step.id, text: step.text[language], checked: checked[index] === true, own: true, check: false, expired: undefined as string | undefined }));
+  const total = active ? active.steps.length : checked.length;
+  const doneCount = active ? active.steps.filter(step => active.done.includes(step.ref)).length : done;
+  const here = rows.findIndex(row => !row.checked);
+  const reworded = active ? diffPlan(active, active.steps, findFull).changed.length > 0 : false;
+  function tick(ref: string, on: boolean) {
+    if (tailored) { setCollection(current => updateActive(current, item => ({ ...item, done: on ? [...item.done.filter(done => done !== ref), ref] : item.done.filter(done => done !== ref) }))); return; }
+    const index = keptSteps.findIndex(step => step.id === ref);
+    setJourney(current => (current ? { ...current, checked: current.checked.map((value, i) => (i === index ? on : value)) } : current));
+  }
+  function checkIn(stepId: string, next: CheckIn) {
+    if (tailored) { setCollection(current => updateActive(current, item => ({ ...item, checkIns: { ...item.checkIns, [stepId]: next } }))); return; }
+    setJourney(current => (current ? { ...current, checkIns: { ...current.checkIns, [stepId]: next } } : current));
+  }
+  function clearActive() {
+    if (tailored) setCollection(current => (current.activeId ? forget(current, current.activeId) : current));
+    else setJourney(null);
+    setTailoring(null);
+    void cancelJourneyReminder();
+    setReminderAt(null);
+  }
+
   // What an empty My journeys shows: how a checklist looks, with nothing to tick and nothing kept.
   const sampleStops: Stop[] = t.sampleSteps.map((text, index) => ({ key: `sample-${index}`, state: index === 0 ? 'here' : 'todo', content: (<>{dot}<p className="stop-text">{text}</p></>) }));
 
@@ -545,6 +606,7 @@ export default function HomeScreen() {
         {result.status === 'supported' && canShare && <button type="button" className="btn ghost" onClick={() => share(procedure)}>{t.shareSteps}</button>}
         {nativeNote && <p className="error" role="alert">{nativeNote}</p>}
         {result.status === 'supported' && journey?.procedureId === procedure.id && <p className="notice" role="status">{t.saved}</p>}
+        {tailoring?.id === procedure.id && <TailorForm language={language} procedure={tailoring} find={findFull} now={new Date()} onSave={plan => saveChecklist(tailoring.id, plan)} onCancel={() => setTailoring(null)} />}
       </section>
       {/* Outside the checked steps, flagged as paid: a partner whose topics fit this service. */}
       {result.status === 'supported' && partnersFor(partners, [procedure]).map(partner => <PartnerCard key={partner.id} partner={partner} language={language} place="answer" />)}
@@ -806,7 +868,7 @@ export default function HomeScreen() {
             session={session}
             onLanguage={chooseLanguage}
             onBack={() => { if (!session) passWelcome(); if (view !== 'home') openView('home'); }}
-            onDeleted={() => { setJourney(null); setAudience(null); withdrawAiConsent(deviceStore()); }}
+            onDeleted={() => { setJourney(null); setCollection(EMPTY); clearCollection(deviceStore()); setAudience(null); withdrawAiConsent(deviceStore()); }}
           />
         )}
 
@@ -818,7 +880,9 @@ export default function HomeScreen() {
         {view === 'journeys' && (
           <div className="view journeys">
             <h1 id="view-title" tabIndex={-1} className="view-title">{t.checklist}</h1>
-            {saved && <button type="button" className="btn ghost" onClick={() => { setJourney(null); void cancelJourneyReminder(); setReminderAt(null); }}>{t.clearJourney}</button>}
+            {saved && !tailored && <button type="button" className="btn ghost" onClick={clearActive}>{t.clearJourney}</button>}
+            {active && <SavedControls language={language} collection={collection} find={findProcedure} full={kept && !kept.locked ? kept : null} reworded={reworded} onSelect={id => { setTailoring(null); setCollection(current => ({ ...current, activeId: id })); }} onSeen={() => setCollection(current => markSeen(current, findFull))} onTailor={() => setTailoring(kept)} onRemove={clearActive} onOffices={() => openView('offices')} />}
+            {active && kept && tailoring?.id === kept.id && <TailorForm language={language} procedure={tailoring} find={findFull} now={new Date()} current={active} onSave={plan => saveChecklist(tailoring.id, plan)} onCancel={() => setTailoring(null)} />}
             {saved && canRemind && (reminderAt
               ? (
                 <p className="notice" role="status">
@@ -831,27 +895,28 @@ export default function HomeScreen() {
             {saved ? (
               <>
                 <p className="proc" dir="auto">{saved.title[language]}</p>
-                <p className="progress">{numbers.format(done)} / {numbers.format(checked.length)}</p>
+                <p className="progress">{numbers.format(doneCount)} / {numbers.format(total)}</p>
                 <Road
                   label={t.checklist}
-                  stops={keptSteps.map((step, index) => ({
-                    key: `step-${step.id}`,
-                    state: stateOf(index),
+                  stops={rows.map((row, index) => ({
+                    key: `step-${row.ref}`,
+                    state: row.checked ? 'done' : index === here ? 'here' : 'todo',
                     content: (
                       <>
                         <label className="step">
-                          <input className="stop-dot" type="checkbox" checked={checked[index] === true} onChange={e => setJourney(current => (current ? { ...current, checked: current.checked.map((value, i) => (i === index ? e.target.checked : value)) } : current))} />
-                          <span className="stop-text"><b>{numbers.format(index + 1)}</b> {step.text[language]}</span>
+                          <input className="stop-dot" type="checkbox" checked={row.checked} onChange={e => tick(row.ref, e.target.checked)} />
+                          <span className="stop-text"><b>{numbers.format(index + 1)}</b> {row.expired ? journeysCopy[language].old.replace('{authority}', row.expired) : row.text}</span>
                         </label>
-                        {index === hereIndex && <button type="button" className="btn step-continue" onClick={() => openAnswer(saved)}>{t.continueStep}<Icon name="arrow" mirror /></button>}
-                        {checked[index] === true && (
+                        {row.check && <p className="hint">{journeysCopy[language].checkApplies}</p>}
+                        {index === here && <button type="button" className="btn step-continue" onClick={() => openAnswer(saved)}>{t.continueStep}<Icon name="arrow" mirror /></button>}
+                        {row.checked && row.own && (
                           <StepCheckIn
                             language={language}
                             t={t}
-                            stepId={step.id}
+                            stepId={row.ref}
                             syncNote={backend ? (session ? t.checkinCounted : t.checkinSignIn) : undefined}
-                            checkIn={journey?.checkIns[step.id]}
-                            onChange={next => setJourney(current => (current ? { ...current, checkIns: { ...current.checkIns, [step.id]: next } } : current))}
+                            checkIn={journey?.checkIns[row.ref]}
+                            onChange={next => checkIn(row.ref, next)}
                           />
                         )}
                       </>
