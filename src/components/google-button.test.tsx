@@ -112,6 +112,31 @@ describe("Google's own sign-in button on the website", () => {
     expect(screen.getByRole('button', { name: t.google })).toBeInTheDocument();
   });
 
+  it('measures the button itself, because its wrapper is stretched to the height of the box and always looks right', async () => {
+    vi.stubEnv('NEXT_PUBLIC_GOOGLE_CLIENT_ID', CLIENT);
+    let drawn = 588;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const tall = this.getAttribute('role') === 'button' ? drawn : this.parentElement?.classList.contains('google-button') ? 44 : 0;
+      return { x: 0, y: 0, top: 0, left: 0, right: 400, bottom: tall, width: 400, height: tall, toJSON: () => ({}) };
+    });
+    const initialize = vi.fn();
+    const renderButton = vi.fn((element: HTMLElement) => {
+      const wrapper = document.createElement('div');
+      const button = document.createElement('div');
+      button.setAttribute('role', 'button');
+      wrapper.append(button);
+      element.append(wrapper);
+    });
+    (window as unknown as { google?: unknown }).google = { accounts: { id: { initialize, renderButton } } };
+    const { container } = render(<AccountPanel language="en" backend={fakeBackend()} session={null} onBack={() => {}} onDeleted={() => {}} />);
+    await waitFor(() => expect(renderButton).toHaveBeenCalled());
+    await new Promise(resolve => setTimeout(resolve, 350));
+    expect(container.querySelector('.google-button')).toHaveAttribute('data-ready', 'false');
+
+    drawn = 44;
+    await waitFor(() => expect(container.querySelector('.google-button')).toHaveAttribute('data-ready', 'true'));
+  });
+
   it('gives up on Google’s button when it is never drawn properly, and keeps ours', async () => {
     vi.stubEnv('NEXT_PUBLIC_GOOGLE_CLIENT_ID', CLIENT);
     // Hold back the four-second wait, so the test can end it at once.

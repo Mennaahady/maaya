@@ -38,9 +38,10 @@ export function GoogleButton({ clientId, language, onToken, fallback }: Props) {
     let live = true;
     let looking: ReturnType<typeof setInterval> | undefined;
     let giveUp: ReturnType<typeof setTimeout> | undefined;
-    // Measures what Google drew, not its box: while the box is hidden it is cut to one line.
+    // Measures the button itself. Its wrapper is stretched to the height of the box, which is cut to one line while
+    // hidden, so the wrapper always looks the right size.
     const isDrawn = () => {
-      const drawn = box.current?.firstElementChild;
+      const drawn = box.current?.querySelector('[role="button"], iframe') ?? box.current?.firstElementChild;
       const height = drawn ? drawn.getBoundingClientRect().height : 0;
       return height >= DRAWN_AT_LEAST && height <= DRAWN_AT_MOST;
     };

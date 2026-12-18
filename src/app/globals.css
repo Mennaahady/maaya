@@ -743,7 +743,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .google-button { min-block-size: 44px; display: flex; justify-content: center; }
 /* Until it is drawn properly Google's button (its logo alone is hundreds of pixels tall without Google's stylesheet) stays out of sight
    and out of the way, and our own button holds the place. */
-.google-button[data-ready="false"] { position: absolute; inset-inline: 0; inset-block-start: 0; max-block-size: 44px; overflow: hidden; visibility: hidden; pointer-events: none; }
+.google-button[data-ready="false"] { position: absolute; inset-inline: 0; inset-block-start: 0; max-block-size: 44px; overflow: hidden; visibility: hidden; pointer-events: none; align-items: flex-start; }
 .join .account-signin .btn { justify-self: stretch; justify-content: center; }
 .hello { margin-block-end: 6px; color: var(--sun); font-size: 18px; font-weight: 800; }
 
