@@ -18,13 +18,10 @@ function stubGoogle() {
 
 /** Google draws its button with a stylesheet of its own. Until that arrives the logo is drawn hundreds of pixels tall. */
 function stubDrawnHeight(height: () => number) {
-  const watchers: Array<() => void> = [];
-  vi.stubGlobal('ResizeObserver', class { constructor(callback: () => void) { watchers.push(callback); } observe() {} disconnect() {} });
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
     const tall = this.parentElement?.classList.contains('google-button') ? height() : 0;
     return { x: 0, y: 0, top: 0, left: 0, right: 400, bottom: tall, width: 400, height: tall, toJSON: () => ({}) };
   });
-  return { resized: () => watchers.forEach(callback => callback()) };
 }
 
 async function sha256Hex(text: string) {
@@ -38,6 +35,7 @@ describe("Google's own sign-in button on the website", () => {
 
   it('replaces our Google button when a client is set, and signs in with its token and the raw nonce', async () => {
     vi.stubEnv('NEXT_PUBLIC_GOOGLE_CLIENT_ID', CLIENT);
+    stubDrawnHeight(() => 44);
     const google = stubGoogle();
     const backend = fakeBackend({ signInWithGoogleToken: vi.fn().mockResolvedValue({ ok: true, value: undefined }) });
     render(<AccountPanel language="en" backend={backend} session={null} onBack={() => {}} onDeleted={() => {}} />);
@@ -87,7 +85,7 @@ describe("Google's own sign-in button on the website", () => {
   it('shows our own button at once, and swaps to Google’s only once Google has drawn it properly', async () => {
     vi.stubEnv('NEXT_PUBLIC_GOOGLE_CLIENT_ID', CLIENT);
     let drawn = 578;
-    const drawing = stubDrawnHeight(() => drawn);
+    stubDrawnHeight(() => drawn);
     const google = stubGoogle();
     const { container } = render(<AccountPanel language="en" backend={fakeBackend()} session={null} onBack={() => {}} onDeleted={() => {}} />);
 
@@ -99,9 +97,19 @@ describe("Google's own sign-in button on the website", () => {
     expect(container.querySelector('.google-button')).toHaveAttribute('data-ready', 'false');
 
     drawn = 44;
-    act(() => drawing.resized());
-    expect(screen.queryByRole('button', { name: t.google })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('button', { name: t.google })).not.toBeInTheDocument());
     expect(container.querySelector('.google-button')).toHaveAttribute('data-ready', 'true');
+  });
+
+  it('does not take Google’s empty wrapper, before the button is inside it, for a button drawn properly', async () => {
+    vi.stubEnv('NEXT_PUBLIC_GOOGLE_CLIENT_ID', CLIENT);
+    stubDrawnHeight(() => 0);
+    const google = stubGoogle();
+    const { container } = render(<AccountPanel language="en" backend={fakeBackend()} session={null} onBack={() => {}} onDeleted={() => {}} />);
+    await waitFor(() => expect(google.renderButton).toHaveBeenCalled());
+    await new Promise(resolve => setTimeout(resolve, 350));
+    expect(container.querySelector('.google-button')).toHaveAttribute('data-ready', 'false');
+    expect(screen.getByRole('button', { name: t.google })).toBeInTheDocument();
   });
 
   it('gives up on Google’s button when it is never drawn properly, and keeps ours', async () => {
@@ -126,6 +134,7 @@ describe("Google's own sign-in button on the website", () => {
 
   it('is used on the moderators’ sign-in too', async () => {
     vi.stubEnv('NEXT_PUBLIC_GOOGLE_CLIENT_ID', CLIENT);
+    stubDrawnHeight(() => 44);
     const google = stubGoogle();
     const backend = fakeBackend({ signInWithGoogleToken: vi.fn().mockResolvedValue({ ok: true, value: undefined }) });
     render(<ModeratorSignIn backend={backend} />);

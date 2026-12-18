@@ -13,8 +13,11 @@ type Props = {
   fallback: React.ReactNode;
 };
 
-/** Google's button is 40 to 44 pixels high. Drawn before its stylesheet arrives, its logo alone is hundreds. */
+/** Google's button is 40 to 44 pixels high. Drawn before its stylesheet arrives, its logo alone is hundreds, and before it is built there is nothing. */
+const DRAWN_AT_LEAST = 24;
 const DRAWN_AT_MOST = 64;
+/** How often to look. Google's box is cut to one line while hidden, so its size cannot be watched, only measured. */
+const LOOK_EVERY_MS = 100;
 /** How long to wait for Google's button to be drawn properly before keeping ours. */
 const GIVE_UP_AFTER_MS = 4000;
 
@@ -33,17 +36,18 @@ export function GoogleButton({ clientId, language, onToken, fallback }: Props) {
 
   useEffect(() => {
     let live = true;
-    let watcher: ResizeObserver | undefined;
+    let looking: ReturnType<typeof setInterval> | undefined;
     let giveUp: ReturnType<typeof setTimeout> | undefined;
     // Measures what Google drew, not its box: while the box is hidden it is cut to one line.
     const isDrawn = () => {
       const drawn = box.current?.firstElementChild;
-      return Boolean(drawn && drawn.getBoundingClientRect().height <= DRAWN_AT_MOST);
+      const height = drawn ? drawn.getBoundingClientRect().height : 0;
+      return height >= DRAWN_AT_LEAST && height <= DRAWN_AT_MOST;
     };
     const check = () => {
       if (!live || !isDrawn()) return;
       setLook('drawn');
-      watcher?.disconnect();
+      clearInterval(looking);
       clearTimeout(giveUp);
     };
 
@@ -54,10 +58,7 @@ export function GoogleButton({ clientId, language, onToken, fallback }: Props) {
         google.initialize({ client_id: clientId, nonce: nonce.hashed, ux_mode: 'popup', use_fedcm_for_button: true, callback: response => latest.current(response.credential, nonce.raw) });
         box.current.replaceChildren();
         google.renderButton(box.current, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', locale: language, width: Math.min(box.current.clientWidth || 320, 400) });
-        if (typeof ResizeObserver !== 'undefined') {
-          watcher = new ResizeObserver(check);
-          watcher.observe(box.current);
-        }
+        looking = setInterval(check, LOOK_EVERY_MS);
         giveUp = setTimeout(() => { if (live) setLook(now => (now === 'drawn' ? now : 'failed')); }, GIVE_UP_AFTER_MS);
         check();
       } catch {
@@ -65,7 +66,7 @@ export function GoogleButton({ clientId, language, onToken, fallback }: Props) {
       }
     })();
 
-    return () => { live = false; watcher?.disconnect(); clearTimeout(giveUp); };
+    return () => { live = false; clearInterval(looking); clearTimeout(giveUp); };
   }, [clientId, language]);
 
   // The same wrapper in every state, so our button is never torn down and rebuilt under a finger.
