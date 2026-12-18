@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FREE_APPS, freeAppsFor } from './free-apps';
 
@@ -43,5 +45,43 @@ describe('free apps we recommend', () => {
     expect(app.offer.ar).toContain('للآيفون');
     expect(app.offer.ar).toContain('اختياري');
     expect([app.website.en, app.website.ar]).toEqual(['https://inegypt.app/', 'https://inegypt.app/ar/']);
+  });
+});
+
+describe('Egypt Trains, the free app that says where the train is', () => {
+  const trains = FREE_APPS.find(app => app.id === 'egypt-trains');
+
+  it('shows for a question about a train, next to InEgypt, which also answers train questions', () => {
+    for (const question of ['what time is the train to Aswan', 'how late is my train', 'train station in Giza', 'railway timetable', 'القطر وصل فين', 'مواعيد القطارات لأسوان', 'حجز تذكرة قطار', 'ركبت بالقطر ولا الأتوبيس', 'السكة الحديد فيها تأخير']) expect(names([], question), question).toContain('egypt-trains');
+  });
+
+  it('stays out of Qatar, the verb to train, the metro and other questions', () => {
+    for (const question of ['visa for Qatar', 'تأشيرة قطر', 'سفر لدولة قطر', 'the company must train two Egyptian assistants', 'train my staff', 'القطري', 'how do I renew my passport', 'الميترو بيقفل امتى']) expect(names([], question), question).not.toContain('egypt-trains');
+  });
+
+  it('does not take the metro guides from Sekka', () => {
+    expect(names(['metro-tickets'])).toEqual(['sekka']);
+    expect(names(['metro-subscription'])).toEqual(['sekka']);
+  });
+
+  it('is on the list, with the name and the line the makers sent, over https, the same page in both languages', () => {
+    expect(trains).toBeDefined();
+    expect(trains!.name.ar).toBe('قطارات مصر - القطر وصل فين');
+    expect(trains!.name.en).toBe('Egypt Trains');
+    expect([trains!.website.en, trains!.website.ar]).toEqual(['https://egypttrains.com/train-app', 'https://egypttrains.com/train-app']);
+    expect(trains!.offer.ar).toContain('رقم الرصيف');
+    expect(trains!.offer.en).toContain('platform');
+  });
+
+  it('claims nothing about being checked, official or tied to the railway', () => {
+    const text = [trains!.offer.en, trains!.offer.ar, trains!.name.en, trains!.name.ar].join(' ');
+    expect(text).not.toMatch(/verified|official|approved|government|authority|checked|endorsed/i);
+    expect(text).not.toMatch(/رسمي|موثق|معتمد|حكومي|هيئة|الحكومة|موافق/);
+  });
+});
+
+describe('every free app has its logo file', () => {
+  it('finds the file under public/', () => {
+    for (const app of FREE_APPS) expect(existsSync(join(process.cwd(), 'public', app.logo)), app.id).toBe(true);
   });
 });

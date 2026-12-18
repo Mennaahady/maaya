@@ -51,6 +51,23 @@ export const FREE_APPS: readonly FreeApp[] = [
     topics: ['tours'],
     words: [/\btrains?\b(?! (my|our|the|new|a|an|staff|employees)\b)/i, /\bget(ting)? around\b/i, /قطار/],
   },
+  {
+    id: 'egypt-trains',
+    name: { en: 'Egypt Trains', ar: 'قطارات مصر - القطر وصل فين' },
+    offer: {
+      en: 'Where’s your train, and how late is it? Egypt Trains tells you from the passengers on board, shows the platform number before you reach the station, and alerts you before your stop.',
+      ar: 'القطر وصل فين وبيتأخر قد إيه؟ التطبيق بيعرّفك من الركاب اللي فيه، ويقولك رقم الرصيف قبل ما توصل المحطة، وينبّهك قبل محطتك.',
+    },
+    website: { en: 'https://egypttrains.com/train-app', ar: 'https://egypttrains.com/train-app' },
+    logo: '/partners/egypt-trains.png',
+    // No guide of ours is about trains yet, so it shows on the home screen and under a question about one.
+    services: [],
+    // Arabic has no word boundary in a regex: "القطري" (Qatari) and the country "قطر" must not match, so only the forms with the article, "قطار" and "سكة حديد" do.
+    words: [
+      /\btrains?\b(?!\s+(?:them|him|her|my|our|your|the|an?|two|egyptian)\b)/i, /\brailway/i,
+      /قطار/, /القطر(?![\u0621-\u064A])/, /للقطر(?![\u0621-\u064A])/, /سك(?:ة|ه) (?:ال)?حديد/,
+    ],
+  },
 ];
 
 /** The free apps that fit the services on screen or the words of the question. */

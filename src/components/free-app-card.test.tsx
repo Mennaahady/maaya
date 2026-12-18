@@ -22,4 +22,16 @@ describe('FreeAppCard', () => {
     expect(screen.getByText('تطبيق مجاني، مش إعلان')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'نزّل سكّة' })).toHaveAttribute('href', 'https://sekka-eg.com');
   });
+
+  it('shows the Egypt Trains card in its own colours, with a link that opens their page, in both languages', () => {
+    const trains = FREE_APPS.find(app => app.id === 'egypt-trains')!;
+    const { container, unmount } = render(<FreeAppCard app={trains} language="en" />);
+    expect(container.querySelector('aside')).toHaveClass('friend', 'friend-egypt-trains');
+    expect(container.querySelector('img')).toHaveAttribute('src', '/partners/egypt-trains.png');
+    expect(screen.getByRole('link', { name: 'Get Egypt Trains' })).toHaveAttribute('href', 'https://egypttrains.com/train-app');
+    expect(screen.queryByText(/paid|pilot|partner/i)).not.toBeInTheDocument();
+    unmount();
+    render(<FreeAppCard app={trains} language="ar" />);
+    expect(screen.getByRole('link', { name: 'نزّل قطارات مصر - القطر وصل فين' })).toHaveAttribute('href', 'https://egypttrains.com/train-app');
+  });
 });
