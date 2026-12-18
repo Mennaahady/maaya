@@ -30,6 +30,9 @@ workflows:
         # next to Google (guideline 4.8). Apple uses Services ID com.maayaapp.signin and key 3652496Y6S;
         # its Supabase secret runs out every six months: remake it with scripts/apple-client-secret.mjs.
         NEXT_PUBLIC_SIGN_IN_METHODS: google,apple
+        # No live updates on the iPhone: Apple rejected the plugin (Guideline 2.5.2, build 9, 17 December 2026).
+        # capacitor.config.ts also leaves it out of the iPhone project. The iPhone app changes through the App Store only.
+        NEXT_PUBLIC_APP_UPDATES: "off"
         # The app's Apple ID in App Store Connect (App Information). Created 11 December 2026.
         APP_STORE_APPLE_ID: 6846024751
     scripts:

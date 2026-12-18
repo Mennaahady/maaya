@@ -16,6 +16,16 @@ describe('the update check in the store apps', () => {
     await waitFor(() => expect(updater.notifyAppReady).toHaveBeenCalled());
   });
 
+  it('stays off in a build made without live updates, such as the iPhone app', async () => {
+    vi.stubEnv('NEXT_PUBLIC_APP_UPDATES', 'off');
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    const { container } = render(<AppUpdate />);
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(container).toBeEmptyDOMElement();
+    expect(updater.notifyAppReady).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
+  });
+
   it('does nothing on the website', () => {
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
     const { container } = render(<AppUpdate />);

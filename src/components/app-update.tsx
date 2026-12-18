@@ -2,7 +2,6 @@
 
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
-import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import { useEffect } from 'react';
 import { startUpdates } from '@/infrastructure/app-update/update';
 import { apiBase } from '@/infrastructure/http/api-base';
@@ -24,22 +23,29 @@ async function check() {
   if (running) return;
   running = true;
   try {
-    await startUpdates({
-      updater: CapacitorUpdater,
-      fetcher: (input, init) => fetch(input, init),
-      base: apiBase(),
-      builtAt: Number(process.env.NEXT_PUBLIC_APP_BUILT_AT) || 0,
-      platform: Capacitor.getPlatform(),
-      appBuild: async () => Number((await App.getInfo()).build),
-      firstLook,
-    });
+    // The plugin is loaded inside this test, so a build made with the switch off leaves it out of the pages altogether.
+    if (process.env.NEXT_PUBLIC_APP_UPDATES !== 'off') {
+      const { CapacitorUpdater } = await import('@capgo/capacitor-updater');
+      await startUpdates({
+        updater: CapacitorUpdater,
+        fetcher: (input, init) => fetch(input, init),
+        base: apiBase(),
+        builtAt: Number(process.env.NEXT_PUBLIC_APP_BUILT_AT) || 0,
+        platform: Capacitor.getPlatform(),
+        appBuild: async () => Number((await App.getInfo()).build),
+        firstLook,
+      });
+    }
   } finally { running = false; }
 }
 
-/** In the store apps only: looks for newer pages when the app starts and when it is opened again. Shows nothing. */
+/**
+ * In the Android app only: looks for newer pages when the app starts and when it is opened again. Shows nothing.
+ * The iPhone build sets NEXT_PUBLIC_APP_UPDATES=off (codemagic.yaml): Apple does not allow it (Guideline 2.5.2).
+ */
 export function AppUpdate() {
   useEffect(() => {
-    if (!isNative()) return;
+    if (!isNative() || process.env.NEXT_PUBLIC_APP_UPDATES === 'off') return;
     void check();
     const listener = App.addListener('resume', () => { void check(); });
     return () => { void listener.then(handle => handle.remove()); };

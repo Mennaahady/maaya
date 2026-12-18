@@ -1,4 +1,14 @@
+import { readFileSync } from 'node:fs';
 import type { CapacitorConfig } from '@capacitor/cli';
+
+/**
+ * The iPhone app is updated through the App Store only: Apple rejected the live-update plugin under Guideline 2.5.2
+ * (build 9, 17 December 2026). Capacitor includes every package.json dependency by default, so the iPhone project is given
+ * the same list without that one plugin. Android keeps live updates (src/infrastructure/app-update).
+ */
+const packageJson = JSON.parse(readFileSync('package.json', 'utf8')) as { dependencies?: object; devDependencies?: object };
+const iosPlugins = [...Object.keys(packageJson.dependencies ?? {}), ...Object.keys(packageJson.devDependencies ?? {})]
+  .filter(name => name !== '@capgo/capacitor-updater');
 
 /**
  * appId is permanent once an app is published, on both stores. com.maayaapp.app comes from the domain
@@ -12,6 +22,9 @@ const config: CapacitorConfig = {
   server: {
     // Android serves the bundled pages from https://localhost. The server's CORS list expects exactly this.
     androidScheme: 'https',
+  },
+  ios: {
+    includePlugins: iosPlugins,
   },
   plugins: {
     SplashScreen: {
