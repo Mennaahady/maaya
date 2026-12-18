@@ -9,19 +9,44 @@ type Props = {
   language: Language;
   /** Called with Google's ID token and the raw nonce, for Supabase to check. */
   onToken: (token: string, nonce: string) => void;
-  /** Shown instead when Google's script cannot be loaded: our own redirect button. */
+  /** Our own redirect button. It shows at once, until Google's button is drawn, and for good if Google's never is. */
   fallback: React.ReactNode;
 };
 
-/** Google's own "Continue with Google" button. If Google cannot be reached, the fallback button shows instead. */
+/** Google's button is 40 to 44 pixels high. Drawn before its stylesheet arrives, its logo alone is hundreds. */
+const DRAWN_AT_MOST = 64;
+/** How long to wait for Google's button to be drawn properly before keeping ours. */
+const GIVE_UP_AFTER_MS = 4000;
+
+type Look = 'waiting' | 'drawn' | 'failed';
+
+/**
+ * Google's own "Continue with Google" button. Our own button holds its place from the first moment, so nothing pops in.
+ * Google's is kept out of sight until it is drawn properly, then takes over. If Google cannot be reached, or never
+ * draws it properly, ours stays.
+ */
 export function GoogleButton({ clientId, language, onToken, fallback }: Props) {
   const box = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
+  const [look, setLook] = useState<Look>('waiting');
   const latest = useRef(onToken);
   useEffect(() => { latest.current = onToken; }, [onToken]);
 
   useEffect(() => {
     let live = true;
+    let watcher: ResizeObserver | undefined;
+    let giveUp: ReturnType<typeof setTimeout> | undefined;
+    // Measures what Google drew, not its box: while the box is hidden it is cut to one line.
+    const isDrawn = () => {
+      const drawn = box.current?.firstElementChild;
+      return Boolean(drawn && drawn.getBoundingClientRect().height <= DRAWN_AT_MOST);
+    };
+    const check = () => {
+      if (!live || !isDrawn()) return;
+      setLook('drawn');
+      watcher?.disconnect();
+      clearTimeout(giveUp);
+    };
+
     (async () => {
       try {
         const [google, nonce] = await Promise.all([loadGoogleId(), newSignInNonce()]);
@@ -29,13 +54,25 @@ export function GoogleButton({ clientId, language, onToken, fallback }: Props) {
         google.initialize({ client_id: clientId, nonce: nonce.hashed, ux_mode: 'popup', use_fedcm_for_button: true, callback: response => latest.current(response.credential, nonce.raw) });
         box.current.replaceChildren();
         google.renderButton(box.current, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', locale: language, width: Math.min(box.current.clientWidth || 320, 400) });
+        if (typeof ResizeObserver !== 'undefined') {
+          watcher = new ResizeObserver(check);
+          watcher.observe(box.current);
+        }
+        giveUp = setTimeout(() => { if (live) setLook(now => (now === 'drawn' ? now : 'failed')); }, GIVE_UP_AFTER_MS);
+        check();
       } catch {
-        if (live) setFailed(true);
+        if (live) setLook('failed');
       }
     })();
-    return () => { live = false; };
+
+    return () => { live = false; watcher?.disconnect(); clearTimeout(giveUp); };
   }, [clientId, language]);
 
-  if (failed) return <>{fallback}</>;
-  return <div ref={box} className="google-button" />;
+  // The same wrapper in every state, so our button is never torn down and rebuilt under a finger.
+  return (
+    <div className="google-slot">
+      {look !== 'drawn' && fallback}
+      {look !== 'failed' && <div ref={box} className="google-button" data-ready={look === 'drawn'} />}
+    </div>
+  );
 }

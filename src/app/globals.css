@@ -18,7 +18,8 @@
 }
 
 * { box-sizing: border-box; }
-html { background: var(--cream); }
+/* The page never moves sideways: nothing wider than the window can be dragged into view, and a sideways swipe is not taken for back or forward. */
+html { background: var(--cream); overflow-x: clip; overscroll-behavior-x: none; }
 body {
   margin: 0; background: var(--cream); color: var(--ink);
   font-family: var(--font-ui), "Cairo", system-ui, sans-serif; font-size: 16px; line-height: 1.6;
@@ -738,7 +739,11 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   .ask textarea { min-height: 58px; }
 }
 /* Google's own sign-in button (src/components/google-button.tsx) arrives a moment after the page: keep its room so nothing jumps. */
+.google-slot { position: relative; display: grid; min-block-size: 44px; }
 .google-button { min-block-size: 44px; display: flex; justify-content: center; }
+/* Until it is drawn properly Google's button (its logo alone is hundreds of pixels tall without Google's stylesheet) stays out of sight
+   and out of the way, and our own button holds the place. */
+.google-button[data-ready="false"] { position: absolute; inset-inline: 0; inset-block-start: 0; max-block-size: 44px; overflow: hidden; visibility: hidden; pointer-events: none; }
 .join .account-signin .btn { justify-self: stretch; justify-content: center; }
 .hello { margin-block-end: 6px; color: var(--sun); font-size: 18px; font-weight: 800; }
 

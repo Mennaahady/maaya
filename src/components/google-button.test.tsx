@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBackend } from '@/test/fake-backend';
 import { accountCopy } from './account-copy';
@@ -16,6 +16,17 @@ function stubGoogle() {
   return { initialize, renderButton };
 }
 
+/** Google draws its button with a stylesheet of its own. Until that arrives the logo is drawn hundreds of pixels tall. */
+function stubDrawnHeight(height: () => number) {
+  const watchers: Array<() => void> = [];
+  vi.stubGlobal('ResizeObserver', class { constructor(callback: () => void) { watchers.push(callback); } observe() {} disconnect() {} });
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const tall = this.parentElement?.classList.contains('google-button') ? height() : 0;
+    return { x: 0, y: 0, top: 0, left: 0, right: 400, bottom: tall, width: 400, height: tall, toJSON: () => ({}) };
+  });
+  return { resized: () => watchers.forEach(callback => callback()) };
+}
+
 async function sha256Hex(text: string) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
@@ -23,7 +34,7 @@ async function sha256Hex(text: string) {
 
 describe("Google's own sign-in button on the website", () => {
   beforeEach(() => { vi.stubEnv('NEXT_PUBLIC_SIGN_IN_METHODS', 'google'); });
-  afterEach(() => { vi.unstubAllEnvs(); delete (window as unknown as { google?: unknown }).google; });
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); delete (window as unknown as { google?: unknown }).google; });
 
   it('replaces our Google button when a client is set, and signs in with its token and the raw nonce', async () => {
     vi.stubEnv('NEXT_PUBLIC_GOOGLE_CLIENT_ID', CLIENT);
@@ -32,7 +43,7 @@ describe("Google's own sign-in button on the website", () => {
     render(<AccountPanel language="en" backend={backend} session={null} onBack={() => {}} onDeleted={() => {}} />);
 
     await waitFor(() => expect(google.renderButton).toHaveBeenCalled());
-    expect(screen.queryByRole('button', { name: t.google })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('button', { name: t.google })).not.toBeInTheDocument());
     const options = google.initialize.mock.calls[0][0];
     expect(options.client_id).toBe(CLIENT);
 
@@ -73,13 +84,53 @@ describe("Google's own sign-in button on the website", () => {
     vi.restoreAllMocks();
   });
 
+  it('shows our own button at once, and swaps to Google’s only once Google has drawn it properly', async () => {
+    vi.stubEnv('NEXT_PUBLIC_GOOGLE_CLIENT_ID', CLIENT);
+    let drawn = 578;
+    const drawing = stubDrawnHeight(() => drawn);
+    const google = stubGoogle();
+    const { container } = render(<AccountPanel language="en" backend={fakeBackend()} session={null} onBack={() => {}} onDeleted={() => {}} />);
+
+    // Before Google's script has run, there is already a working button in the place.
+    expect(screen.getByRole('button', { name: t.google })).toBeInTheDocument();
+    await waitFor(() => expect(google.renderButton).toHaveBeenCalled());
+    // Google's button exists but is still drawn without its stylesheet: it stays out of sight and ours stays.
+    expect(screen.getByRole('button', { name: t.google })).toBeInTheDocument();
+    expect(container.querySelector('.google-button')).toHaveAttribute('data-ready', 'false');
+
+    drawn = 44;
+    act(() => drawing.resized());
+    expect(screen.queryByRole('button', { name: t.google })).not.toBeInTheDocument();
+    expect(container.querySelector('.google-button')).toHaveAttribute('data-ready', 'true');
+  });
+
+  it('gives up on Google’s button when it is never drawn properly, and keeps ours', async () => {
+    vi.stubEnv('NEXT_PUBLIC_GOOGLE_CLIENT_ID', CLIENT);
+    // Hold back the four-second wait, so the test can end it at once.
+    const waits: Array<() => void> = [];
+    const realSetTimeout = globalThis.setTimeout;
+    vi.spyOn(globalThis, 'setTimeout').mockImplementation(((handler: () => void, delay?: number) => {
+      if (delay === 4000) { waits.push(handler); return 0; }
+      return realSetTimeout(handler, delay);
+    }) as unknown as typeof setTimeout);
+    stubDrawnHeight(() => 578);
+    const google = stubGoogle();
+    const { container } = render(<AccountPanel language="en" backend={fakeBackend()} session={null} onBack={() => {}} onDeleted={() => {}} />);
+    await waitFor(() => expect(google.renderButton).toHaveBeenCalled());
+    expect(waits).toHaveLength(1);
+
+    act(() => waits.forEach(end => end()));
+    expect(container.querySelector('.google-button')).toBeNull();
+    expect(screen.getByRole('button', { name: t.google })).toBeInTheDocument();
+  });
+
   it('is used on the moderators’ sign-in too', async () => {
     vi.stubEnv('NEXT_PUBLIC_GOOGLE_CLIENT_ID', CLIENT);
     const google = stubGoogle();
     const backend = fakeBackend({ signInWithGoogleToken: vi.fn().mockResolvedValue({ ok: true, value: undefined }) });
     render(<ModeratorSignIn backend={backend} />);
     await waitFor(() => expect(google.renderButton).toHaveBeenCalled());
-    expect(screen.queryByRole('button', { name: 'Continue with Google' })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Continue with Google' })).not.toBeInTheDocument());
     google.initialize.mock.calls[0][0].callback({ credential: 'id-token' });
     await waitFor(() => expect(backend.signInWithGoogleToken).toHaveBeenCalledWith('id-token', expect.any(String)));
   });
