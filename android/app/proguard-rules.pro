@@ -19,3 +19,9 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# WorkManager (pulled in by the live-update plugin) opens its database by calling the empty constructor of the
+# class Room generated, WorkDatabase_Impl. The shrinker keeps the class but removes that constructor, so the app
+# crashed on start ("NoSuchMethodException: WorkDatabase_Impl.<init>") in the version that first carried the plugin.
+# Keep the constructor of every generated Room database.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
