@@ -1,6 +1,6 @@
 type AiDotProps = { state?: 'idle' | 'thinking' };
 
-/** Mashawir's presence: the orange dot from the wordmark plus three sparks. Decorative; state is announced in text. */
+/** Meshwarmate's presence: the orange dot from the wordmark plus three sparks. Decorative; state is announced in text. */
 export function AiDot({ state = 'idle' }: AiDotProps) {
   return (
     <span className="ai-dot" data-state={state} aria-hidden="true">

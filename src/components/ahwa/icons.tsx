@@ -1,5 +1,5 @@
 /**
- * Icons drawn for Mashawir from everyday Cairo, each chosen for what it means here:
+ * Icons drawn for Meshwarmate from everyday Cairo, each chosen for what it means here:
  *  - home: a portal, a pointed (keel) arch with a smaller arched door set inside it, the way into the app
  *  - explore: a tea glass (istikana) with sound arcs, people talking over tea in the ahwa
  *  - share: a reed pen (qalam) over a calligraphy swash, writing down what happened to you

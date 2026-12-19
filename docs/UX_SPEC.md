@@ -2,7 +2,7 @@
 
 ## Experience and navigation
 
-Mashawir is a friendly Egyptian companion: task-first, community-powered and AI-assisted. Support the connected **Get Help**, **Share Your Experience**, and **Learn From Others** experiences, with saved journeys joining them. The welcome screen offers Arabic and English and optional onboarding; profile type (Egyptian citizen, foreign resident, visitor or prospective relocating person) can be chosen later in settings. Browsing never requires that choice.
+Meshwarmate is a friendly Egyptian companion: task-first, community-powered and AI-assisted. Support the connected **Get Help**, **Share Your Experience**, and **Learn From Others** experiences, with saved journeys joining them. The welcome screen offers Arabic and English and optional onboarding; profile type (Egyptian citizen, foreign resident, visitor or prospective relocating person) can be chosen later in settings. Browsing never requires that choice.
 
 The mobile-first home presents **عامل إيه النهارده؟ محتاج تخلّص إيه؟** / **What do you need to get done today?**, a prominent natural-language input, and four actions: Get Help, Share My Experience (حصل معايا), Explore Experiences, and My Journeys (مشاويري). Provide concise shortcuts for government services, legal paperwork, housing, healthcare administration, education, work, business, relocation and everyday life without crowding the screen. Users never have to classify an ask as an errand or service.
 
@@ -10,7 +10,7 @@ The mobile-first home presents **عامل إيه النهارده؟ محتاج �
 
 Keep the input and follow-up action visible. Ask only clarifications that change the answer; allow “not sure” or skip where safe. Nationality, residency, city and circumstances are requested only when relevant. Present a practical next-step plan and, where supported by evidence, required documents, dependencies and verified office details. The procedure detail screen provides editable checklist steps, source links and a save action.
 
-Visually distinguish **Official requirements**, **People shared**, and **AI interpretation**. Official claims link to actual retrieved sources with publisher and last-verified date; community accounts show approximate date and location. Do not use agreement counts as official proof. Explain missing, stale or conflicting evidence and offer a safe verification path; never invent a requirement, fee, address, hours or citation. External links are handoffs; Mashawir does not send personal details to government services.
+Visually distinguish **Official requirements**, **People shared**, and **AI interpretation**. Official claims link to actual retrieved sources with publisher and last-verified date; community accounts show approximate date and location. Do not use agreement counts as official proof. Explain missing, stale or conflicting evidence and offer a safe verification path; never invent a requirement, fee, address, hours or citation. External links are handoffs; Meshwarmate does not send personal details to government services.
 
 ## Share and learn
 
@@ -26,7 +26,7 @@ Saved journeys show procedures, personalized checklists, completion progress and
 
 ## Visual identity, language and accessibility
 
-Use the approved deep purple/plum, sunset orange and coral, and warm cream palette; rounded modern typography, generous spacing and friendly local character. Use the provided Mashawir logo asset if available; otherwise use a clearly marked temporary placeholder. Avoid government-portal cues and Egyptian flag colors as the primary palette.
+Use the approved deep purple/plum, sunset orange and coral, and warm cream palette; rounded modern typography, generous spacing and friendly local character. Use the provided Meshwarmate logo asset if available; otherwise use a clearly marked temporary placeholder. Avoid government-portal cues and Egyptian flag colors as the primary palette.
 
 Use Arabic RTL and English LTR, mirror navigation where appropriate, and test mixed-script text, punctuation, numbers and URLs. Preserve official terminology when translation could change meaning; provide reviewed bilingual glosses where helpful. Human review is required for Arabic legal and administrative material. Target WCAG 2.2 AA: semantic headings, labeled controls, keyboard navigation, visible focus, screen-reader status, sufficient contrast, zoom and reduced motion. Design responsive, low-bandwidth states.
 

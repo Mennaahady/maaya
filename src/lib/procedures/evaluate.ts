@@ -1,3 +1,4 @@
+import type { Audience } from '@/lib/audience/audience';
 import type { Answers, Evaluation, Procedure } from './types';
 
 const isoDay = (date: Date) => date.toISOString().slice(0, 10);
@@ -6,8 +7,11 @@ const isoDay = (date: Date) => date.toISOString().slice(0, 10);
  * Decide what the user may be shown for a procedure. It fails closed: out of scope, stale sources
  * and unknown procedures never produce steps. `now` is injectable so freshness is testable.
  */
-export function evaluate(procedure: Procedure | null, answers: Answers, now: Date = new Date()): Evaluation {
+export function evaluate(procedure: Procedure | null, answers: Answers, now: Date = new Date(), audience: Audience | null = null): Evaluation {
   if (!procedure) return { status: 'not-covered' };
+
+  // Someone who said they are not covered by the sources is told so before any question or step.
+  if (audience && !procedure.audiences.includes(audience)) return { status: 'other-audience', procedure, audience, sources: procedure.sources };
 
   const unmet = procedure.questions.filter(question => answers[question.id] !== true);
   if (unmet.length > 0) return { status: 'out-of-scope', procedure, unmet, sources: procedure.sources };
@@ -41,6 +45,7 @@ export function validateCatalog(catalog: Procedure[]): string[] {
     if (!procedure.title.en || !procedure.title.ar) problems.push(`${where}: title needs English and Arabic`);
     if (procedure.steps.length === 0) problems.push(`${where}: has no steps`);
     if (procedure.sources.length === 0) problems.push(`${where}: has no sources`);
+    if (procedure.audiences.length === 0) problems.push(`${where}: needs at least one audience`);
 
     const sourceIds = new Set<string>();
     for (const source of procedure.sources) {
@@ -62,6 +67,15 @@ export function validateCatalog(catalog: Procedure[]): string[] {
       stepIds.add(step.id);
       if (!sourceIds.has(step.sourceId)) problems.push(`${where}, step ${step.id}: unknown source ${step.sourceId}`);
       if (!step.text.en || !step.text.ar) problems.push(`${where}, step ${step.id}: needs English and Arabic text`);
+    }
+
+    const feeIds = new Set<string>();
+    for (const fee of procedure.fees) {
+      if (feeIds.has(fee.id)) problems.push(`${where}, fee ${fee.id}: duplicate id`);
+      feeIds.add(fee.id);
+      if (!sourceIds.has(fee.sourceId)) problems.push(`${where}, fee ${fee.id}: unknown source ${fee.sourceId}`);
+      if (!Number.isFinite(fee.amountEgp) || fee.amountEgp <= 0) problems.push(`${where}, fee ${fee.id}: amount must be above 0`);
+      if (!fee.label.en || !fee.label.ar) problems.push(`${where}, fee ${fee.id}: needs English and Arabic label`);
     }
   }
   return problems;

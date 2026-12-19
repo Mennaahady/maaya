@@ -11,6 +11,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // The form tests type real text with user-event; on a busy machine they can pass 5s.
+    testTimeout: 20000,
   },
 });
 

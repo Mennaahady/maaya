@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { computeConsensus } from '@/lib/consensus/consensus';
-import { claimKey, isShareable, noteIssues, NOTE_MAX, toObservation, type CheckIn } from './checkin';
+import { summarizeCosts } from '@/lib/costs/costs';
+import { claimKey, isShareable, noteIssues, NOTE_MAX, toCostReport, toObservation, type CheckIn } from './checkin';
 
 const NOW = new Date('2026-11-29T12:00:00Z');
 const same: CheckIn = { stepId: 'sign-in', stance: 'same', note: '', at: '2026-11-20T09:00:00Z' };
@@ -59,5 +60,20 @@ describe('toObservation and agreement', () => {
       ...['d', 'e', 'f'].map(accountId => toObservation(different, { accountId })),
     ];
     expect(computeConsensus(observations, {}, NOW)).toMatchObject({ status: 'split', same: 3, different: 3 });
+  });
+});
+
+describe('toCostReport', () => {
+  it('is null when the person gave no amount', () => {
+    expect(toCostReport(same, { accountId: 'a1' })).toBeNull();
+  });
+
+  it('carries the amount, date and safe place defaults', () => {
+    expect(toCostReport({ ...same, cost: 150 }, { accountId: 'a1' })).toEqual({ accountId: 'a1', amountEgp: 150, at: same.at, institution: 'unspecified', area: 'unspecified' });
+  });
+
+  it('feeds the cost summary: five separate people give a range', () => {
+    const reports = [100, 120, 150, 180, 200].map((cost, i) => toCostReport({ ...same, cost }, { accountId: `p${i}` })!);
+    expect(summarizeCosts(reports, {}, NOW)).toMatchObject({ status: 'reported', n: 5, median: 150 });
   });
 });

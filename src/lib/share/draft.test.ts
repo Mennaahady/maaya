@@ -32,6 +32,21 @@ describe('validateDraft', () => {
   });
 });
 
+describe('validateDraft cost', () => {
+  it('treats the cost as optional', () => {
+    expect(validateDraft({ ...complete, cost: '' }, NOW)).toEqual({});
+    expect(validateDraft({ ...complete, cost: '   ' }, NOW)).toEqual({});
+  });
+
+  it('accepts a normal amount, with separators or Arabic digits', () => {
+    for (const cost of ['150', '1,250', '99.5', '١٥٠']) expect(validateDraft({ ...complete, cost }, NOW)).toEqual({});
+  });
+
+  it('rejects zero, negatives, text and absurd amounts', () => {
+    for (const cost of ['0', '-5', 'a lot', '5000000']) expect(validateDraft({ ...complete, cost }, NOW)).toEqual({ cost: 'invalid-cost' });
+  });
+});
+
 describe('draftIssues', () => {
   it('checks every free-text field, including the optional ones', () => {
     const issues = draftIssues({ ...complete, advice: 'call 01012345678', unexpected: 'he took a bribe' });

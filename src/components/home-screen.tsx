@@ -13,10 +13,12 @@ import { Road, type Stop } from './ahwa/road';
 import { Sunrise } from './ahwa/sunrise';
 import { ShareFlow, type ShareStage } from './share-flow';
 import { StepCheckIn } from './step-checkin';
-import type { CheckIn } from '@/lib/checkins/checkin';
+import { PlacesView } from './places-view';
+import { AUDIENCES, loadAudience, saveAudience, type Audience } from '@/lib/audience/audience';
+import { deviceStore, loadJourney, saveJourney as storeJourney, type Journey } from '@/lib/journey/storage';
 import { emptyDraft, type ShareDraft } from '@/lib/share/draft';
 
-type View = 'home' | 'help' | 'share' | 'explore' | 'journeys';
+type View = 'home' | 'help' | 'share' | 'explore' | 'journeys' | 'places';
 const OTHER = 'other';
 
 export default function HomeScreen() {
@@ -28,7 +30,9 @@ export default function HomeScreen() {
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [draft, setDraft] = useState<ShareDraft>(emptyDraft);
   const [shareStage, setShareStage] = useState<ShareStage>('write');
-  const [journey, setJourney] = useState<{ procedureId: string; checked: boolean[]; checkIns: Record<string, CheckIn> } | null>(null);
+  const [journey, setJourney] = useState<Journey | null>(null);
+  const [audience, setAudience] = useState<Audience | null>(null);
+  const deviceLoaded = useRef(false);
   const firstRender = useRef(true);
   const t = copy[language];
   const dir = getDirection(language);
@@ -47,6 +51,21 @@ export default function HomeScreen() {
   };
 
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = dir; }, [language, dir]);
+
+  // The journey and the audience choice live on this device. They are read after the first render so the server and browser render the same page.
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setJourney(loadJourney(deviceStore()));
+    setAudience(loadAudience(deviceStore()));
+    /* eslint-enable react-hooks/set-state-in-effect */
+    deviceLoaded.current = true;
+  }, []);
+  useEffect(() => {
+    if (deviceLoaded.current) storeJourney(deviceStore(), journey);
+  }, [journey]);
+  useEffect(() => {
+    if (deviceLoaded.current) saveAudience(deviceStore(), audience);
+  }, [audience]);
 
   // Move focus to the new view's heading so keyboard and screen-reader users land on it.
   useEffect(() => {
@@ -86,6 +105,7 @@ export default function HomeScreen() {
   ];
 
   const stateOf = (index: number): Stop['state'] => (checked[index] ? 'done' : index === hereIndex ? 'here' : 'todo');
+  const money = new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en', { style: 'currency', currency: 'EGP', maximumFractionDigits: 2 });
   const dot = <span className="stop-dot" aria-hidden="true" />;
   const sourceLine = (source: Source) => (
     <p className="source-line" key={source.id}>
@@ -127,7 +147,7 @@ export default function HomeScreen() {
           <input type="checkbox" checked={answers[q.id] === true} onChange={e => setAnswers(current => ({ ...current, [q.id]: e.target.checked }))} />{q.label[language]}
         </label>
       ))}
-      <button type="button" className="btn on-dark" onClick={() => setEvaluation(evaluate(selectedProcedure, answers))}>{t.continue}<Icon name="arrow" mirror /></button>
+      <button type="button" className="btn on-dark" onClick={() => setEvaluation(evaluate(selectedProcedure, answers, new Date(), audience))}>{t.continue}<Icon name="arrow" mirror /></button>
     </section>
   );
 
@@ -149,6 +169,18 @@ export default function HomeScreen() {
           <>
             <p className="proc">{procedure.title[language]}</p>
             <ol>{result.steps.map(step => <li key={step.id}>{step.text[language]}</li>)}</ol>
+            <div className="fees">
+              <h4>{t.feesTitle}</h4>
+              {procedure.fees.length > 0
+                ? <ul>{procedure.fees.map(fee => <li key={fee.id}><b>{money.format(fee.amountEgp)}</b> {fee.label[language]}{fee.unit ? ` · ${fee.unit[language]}` : ''}</li>)}</ul>
+                : <p className="muted">{t.feeNone}</p>}
+            </div>
+          </>
+        )}
+        {result.status === 'other-audience' && (
+          <>
+            <p>{t.otherAudience.replace('{audience}', t.audienceNames[result.audience])}</p>
+            <p className="muted">{procedure.sources[0].scope[language]}</p>
           </>
         )}
         {result.status === 'out-of-scope' && (
@@ -180,6 +212,7 @@ export default function HomeScreen() {
                 <section className="people" aria-labelledby="people-title">
                   <h3 id="people-title">{t.whatPeopleSay}</h3>
                   <p className="gap">{t.empty}</p>
+                  <p className="gap small-gap">{t.noCosts}</p>
                 </section>
               </>
             ),
@@ -195,8 +228,8 @@ export default function HomeScreen() {
           <a className="brand" href="#content" onClick={e => { e.preventDefault(); openView('home'); }} aria-label={t.mainAction}>
             {/* Temporary text lockup: the approved M mark plus a typeset wordmark, until the final wordmark is drawn. */}
             <span className="lockup" aria-hidden="true">
-              <Image className="lockup-mark" src="/mashawir-mark.webp" alt="" width={225} height={175} priority />
-              <span className="lockup-text"><b>mashawir<i>.</i></b><span lang="ar">مشاوير</span></span>
+              <Image className="lockup-mark" src="/meshwarmate-mark.webp" alt="" width={225} height={175} priority />
+              <span className="lockup-text"><b>meshwarmate<i>.</i></b><span lang="ar">مشوار</span></span>
             </span>
           </a>
           <label className="language-picker">
@@ -211,7 +244,7 @@ export default function HomeScreen() {
             <button key={item.id} type="button" className={item.id === 'help' ? 'tab is-agent' : 'tab'} aria-label={item.name} aria-current={view === item.id ? 'page' : undefined} onClick={() => openView(item.id)}>
               <span className="tab-icon">
                 {item.id === 'help'
-                  ? <Image className="agent-mark" src="/mashawir-mark.webp" alt="" width={225} height={175} />
+                  ? <Image className="agent-mark" src="/meshwarmate-mark.webp" alt="" width={225} height={175} />
                   : <Icon name={item.icon} mirror={item.id === 'explore' || item.id === 'share' || item.id === 'journeys'} />}
               </span>
               <span className="tab-label" aria-hidden="true">{item.label}</span>
@@ -241,13 +274,31 @@ export default function HomeScreen() {
               <div className="tiles" aria-hidden="true" />
             </section>
 
+            <fieldset className="kinds audience">
+              <legend>{t.audienceTitle}</legend>
+              <div className="chips">
+                {AUDIENCES.map(id => (
+                  <label key={id} className={audience === id ? 'chip on' : 'chip'}>
+                    <input type="radio" name="audience" checked={audience === id} onChange={() => setAudience(id)} />{t.audienceLabels[id]}
+                  </label>
+                ))}
+              </div>
+              <p className="hint">{t.audienceHint}</p>
+            </fieldset>
+
             <section className="starts" aria-labelledby="starts-title">
-              <h2 id="starts-title">{t.startsTitle}</h2>
+              <h2 id="starts-title">{audience === 'tourist' ? t.startsTitleVisit : t.startsTitle}</h2>
               <ul>
-                {t.starts.map(text => (
+                {t.starts[audience ?? 'expat'].map(text => (
                   <li key={text}><button type="button" className="start-row" onClick={() => startWith(text)}><span>{text}</span><Icon name="arrow" mirror /></button></li>
                 ))}
               </ul>
+            </section>
+
+            <section className="places-entry" aria-labelledby="places-entry-title">
+              <h2 id="places-entry-title">{t.placesEntry}</h2>
+              <p className="muted">{t.placesEntryHint}</p>
+              <button type="button" className="btn ghost" onClick={() => openView('places')}>{t.placesEntry}<Icon name="arrow" mirror /></button>
             </section>
 
             <section className="road-section" aria-labelledby="road-title">
@@ -299,10 +350,13 @@ export default function HomeScreen() {
           </div>
         )}
 
+        {view === 'places' && <PlacesView language={language} audience={audience} onBack={() => openView('home')} />}
+
         {view === 'journeys' && (
           <div className="view journeys">
             <h2 id="view-title" tabIndex={-1} className="view-title">{t.checklist}</h2>
             <p className="notice">{t.savedHere}</p>
+            {saved && <button type="button" className="btn ghost" onClick={() => setJourney(null)}>{t.clearJourney}</button>}
             {saved ? (
               <>
                 <p className="progress">{numbers.format(done)} / {numbers.format(checked.length)}</p>

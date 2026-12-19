@@ -5,7 +5,7 @@ Priorities: **P0** for the first safe vertical slice; **P1** for a closed commun
 ## P0 — Branded task-first shell
 
 - **Home:** show the exact bilingual “What do you need to get done today?” direction, four main actions, restrained category shortcuts, and an optional profile path; anonymous browsing remains open.
-- **Brand:** use the provided Mashawir logo, purple/plum + sunset orange/coral + warm cream, bold readable type, mobile-first and correct RTL/LTR.
+- **Brand:** use the provided Meshwarmate logo, purple/plum + sunset orange/coral + warm cream, bold readable type, mobile-first and correct RTL/LTR.
 - **Empty/loading/error states:** no fabricated questions, users, partner offers, sources, or experiences; make disconnected/demo status obvious.
 
 ## P0 — Get Help vertical slice
@@ -45,6 +45,6 @@ Priorities: **P0** for the first safe vertical slice; **P1** for a closed commun
 
 ## P2 — Later
 
-- Journey Packs, Mashawir for Business subscriptions, and Mashawir Plus only after user/merchant demand is demonstrated.
+- Journey Packs, Meshwarmate for Business subscriptions, and Meshwarmate Plus only after user/merchant demand is demonstrated.
 - More categories/cities, notifications, additional search, pgvector, booking/commission workflows, or native apps only after research and operational readiness.
 
