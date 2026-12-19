@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360" role="img" aria-label="Ma’aya">
+  <rect id="ground" width="360" height="360" rx="80" fill="#371144"/>
+  <path d="M62 292V206C62 140 158 140 158 206V292M158 206C158 140 254 140 254 206V292" fill="none" stroke="#FEF9EF" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M62 292V206C62 140 158 140 158 206C158 160 196 144 226 152C240 156 248 164 252 176" fill="none" stroke="#F36C51" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="62" cy="292" r="17" fill="#F36C51"/>
+  <path transform="translate(298 76) scale(0.98) translate(-296 -96)" d="M296 62C316 62 330 76 330 97C330 126 309 150 280 164C270 168 263 156 273 149C287 139 295 130 297 129C277 130 262 115 262 96C262 76 277 62 296 62Z" fill="#FDC763"/>
+</svg>

@@ -9,7 +9,6 @@
 - Logo-led responsive home with English/Arabic copy, RTL/LTR direction, four task actions, and category cues.
 - Source-bounded remote general power of attorney for cases flow for Egyptian citizens, linked to its MCIT source and explicit abstention for other situations.
 - Prototype-only experience contribution form, honest empty community state, journey checklist (browser memory only), and paid-partner empty state.
-- Role hierarchy helper (`user`, `moderator`, `admin`) and unit tests.
 - Server-only PostgreSQL URL validation and lazy pool connection seam.
 - Migration ledger only; no product data tables.
 - Product/UX/architecture/AI/schema/risk docs, plus competitor and monetization research.
@@ -17,10 +16,9 @@
 ## Partially implemented
 
 - **Home:** branded shell and question prompt exist, but optional profile flow and durable journeys remain unimplemented; the brand-led action shell is present.
-- **Authentication/permissions:** role types and fail-closed guard exist, but session is always `null`; no auth provider or user records.
 - **Database:** PostgreSQL dependency, URL helper, pool seam, and one-table migration exist; no users, sources, procedures, experiences, comments, journeys, offers, or moderation schema.
-- **Admin:** `/admin` has a protected placeholder and role guard; no moderation, source, procedure, coverage, or partner tools.
-- **Testing:** existing tests cover shell, theme, DB env, authorization, and schema invariants; no end-to-end product journey tests yet.
+- **Admin:** there is no `/admin` page. Moderation is at `/moderate`, guarded by the database; there are no source, procedure, coverage or partner tools.
+- **Testing:** existing tests cover shell, theme, DB env, and schema invariants; no end-to-end product journey tests yet.
 
 ## Missing
 

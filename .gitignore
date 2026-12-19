@@ -5,8 +5,14 @@ coverage/
 .env
 .env.*
 !.env.example
+# Public feature switches only, so that every build gets the same ones.
+!.env.production
 .DS_Store
 *.tsbuildinfo
+
+# Android signing keys
+*.jks
+*.keystore
 
 .firebase/
 firebase-debug.log*
@@ -14,3 +20,6 @@ firebase-debug.log*
 .vercel
 
 .vercel
+# Built on each production deploy (scripts/vercel-build.mjs).
+public/app-update/
+android/.kotlin/

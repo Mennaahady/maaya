@@ -13,7 +13,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "next build",
-    "deploy": "node scripts/deploy.mjs"
+    "build:native": "node scripts/build-native.mjs",
+    "vercel-build": "node scripts/vercel-build.mjs",
+    "sources:check": "node scripts/sources-check.mjs",
+    "sources:due": "node scripts/sources-due.mjs",
+    "offices:worksheet": "node scripts/office-evidence.mjs write",
+    "offices:check": "node scripts/office-evidence.mjs check docs/prelaunch/office-evidence.csv"
   },
   "keywords": [],
   "author": "",
@@ -21,6 +26,18 @@
   "type": "module",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/geolocation": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/network": "^9.0.2",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
+    "@capgo/capacitor-updater": "^9.1.4",
+    "@capgo/native-purchases": "^9.0.1",
+    "@supabase/supabase-js": "^2.120.0",
     "leaflet": "^1.9.4",
     "next": "^16.4.6",
     "pg": "^8.23.1",
@@ -28,6 +45,12 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@electric-sql/pglite": "^0.6.1",
+    "@next/env": "16.4.6",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
@@ -37,9 +60,12 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "axe-core": "^4.14.1",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
+    "fflate": "^0.8.4",
     "jsdom": "^31.0.1",
+    "playwright": "^1.65.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.1"
   }

@@ -1,12 +1,16 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import type { Language } from '@/lib/i18n/direction';
-import { parseAmount } from '@/lib/costs/costs';
-import { draftIssues, hasBlockingIssue, validateDraft, type DraftField, type ShareDraft } from '@/lib/share/draft';
+import type { Language } from '@/shared/i18n/direction';
+import type { Backend } from '@/infrastructure/backend/backend';
+import { parseAmount } from '@/features/costs/costs';
+import { draftIssues, hasBlockingIssue, validateDraft, type DraftField, type ShareDraft } from '@/features/share/draft';
 import type { Copy } from './home-copy';
 import { shareCopy } from './share-copy';
 import { Icon } from './ahwa/icons';
+
+/** Drafts on their way to the server, so leaving Share and coming back cannot send one twice. */
+const inFlight = new WeakSet<ShareDraft>();
 
 export type ShareStage = 'write' | 'review' | 'submitted';
 
@@ -17,6 +21,16 @@ type Props = {
   onDraft: (next: ShareDraft) => void;
   stage: ShareStage;
   onStage: (next: ShareStage) => void;
+  /** A story is sent to the server and held for a moderator. Without a backend there is no form at all. */
+  backend: Backend;
+  signedIn?: boolean;
+  onSignIn?: () => void;
+  /** Offered as the first name when someone chooses to sign their story. Stories are anonymous until they do. */
+  accountName?: string;
+  procedureId?: string | null;
+  /** The reviewed procedures a story can be filed under. */
+  procedures?: { id: string; title: string; group?: string }[];
+  onProcedure?: (id: string | null) => void;
 };
 
 const REQUIRED_ORDER: DraftField[] = ['goal', 'institution', 'area', 'month', 'steps', 'outcome', 'cost'];
@@ -39,10 +53,11 @@ function Field({ id, label, hint, optional, message, issueText, optionalText, ch
   );
 }
 
-export function ShareFlow({ language, t, draft, onDraft, stage, onStage }: Props) {
+export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend, signedIn = false, onSignIn, accountName = '', procedureId = null, procedures = [], onProcedure }: Props) {
   const s = shareCopy[language];
   const uid = useId();
   const [attempted, setAttempted] = useState(false);
+  const [sendState, setSendState] = useState<'idle' | 'sending' | 'failed' | 'signin'>('idle');
   const headingRef = useRef<HTMLHeadingElement>(null);
   const previous = useRef<ShareStage>(stage);
   const problems = validateDraft(draft);
@@ -77,6 +92,18 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage }: Props
     return { id, hint, optional, message, issueText, optionalText: s.optional };
   };
 
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (blocked) return;
+    if (!signedIn) { setSendState('signin'); return; }
+    if (inFlight.has(draft)) return;
+    inFlight.add(draft);
+    setSendState('sending');
+    const result = await backend.submitStory(draft, procedureId);
+    inFlight.delete(draft);
+    if (result.ok) { setSendState('idle'); onStage('submitted'); } else setSendState(result.reason === 'signed-out' ? 'signin' : 'failed');
+  }
+
   function review(event: React.FormEvent) {
     event.preventDefault();
     setAttempted(true);
@@ -90,6 +117,20 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage }: Props
     return (
       <form className="write" onSubmit={review} noValidate>
         {missing && <p className="error summary" role="alert">{s.errorSummary}</p>}
+        <p className="notice">{s.publicNote}</p>
+        <p className="hint">{s.creditsNote}</p>
+        {onProcedure && procedures.length > 0 && (
+          <div className="field">
+            <label htmlFor={`${uid}-about`}>{s.aboutLabel} <span className="opt">{s.optional}</span></label>
+            <select id={`${uid}-about`} value={procedureId ?? ''} onChange={e => onProcedure(e.target.value || null)}>
+              <option value="">{s.aboutNone}</option>
+              {[...new Set(procedures.map(procedure => procedure.group ?? ''))].map(group => {
+                const options = procedures.filter(procedure => (procedure.group ?? '') === group).map(procedure => <option key={procedure.id} value={procedure.id}>{procedure.title}</option>);
+                return group ? <optgroup key={group} label={group}>{options}</optgroup> : options;
+              })}
+            </select>
+          </div>
+        )}
         <Field label={s.goal.label} {...meta('goal')}>{p => <input type="text" {...p} value={draft.goal} placeholder={s.goal.placeholder} onChange={e => set('goal', e.target.value)} />}</Field>
         <Field label={s.institution.label} {...meta('institution', s.institution.hint)}>{p => <input type="text" {...p} value={draft.institution} placeholder={s.institution.placeholder} onChange={e => set('institution', e.target.value)} />}</Field>
         <Field label={s.area.label} {...meta('area', s.area.hint)}>
@@ -142,8 +183,8 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage }: Props
   if (stage === 'submitted') {
     return (
       <div className="share-review">
-        <h3 ref={headingRef} tabIndex={-1} className="review-title">{t.pending.split(':')[0]}</h3>
-        <p className="notice" role="status">{t.pending}</p>
+        <h3 ref={headingRef} tabIndex={-1} className="review-title">{s.sentTitle}</h3>
+        <p className="notice" role="status">{s.sentToReview}</p>
         {summary}
         <button type="button" className="btn ghost" onClick={() => onStage('write')}>{t.edit}</button>
       </div>
@@ -151,7 +192,7 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage }: Props
   }
 
   return (
-    <form className="share-review" onSubmit={e => { e.preventDefault(); if (!blocked) onStage('submitted'); }}>
+    <form className="share-review" onSubmit={submit}>
       <h3 ref={headingRef} tabIndex={-1} className="review-title">{s.previewTitle}</h3>
       <p className="muted">{s.previewIntro}</p>
       {fixes.length > 0 && (
@@ -170,7 +211,7 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage }: Props
       <fieldset className="display-choice">
         <legend>{s.displayTitle}</legend>
         <label className="check-line"><input type="radio" name={`${uid}-display`} checked={draft.display === 'anonymous'} onChange={() => set('display', 'anonymous')} />{s.anonymous}</label>
-        <label className="check-line"><input type="radio" name={`${uid}-display`} checked={draft.display === 'first-name'} onChange={() => set('display', 'first-name')} />{s.firstName}</label>
+        <label className="check-line"><input type="radio" name={`${uid}-display`} checked={draft.display === 'first-name'} onChange={() => onDraft({ ...draft, display: 'first-name', firstName: draft.firstName || accountName })} />{s.firstName}</label>
         {draft.display === 'first-name' && (
           <div className="field">
             <label htmlFor={`${uid}-firstName`}>{s.firstNameLabel}</label>
@@ -180,7 +221,14 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage }: Props
       </fieldset>
       <label className="check-line"><input type="checkbox" required />{t.consent}</label>
       <div className="actions">
-        <button className="btn" type="submit" disabled={blocked}>{s.submit}<Icon name="arrow" mirror /></button>
+        {sendState === 'signin' && (
+          <div className="notice" role="alert">
+            <p>{s.sendSignIn}</p>
+            {onSignIn && <button type="button" className="btn ghost" onClick={onSignIn}>{s.sendSignInButton}</button>}
+          </div>
+        )}
+        {sendState === 'failed' && <p className="error summary" role="alert">{s.sendFailed}</p>}
+        <button className="btn" type="submit" disabled={blocked || sendState === 'sending'}>{sendState === 'sending' ? s.sending : s.submit}<Icon name="arrow" mirror /></button>
         <button className="btn ghost" type="button" onClick={() => onStage('write')}>{s.back}</button>
       </div>
     </form>

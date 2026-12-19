@@ -1,0 +1,145 @@
+{
+ "release": "2026-11-18.0",
+ "builtOn": "2026-12-15",
+ "source": "Overture Maps Foundation, Places theme",
+ "license": "CDLA-Permissive-2.0",
+ "cell": 0.02,
+ "bounds": {
+  "south": 29.75,
+  "west": 30.85,
+  "north": 30.3,
+  "east": 31.75
+ },
+ "columns": [
+  "id",
+  "kind",
+  "lat",
+  "lng",
+  "nameEn",
+  "nameAr",
+  "phone",
+  "confidence"
+ ],
+ "tiles": 592,
+ "places": 23170,
+ "counts": {
+  "clinic": 5830,
+  "hospital": 2942,
+  "school": 2146,
+  "pharmacy": 1880,
+  "bank": 1684,
+  "mechanic": 1563,
+  "nursery": 1355,
+  "university": 961,
+  "supermarket": 923,
+  "office": 845,
+  "hardware": 649,
+  "hvac": 633,
+  "bakery": 447,
+  "copy": 412,
+  "fuel": 325,
+  "kiosk": 224,
+  "police": 88,
+  "post": 73,
+  "plumber": 70,
+  "electrician": 59,
+  "carpenter": 45,
+  "fawry": 16
+ },
+ "areas": [
+  {
+   "id": "alexandria",
+   "bounds": {
+    "south": 31.05,
+    "west": 29.75,
+    "north": 31.35,
+    "east": 30.1
+   },
+   "tiles": 98,
+   "places": 5052,
+   "counts": {
+    "clinic": 1278,
+    "hospital": 667,
+    "school": 638,
+    "pharmacy": 477,
+    "nursery": 340,
+    "bank": 289,
+    "mechanic": 231,
+    "supermarket": 228,
+    "university": 225,
+    "office": 136,
+    "hvac": 118,
+    "bakery": 101,
+    "hardware": 96,
+    "fuel": 58,
+    "copy": 56,
+    "kiosk": 48,
+    "police": 21,
+    "carpenter": 14,
+    "electrician": 12,
+    "post": 10,
+    "plumber": 7,
+    "fawry": 2
+   }
+  },
+  {
+   "id": "hurghada",
+   "bounds": {
+    "south": 26.95,
+    "west": 33.7,
+    "north": 27.4,
+    "east": 33.95
+   },
+   "tiles": 38,
+   "places": 475,
+   "counts": {
+    "clinic": 86,
+    "bank": 79,
+    "pharmacy": 47,
+    "hospital": 46,
+    "supermarket": 46,
+    "school": 43,
+    "mechanic": 35,
+    "nursery": 18,
+    "office": 17,
+    "hardware": 11,
+    "bakery": 9,
+    "hvac": 8,
+    "university": 7,
+    "fuel": 7,
+    "kiosk": 6,
+    "police": 5,
+    "copy": 3,
+    "carpenter": 1,
+    "fawry": 1
+   }
+  },
+  {
+   "id": "sharm",
+   "bounds": {
+    "south": 27.8,
+    "west": 34.25,
+    "north": 27.99,
+    "east": 34.42
+   },
+   "tiles": 24,
+   "places": 169,
+   "counts": {
+    "bank": 56,
+    "pharmacy": 20,
+    "supermarket": 20,
+    "hospital": 19,
+    "clinic": 18,
+    "school": 11,
+    "mechanic": 6,
+    "office": 6,
+    "bakery": 4,
+    "plumber": 2,
+    "copy": 2,
+    "hardware": 2,
+    "police": 2,
+    "fuel": 1
+   }
+  }
+ ]
+}

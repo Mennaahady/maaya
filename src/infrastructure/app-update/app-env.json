@@ -1,0 +1,8 @@
+{
+  "NEXT_PUBLIC_API_BASE": "https://maayaapp.com",
+  "NEXT_PUBLIC_OPERATOR_NAME": "MJOAT",
+  "NEXT_PUBLIC_SUPPORT_EMAIL": "support@maayaapp.com",
+  "NEXT_PUBLIC_SUPABASE_URL": "https://uiifogedajyqtupgxoef.supabase.co",
+  "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_nhoxgIyIohgwbZ5s1FbNLg_C28dM-LM",
+  "NEXT_PUBLIC_SIGN_IN_METHODS": "google,apple"
+}

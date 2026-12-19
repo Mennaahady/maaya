@@ -1,8 +1,10 @@
-import type { Language } from '@/lib/i18n/direction';
-import type { IssueKind } from '@/lib/share/redaction';
+import type { Language } from '@/shared/i18n/direction';
+import type { IssueKind } from '@/features/share/redaction';
 
 export type ShareCopy = {
   optional: string;
+  aboutLabel: string;
+  aboutNone: string;
   goal: { label: string; placeholder: string };
   institution: { label: string; hint: string; placeholder: string };
   area: { label: string; hint: string; placeholder: string };
@@ -18,6 +20,8 @@ export type ShareCopy = {
   review: string;
   previewTitle: string;
   previewIntro: string;
+  publicNote: string;
+  sentTitle: string;
   fixBefore: string;
   holdNote: string;
   issue: Record<IssueKind, string>;
@@ -26,6 +30,13 @@ export type ShareCopy = {
   firstName: string;
   firstNameLabel: string;
   submit: string;
+  sending: string;
+  sendSignIn: string;
+  sendSignInButton: string;
+  sendFailed: string;
+  sentToReview: string;
+  /** Said once, at the top of the form. Never a promise: a person decides what is published. */
+  creditsNote: string;
   back: string;
   areas: string[];
   cost: { label: string; hint: string };
@@ -36,9 +47,11 @@ export type ShareCopy = {
 export const shareCopy: Record<Language, ShareCopy> = {
   en: {
     optional: '(optional)',
-    goal: { label: 'What were you trying to get done?', placeholder: 'For example: put the electricity in my name' },
-    institution: { label: 'Which office or provider?', hint: 'Name the place, not a person.', placeholder: 'For example: the electricity company branch' },
-    area: { label: 'Which area?', hint: 'Neighbourhood or district. Not your street address.', placeholder: 'For example: Maadi' },
+    aboutLabel: 'Is this about one of these?',
+    aboutNone: 'Something else',
+    goal: { label: 'What were you trying to get done?', placeholder: 'Transfer an electricity bill' },
+    institution: { label: 'Which office or provider?', hint: 'Name the place, not a person.', placeholder: 'Electricity company branch' },
+    area: { label: 'Which area?', hint: 'Neighbourhood or district. Not your street address.', placeholder: 'Maadi' },
     month: { label: 'Which month?', hint: 'The month it happened.' },
     steps: { label: 'What happened when you tried it?', hint: 'Steps in the order they happened. Include visits and what each one needed.' },
     requirements: { label: 'What were you asked to bring or do?' },
@@ -53,7 +66,9 @@ export const shareCopy: Record<Language, ShareCopy> = {
     errorSummary: 'Some answers are missing or need fixing.',
     review: 'Review my story',
     previewTitle: 'Check your story before it goes anywhere',
-    previewIntro: 'This is how it would read. Nothing is sent or published from this demo.',
+    previewIntro: 'This is how it would read.',
+    publicNote: 'If a moderator approves your story, anyone can read it. It stays anonymous unless you choose to show your first name.',
+    sentTitle: 'Sent for review',
     fixBefore: 'Fix these before you continue',
     holdNote: 'A moderator will read these first',
     issue: {
@@ -63,20 +78,29 @@ export const shareCopy: Record<Language, ShareCopy> = {
       email: 'Looks like an email address. Remove it.',
       person: 'May name a person. Describe the role and the office instead.',
       allegation: 'Mentions an allegation. A moderator reviews it before anything is published.',
+      insult: 'Please take rude words out. You can still send it, and a moderator reads it first.',
     },
     displayTitle: 'How should your story appear?',
     anonymous: 'Anonymous',
     firstName: 'Show my first name',
     firstNameLabel: 'First name',
     submit: 'Submit for moderation',
+    sending: 'Sending…',
+    sendSignIn: 'Sign in to send your story. Your draft stays here while you do.',
+    sendSignInButton: 'Go to sign in',
+    sendFailed: 'The story did not send, and nothing was saved. Try again in a minute.',
+    sentToReview: 'Sent. A person checks every story before anyone else can see it, and may ask you to change or remove details. You can delete it any time by deleting your account.',
+    creditsNote: 'If we publish your story, you get up to 10 extra free answers.',
     back: 'Back to my answers',
     areas: ['Maadi', 'Zamalek', 'New Cairo', 'Nasr City', 'Heliopolis', 'Dokki', 'Mohandessin', 'Sheikh Zayed', '6th of October', 'Haram'],
   },
   ar: {
     optional: '(اختياري)',
-    goal: { label: 'كنت بتحاول تخلّص إيه؟', placeholder: 'مثلًا: أنقل الكهربا على اسمي' },
-    institution: { label: 'أنهي مكان أو جهة؟', hint: 'اكتب اسم المكان، مش اسم شخص.', placeholder: 'مثلًا: فرع شركة الكهربا' },
-    area: { label: 'في أنهي منطقة؟', hint: 'الحي أو المنطقة. مش عنوان الشارع.', placeholder: 'مثلًا: المعادي' },
+    aboutLabel: 'هل الحكاية عن واحد من دول؟',
+    aboutNone: 'حاجة تانية',
+    goal: { label: 'كنت بتحاول تخلّص إيه؟', placeholder: 'أنقل عداد الكهربا باسمي' },
+    institution: { label: 'أنهي مكان أو جهة؟', hint: 'اكتب اسم المكان، مش اسم شخص.', placeholder: 'فرع شركة الكهربا' },
+    area: { label: 'في أنهي منطقة؟', hint: 'الحي أو المنطقة. مش عنوان الشارع.', placeholder: 'المعادي' },
     month: { label: 'في أنهي شهر؟', hint: 'الشهر اللي حصل فيه الموضوع.' },
     steps: { label: 'حصل إيه لما جرّبت؟', hint: 'الخطوات بالترتيب. اكتب الزيارات وكل زيارة احتاجت إيه.' },
     requirements: { label: 'طلبوا منك تجيب أو تعمل إيه؟' },
@@ -91,7 +115,9 @@ export const shareCopy: Record<Language, ShareCopy> = {
     errorSummary: 'فيه إجابات ناقصة أو محتاجة تصليح.',
     review: 'راجع حكايتي',
     previewTitle: 'راجع حكايتك قبل ما تروح لأي مكان',
-    previewIntro: 'كده هتتقرا. مفيش حاجة بتتبعت أو بتتنشر من النسخة التجريبية دي.',
+    previewIntro: 'كده هتتقرا.',
+    publicNote: 'لو المراجع وافق على حكايتك، أي حد هيقدر يقراها. ومن غير اسمك، إلا لو اخترت تظهر اسمك الأول.',
+    sentTitle: 'اتبعتت للمراجعة',
     fixBefore: 'صلّح دول قبل ما تكمّل',
     holdNote: 'مراجع هيقرا دول الأول',
     issue: {
@@ -101,12 +127,19 @@ export const shareCopy: Record<Language, ShareCopy> = {
       email: 'شبه إيميل. شيله.',
       person: 'ممكن يكون فيه اسم شخص. وصّف الوظيفة والمكتب بدل الاسم.',
       allegation: 'فيه اتهام. مراجع هيراجعها قبل ما تتنشر.',
+      insult: 'لو سمحت شيل الكلام الوحش. تقدر تبعتها برضه، ومراجع هيقراها الأول.',
     },
     displayTitle: 'تظهر حكايتك إزاي؟',
     anonymous: 'من غير اسم',
     firstName: 'اسمي الأول يظهر',
     firstNameLabel: 'الاسم الأول',
     submit: 'ابعت للمراجعة',
+    sending: 'بيتبعت…',
+    sendSignIn: 'سجّل الدخول عشان تبعت حكايتك. المسودة هتفضل هنا.',
+    sendSignInButton: 'روح لتسجيل الدخول',
+    sendFailed: 'الحكاية ماتبعتتش ومفيش حاجة اتحفظت. جرّب تاني بعد دقيقة.',
+    sentToReview: 'اتبعتت. شخص بيراجع كل حكاية قبل ما حد تاني يشوفها، وممكن يطلب منك تغيّر أو تشيل تفاصيل. تقدر تمسحها في أي وقت بمسح حسابك.',
+    creditsNote: 'لو نشرنا حكايتك، هتاخد لحد ١٠ إجابات ببلاش زيادة.',
     back: 'ارجع لإجاباتي',
     areas: ['المعادي', 'الزمالك', 'القاهرة الجديدة', 'مدينة نصر', 'مصر الجديدة', 'الدقي', 'المهندسين', 'الشيخ زايد', '٦ أكتوبر', 'الهرم'],
   },

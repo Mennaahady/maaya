@@ -1,0 +1,91 @@
+# Builds the iPhone app on Codemagic's Macs and sends it to TestFlight. See docs/STORE_BUILD.md, "iPhone and iPad".
+workflows:
+  ios-testflight:
+    name: Ma’aya iPhone build
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      # The name of the App Store Connect API key in Codemagic (Settings, Integrations, Developer Portal).
+      # It is the team key K768BN5SXV, shared with Molokheya: a team key covers every app on the Apple team.
+      app_store_connect: codemagic
+    environment:
+      node: 24.19.0
+      xcode: latest
+      # Signing with the Codemagic CLI, as Molokheya does. The automatic `ios_signing` route answered
+      # "No matching profiles found" for this bundle id (first build, 11 December 2026). The CLI route finds or
+      # creates the App Store profile itself. It needs the team's distribution certificate private key, kept
+      # base64-encoded in the secure CERTIFICATE_PRIVATE_KEY_B64 variable of the "signing" group.
+      groups:
+        - signing
+      vars:
+        BUNDLE_ID: com.maayaapp.app
+        # Same public values as the website. Baked into the pages at build time (docs/STORE_BUILD.md).
+        NEXT_PUBLIC_API_BASE: https://maayaapp.com
+        NEXT_PUBLIC_OPERATOR_NAME: MJOAT
+        NEXT_PUBLIC_SUPPORT_EMAIL: support@maayaapp.com
+        # Accounts, the same as the website's. The publishable key is public by design (docs/STORE_BUILD.md).
+        NEXT_PUBLIC_SUPABASE_URL: https://uiifogedajyqtupgxoef.supabase.co
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_nhoxgIyIohgwbZ5s1FbNLg_C28dM-LM
+        # Only the sign-in ways that are set up in Supabase. Apple's review asks for Sign in with Apple
+        # next to Google (guideline 4.8). Apple uses Services ID com.maayaapp.signin and key 3652496Y6S;
+        # its Supabase secret runs out every six months: remake it with scripts/apple-client-secret.mjs.
+        NEXT_PUBLIC_SIGN_IN_METHODS: google,apple
+        # No live updates on the iPhone: Apple rejected the plugin (Guideline 2.5.2, build 9, 17 December 2026).
+        # capacitor.config.ts also leaves it out of the iPhone project. The iPhone app changes through the App Store only.
+        NEXT_PUBLIC_APP_UPDATES: "off"
+        # The app's Apple ID in App Store Connect (App Information). Created 11 December 2026.
+        APP_STORE_APPLE_ID: 6846024751
+    scripts:
+      - name: Install packages
+        script: npm ci
+      - name: Build the app pages
+        script: npm run build:native
+      - name: Copy them into the iPhone project
+        script: npx cap sync ios
+      - name: Set up code signing
+        script: |
+          set -e
+          if [ -z "$CERTIFICATE_PRIVATE_KEY_B64" ]; then
+            echo "CERTIFICATE_PRIVATE_KEY_B64 is not set. Add it as a secure variable in the 'signing' group in Codemagic." >&2
+            exit 1
+          fi
+          KEY_FILE=/tmp/maaya_cert_key.pem
+          umask 077
+          # Accepts the key base64-encoded on one line, or pasted as the PEM text itself. Never printed.
+          if printf '%s' "$CERTIFICATE_PRIVATE_KEY_B64" | grep -q "BEGIN"; then
+            # A PEM pasted into one line keeps spaces where its line breaks were: put the breaks back.
+            printf '%s\n' "$CERTIFICATE_PRIVATE_KEY_B64" | perl -0pe 's/(-----BEGIN [A-Z ]+-----)\s*/$1\n/; s/\s*(-----END [A-Z ]+-----)/\n$1/; s/(?<=\n)([A-Za-z0-9+\/=]+)\s+(?=[A-Za-z0-9+\/=])/$1\n/g while /\n[A-Za-z0-9+\/=]+ [A-Za-z0-9+\/=]/' > "$KEY_FILE"
+          else
+            printf '%s' "$CERTIFICATE_PRIVATE_KEY_B64" | tr -d ' \r\n' | base64 --decode > "$KEY_FILE" 2>/dev/null || true
+          fi
+          if ! grep -q "BEGIN .*PRIVATE KEY" "$KEY_FILE"; then
+            echo "CERTIFICATE_PRIVATE_KEY_B64 does not hold a PEM private key, as text or as base64. It must start with -----BEGIN RSA PRIVATE KEY----- (or BEGIN PRIVATE KEY) once decoded." >&2
+            exit 1
+          fi
+          if ! openssl pkey -in "$KEY_FILE" -noout 2>/dev/null; then
+            echo "CERTIFICATE_PRIVATE_KEY_B64 looks like a PEM key but openssl cannot read it (encrypted with a passphrase, or cut short)." >&2
+            exit 1
+          fi
+          echo "Certificate private key read: $(head -1 "$KEY_FILE")"
+          keychain initialize
+          # Finds, or creates, the distribution certificate and the App Store profile for the bundle id.
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --certificate-key @file:"$KEY_FILE" --create
+          keychain add-certificates
+          rm -f "$KEY_FILE"
+          xcode-project use-profiles --project "ios/App/App.xcodeproj"
+      - name: Raise the build number above the last one on TestFlight
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || true)
+          NEXT=$(( ${LATEST:-0} + 1 ))
+          echo "Build number: $NEXT"
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $NEXT;/" ios/App/App.xcodeproj/project.pbxproj
+      - name: Build the .ipa
+        script: xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        # TestFlight only. Sending the app to review stays a person's click in App Store Connect.
+        submit_to_testflight: true
