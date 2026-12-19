@@ -68,7 +68,7 @@ describe('Egypt Trains, the free app that says where the train is', () => {
     expect(trains).toBeDefined();
     expect(trains!.name.ar).toBe('قطارات مصر - القطر وصل فين');
     expect(trains!.name.en).toBe('Egypt Trains');
-    expect([trains!.website.en, trains!.website.ar]).toEqual(['https://egypttrains.com/train-app', 'https://egypttrains.com/train-app']);
+    expect([trains!.website.en, trains!.website.ar]).toEqual(['https://egypttrains.com/train-app?lang=en', 'https://egypttrains.com/train-app']);
     expect(trains!.offer.ar).toContain('رقم الرصيف');
     expect(trains!.offer.en).toContain('platform');
   });

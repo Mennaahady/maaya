@@ -58,7 +58,8 @@ export const FREE_APPS: readonly FreeApp[] = [
       en: 'Where’s your train, and how late is it? Egypt Trains tells you from the passengers on board, shows the platform number before you reach the station, and alerts you before your stop.',
       ar: 'القطر وصل فين وبيتأخر قد إيه؟ التطبيق بيعرّفك من الركاب اللي فيه، ويقولك رقم الرصيف قبل ما توصل المحطة، وينبّهك قبل محطتك.',
     },
-    website: { en: 'https://egypttrains.com/train-app', ar: 'https://egypttrains.com/train-app' },
+    // Their page is Arabic by default; `?lang=en` is its English version (their own language switch links there).
+    website: { en: 'https://egypttrains.com/train-app?lang=en', ar: 'https://egypttrains.com/train-app' },
     logo: '/partners/egypt-trains.png',
     // No guide of ours is about trains yet, so it shows on the home screen and under a question about one.
     services: [],

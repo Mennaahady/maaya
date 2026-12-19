@@ -28,7 +28,7 @@ describe('FreeAppCard', () => {
     const { container, unmount } = render(<FreeAppCard app={trains} language="en" />);
     expect(container.querySelector('aside')).toHaveClass('friend', 'friend-egypt-trains');
     expect(container.querySelector('img')).toHaveAttribute('src', '/partners/egypt-trains.png');
-    expect(screen.getByRole('link', { name: 'Get Egypt Trains' })).toHaveAttribute('href', 'https://egypttrains.com/train-app');
+    expect(screen.getByRole('link', { name: 'Get Egypt Trains' })).toHaveAttribute('href', 'https://egypttrains.com/train-app?lang=en');
     expect(screen.queryByText(/paid|pilot|partner/i)).not.toBeInTheDocument();
     unmount();
     render(<FreeAppCard app={trains} language="ar" />);
