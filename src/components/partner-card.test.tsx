@@ -5,7 +5,6 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HomeScreen from './home-screen';
 import { copy } from './home-copy';
-import { PARTNERS } from '@/features/partners/partners';
 import { privacy, terms } from '@/features/legal/content';
 
 vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
@@ -13,13 +12,15 @@ vi.mock('./places-map', () => ({ default: () => <div data-testid="map" /> }));
 
 const served = (body: unknown, ok = true) => vi.fn().mockResolvedValue({ ok, status: ok ? 200 : 404, json: async () => body });
 const second = { id: 'second', name: 'Second Business', offer: { en: 'Something new.', ar: 'حاجة جديدة.' }, phone: '+20 10 00000000', website: 'https://example.com/', logo: { src: '/partners/second.svg', width: 200, height: 60 } };
+// A made-up business: no real one is built into the app any more, so a listing comes from the website or from the last list read.
+const shop = { id: 'tours-co', name: 'Tours Co', offer: { en: 'Private tours in Giza.', ar: 'جولات خاصة في الجيزة.' }, phone: '+20 10 12345678', website: 'https://example.com/', logo: { src: '/partners/tours-co.svg', width: 348, height: 94 } };
 const asked = (fetcher: ReturnType<typeof served>) => fetcher.mock.calls.filter(call => String(call[0]).includes('partners/list.json')).length;
 
-// Unless a test says otherwise the website cannot be read, so what is built into the app shows.
-beforeEach(() => { vi.stubGlobal('fetch', served(null, false)); });
+// Unless a test says otherwise the website cannot be read, so the last list read shows: the one business above.
+beforeEach(() => { window.localStorage.setItem('maaya.partners.v1', JSON.stringify({ version: 1, partners: [shop] })); vi.stubGlobal('fetch', served(null, false)); });
 afterEach(() => { vi.unstubAllGlobals(); window.localStorage.clear(); window.history.replaceState(null, '', '/'); });
 
-const card = () => screen.queryByRole('complementary', { name: /ankhora/i });
+const card = () => screen.queryByRole('complementary', { name: /tours co/i });
 const button = () => screen.getByRole('button', { name: copy.en.paidPartners });
 /** Partners are reached from Explore. */
 async function toPartners(user: ReturnType<typeof userEvent.setup>) {
@@ -87,7 +88,7 @@ describe('The partner listing', () => {
 
   // A free trial listing must not wear the paid label: that would be untrue (docs/PARTNERS.md).
   it('flags a pilot listing as a pilot, never as paid, in both languages', async () => {
-    vi.stubGlobal('fetch', served({ version: 1, partners: [...PARTNERS, { ...second, pilot: true }] }));
+    vi.stubGlobal('fetch', served({ version: 1, partners: [shop, { ...second, pilot: true }] }));
     const user = userEvent.setup();
     render(<HomeScreen />);
     await toPartners(user);
@@ -104,30 +105,24 @@ describe('The partner listing', () => {
   it('opens the business’s own website from its logo, apart from the app, and offers a call', async () => {
     await openPartners();
     const links = within(card()!).getAllByRole('link');
-    expect(links.map(link => link.getAttribute('href'))).toEqual(['https://ankhoraegypt.com/', 'tel:+201554461157']);
-    expect(links[0]).toHaveAccessibleName('Ankhora');
-    expect(within(card()!).getByRole('heading', { level: 3, name: /ankhora/i })).toContainElement(links[0]);
+    expect(links.map(link => link.getAttribute('href'))).toEqual(['https://example.com/', 'tel:+201012345678']);
+    expect(links[0]).toHaveAccessibleName('Tours Co');
+    expect(within(card()!).getByRole('heading', { level: 3, name: /tours co/i })).toContainElement(links[0]);
     expect(links[0]).toHaveAttribute('target', '_blank');
     expect(links[0]).toHaveAttribute('rel', 'noreferrer');
-    expect(links[1]).toHaveTextContent('+20 15 54461157');
+    expect(links[1]).toHaveTextContent('+20 10 12345678');
   });
 
   it('shows the business’s own logo as its name, from a file inside the app', async () => {
     await openPartners();
-    const logo = within(card()!).getByRole('img', { name: 'Ankhora' });
+    const logo = within(card()!).getByRole('img', { name: 'Tours Co' });
     expect(within(card()!).getAllByRole('link')[0]).toContainElement(logo);
     // A file of our own: opening the screen asks nothing of the business’s server.
-    expect(logo).toHaveAttribute('src', '/partners/ankhora.svg');
+    expect(logo).toHaveAttribute('src', '/partners/tours-co.svg');
     expect(logo).toHaveAttribute('width', '348');
     expect(logo).toHaveAttribute('height', '94');
     // The logo spells the name, so it is not typed beside it a second time.
     expect(within(card()!).getByRole('heading', { level: 3 })).toHaveTextContent('');
-  });
-
-  it('keeps the logo file to plain shapes', () => {
-    const svg = read('public/partners/ankhora.svg');
-    expect(svg).toContain('viewBox="0 0 348 94"');
-    expect(svg).not.toMatch(/<script|<foreignObject|<image|<style|\son\w+=|href=|url\(/i);
   });
 
   it('reads in Arabic, with the number left to right', async () => {
@@ -140,14 +135,14 @@ describe('The partner listing', () => {
     expect(within(box).getByText('شراكة مدفوعة')).toHaveClass('paid-flag');
     expect(box).toHaveTextContent('جولات خاصة');
     expect(document.querySelector('.view.partners')).not.toHaveTextContent(/كريم صاحبنا|مافحصناش|مش ترشيح/);
-    expect(within(box).getByText('+20 15 54461157')).toHaveAttribute('dir', 'ltr');
+    expect(within(box).getByText('+20 10 12345678')).toHaveAttribute('dir', 'ltr');
     // The logo stays on the Arabic side of the card with everything else.
     expect(within(box).getByRole('heading', { level: 3 })).not.toHaveAttribute('dir');
-    expect(within(box).getByRole('img', { name: 'Ankhora' })).toBeInTheDocument();
+    expect(within(box).getByRole('img', { name: 'Tours Co' })).toBeInTheDocument();
   });
 
   it('asks the website for the list only once the screen is opened, and shows what it says', async () => {
-    const fetcher = served({ version: 1, partners: [...PARTNERS, second] });
+    const fetcher = served({ version: 1, partners: [shop, second] });
     vi.stubGlobal('fetch', fetcher);
     const user = userEvent.setup();
     render(<HomeScreen />);

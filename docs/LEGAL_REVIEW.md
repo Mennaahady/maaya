@@ -35,6 +35,8 @@ Third parties: Supabase (database, sign-in), Vercel (hosting), Anthropic (AI), G
 
     **Reported by the user on 5 December 2026:** Ankhora pays for the listing, each partner’s licence was checked, and a lawyer and an accountant confirmed the advertising rules, invoicing and tax for MJOAT. No licence, written advice or invoice terms are in this repository, and the app claims no licence. On 6 December 2026 the user said the licence numbers and the written advice do not need to be kept on file, and that the lawyer’s sign-off covers the card label and the terms wording as they now read.
 
+    **Removed on 19 December 2026 at the user’s request:** Ankhora is not a licensed, certified business, so its listing was taken off (built-in copy and logo file deleted; the database row is switched off by the owner). The Partners screen now lists only what the database lists.
+
 ## What we will not claim until this is signed off
 
 That the app complies with any law. The pages describe what the app does and give people their choices; they do not say it is compliant.

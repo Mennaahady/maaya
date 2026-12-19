@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import nextConfig from '../../../next.config';
 import { catalog } from '@/knowledge/procedures/catalog';
-import { PARTNERS, PARTNERS_PATH, fetchPartners, logoSrc, parsePartners, partnersFor, savePartners, savedPartners, type Partner } from './partners';
+import { PARTNERS, PARTNERS_PATH, fetchPartners, logoSrc, parsePartners, partnersFor, savePartners, savedPartners } from './partners';
 
 const file = (path: string) => resolve(process.cwd(), path);
 const served = () => JSON.parse(readFileSync(file('src/features/partners/built-list.json'), 'utf8')) as { version: number; partners: Record<string, unknown>[] };
@@ -33,7 +33,13 @@ describe('The partner list built into the app', () => {
 
   it('is also the copy built into the app', () => {
     expect(PARTNERS).toEqual(parsePartners(served()));
-    expect(PARTNERS.map(partner => partner.id)).toContain('ankhora');
+  });
+
+  // Ankhora was taken off on 19 December 2026 at the owner's request: it is not a licensed, certified business. Nobody is built in; a partner shows only when the database lists one.
+  it('carries no partner, and nothing of Ankhora', () => {
+    expect(PARTNERS).toEqual([]);
+    expect(JSON.stringify(served())).not.toMatch(/ankhora/i);
+    expect(existsSync(file('public/partners/ankhora.svg'))).toBe(false);
   });
 
   it('may be read by the apps, which are another origin', async () => {
@@ -115,8 +121,7 @@ describe('Fetching the partner list', () => {
     expect(savedPartners(undefined)).toBeNull();
   });
 
-  it('takes a logo the app carries from the app, and a new one from the website', () => {
-    expect(logoSrc(PARTNERS[0] as Partner, 'https://maayaapp.com')).toBe(PARTNERS[0].logo.src);
+  it('takes a logo from the website, which is where every listing now comes from', () => {
     expect(logoSrc(good, 'https://maayaapp.com')).toBe('https://maayaapp.com/partners/second.svg');
     expect(logoSrc(good, '')).toBe('/partners/second.svg');
   });

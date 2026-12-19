@@ -1,8 +1,8 @@
 # Partners
 
-Partners live in the `partners` table in Supabase. The website serves the listings that are live today at `/partners/list.json`, and the website and the store apps read it from there. **Adding, changing or removing a partner needs no deploy and no app release:** change the row in the Supabase dashboard and it shows within a few minutes. If the database cannot be read, the app shows the copy built into it (`src/features/partners/built-list.json`).
+Partners live in the `partners` table in Supabase. The website serves the listings that are live today at `/partners/list.json`, and the website and the store apps read it from there. **Adding, changing or removing a partner needs no deploy and no app release:** change the row in the Supabase dashboard and it shows within a few minutes. If the database cannot be read, the app shows the copy built into it (`src/features/partners/built-list.json`), which is empty since 19 December 2026: nobody is built in.
 
-The table is made by the migration `supabase/migrations/20261212000000_partners.sql`, run once in the Supabase SQL editor. It also adds Ankhora, the partner listed before, and the `partner-logos` storage bucket.
+The table is made by the migration `supabase/migrations/20261212000000_partners.sql`, run once in the Supabase SQL editor. It also added Ankhora, the partner listed before, and the `partner-logos` storage bucket. Ankhora was taken off on 19 December 2026 (not a licensed, certified business): its row stays in the table with `active` set to `false`, so it never shows. Run `update public.partners set active = false where id = 'ankhora';` in the Supabase SQL editor if the row is still live.
 
 ## Before listing a business
 
