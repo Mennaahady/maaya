@@ -25,7 +25,8 @@ const builtAt = process.env.NEXT_PUBLIC_APP_BUILT_AT || String(Date.now());
 // A published update left in public/ must not be packed inside the app.
 rmSync('public/app-update', { recursive: true, force: true });
 
-const result = spawnSync('npx', ['next', 'build'], { stdio: 'inherit', shell: true, env: { ...process.env, MAAYA_NATIVE_BUILD: '1', NEXT_PUBLIC_APP_BUILT_AT: builtAt } });
+// MAAYA_WEBPACK=1 builds with webpack: a worktree whose node_modules is a link to another folder is refused by Turbopack.
+const result = spawnSync('npx', ['next', 'build', ...(process.env.MAAYA_WEBPACK === '1' ? ['--webpack'] : [])], { stdio: 'inherit', shell: true, env: { ...process.env, MAAYA_NATIVE_BUILD: '1', NEXT_PUBLIC_APP_BUILT_AT: builtAt } });
 if (result.status !== 0) process.exit(result.status ?? 1);
 if (!existsSync('out/index.html')) {
   console.error('The build finished but out/index.html is missing.');
