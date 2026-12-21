@@ -9,7 +9,7 @@ export type AgentCopy = {
   privacy: string;
   empty: string;
   sourcesOnly: string;
-  freeLimitOut: string; freeLimitOutCount: string; freeLimitIn: string; freeLimitSteps: string; seePlus: string; signInForMore: string; keepGoing: string;
+  freeLimitOut: string; freeLimitOutCount: string; freeLimitIn: string; freeLimitOutNoPlus: string; freeLimitOutCountNoPlus: string; freeLimitInNoPlus: string; freeLimitSteps: string; seePlus: string; signInForMore: string; keepGoing: string;
   notCovered: string;
   notCoveredInvite: string;
   otherAudience: string;
@@ -48,6 +48,10 @@ export const agentCopy: Record<Language, AgentCopy> = {
     freeLimitOut: 'That was your free question without an account. To keep the conversation going, make a free account: you get more AI questions every day. Need even more? Plus has no daily limit.',
     freeLimitOutCount: 'That was your free question without an account. To keep the conversation going, make a free account: you get {count} AI questions every day. Need even more? Plus has no daily limit.',
     freeLimitIn: 'You have used today’s free AI questions. With Plus you can keep asking, as much as you like, until you get where you are going: {month} a month or {year} a year. Or come back tomorrow for more free questions.',
+    // Shown while nothing is sold (src/features/plus/monetization.ts): the same messages without Plus.
+    freeLimitOutNoPlus: 'That was your free question without an account. To keep the conversation going, make a free account: you get more AI questions every day.',
+    freeLimitOutCountNoPlus: 'That was your free question without an account. To keep the conversation going, make a free account: you get {count} AI questions every day.',
+    freeLimitInNoPlus: 'You have used today’s free AI questions. Come back tomorrow for more free questions.',
     freeLimitSteps: 'The checked information below stays free.',
     seePlus: 'Get Plus',
     signInForMore: 'Make a free account',
@@ -91,6 +95,9 @@ export const agentCopy: Record<Language, AgentCopy> = {
     freeLimitOut: 'ده كان سؤالك المجاني من غير حساب. عشان تكمّل كلامك معانا اعمل حساب مجاني: هتاخد أسئلة أكتر للذكاء الاصطناعي كل يوم. ولو محتاج أكتر كمان، Plus من غير حد يومي.',
     freeLimitOutCount: 'ده كان سؤالك المجاني من غير حساب. عشان تكمّل كلامك معانا اعمل حساب مجاني: هتاخد {count} أسئلة للذكاء الاصطناعي كل يوم. ولو محتاج أكتر كمان، Plus من غير حد يومي.',
     freeLimitIn: 'خلصت أسئلة الذكاء الاصطناعي المجانية بتاعة النهارده. مع Plus تقدر تكمّل تسأل براحتك لحد ما توصل للي عايزه: {month} في الشهر أو {year} في السنة. أو ارجع بكرة لأسئلة مجانية تانية.',
+    freeLimitOutNoPlus: 'ده كان سؤالك المجاني من غير حساب. عشان تكمّل كلامك معانا اعمل حساب مجاني: هتاخد أسئلة أكتر للذكاء الاصطناعي كل يوم.',
+    freeLimitOutCountNoPlus: 'ده كان سؤالك المجاني من غير حساب. عشان تكمّل كلامك معانا اعمل حساب مجاني: هتاخد {count} أسئلة للذكاء الاصطناعي كل يوم.',
+    freeLimitInNoPlus: 'خلصت أسئلة الذكاء الاصطناعي المجانية بتاعة النهارده. ارجع بكرة لأسئلة مجانية تانية.',
     freeLimitSteps: 'المعلومات المتراجعة اللي تحت هتفضل مجانية.',
     seePlus: 'اشترك في Plus',
     signInForMore: 'اعمل حساب مجاني',

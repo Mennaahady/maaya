@@ -43,6 +43,7 @@ import { FREE_APPS, freeAppsFor } from '@/features/partners/free-apps';
 import { partnersFor } from '@/features/partners/partners';
 import { MakerLine } from './maker-line';
 import { usePartners } from './use-partners';
+import { MONETIZATION } from '@/features/plus/monetization';
 import { clearWaiting, loadWaiting } from '@/features/plus/waiting-question';
 import { listenForBack, listenForLinks } from '@/infrastructure/native/app-links';
 import { useViewHistory } from './use-view-history';
@@ -925,7 +926,7 @@ export default function HomeScreen() {
             <section className="also-here" aria-labelledby="also-title">
               <h2 id="also-title">{t.alsoHere}</h2>
               <button type="button" className="btn ghost" onClick={() => openView('weekend')}>{weekendName(t)}<Icon name="arrow" mirror /></button>
-              <button type="button" className="btn ghost" onClick={() => openView('partners')}>{t.paidPartners}<Icon name="arrow" mirror /></button>
+              {MONETIZATION && <button type="button" className="btn ghost" onClick={() => openView('partners')}>{t.paidPartners}<Icon name="arrow" mirror /></button>}
             </section>
           </div>
         )}

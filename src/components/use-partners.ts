@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react';
 import { deviceStore } from '@/features/journey/storage';
 import { PARTNERS, fetchPartners, savePartners, savedPartners, type Partner } from '@/features/partners/partners';
+import { MONETIZATION } from '@/features/plus/monetization';
+
+const NONE: Partner[] = [];
 
 /**
  * The partners to show. The website is asked each time the Partners screen is opened, and not before. Until it
@@ -24,5 +27,6 @@ export function usePartners(open: boolean): Partner[] {
     });
     return () => { alive = false; };
   }, [open]);
-  return partners;
+  // No business is listed while nothing is charged for (src/features/plus/monetization.ts).
+  return MONETIZATION ? partners : NONE;
 }

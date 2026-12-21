@@ -7,11 +7,15 @@ import { AgentPanel } from './agent-panel';
 import { fakeBackend } from '@/test/fake-backend';
 import { giveAiConsent } from '@/features/consent/ai-consent';
 
+// The switch for everything that asks for money, off in the app for now. A test that needs it on says so.
+const sale = vi.hoisted(() => ({ on: false }));
+vi.mock('@/features/plus/monetization', () => ({ get MONETIZATION() { return sale.on; } }));
+
 const source = catalog[0].sources[0];
 const citation = { id: source.id, title: source.title, publisher: source.publisher, url: source.url, checkedAt: source.checkedAt };
 const reply = (body: AgentAnswer, status = 200) => ({ ok: status === 200, status, json: async () => body });
 
-afterEach(() => { vi.unstubAllGlobals(); window.localStorage.clear(); });
+afterEach(() => { vi.unstubAllGlobals(); window.localStorage.clear(); sale.on = false; });
 
 async function submit(user: ReturnType<typeof userEvent.setup>, text = 'remote power of attorney') {
   const box = screen.getByLabelText(/your question/i);
@@ -82,7 +86,42 @@ describe('AgentPanel', () => {
     expect((fetcher.mock.calls[0][1] as RequestInit).headers).not.toHaveProperty('Authorization');
   });
 
-  it('when the free question without an account is used, keeps the checked information and offers a free account; with one, Plus', async () => {
+  it('when the free question without an account is used, keeps the checked information and offers a free account; with one, says to come back tomorrow, without Plus', async () => {
+    const limited: AgentAnswer = { kind: 'sources-only', reason: 'free-limit', citations: [citation], passages: [{ id: 'p', procedureId: 'x', sourceId: source.id, kind: 'step', text: { en: 'Pay the fee shown on the service.', ar: 'ادفع الرسوم.' }, audiences: ['egyptian'] }], perDay: 3 };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(limited)));
+    const onSignIn = vi.fn();
+    const user = userEvent.setup();
+    const { unmount } = render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} onSignIn={onSignIn} />);
+    await submit(user);
+    expect(await screen.findByText('That was your free question without an account. To keep the conversation going, make a free account: you get 3 AI questions every day.')).toBeInTheDocument();
+    expect(screen.getByText('The checked information below stays free.')).toBeInTheDocument();
+    expect(screen.getByText('Pay the fee shown on the service.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Make a free account' }));
+    expect(onSignIn).toHaveBeenCalled();
+    unmount();
+    render(<AgentPanel language="en" audience={null} initialQuestion="" backend={fakeBackend()} signedIn onSignIn={onSignIn} />);
+    await submit(user);
+    expect(await screen.findByText('You have used today’s free AI questions. Come back tomorrow for more free questions.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Get Plus' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/plus|EGP/i)).not.toBeInTheDocument();
+  });
+
+  it('the same in Arabic: no word about Plus or a price', async () => {
+    const limited: AgentAnswer = { kind: 'sources-only', reason: 'free-limit', citations: [citation], passages: [], perDay: 3 };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(limited)));
+    const user = userEvent.setup();
+    render(<AgentPanel language="ar" audience={null} initialQuestion="" backend={fakeBackend()} signedIn onSignIn={vi.fn()} />);
+    const box = screen.getByRole('textbox');
+    await user.type(box, 'توكيل');
+    const agree = screen.queryByRole('checkbox');
+    if (agree && !(agree as HTMLInputElement).checked) await user.click(agree);
+    await user.click(screen.getByRole('button', { name: /اسأل/ }));
+    expect(await screen.findByText(/ارجع بكرة/)).toBeInTheDocument();
+    expect(screen.queryByText(/plus|جنيه|EGP/i)).not.toBeInTheDocument();
+  });
+
+  it('with Plus on, the same limit offers Plus to someone signed in', async () => {
+    sale.on = true;
     const limited: AgentAnswer = { kind: 'sources-only', reason: 'free-limit', citations: [citation], passages: [{ id: 'p', procedureId: 'x', sourceId: source.id, kind: 'step', text: { en: 'Pay the fee shown on the service.', ar: 'ادفع الرسوم.' }, audiences: ['egyptian'] }], perDay: 3 };
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(limited)));
     const onSignIn = vi.fn();

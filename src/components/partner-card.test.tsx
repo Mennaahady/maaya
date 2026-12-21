@@ -9,6 +9,8 @@ import { privacy, terms } from '@/features/legal/content';
 
 vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 vi.mock('./places-map', () => ({ default: () => <div data-testid="map" /> }));
+// These tests are about the partner listing, so the switch is on here. home-flow.test.tsx covers it off.
+vi.mock('@/features/plus/monetization', () => ({ MONETIZATION: true }));
 
 const served = (body: unknown, ok = true) => vi.fn().mockResolvedValue({ ok, status: ok ? 200 : 404, json: async () => body });
 const second = { id: 'second', name: 'Second Business', offer: { en: 'Something new.', ar: 'حاجة جديدة.' }, phone: '+20 10 00000000', website: 'https://example.com/', logo: { src: '/partners/second.svg', width: 200, height: 60 } };

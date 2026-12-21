@@ -21,6 +21,7 @@ import { freeAppsFor } from '@/features/partners/free-apps';
 import { WaitingRoad } from './ahwa/waiting-road';
 import { isUrgent } from '@/ai/urgent';
 import { priceLabel } from '@/features/plus/passes';
+import { MONETIZATION } from '@/features/plus/monetization';
 import type { Language } from '@/shared/i18n/direction';
 import { agentCopy } from './agent-copy';
 import { lockCopy } from './lock-copy';
@@ -255,11 +256,11 @@ export function AgentPanel({ titled = true, memory, onDraft, language, audience,
               : answer.reason === 'plus-unchecked' ? lockCopy[said].unchecked
               : answer.reason === 'as-written' ? lockCopy[said].asWritten
               : answer.reason !== 'free-limit' ? r.sourcesOnly
-              : signedIn ? r.freeLimitIn.replace('{month}', priceLabel('month', said)).replace('{year}', priceLabel('year', said))
-              : answer.perDay ? r.freeLimitOutCount.replace('{count}', String(answer.perDay)) : r.freeLimitOut}</p>
+              : signedIn ? (MONETIZATION ? r.freeLimitIn.replace('{month}', priceLabel('month', said)).replace('{year}', priceLabel('year', said)) : r.freeLimitInNoPlus)
+              : answer.perDay ? (MONETIZATION ? r.freeLimitOutCount : r.freeLimitOutCountNoPlus).replace('{count}', String(answer.perDay)) : (MONETIZATION ? r.freeLimitOut : r.freeLimitOutNoPlus)}</p>
             {answer.reason === 'free-limit' && answer.passages.length > 0 && <p className="hint">{r.freeLimitSteps}</p>}
-            {answer.reason === 'plus-needed' && onSignIn && backend && <FollowUpPlus key={state.status === 'done' ? state.asked : ''} language={said} backend={backend} signedIn={Boolean(signedIn)} onSignIn={onSignIn} asked={state.status === 'done' ? state.asked : ''} />}
-            {answer.reason === 'free-limit' && onSignIn && <p><button type="button" className="btn ghost" onClick={onSignIn}>{signedIn ? r.seePlus : r.signInForMore}</button></p>}
+            {MONETIZATION && answer.reason === 'plus-needed' && onSignIn && backend && <FollowUpPlus key={state.status === 'done' ? state.asked : ''} language={said} backend={backend} signedIn={Boolean(signedIn)} onSignIn={onSignIn} asked={state.status === 'done' ? state.asked : ''} />}
+            {answer.reason === 'free-limit' && onSignIn && (MONETIZATION || !signedIn) && <p><button type="button" className="btn ghost" onClick={onSignIn}>{signedIn ? r.seePlus : r.signInForMore}</button></p>}
             {[...new Set(answer.passages.map(passage => passage.procedureId))].map(id => (
               <div key={id} className="agent-group" lang={said} dir={said === 'ar' ? 'rtl' : 'ltr'}>
                 {findProcedure(id) && <h5 dir="auto">{findProcedure(id)?.title[said]}</h5>}
@@ -278,7 +279,7 @@ export function AgentPanel({ titled = true, memory, onDraft, language, audience,
         ))}
         {showsAds && freeAppsFor(services, askedWords).map(app => <FreeAppCard key={app.id} app={app} language={said} />)}
         {/* The free full answer of the day: the follow-up is what Plus is offered for. */}
-        {answered && answer?.nextNeedsPlus && onSignIn && backend && !isNative() && <FollowUpPlus key={state.status === 'done' ? state.asked : ''} language={said} backend={backend} signedIn={Boolean(signedIn)} onSignIn={onSignIn} />}
+        {MONETIZATION && answered && answer?.nextNeedsPlus && onSignIn && backend && !isNative() && <FollowUpPlus key={state.status === 'done' ? state.asked : ''} language={said} backend={backend} signedIn={Boolean(signedIn)} onSignIn={onSignIn} />}
         {answered && !answer?.nextNeedsPlus && !(answer?.kind === 'sources-only' && (answer.reason === 'free-limit' || answer.reason === 'plus-needed')) && (
           // Without an account the free question is used: the way on is a free account, not another question.
           // The locked website gives a free account no more answers, so it does not say it does.

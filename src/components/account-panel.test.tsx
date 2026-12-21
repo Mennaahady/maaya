@@ -6,6 +6,11 @@ import type { Backend, Result } from '@/infrastructure/backend/backend';
 import { fakeBackend } from '@/test/fake-backend';
 import { AccountPanel } from './account-panel';
 
+// The switch for everything that asks for money, off in the app for now. A test that needs it on says so.
+const sale = vi.hoisted(() => ({ on: false }));
+vi.mock('@/features/plus/monetization', () => ({ get MONETIZATION() { return sale.on; } }));
+afterEach(() => { sale.on = false; });
+
 const sheet = vi.hoisted(() => ({ result: { ok: false, reason: 'unavailable' } as unknown }));
 vi.mock('@/infrastructure/native/apple-sign-in', () => ({ appleSheet: vi.fn(async () => sheet.result) }));
 
@@ -178,14 +183,23 @@ describe('AccountPanel signed in', () => {
     expect(document.querySelector('.avatar')).toHaveTextContent('M');
   });
 
-  it('keeps the avatar out of the reading order and groups Plus, blocked people and deleting as separate sections', () => {
+  it('keeps the avatar out of the reading order and groups extra questions, blocked people and deleting as separate sections', () => {
     setup(fakeBackend(), signedIn);
     expect(document.querySelector('.avatar')).toHaveAttribute('aria-hidden', 'true');
-    for (const name of ['Extra AI questions', 'Ma’aya Plus', 'Blocked people', 'Delete my account']) expect(screen.getByRole('region', { name })).toBeInTheDocument();
+    for (const name of ['Extra AI questions', 'Blocked people', 'Delete my account']) expect(screen.getByRole('region', { name })).toBeInTheDocument();
   });
 
-  it('shows the Plus status in the card: free, or on', async () => {
+  it('shows nothing about Plus while nothing is sold', () => {
     setup(fakeBackend(), signedIn);
+    expect(screen.queryByRole('region', { name: 'Ma’aya Plus' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Free plan')).not.toBeInTheDocument();
+    expect(screen.queryByText(/plus/i)).not.toBeInTheDocument();
+  });
+
+  it('with Plus on, groups it as its own section and shows its status: free, or on', async () => {
+    sale.on = true;
+    setup(fakeBackend(), signedIn);
+    expect(screen.getByRole('region', { name: 'Ma’aya Plus' })).toBeInTheDocument();
     expect(await screen.findByText('Free plan')).toBeInTheDocument();
   });
 

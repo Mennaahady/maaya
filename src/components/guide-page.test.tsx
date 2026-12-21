@@ -4,6 +4,9 @@ import { findGuide } from '@/knowledge/guides/guides';
 import { findProcedure } from '@/knowledge/procedures/catalog';
 import { GuideIndex, GuidePage } from './guide-page';
 
+// The locked-website tests below need the switch on. monetization.test.ts covers it off.
+vi.mock('@/features/plus/monetization', () => ({ MONETIZATION: true }));
+
 const visa = findGuide('egypt-e-visa')!;
 const fresh = new Date('2026-12-09T10:00:00Z');
 const overdue = new Date('2027-04-01T10:00:00Z');

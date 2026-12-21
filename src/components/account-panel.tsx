@@ -16,6 +16,7 @@ import { copy } from './home-copy';
 import { BlockedList } from './blocked-list';
 import { CreditsPanel } from './credits-panel';
 import { PlusPanel } from './plus-panel';
+import { MONETIZATION } from '@/features/plus/monetization';
 
 type Props = {
   language: Language;
@@ -229,7 +230,7 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
       <div className="account-cards">
         <CreditsPanel language={language} backend={backend} />
 
-        <PlusPanel language={language} backend={backend} />
+        {MONETIZATION && <PlusPanel language={language} backend={backend} />}
 
         <BlockedList language={language} backend={backend} />
 

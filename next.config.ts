@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { MONETIZATION } from './src/features/plus/monetization';
 
 // MAAYA_NATIVE_BUILD=1 builds the static pages that are bundled inside the Google Play and App Store apps
 // (see capacitor.config.ts and docs/STORE_BUILD.md). A static export cannot contain server routes, so the
@@ -11,7 +12,8 @@ import type { NextConfig } from 'next';
 const nativeBuild = process.env.MAAYA_NATIVE_BUILD === '1';
 // STEPS_NEED_PLUS=1 locks the website: its screens get the preview copy of the catalog, so later steps and fees are
 // never sent to a browser. The phone app build above always carries the whole catalog.
-const lockSteps = process.env.STEPS_NEED_PLUS === '1';
+// It works only while MONETIZATION is on (src/features/plus/monetization.ts), the same condition as stepsLocked().
+const lockSteps = MONETIZATION && process.env.STEPS_NEED_PLUS === '1';
 
 const nextConfig: NextConfig = nativeBuild
   ? { output: 'export', trailingSlash: true, images: { unoptimized: true }, pageExtensions: ['tsx', 'jsx'] }

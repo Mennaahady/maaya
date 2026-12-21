@@ -7,6 +7,8 @@ import { fakeBackend } from '@/test/fake-backend';
 import { AgentPanel } from './agent-panel';
 
 vi.mock('@/knowledge/procedures/app-catalog', () => import('@/knowledge/procedures/app-catalog.preview'));
+// These tests are about the lock, so the switch is on here. monetization.test.ts covers it off.
+vi.mock('@/features/plus/monetization', () => ({ MONETIZATION: true }));
 afterEach(() => { vi.unstubAllGlobals(); window.localStorage.clear(); });
 
 const passage = { id: 'residence-apply:one', procedureId: 'residence-apply', sourceId: 's', kind: 'step' as const, text: { en: 'The first step.', ar: 'أول خطوة.' }, audiences: ['expat' as const] };

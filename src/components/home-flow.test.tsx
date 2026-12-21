@@ -11,6 +11,10 @@ import { copy } from './home-copy';
 import HomeScreen from './home-screen';
 
 vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
+// The switch for everything that asks for money, off in the app for now. A test that needs it on says so.
+const sale = vi.hoisted(() => ({ on: false }));
+vi.mock('@/features/plus/monetization', () => ({ get MONETIZATION() { return sale.on; } }));
+afterEach(() => { sale.on = false; });
 
 const QUESTION = 'How do I renew my residency?';
 const stub = () => {
@@ -124,7 +128,17 @@ describe('a guest', () => {
     expect(screen.getByText(accountCopy.en.signInWhy)).toBeInTheDocument();
   });
 
-  it('finds the art and the paid partners on Explore, not on Home', async () => {
+  it('finds the art on Explore, not on Home, and no Paid partners while nothing is sold', async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    expect(screen.queryByRole('button', { name: copy.en.egyptianArt })).not.toBeInTheDocument();
+    await user.click(tab(copy.en.navExplore));
+    expect(screen.getByRole('button', { name: copy.en.egyptianArt })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: copy.en.paidPartners })).not.toBeInTheDocument();
+  });
+
+  it('with the sale on, finds the paid partners on Explore, not on Home', async () => {
+    sale.on = true;
     const user = userEvent.setup();
     render(<HomeScreen />);
     expect(screen.queryByRole('button', { name: copy.en.egyptianArt })).not.toBeInTheDocument();

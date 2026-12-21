@@ -2,6 +2,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LOCK_FROM, stepsLocked } from './lock';
 
+// These tests are about the lock itself, so the switch is on here. monetization.test.ts covers it off.
+vi.mock('./monetization', () => ({ MONETIZATION: true }));
+
 const ALIAS = '@/knowledge/procedures/app-catalog';
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
