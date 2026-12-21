@@ -228,7 +228,7 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
       </section>
 
       <div className="account-cards">
-        <CreditsPanel language={language} backend={backend} />
+        {MONETIZATION && <CreditsPanel language={language} backend={backend} />}
 
         {MONETIZATION && <PlusPanel language={language} backend={backend} />}
 

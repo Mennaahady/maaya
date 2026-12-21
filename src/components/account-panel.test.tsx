@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Capacitor } from '@capacitor/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -183,10 +183,19 @@ describe('AccountPanel signed in', () => {
     expect(document.querySelector('.avatar')).toHaveTextContent('M');
   });
 
-  it('keeps the avatar out of the reading order and groups extra questions, blocked people and deleting as separate sections', () => {
+  it('keeps the avatar out of the reading order and groups blocked people and deleting as separate sections', () => {
     setup(fakeBackend(), signedIn);
     expect(document.querySelector('.avatar')).toHaveAttribute('aria-hidden', 'true');
-    for (const name of ['Extra AI questions', 'Blocked people', 'Delete my account']) expect(screen.getByRole('region', { name })).toBeInTheDocument();
+    for (const name of ['Blocked people', 'Delete my account']) expect(screen.getByRole('region', { name })).toBeInTheDocument();
+  });
+
+  it('shows no extra-questions section while nothing is sold, and shows it again with the switch on', () => {
+    setup(fakeBackend(), signedIn);
+    expect(screen.queryByRole('region', { name: 'Extra AI questions' })).not.toBeInTheDocument();
+    cleanup();
+    sale.on = true;
+    setup(fakeBackend(), signedIn);
+    expect(screen.getByRole('region', { name: 'Extra AI questions' })).toBeInTheDocument();
   });
 
   it('shows nothing about Plus while nothing is sold', () => {

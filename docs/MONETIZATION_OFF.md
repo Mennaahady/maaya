@@ -8,6 +8,7 @@ Since 21 December 2026 nothing in Ma'aya asks a person for money, and no busines
 | --- | --- |
 | The website's lock on later steps and fees (`stepsLocked()`, `next.config.ts`) | Off, even if `STEPS_NEED_PLUS=1` is still set on the host. Every visitor reads the whole service. |
 | Account screen | No "Ma'aya Plus" section: no prices, no passes, no promo code box, no status. |
+| Account screen | No "Extra AI questions" section either (the story reward explanation and balance). The balance chip on the home screen and the note on the share screen are still there, and extra questions are still granted and spent. |
 | Answer box | The "free questions used up" message no longer mentions Plus or a price. A signed-in person is told to come back tomorrow, and the "Get Plus" button is gone. The follow-up offers of Plus are gone. |
 | Sign-in text | No longer says "keep Plus on any phone". |
 | Explore | The "Paid partners" button is gone, and no partner list is read, so no answer shows a partner card. |
