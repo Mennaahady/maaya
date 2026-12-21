@@ -6,7 +6,7 @@ import type { Language } from '@/shared/i18n/direction';
 import { isNative } from '@/infrastructure/native/platform';
 import { PASSES, priceLabel, type PassId } from '@/features/plus/passes';
 import { startCheckout } from '@/features/plus/client';
-import { nativeBridge, StoreError, syncPurchases, type StoreBridge, type SyncSummary } from '@/features/plus/store-client';
+import { StoreError, syncPurchases, type StoreBridge, type SyncSummary } from '@/features/plus/store-client';
 import { plusCopy } from './plus-copy';
 
 type Props = {
@@ -30,7 +30,7 @@ export function PlusPanel({ language, backend, bridge: given }: Props) {
   const [note, setNote] = useState<string | null>(null);
   const [working, setWorking] = useState<PassId | null>(null);
   const native = isNative() || Boolean(given);
-  const bridge = useMemo(() => given ?? (isNative() ? nativeBridge() : null), [given]);
+  const bridge = useMemo(() => given ?? null, [given]);
   const store = bridge?.store ?? null;
   const [prices, setPrices] = useState<Prices>({ state: 'loading' });
   const [restoring, setRestoring] = useState(false);

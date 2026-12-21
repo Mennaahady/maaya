@@ -36,10 +36,6 @@ const config: CapacitorConfig = {
       style: 'DARK',
       backgroundColor: '#FEF9EF',
     },
-    // A purchase stays open with Apple or Google until our server has checked it, so one lost on the way comes back on the next start.
-    NativePurchases: {
-      autoFinishTransactions: false,
-    },
     // New pages come from maayaapp.com (src/infrastructure/app-update). The app does the asking itself; nothing goes to Capgo.
     CapacitorUpdater: {
       autoUpdate: 'off',

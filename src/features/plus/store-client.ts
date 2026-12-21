@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { apiUrl } from '@/infrastructure/http/api-base';
 import type { PassId } from './passes';
-import { PRODUCT_IDS, STORE_PRODUCTS, type Store } from './store/products';
+import type { Store } from './store/products';
 
 /**
  * Buying Plus inside the iPhone and Android apps. The store takes the payment and the server checks it (see src/features/plus/store).
@@ -31,26 +31,6 @@ export type StoreBridge = {
   onArrival(listener: (transaction: StoreTransaction) => void): Promise<() => void>;
 };
 
-type PluginTransaction = { transactionId?: string; productIdentifier?: string; jwsRepresentation?: string; purchaseToken?: string };
-
-function toTransaction(store: Store, raw: PluginTransaction): StoreTransaction | null {
-  const productId = raw.productIdentifier;
-  if (!productId || !PRODUCT_IDS.includes(productId)) return null;
-  const proof = store === 'apple' ? raw.jwsRepresentation : raw.purchaseToken;
-  const finishId = store === 'apple' ? raw.transactionId : raw.purchaseToken;
-  return proof && finishId ? { store, productId, proof, finishId } : null;
-}
-
-const message = (error: unknown): string => String((error as { message?: unknown } | null)?.message ?? '');
-const code = (error: unknown): string => String((error as { code?: unknown } | null)?.code ?? '');
-
-function mapError(error: unknown): StoreError {
-  if (error instanceof StoreError) return error;
-  if (code(error) === 'USER_CANCELED' || /cancel/i.test(message(error))) return new StoreError('cancelled');
-  if (code(error) === 'PURCHASE_PENDING' || /pending/i.test(message(error))) return new StoreError('pending');
-  return new StoreError('failed');
-}
-
 /** The store of this app, or null on the website. */
 export function nativeStore(): Store | null {
   try {
@@ -58,77 +38,6 @@ export function nativeStore(): Store | null {
     const platform = Capacitor.getPlatform();
     return platform === 'ios' ? 'apple' : platform === 'android' ? 'google' : null;
   } catch { return null; }
-}
-
-/** The real bridge, to Apple StoreKit 2 or Google Play Billing through @capgo/native-purchases. The plugin loads only when it is used. */
-export function nativeBridge(store: Store | null = nativeStore()): StoreBridge {
-  let ready: Promise<typeof import('@capgo/native-purchases')> | null = null;
-  const plugin = () => (ready ??= import('@capgo/native-purchases').then(async module => {
-    // Purchases stay open with the store until the server has them, so one that is lost on the way comes back on the next start.
-    await module.NativePurchases.configure({ autoFinishTransactions: false });
-    return module;
-  }));
-
-  return {
-    store,
-    async prices() {
-      try {
-        const { NativePurchases, PURCHASE_TYPE } = await plugin();
-        const { products } = await NativePurchases.getProducts({ productIdentifiers: PRODUCT_IDS, productType: PURCHASE_TYPE.INAPP });
-        const prices: Partial<Record<PassId, string>> = {};
-        for (const pass of Object.keys(STORE_PRODUCTS) as PassId[]) {
-          const found = products.find(product => product.identifier === STORE_PRODUCTS[pass]);
-          if (found?.priceString) prices[pass] = found.priceString;
-        }
-        return Object.keys(prices).length === 2 ? prices : null;
-      } catch { return null; }
-    },
-    async buy(pass, accountId) {
-      if (!store) throw new StoreError('failed');
-      try {
-        const { NativePurchases, PURCHASE_TYPE } = await plugin();
-        // The account id goes to the store with the purchase, so the server can tell whose it is. The store keeps it, and shows it to nobody.
-        const raw = await NativePurchases.purchaseProduct({
-          productIdentifier: STORE_PRODUCTS[pass], productType: PURCHASE_TYPE.INAPP, appAccountToken: accountId.toLowerCase(), isConsumable: false, autoAcknowledgePurchases: false,
-        });
-        const transaction = toTransaction(store, raw);
-        if (!transaction) throw new StoreError('failed');
-        return transaction;
-      } catch (error) { throw mapError(error); }
-    },
-    async held(restore) {
-      if (!store) return [];
-      const { NativePurchases, PURCHASE_TYPE } = await plugin();
-      const found: PluginTransaction[] = [];
-      if (restore) {
-        await NativePurchases.restorePurchases();
-        // Apple lists past purchases here. Google lists only what is not yet consumed, which is the case that needs recovering.
-        try { found.push(...(await NativePurchases.getPurchases({ productType: PURCHASE_TYPE.INAPP })).purchases); } catch { /* the open ones below still count */ }
-      }
-      found.push(...(await NativePurchases.getUnfinishedTransactions()).transactions);
-      const seen = new Set<string>();
-      return found.flatMap(raw => {
-        const transaction = toTransaction(store, raw);
-        if (!transaction || seen.has(transaction.finishId)) return [];
-        seen.add(transaction.finishId);
-        return [transaction];
-      });
-    },
-    async finish(transaction) {
-      const { NativePurchases } = await plugin();
-      if (transaction.store === 'google') await NativePurchases.consumePurchase({ purchaseToken: transaction.finishId });
-      else await NativePurchases.finishTransaction({ transactionId: transaction.finishId });
-    },
-    async onArrival(listener) {
-      if (!store) return () => {};
-      const { NativePurchases } = await plugin();
-      const handle = await NativePurchases.addListener('transactionUpdated', raw => {
-        const transaction = toTransaction(store, raw);
-        if (transaction) listener(transaction);
-      });
-      return () => { void handle.remove(); };
-    },
-  };
 }
 
 export type ReportResult =

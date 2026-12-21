@@ -1,5 +1,7 @@
 # Ma’aya Plus inside the iPhone and Android apps
 
+> **Removed on 21 December 2026.** The founder made the apps completely free. The `@capgo/native-purchases` plugin is no longer in `package.json`, the Android and iPhone projects, or `capacitor.config.ts`, and `nativeBridge()` is gone from `src/features/plus/store-client.ts`, so a store build has no way to sell anything. The server routes that check purchases (`/api/plus/purchase`, Apple's and Google's notifications) stay, so a purchase made earlier is still settled. The products `com.maayaapp.app.plus.month` and `com.maayaapp.app.plus.year` still have to be taken off sale in App Store Connect and Google Play Console, and the stores' "in-app purchases" declarations and descriptions updated. What follows describes how it worked, for the day it is brought back.
+
 Written 15 December 2026. The founder chose to sell Plus inside the apps and to do the purchase checking ourselves, with no RevenueCat. Website, iPhone and Android buyers share one Plus: every purchase, wherever it is made, adds time to the same `plus_access` row of the signed-in Ma’aya account.
 
 Nothing here was tried against a real Apple or Google test environment. See "What was and was not checked" below.

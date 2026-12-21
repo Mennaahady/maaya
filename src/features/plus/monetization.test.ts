@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MONETIZATION } from './monetization';
 import { stepsLocked } from './lock';
@@ -26,6 +27,12 @@ describe('nothing is sold while the switch is off', () => {
     vi.stubEnv('MAAYA_NATIVE_BUILD', '');
     const config = (await import('../../../next.config')).default;
     expect((config.turbopack?.resolveAlias ?? {})[ALIAS]).toBeUndefined();
+  });
+
+  it('has no way to sell inside a store app: no purchase plugin in the package, the Android project, the iPhone project or the config', () => {
+    for (const file of ['package.json', 'android/app/capacitor.build.gradle', 'android/capacitor.settings.gradle', 'ios/App/CapApp-SPM/Package.swift', 'capacitor.config.ts', 'src/infrastructure/app-update/shell.json']) {
+      expect(readFileSync(file, 'utf8'), file).not.toMatch(/native-purchases|NativePurchases/i);
+    }
   });
 
   it('starts no payment even with every payment key set: the checkout answers that it is not available', async () => {

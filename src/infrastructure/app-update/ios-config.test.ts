@@ -12,9 +12,9 @@ describe('the iPhone project', () => {
     expect(included).not.toContain('@capgo/capacitor-updater');
   });
 
-  it('keeps every other plugin, purchases included', () => {
+  it('keeps every other plugin', () => {
     const included = config.ios?.includePlugins ?? [];
-    expect(included).toEqual(expect.arrayContaining(['@capgo/native-purchases', '@capacitor/app', '@capacitor/local-notifications']));
+    expect(included).toEqual(expect.arrayContaining(['@capacitor/app', '@capacitor/local-notifications']));
   });
 
   it('is not linked to the plugin in the committed package list', () => {
