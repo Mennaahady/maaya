@@ -1,11 +1,15 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeBackend } from '@/test/fake-backend';
 import { copy } from './home-copy';
 import { creditsCopy } from './credits-copy';
 import { CreditsPanel } from './credits-panel';
 import { shareCopy } from './share-copy';
 import { ShareFlow } from './share-flow';
+
+const sale = vi.hoisted(() => ({ on: false }));
+vi.mock('@/features/plus/monetization', () => ({ get MONETIZATION() { return sale.on; } }));
+afterEach(() => { sale.on = false; });
 
 const withCredits = (value: number) => fakeBackend({ aiCredits: vi.fn().mockResolvedValue({ ok: true, value }) });
 
@@ -57,7 +61,16 @@ describe('CreditsPanel', () => {
 describe('the note on the share form', () => {
   const form = (language: 'en' | 'ar') => <ShareFlow language={language} t={copy[language]} draft={{ goal: '', institution: '', area: '', month: '', steps: '', requirements: '', unexpected: '', outcome: '', advice: '', cost: '', display: 'anonymous', firstName: '' }} onDraft={() => {}} stage="write" onStage={() => {}} backend={fakeBackend()} signedIn onSignIn={() => {}} />;
 
-  it('tells the writer, once, that a published story earns extra free AI questions', () => {
+  it('says nothing about extra free AI questions while nothing is sold', () => {
+    for (const language of ['en', 'ar'] as const) {
+      const { unmount } = render(form(language));
+      expect(screen.queryByText(shareCopy[language].creditsNote)).not.toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  it('tells the writer, once, that a published story earns extra free AI questions, when the switch is on', () => {
+    sale.on = true;
     for (const language of ['en', 'ar'] as const) {
       const { unmount } = render(form(language));
       expect(screen.getAllByText(shareCopy[language].creditsNote)).toHaveLength(1);

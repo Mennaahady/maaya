@@ -6,6 +6,7 @@ import type { Backend } from '@/infrastructure/backend/backend';
 import { parseAmount } from '@/features/costs/costs';
 import { draftIssues, hasBlockingIssue, validateDraft, type DraftField, type ShareDraft } from '@/features/share/draft';
 import type { Copy } from './home-copy';
+import { MONETIZATION } from '@/features/plus/monetization';
 import { shareCopy } from './share-copy';
 import { Icon } from './ahwa/icons';
 
@@ -118,7 +119,7 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend
       <form className="write" onSubmit={review} noValidate>
         {missing && <p className="error summary" role="alert">{s.errorSummary}</p>}
         <p className="notice">{s.publicNote}</p>
-        <p className="hint">{s.creditsNote}</p>
+        {MONETIZATION && <p className="hint">{s.creditsNote}</p>}
         {onProcedure && procedures.length > 0 && (
           <div className="field">
             <label htmlFor={`${uid}-about`}>{s.aboutLabel} <span className="opt">{s.optional}</span></label>

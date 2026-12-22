@@ -1,12 +1,14 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getBackend } from '@/infrastructure/backend';
 import { fakeBackend } from '@/test/fake-backend';
 import HomeScreen from './home-screen';
 import { CreditsChip } from './credits-chip';
 
 vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
+const sale = vi.hoisted(() => ({ on: false }));
+vi.mock('@/features/plus/monetization', () => ({ get MONETIZATION() { return sale.on; } }));
 
 describe('CreditsChip', () => {
   it('is not there with none: a zero reads as if nothing can be asked', () => {
@@ -44,8 +46,11 @@ describe('CreditsChip', () => {
   });
 });
 
+// The chip is part of what is sold, so it shows only while the switch is on (see the home screen test for it off).
 describe('the chip in the top bar', () => {
   const signedIn = { userId: 'u1', email: 'a@example.com' };
+  beforeEach(() => { sale.on = true; });
+  afterEach(() => { sale.on = false; });
 
   it('shows when signed in, and opens the share form', async () => {
     vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue(signedIn), aiCredits: vi.fn().mockResolvedValue({ ok: true, value: 4 }) }));

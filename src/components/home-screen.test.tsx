@@ -10,6 +10,8 @@ import { giveAiConsent } from '@/features/consent/ai-consent';
 import { CATEGORIES } from '@/knowledge/procedures/categories';
 
 vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
+const sale = vi.hoisted(() => ({ on: false }));
+vi.mock('@/features/plus/monetization', () => ({ get MONETIZATION() { return sale.on; } }));
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -31,7 +33,7 @@ async function fillStory(user: User, steps = 'I went with the documents on the l
 
 // These are about the app itself, so the visitor has already passed the sign-up page (welcome.test.tsx).
 beforeEach(() => window.localStorage.setItem('maaya.welcome.v1', 'seen'));
-afterEach(() => { vi.useRealTimers(); window.localStorage.clear(); vi.mocked(getBackend).mockReturnValue(null); });
+afterEach(() => { sale.on = false; vi.useRealTimers(); window.localStorage.clear(); vi.mocked(getBackend).mockReturnValue(null); });
 
 async function openJourney(user: User) {
   await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
@@ -592,6 +594,22 @@ describe('Accounts', () => {
     expect(screen.getByRole('heading', { name: /join ma’aya/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /continue as guest/i }));
     expect(screen.getByRole('heading', { name: /what do you need help with/i })).toBeInTheDocument();
+  });
+
+  it('shows no extra-answers chip while nothing is sold, and shows it again with the switch on', async () => {
+    const getSession = vi.fn().mockResolvedValue({ userId: 'u1', email: 'a@example.com' });
+    const aiCredits = vi.fn().mockResolvedValue({ ok: true, value: 3 });
+    vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession, aiCredits }));
+    const off = render(<HomeScreen />);
+    await vi.waitFor(() => expect(getSession).toHaveBeenCalled());
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(document.querySelector('.credits-chip')).toBeNull();
+    expect(aiCredits).not.toHaveBeenCalled();
+    off.unmount();
+
+    sale.on = true;
+    render(<HomeScreen />);
+    await vi.waitFor(() => expect(document.querySelector('.credits-chip')).not.toBeNull());
   });
 
   it('saves the audience to the account when signed in, and adopts the saved one on a new device', async () => {

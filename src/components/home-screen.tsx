@@ -291,7 +291,7 @@ export default function HomeScreen() {
   const lockNotice = (procedure: Procedure, service: { state: typeof answerService.state; retry: () => void }) => lockedCount(procedure) > 0 && (
     <LockedSteps language={language} count={lockedCount(procedure)} state={service.state} signedIn={Boolean(session)} onPlus={backend ? () => openView('account') : undefined} onRetry={service.retry} hasFees={Boolean(procedure.hasFees)} stale={overdue(procedure, service.state)} />
   );
-  const credits = useAiCredits(backend, Boolean(session), view);
+  const credits = useAiCredits(MONETIZATION ? backend : null, Boolean(session), view);
 
   // Android's back button walks the same history as the browser's.
   useEffect(() => {
@@ -777,7 +777,7 @@ export default function HomeScreen() {
             </span>
           </a>
           <div className="topbar-actions">
-            {backend && <CreditsChip language={language} count={credits} onClick={() => openView('share')} />}
+            {MONETIZATION && backend && <CreditsChip language={language} count={credits} onClick={() => openView('share')} />}
             {backend && (
               <button type="button" className="account-button" aria-label={accountCopy[language].entry} aria-current={view === 'account' ? 'page' : undefined} onClick={() => openView('account')}>
                 <Icon name="account" />
