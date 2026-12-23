@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getBackend } from '@/infrastructure/backend';
+import { agentCopy } from './agent-copy';
 import { copy } from './home-copy';
 import HomeScreen from './home-screen';
 
@@ -36,6 +37,19 @@ describe('what a first-time visitor reads on the home screen', () => {
     render(<HomeScreen />);
     expect(screen.queryByText(/من تصاريح الإقامة لحد الورق اليومي/)).not.toBeInTheDocument();
     expect(screen.queryByText(/الدليل مجاني ومن غير حساب/)).not.toBeInTheDocument();
+  });
+
+  it('asks who the visitor is in everyday Egyptian, with no slash-gendered words and no talk of a "tool"', () => {
+    expect(copy.ar.audienceTitle).toBe('إنت مين؟');
+    expect(copy.ar.audienceLabels).toEqual({ egyptian: 'مواطن مصري', expat: 'عايش في مصر', tourist: 'في زيارة لمصر' });
+    expect(Object.values(copy.ar.audienceLabels).join(' ')).not.toMatch(/\/ة/);
+    expect(copy.ar.audienceTitle).not.toMatch(/الأداة/);
+  });
+
+  it('points the AI panel at the new question and choice, not the old wording', () => {
+    expect(agentCopy.ar.otherAudience).toContain('«إنت مين؟»');
+    expect(agentCopy.ar.otherAudience).not.toContain('الأداة');
+    expect(agentCopy.ar.changeAudience).not.toContain('الأداة');
   });
 
   it('has the same words in Arabic', () => {
