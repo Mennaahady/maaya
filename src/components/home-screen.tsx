@@ -839,8 +839,6 @@ export default function HomeScreen() {
                   <span className="privacy">{t.privacy}</span>
                   <button className="btn" type="submit">{t.go}<Icon name="arrow" mirror /></button>
                 </div>
-                <p className="hero-about">{t.about}</p>
-                <p className="hero-about">{t.freeNote}</p>
                 {ideas.length > 0 && (
                   <div className="ideas" role="group" aria-label={t.ideas} aria-live="off">
                     {ideas.map(idea => <button key={idea.label} type="button" className="idea" onClick={idea.open}>{idea.label}</button>)}

@@ -19,32 +19,29 @@ describe('what a first-time visitor reads on the home screen', () => {
     expect(label).toBeVisible();
   });
 
-  it('keeps the box straight under the heading, and explains the service below the box, not above it', () => {
+  it('keeps the box straight under the heading', () => {
     render(<HomeScreen />);
     const heading = screen.getByRole('heading', { level: 1 });
     const box = screen.getByLabelText('What do you need help with?');
-    const about = screen.getByText(copy.en.about);
     expect(heading.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(box.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('tells the visitor, before they use it, that the guides are free with no account and the AI has a daily limit', () => {
+  it('draws no explanation or free-and-limit note under the box, in English or Arabic', () => {
+    const english = render(<HomeScreen />);
+    expect(screen.queryByText(/From residency permits to everyday paperwork/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Guides are free and need no account/)).not.toBeInTheDocument();
+    expect(english.container.querySelector('.hero-about')).toBeNull();
+    english.unmount();
+    window.localStorage.setItem('maaya.language.v1', 'ar');
     render(<HomeScreen />);
-    expect(screen.getByText(copy.en.freeNote)).toBeInTheDocument();
-    expect(copy.en.freeNote).toMatch(/free/i);
-    expect(copy.en.freeNote).toMatch(/no account/i);
-    expect(copy.en.freeNote).toMatch(/limit/i);
-    expect(copy.ar.freeNote).toMatch(/مجان/);
-    expect(copy.ar.freeNote).toMatch(/حساب/);
+    expect(screen.queryByText(/من تصاريح الإقامة لحد الورق اليومي/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/الدليل مجاني ومن غير حساب/)).not.toBeInTheDocument();
   });
 
-  it('has the same words in Arabic, and none of them promises more than the app does', () => {
-    for (const key of ['title', 'ask', 'about', 'freeNote'] as const) {
+  it('has the same words in Arabic', () => {
+    for (const key of ['title', 'ask'] as const) {
       expect(copy.ar[key]).toBeTruthy();
       expect(copy.ar[key]).not.toBe(copy.en[key]);
-    }
-    for (const language of ['en', 'ar'] as const) {
-      expect(`${copy[language].about} ${copy[language].freeNote}`).not.toMatch(/unlimited|بلا حدود|official|رسمي|verified/i);
     }
   });
 });

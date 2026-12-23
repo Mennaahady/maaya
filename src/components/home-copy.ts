@@ -2,7 +2,7 @@ import type { Audience } from '@/features/audience/audience';
 import type { Language } from '@/shared/i18n/direction';
 
 export type Copy = {
-  tagline: string; title: string; ask: string; about: string; freeNote: string; placeholder: string; privacy: string; go: string;
+  tagline: string; title: string; ask: string; placeholder: string; privacy: string; go: string;
   get: string; share: string; explore: string; journeys: string; categories: string; procedures: string; legal: string;
   home: string; people: string; today: string; action: string; otherType: string; chooseTopic: string; showOnMap: string; continue: string;
   official: string; completed: string; checklist: string; clearJourney: string; shareSteps: string; shareFailed: string; reminderSet: string; reminderOn: string; reminderCancel: string; reminderDenied: string; reminderFailed: string;
@@ -28,8 +28,7 @@ export const copy: Record<Language, Copy> = {
   en: {
     tagline: 'A little less figuring it out alone.', title: 'Life in Egypt, made simpler.',
     ask: 'What do you need help with?',
-    about: 'From residency permits to everyday paperwork, Ma’aya helps you understand where to go and what to prepare.',
-    freeNote: 'Guides are free and need no account. AI answers have a small daily limit.', placeholder: 'Tell us what you’re trying to do…', privacy: 'Leave out ID numbers and private details.', go: 'Find my next step',
+    placeholder: 'Tell us what you’re trying to do…', privacy: 'Leave out ID numbers and private details.', go: 'Find my next step',
     ideas: 'Suggestions', pauseRoad: 'Pause the moving picture',
     partners: 'Partners', partnersNone: 'No partners are listed right now.', maker: 'A product of MJOAT',
     weekendTitle: 'Weekend plans', weekendIntro: 'Things to see and do when the paperwork is done.',
@@ -77,8 +76,7 @@ export const copy: Record<Language, Copy> = {
   ar: {
     tagline: 'مش لازم تفهم كل حاجة لوحدك.', title: 'حياتك في مصر، أبسط.',
     ask: 'محتاج مساعدة في إيه؟',
-    about: 'من تصاريح الإقامة لحد الورق اليومي، معايا بتساعدك تعرف تروح فين وتجهّز إيه.',
-    freeNote: 'الدليل مجاني ومن غير حساب. وأسئلة الذكاء الاصطناعي ليها حد يومي صغير.', placeholder: 'احكيلنا بتحاول تعمل إيه…', privacy: 'من غير أرقام هوية أو تفاصيل خاصة.', go: 'اعرف خطوتك الجاية',
+    placeholder: 'احكيلنا بتحاول تعمل إيه…', privacy: 'من غير أرقام هوية أو تفاصيل خاصة.', go: 'اعرف خطوتك الجاية',
     ideas: 'اقتراحات', pauseRoad: 'وقّف الصورة المتحركة',
     partners: 'شركاء', partnersNone: 'مفيش شركاء معروضين دلوقتي.', maker: 'منتج من MJOAT',
     weekendTitle: 'خطط الويك إند', weekendIntro: 'حاجات تشوفها وتعملها بعد ما تخلّص الورق.',

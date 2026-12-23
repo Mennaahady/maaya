@@ -211,7 +211,6 @@ textarea::placeholder { color: #7F6A86; }
 .wait-road svg { display: block; inline-size: 100%; block-size: 100%; }
 [dir="rtl"] .wait-road svg { transform: scaleX(-1); }
 @media (prefers-reduced-motion: no-preference) { .wait-road .scene-van { animation-duration: 2.4s; } }
-.hero-about { margin: 0; color: var(--muted); font-size: 14px; }
 .ask-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-top: 6px; }
 .privacy { flex: 1 1 190px; color: var(--muted); font-size: 13px; }
 
