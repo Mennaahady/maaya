@@ -127,8 +127,10 @@ export function FeedbackInvite({ language }: { language: Language }) {
     <section className="notice feedback-invite" aria-labelledby={titleId}>
       <h2 id={titleId}>{t.inviteTitle}</h2>
       <p>{t.inviteBody}</p>
-      <Feedback language={language} />
-      <button type="button" className="link-btn" onClick={() => { deviceStore()?.setItem(HIDDEN_KEY, '1'); setShown(false); }}>{t.dismiss}</button>
+      <div className="feedback-invite-actions">
+        <Feedback language={language} />
+        <button type="button" className="link-btn" onClick={() => { deviceStore()?.setItem(HIDDEN_KEY, '1'); setShown(false); }}>{t.dismiss}</button>
+      </div>
     </section>
   );
 }

@@ -114,6 +114,10 @@ describe('the invitation on the home screen', () => {
     const first = render(<FeedbackInvite language="en" />);
     const card = screen.getByRole('region', { name: t.inviteTitle });
     expect(within(card).getByText(t.inviteBody)).toBeInTheDocument();
+    const open = within(card).getByRole('button', { name: t.open });
+    const dismiss = within(card).getByRole('button', { name: t.dismiss });
+    expect(open.parentElement).toBe(dismiss.parentElement);
+    expect(open.parentElement).toHaveClass('feedback-invite-actions');
     await user.click(within(card).getByRole('button', { name: t.open }));
     expect(screen.getByLabelText(t.goal)).toBeInTheDocument();
     await user.click(within(card).getByRole('button', { name: t.dismiss }));

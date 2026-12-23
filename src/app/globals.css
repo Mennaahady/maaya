@@ -637,6 +637,11 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .legal-page .back a { font-weight: 800; color: var(--plum); }
 .feedback-back { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
 .feedback-back a { display: inline-flex; align-items: center; min-height: 44px; }
+.feedback-invite { display: grid; gap: 10px; }
+.feedback-invite h2, .feedback-invite p { margin: 0; }
+.feedback-invite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.feedback-invite-actions > .feedback { flex: 1 1 100%; }
+.feedback .link-btn, .feedback-invite .link-btn { min-height: 44px; display: inline-flex; align-items: center; }
 .legal-page .legal-links { border-top: 0; padding-top: 0; }
 .legal-page .legal-links a[aria-current="page"] { color: var(--ink); text-decoration: none; border-bottom: 3px solid var(--sun); }
 .legal-version { display: grid; gap: 12px; padding-top: 22px; border-top: 2px solid var(--ink); }
