@@ -108,7 +108,9 @@ export function features(text: string, language: Language): Set<string> {
   return found;
 }
 
-type Index = { weights: Map<string, number>[]; idf: Map<string, number> };
+const exactKey = (text: string): string => normalize(text).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+type Index = { weights: Map<string, number>[]; idf: Map<string, number>; exact: Map<string, Set<number>> };
 const indexes = new WeakMap<Procedure[], Partial<Record<Language, Index>>>();
 
 const WEIGHT = { title: 3, keywords: 3, topic: 1, steps: 1 } as const;
@@ -130,7 +132,15 @@ function indexFor(catalog: Procedure[], language: Language): Index {
   const df = new Map<string, number>();
   for (const map of weights) for (const feature of map.keys()) df.set(feature, (df.get(feature) ?? 0) + 1);
   const idf = new Map([...df].map(([feature, count]) => [feature, Math.max(0, Math.log(catalog.length / count))]));
-  const index = { weights, idf };
+  // A question that is exactly one of a service's own keywords is that service's question.
+  const exact = new Map<string, Set<number>>();
+  catalog.forEach((procedure, position) => {
+    for (const keyword of procedure.keywords[language]) {
+      const key = exactKey(keyword);
+      if (key) exact.set(key, (exact.get(key) ?? new Set()).add(position));
+    }
+  });
+  const index = { weights, idf, exact };
   indexes.set(catalog, { ...indexes.get(catalog), [language]: index });
   return index;
 }
@@ -139,6 +149,8 @@ export type Hit = { procedure: Procedure; score: number };
 
 /** An idea shared with a procedure is stronger evidence than one shared word. */
 const IDEA_BONUS = 1.5;
+/** A question equal to one of a service's keywords puts that service ahead of services that only share words with it. */
+const EXACT_KEYWORD_BONUS = 50;
 /** A hit must reach this score, and at least this share of the best score, to be listed. */
 export const MIN_SCORE = 1.6;
 const KEEP_SHARE = 0.7;
@@ -156,7 +168,8 @@ export function searchProcedures(catalog: Procedure[], query: string, language: 
   const lang: Language = isArabic(query) ? 'ar' : language === 'ar' && !/[a-z]/i.test(query) ? 'ar' : 'en';
   const asked = features(query, lang);
   if (asked.size === 0) return [];
-  const { weights, idf } = indexFor(catalog, lang);
+  const { weights, idf, exact } = indexFor(catalog, lang);
+  const exactly = exact.get(exactKey(query));
   const unknown = Math.log(catalog.length);
   const counted = [...asked].filter(feature => !feature.startsWith('x:'));
   const total = counted.reduce((sum, feature) => sum + (idf.get(feature) ?? unknown), 0);
@@ -186,7 +199,9 @@ export function searchProcedures(catalog: Procedure[], query: string, language: 
         if (weight >= WEIGHT.title && rarity > 0) named = true;
         score += rarity * weight * (feature.startsWith('c:') ? IDEA_BONUS : 1);
       }
-      return { procedure, score, coverage: total > 0 ? covered / total : 0, named: named && !onlyLost(matched) };
+      const base = score;
+      if (exactly?.has(position)) score += EXACT_KEYWORD_BONUS;
+      return { procedure, score, base, coverage: total > 0 ? covered / total : 0, named: named && !onlyLost(matched) };
     })
     // What was asked must touch the service's title or keywords. Words that only meet in its steps ("all", "previous") are a passing mention, not the topic.
     .filter(hit => hit.named && hit.score >= MIN_SCORE && hit.coverage >= MIN_COVERAGE)
@@ -194,6 +209,7 @@ export function searchProcedures(catalog: Procedure[], query: string, language: 
     .filter(hit => !theft || (weights[catalog.indexOf(hit.procedure)].get('c:lost') ?? 0) >= WEIGHT.title)
     .sort((a, b) => b.score - a.score);
 
-  const best = scored[0]?.score ?? 0;
-  return scored.filter(hit => hit.score >= best * KEEP_SHARE).map(({ procedure, score }) => ({ procedure, score }));
+  // The bonus only orders the list: who stays in it is judged without it.
+  const best = Math.max(0, ...scored.map(hit => hit.base));
+  return scored.filter(hit => hit.base >= best * KEEP_SHARE).map(({ procedure, score }) => ({ procedure, score }));
 }

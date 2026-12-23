@@ -304,3 +304,17 @@ describe('something lost or an accident never brings up a different thing', () =
     expect(top(question)).toEqual([]);
   });
 });
+
+describe('a question equal to a service keyword finds that service first', () => {
+  it.each([
+    ['passport office in cairo', 'en', 'passport-offices-cairo'],
+    ['nearest passport office', 'en', 'passport-offices-cairo'],
+    ['form 6', 'en', 'social-insurance-end-notice'],
+    ['استمارة 6', 'ar', 'social-insurance-end-notice'],
+    ['general power of attorney', 'en', 'general-poa-banks'],
+    ['foreign nationality', 'en', 'foreign-nationality-permission'],
+    ['أم مصرية', 'ar', 'nationality-egyptian-mother'],
+  ] as const)('%s', (question, language, id) => {
+    expect(searchProcedures(catalog, question, language)[0]?.procedure.id).toBe(id);
+  });
+});
