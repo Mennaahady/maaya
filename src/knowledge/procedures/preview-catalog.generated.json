@@ -40438,5 +40438,767 @@
     "x:وضيف"
    ]
   }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "registration-certificate-replacement",
+  "category": "work",
+  "title": {
+   "en": "Replacement of a lost work registration certificate (kaab amal)",
+   "ar": "بدل شهادة القيد (كعب العمل)"
+  },
+  "keywords": {
+   "en": [
+    "replacement work registration certificate",
+    "lost work registration certificate",
+    "lost kaab amal",
+    "replacement kaab amal",
+    "kaab amal badal",
+    "badal kaab amal",
+    "badal shehadet el qaid"
+   ],
+   "ar": [
+    "بدل شهادة القيد",
+    "بدل شهادة قيد",
+    "بدل كعب العمل",
+    "بدل كعب عمل",
+    "كعب العمل ضاع",
+    "ضاع كعب العمل",
+    "شهادة القيد ضاعت"
+   ]
+  },
+  "audiences": [
+   "egyptian"
+  ],
+  "sources": [
+   {
+    "id": "digital-egypt-registration-replacement-2026-12-23",
+    "title": {
+     "en": "Digital Egypt: replacement of the work registration certificate",
+     "ar": "مصر الرقمية: طلب استخراج بدل لشهادة القيد"
+    },
+    "publisher": {
+     "en": "Digital Egypt portal",
+     "ar": "بوابة مصر الرقمية"
+    },
+    "url": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%A8%D8%AF%D9%84-%D9%84%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D9%82%D9%8A%D8%AF",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-23",
+    "reviewBy": "2027-01-22",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "ask",
+    "text": {
+     "en": "Ask for a replacement of your work registration certificate on the Digital Egypt portal: accept the terms and sign in. No file has to be uploaded.",
+     "ar": "اطلب بدل شهادة القيد من بوابة مصر الرقمية: وافق على الشروط وسجّل دخول. مفيش ملفات مطلوب ترفعها."
+    },
+    "sourceId": "digital-egypt-registration-replacement-2026-12-23"
+   },
+   {
+    "id": "bring",
+    "sourceId": "digital-egypt-registration-replacement-2026-12-23",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "disability",
+    "sourceId": "digital-egypt-registration-replacement-2026-12-23",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "technical",
+    "sourceId": "digital-egypt-registration-replacement-2026-12-23",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "age",
+    "sourceId": "digital-egypt-registration-replacement-2026-12-23",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:add",
+    "c:certificate",
+    "c:driving",
+    "c:idcard",
+    "c:insurance",
+    "c:licence",
+    "c:university",
+    "w:2021",
+    "w:2105",
+    "w:accept",
+    "w:age",
+    "w:arabic",
+    "w:card",
+    "w:certificate",
+    "w:council",
+    "w:decision",
+    "w:digital",
+    "w:disability",
+    "w:egyptian",
+    "w:equivalence",
+    "w:file",
+    "w:foreign",
+    "w:integrat",
+    "w:level",
+    "w:ministerial",
+    "w:must",
+    "w:number",
+    "w:original",
+    "w:plu",
+    "w:portal",
+    "w:practice",
+    "w:qualification",
+    "w:ready",
+    "w:replacement",
+    "w:same",
+    "w:service",
+    "w:sign",
+    "w:skill",
+    "w:supreme",
+    "w:technical",
+    "w:term",
+    "w:trade",
+    "w:under",
+    "w:university",
+    "w:upload",
+    "w:valid",
+    "x:add",
+    "x:certificate",
+    "x:driv",
+    "x:driver",
+    "x:insurance",
+    "x:licence",
+    "x:national",
+    "x:paper",
+    "x:registration",
+    "x:university"
+   ],
+   "ar": [
+    "c:car",
+    "c:certificate",
+    "c:driving",
+    "c:idcard",
+    "c:insurance",
+    "c:licence",
+    "c:travel",
+    "c:university",
+    "w:2021",
+    "w:2105",
+    "w:اطلاع",
+    "w:اطلب",
+    "w:اعاق",
+    "w:اعلي",
+    "w:بدل",
+    "w:بطاق",
+    "w:بواب",
+    "w:ترفع",
+    "w:تشغيل",
+    "w:جهز",
+    "w:حسب",
+    "w:خدمات",
+    "w:دخول",
+    "w:دراس",
+    "w:رقمي",
+    "w:زود",
+    "w:ساري",
+    "w:سنه",
+    "w:شروط",
+    "w:شهاد",
+    "w:علمي",
+    "w:علي",
+    "w:عندك",
+    "w:فنيه",
+    "w:قرار",
+    "w:قياس",
+    "w:قيد",
+    "w:لسنه",
+    "w:ليها",
+    "w:مؤهل",
+    "w:متكامل",
+    "w:مجلس",
+    "w:مزاول",
+    "w:مستندات",
+    "w:مستو",
+    "w:مصر",
+    "w:مصري",
+    "w:مطلوب",
+    "w:معادل",
+    "w:مفيش",
+    "w:ملفات",
+    "w:مهار",
+    "w:مهنه",
+    "w:نفس",
+    "w:واصل",
+    "w:وافق",
+    "w:وزار",
+    "w:وسجل",
+    "w:وكارني",
+    "w:ومعا",
+    "w:يبدا",
+    "w:يكون",
+    "x:بره",
+    "x:بطاق",
+    "x:تامين",
+    "x:جامع",
+    "x:جامعات",
+    "x:رخصه",
+    "x:رقم",
+    "x:سواق",
+    "x:شهاد",
+    "x:عربي",
+    "x:قومي",
+    "x:قياد",
+    "x:مؤهل",
+    "x:مصر"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "registration-certificate-verify",
+  "category": "work",
+  "title": {
+   "en": "Check that a work registration certificate is genuine",
+   "ar": "اتأكد إن شهادة القيد (كعب العمل) سليمة"
+  },
+  "keywords": {
+   "en": [
+    "check work registration certificate",
+    "verify work registration certificate",
+    "verify kaab amal",
+    "is my kaab amal real",
+    "validate registration certificate",
+    "tahaqoq shehadet el qaid"
+   ],
+   "ar": [
+    "التحقق من شهادة القيد",
+    "التحقق من صحة شهادة القيد",
+    "التأكد من شهادة القيد",
+    "صحة شهادة القيد",
+    "التحقق من كعب العمل",
+    "التأكد من كعب العمل"
+   ]
+  },
+  "audiences": [
+   "egyptian"
+  ],
+  "sources": [
+   {
+    "id": "digital-egypt-registration-verify-2026-12-23",
+    "title": {
+     "en": "Digital Egypt: check that a registration certificate is genuine",
+     "ar": "مصر الرقمية: التحقق من صحة شهادة قيد"
+    },
+    "publisher": {
+     "en": "Digital Egypt portal",
+     "ar": "بوابة مصر الرقمية"
+    },
+    "url": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%AA%D8%AD%D9%82%D9%82-%D9%85%D9%86-%D8%B5%D8%AD%D8%A9-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D9%82%D9%8A%D8%AF",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-23",
+    "reviewBy": "2027-01-22",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "number",
+    "text": {
+     "en": "With the number of the certificate, anyone can check on the Digital Egypt portal that it is genuine.",
+     "ar": "برقم شهادة القيد، أي حد يقدر يتأكد من صحتها من بوابة مصر الرقمية."
+    },
+    "sourceId": "digital-egypt-registration-verify-2026-12-23"
+   },
+   {
+    "id": "how",
+    "sourceId": "digital-egypt-registration-verify-2026-12-23",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:check",
+    "w:accept",
+    "w:anyone",
+    "w:condition",
+    "w:digital",
+    "w:enter",
+    "w:genuine",
+    "w:list",
+    "w:number",
+    "w:portal",
+    "w:sign",
+    "w:term",
+    "x:certificate",
+    "x:check",
+    "x:document"
+   ],
+   "ar": [
+    "c:certificate",
+    "w:برقم",
+    "w:بواب",
+    "w:دخل",
+    "w:دخول",
+    "w:رقم",
+    "w:رقمي",
+    "w:شروط",
+    "w:صحه",
+    "w:علي",
+    "w:قيد",
+    "w:مستندات",
+    "w:مصر",
+    "w:مطلوب",
+    "w:مفيش",
+    "w:مكتوب",
+    "w:وافق",
+    "w:وبعدين",
+    "w:وسجل",
+    "w:يتاكد",
+    "w:يقدر",
+    "x:شهاد"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "registration-certificate-profession",
+  "category": "work",
+  "title": {
+   "en": "Change the profession on your work registration certificate",
+   "ar": "تغيير المهنة في شهادة القيد (كعب العمل)"
+  },
+  "keywords": {
+   "en": [
+    "change profession on registration certificate",
+    "change profession kaab amal",
+    "change job title kaab amal",
+    "change occupation work registration",
+    "taghyeer el mehna",
+    "taghyeer el mehna kaab amal"
+   ],
+   "ar": [
+    "تغيير المهنة في شهادة القيد",
+    "تغيير المهنة في كعب العمل",
+    "تغيير مهنة شهادة القيد",
+    "تغيير المهنة في كعب عمل",
+    "تعديل المهنة في شهادة القيد"
+   ]
+  },
+  "audiences": [
+   "egyptian"
+  ],
+  "sources": [
+   {
+    "id": "digital-egypt-registration-profession-2026-12-23",
+    "title": {
+     "en": "Digital Egypt: change the profession on the registration certificate",
+     "ar": "مصر الرقمية: تغيير المهنة في شهادة القيد"
+    },
+    "publisher": {
+     "en": "Digital Egypt portal",
+     "ar": "بوابة مصر الرقمية"
+    },
+    "url": "https://digital.gov.eg/categories/terms/%D8%AA%D8%BA%D9%8A%D9%8A%D8%B1-%D8%A7%D9%84%D9%85%D9%87%D9%86%D8%A9-%D9%81%D9%8A-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D9%82%D9%8A%D8%AF",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-23",
+    "reviewBy": "2027-01-22",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "ask",
+    "text": {
+     "en": "Ask on the Digital Egypt portal: accept the terms and sign in. The request is for Egyptians only, with a valid national ID card, and the registration has to be in person.",
+     "ar": "اطلب من بوابة مصر الرقمية: وافق على الشروط وسجّل دخول. الطلب للمصريين بس، ببطاقة رقم قومي سارية، والتسجيل لازم يكون شخصيًا."
+    },
+    "sourceId": "digital-egypt-registration-profession-2026-12-23"
+   },
+   {
+    "id": "upload",
+    "sourceId": "digital-egypt-registration-profession-2026-12-23",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "different",
+    "sourceId": "digital-egypt-registration-profession-2026-12-23",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "inside",
+    "sourceId": "digital-egypt-registration-profession-2026-12-23",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:idcard",
+    "c:insurance",
+    "c:licence",
+    "c:military",
+    "c:travel",
+    "c:university",
+    "w:accept",
+    "w:arabic",
+    "w:card",
+    "w:certificate",
+    "w:council",
+    "w:differ",
+    "w:digital",
+    "w:disability",
+    "w:egyptian",
+    "w:equivalence",
+    "w:inside",
+    "w:integrat",
+    "w:level",
+    "w:must",
+    "w:number",
+    "w:only",
+    "w:original",
+    "w:outside",
+    "w:portal",
+    "w:position",
+    "w:practice",
+    "w:qualification",
+    "w:request",
+    "w:service",
+    "w:sign",
+    "w:skill",
+    "w:studi",
+    "w:supreme",
+    "w:term",
+    "w:trade",
+    "w:upload",
+    "w:valid",
+    "x:abroad",
+    "x:certificate",
+    "x:insurance",
+    "x:licence",
+    "x:military",
+    "x:national",
+    "x:registration",
+    "x:service",
+    "x:travell",
+    "x:university"
+   ],
+   "ar": [
+    "c:car",
+    "c:certificate",
+    "c:idcard",
+    "c:insurance",
+    "c:licence",
+    "c:military",
+    "c:travel",
+    "c:university",
+    "c:update",
+    "w:ارفع",
+    "w:اصل",
+    "w:اطلب",
+    "w:اعاق",
+    "w:اعلي",
+    "w:بره",
+    "w:بواب",
+    "w:تخصص",
+    "w:تسجيل",
+    "w:تشتغل",
+    "w:تكون",
+    "w:جوه",
+    "w:خدمات",
+    "w:دخول",
+    "w:دراس",
+    "w:رقمي",
+    "w:ساري",
+    "w:شخصيا",
+    "w:شروط",
+    "w:شغل",
+    "w:شهاد",
+    "w:طلب",
+    "w:علمي",
+    "w:علي",
+    "w:عندك",
+    "w:قياس",
+    "w:كمان",
+    "w:مؤهل",
+    "w:متكامل",
+    "w:مجلس",
+    "w:مزاول",
+    "w:مستو",
+    "w:مصر",
+    "w:مصريين",
+    "w:معادل",
+    "w:مهار",
+    "w:مهنه",
+    "w:موقف",
+    "w:واصل",
+    "w:وافق",
+    "w:وبطاق",
+    "w:وسجل",
+    "w:يكون",
+    "x:ببطاق",
+    "x:بره",
+    "x:تامين",
+    "x:تجنيد",
+    "x:جامعات",
+    "x:رقم",
+    "x:سفر",
+    "x:شهاد",
+    "x:عربي",
+    "x:غير",
+    "x:قومي",
+    "x:مؤهل",
+    "x:مصر",
+    "x:وترخيص"
+   ]
+  }
+ },
+ {
+  "questions": [],
+  "fees": [],
+  "id": "civil-lawsuit-online",
+  "category": "legal",
+  "title": {
+   "en": "File a civil lawsuit online (for lawyers)",
+   "ar": "إقامة دعوى مدنية أونلاين (للمحامين)"
+  },
+  "keywords": {
+   "en": [
+    "file a civil lawsuit",
+    "civil lawsuit online",
+    "file a lawsuit online",
+    "file a court case online",
+    "sue someone online",
+    "e-filing a civil case",
+    "e2amet da3wa madaneya",
+    "a2im da3wa madaneya"
+   ],
+   "ar": [
+    "إقامة دعوى مدنية",
+    "اقامة دعوى مدنية",
+    "رفع دعوى مدنية",
+    "رفع قضية مدنية",
+    "اقيم دعوى مدنية",
+    "عايز ارفع دعوى مدنية",
+    "رفع قضية اونلاين"
+   ]
+  },
+  "audiences": [
+   "egyptian"
+  ],
+  "sources": [
+   {
+    "id": "digital-egypt-civil-lawsuit-2026-12-23",
+    "title": {
+     "en": "Digital Egypt: filing a civil lawsuit",
+     "ar": "مصر الرقمية: إقامة دعوى مدنية"
+    },
+    "publisher": {
+     "en": "Digital Egypt portal",
+     "ar": "بوابة مصر الرقمية"
+    },
+    "url": "https://digital.gov.eg/categories/terms/%D8%A5%D9%82%D8%A7%D9%85%D8%A9-%D8%AF%D8%B9%D9%88%D9%89-%D9%85%D8%AF%D9%86%D9%8A%D8%A9",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": null,
+    "checkedAt": "2026-12-23",
+    "reviewBy": "2027-01-22",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
+   }
+  ],
+  "steps": [
+   {
+    "id": "what",
+    "text": {
+     "en": "On the Digital Egypt portal, a lawyer can file a civil lawsuit under a power of attorney from other claimants.",
+     "ar": "من بوابة مصر الرقمية، المحامي يقدر يقيم دعوى مدنية بتوكيل عن مدعين تانيين."
+    },
+    "sourceId": "digital-egypt-civil-lawsuit-2026-12-23"
+   },
+   {
+    "id": "registered",
+    "sourceId": "digital-egypt-civil-lawsuit-2026-12-23",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "parties",
+    "sourceId": "digital-egypt-civil-lawsuit-2026-12-23",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "papers",
+    "sourceId": "digital-egypt-civil-lawsuit-2026-12-23",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   },
+   {
+    "id": "sign",
+    "sourceId": "digital-egypt-civil-lawsuit-2026-12-23",
+    "locked": true,
+    "text": {
+     "en": "",
+     "ar": ""
+    }
+   }
+  ],
+  "notEstablished": [],
+  "locked": true,
+  "searchFeatures": {
+   "en": [
+    "c:certificate",
+    "c:idcard",
+    "c:poa",
+    "w:accept",
+    "w:activat",
+    "w:alive",
+    "w:all",
+    "w:already",
+    "w:attorney",
+    "w:basi",
+    "w:civil",
+    "w:claim",
+    "w:claimant",
+    "w:court",
+    "w:detail",
+    "w:digital",
+    "w:fil",
+    "w:file",
+    "w:hand",
+    "w:lawsuit",
+    "w:lawyer",
+    "w:must",
+    "w:national",
+    "w:number",
+    "w:other",
+    "w:party",
+    "w:portal",
+    "w:power",
+    "w:register",
+    "w:sign",
+    "w:term",
+    "w:under",
+    "x:attorney",
+    "x:document",
+    "x:national",
+    "x:power"
+   ],
+   "ar": [
+    "c:emergency",
+    "c:idcard",
+    "c:poa",
+    "c:residence",
+    "w:اشخاص",
+    "w:اطراف",
+    "w:بواب",
+    "w:تانيين",
+    "w:تبدا",
+    "w:تكون",
+    "w:حياه",
+    "w:دخول",
+    "w:دعوي",
+    "w:رقمي",
+    "w:شروط",
+    "w:طبيعيين",
+    "w:علي",
+    "w:قومي",
+    "w:قيد",
+    "w:لاطراف",
+    "w:متوفر",
+    "w:محا",
+    "w:محام",
+    "w:مدعين",
+    "w:مدني",
+    "w:مستندات",
+    "w:مسجل",
+    "w:مصر",
+    "w:مطلوب",
+    "w:وافق",
+    "w:وبيانات",
+    "w:وسجل",
+    "w:وسند",
+    "w:وقت",
+    "w:ومفعل",
+    "w:يقدر",
+    "w:يقيم",
+    "w:يكون",
+    "w:يكونوا",
+    "x:ارقام",
+    "x:اقام",
+    "x:بتوكيل",
+    "x:توكيلات",
+    "x:رقم",
+    "x:قومي"
+   ]
+  }
  }
 ]
