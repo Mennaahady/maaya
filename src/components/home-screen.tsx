@@ -26,8 +26,9 @@ import { placeIntent, type PlaceChoice } from '@/features/places/intent';
 import { groupOf } from '@/features/places/types';
 import { placesCopy } from './places-copy';
 import { AccountPanel } from './account-panel';
-import { inSocialBrowser } from '@/infrastructure/native/in-app-browser';
 import { countScreen } from './visit-counter';
+import { Feedback, FeedbackInvite } from './feedback';
+import { feedbackCopy } from './feedback-copy';
 import { PeoplePanel } from './people-panel';
 import { OfficeReportsPanel } from './office-reports-panel';
 import { OFFICE_REPORT_SERVICES, OFFICES, type OfficeId } from '@/features/office-reports/offices';
@@ -172,15 +173,16 @@ export default function HomeScreen() {
     owner.current = next;
   }, [session]);
   const [sessionKnown, setSessionKnown] = useState(false);
-  // Starts as passed, so the server and a returning visitor draw the app straight away.
+  // Starts as passed, so the server, the website and a returning visitor draw the app straight away.
   const [welcomed, setWelcomed] = useState(true);
   useEffect(() => {
-    // Inside another app's browser nobody can sign in with Google, so the sign-up page would only be a wall there.
+    // Only the store apps open on the sign-up page. On the website a first visit goes straight to the guides, and an
+    // account is asked for only where one is needed (the person icon, publishing a story, saving progress).
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!inSocialBrowser() && deviceStore()?.getItem(WELCOME_KEY) !== 'seen') setWelcomed(false);
+    if (isNative() && deviceStore()?.getItem(WELCOME_KEY) !== 'seen') setWelcomed(false);
   }, []);
   const passWelcome = () => { deviceStore()?.setItem(WELCOME_KEY, 'seen'); setWelcomed(true); };
-  // The sign-up page stands alone: first thing for a new visitor, and wherever the account is asked for while signed out.
+  // The sign-up page stands alone: first thing for a new visitor in the store apps, and wherever the account is asked for while signed out.
   const joining = Boolean(backend) && !session && (view === 'account' || (view === 'home' && !welcomed && sessionKnown));
   // Which screens people open. The first, the home screen, is already counted as the page itself.
   // The twelve office screens are counted as one.
@@ -315,12 +317,15 @@ export default function HomeScreen() {
 
   // Sharing and reminders are checked after the first render, so the server and the phone render the same page.
   const [canShare, setCanShare] = useState(false);
+  // The feedback pages are website-only, so the store apps' prerendered page must not draw the link.
+  const [onWebsite, setOnWebsite] = useState(false);
   const expiry = useExpiry(switches().expiryReminders, language, me);
   const [canRemind, setCanRemind] = useState(false);
   const [reminderAt, setReminderAt] = useState<string | null>(null);
   const [nativeNote, setNativeNote] = useState<string | null>(null);
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect */
+    setOnWebsite(!isNative());
     setCanShare(isNative() || (typeof navigator !== 'undefined' && typeof navigator.share === 'function'));
     setCanRemind(remindersAvailable());
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -658,6 +663,7 @@ export default function HomeScreen() {
         {result.status === 'supported' && <button type="button" className="btn" onClick={() => saveJourney(procedure.id, result.steps.length)}>{t.journeys} +</button>}
         {result.status === 'supported' && canShare && <button type="button" className="btn ghost" onClick={() => share(procedure)}>{t.shareSteps}</button>}
         {nativeNote && <p className="error" role="alert">{nativeNote}</p>}
+        {result.status === 'supported' && <Feedback language={language} />}
         {result.status === 'supported' && journey?.procedureId === procedure.id && <p className="notice" role="status">{t.saved}</p>}
         {remembering === procedure.id && (
           <div className="notice">
@@ -744,7 +750,7 @@ export default function HomeScreen() {
                 backend={backend}
                 signedIn={Boolean(session)}
                 onSignIn={() => openView('account')}
-                legacy={{ title: t.whatPeopleSay, empty: t.empty, noCosts: t.noCosts }}
+                legacy={{ title: t.whatPeopleSay, empty: t.empty }}
               />
             </>
           ),
@@ -827,12 +833,14 @@ export default function HomeScreen() {
               <div className="hero-side">
               <form className="ask" onSubmit={e => { e.preventDefault(); submitQuestion(); }}>
                 <div className="voice"><span className="note-tag">{t.aiTag}</span></div>
-                <label htmlFor="question" className="sr-only">{t.ask}</label>
+                <label htmlFor="question">{t.ask}</label>
                 <textarea ref={homeBox} id="question" rows={2} maxLength={500} value={question} onChange={e => setQuestion(e.target.value)} placeholder={t.placeholder} />
                 <div className="ask-foot">
                   <span className="privacy">{t.privacy}</span>
                   <button className="btn" type="submit">{t.go}<Icon name="arrow" mirror /></button>
                 </div>
+                <p className="hero-about">{t.about}</p>
+                <p className="hero-about">{t.freeNote}</p>
                 {ideas.length > 0 && (
                   <div className="ideas" role="group" aria-label={t.ideas} aria-live="off">
                     {ideas.map(idea => <button key={idea.label} type="button" className="idea" onClick={idea.open}>{idea.label}</button>)}
@@ -866,6 +874,7 @@ export default function HomeScreen() {
               )}
             </section>
 
+            <FeedbackInvite language={language} />
           </div>
         )}
 
@@ -920,7 +929,7 @@ export default function HomeScreen() {
               backend={backend}
               signedIn={Boolean(session)}
               onSignIn={() => openView('account')}
-              legacy={{ title: t.whatPeopleSay, empty: t.empty, noCosts: t.noCosts }}
+              legacy={{ title: t.whatPeopleSay, empty: t.empty }}
             />
             {/* After what helps with the errand: the art, and the businesses that pay to be listed. */}
             <section className="also-here" aria-labelledby="also-title">
@@ -1043,6 +1052,7 @@ export default function HomeScreen() {
             <Link href="/privacy">{accountCopy[language].privacy}</Link>
             <Link href="/terms">{accountCopy[language].terms}</Link>
             <Link href="/support">{accountCopy[language].support}</Link>
+            {onWebsite && <Link href={language === 'ar' ? '/ar/feedback' : '/feedback'}>{feedbackCopy[language].open}</Link>}
             <Link href="/delete-account">{accountCopy[language].deleteTitle}</Link>
           </nav>
         </footer>}

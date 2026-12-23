@@ -7,7 +7,7 @@ import { fakeBackend, signedInSession } from '@/test/fake-backend';
 import { PeoplePanel } from './people-panel';
 import { ReportButton } from './report-button';
 
-const legacy = { title: 'What people say', empty: 'No community stories here yet.', noCosts: 'No cost reports yet.' };
+const legacy = { title: 'What people say', empty: 'No community stories here yet.' };
 const recent = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
 const stepWithFive = {
@@ -17,20 +17,22 @@ const stepWithFive = {
 const story: PublicStory = { id: 's1', procedureId: 'remote-general-poa-cases', goal: 'Do a remote power of attorney', institution: 'Egypt Digital', area: 'Maadi', month: '2026-11', steps: 'Signed in and waited two days.', requirements: '', unexpected: 'The app asked me to update.', outcome: 'done', advice: 'Update the app first.', cost: 50, firstName: null, createdAt: recent(3) };
 
 describe('PeoplePanel', () => {
-  it('shows the honest empty lines while there is no backend', () => {
+  it('shows one honest empty line while there is no backend, and no cost line that says nothing', () => {
     render(<PeoplePanel language="en" procedure={poa} backend={null} signedIn={false} legacy={legacy} />);
     expect(screen.getByText('No community stories here yet.')).toBeInTheDocument();
-    expect(screen.getByText('No cost reports yet.')).toBeInTheDocument();
+    expect(screen.queryByText(/cost/i)).not.toBeInTheDocument();
   });
 
-  it('shows agreement and the cost range only for a step 5 different people checked, and says "not enough" for the rest', async () => {
+  it('shows agreement and the cost range only for a step 5 different people checked, and leaves the other steps out', async () => {
     const backend = fakeBackend({ listPublicCheckIns: vi.fn().mockResolvedValue({ ok: true, value: { [poa.steps[0].id]: stepWithFive } }) });
     render(<PeoplePanel language="en" procedure={poa} backend={backend} signedIn={false} legacy={legacy} />);
     expect(await screen.findByText('Most people say this went as listed')).toBeInTheDocument();
     expect(screen.getByText(/4 said as listed, 1 said different \(of 5 people/i)).toBeInTheDocument();
     expect(screen.getByText(/people paid EGP 50 to EGP 70 for this step, typically EGP 60 \(from 5 people\)/i)).toBeInTheDocument();
-    expect(screen.getAllByText('Not enough people yet')).toHaveLength(poa.steps.length - 1);
-    expect(screen.getAllByText(/needs at least 5 different people/i).length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('.people-steps li')).toHaveLength(1);
+    expect(screen.queryByText('Not enough people yet')).not.toBeInTheDocument();
+    expect(screen.queryByText(/needs at least/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('No cost range yet.')).not.toBeInTheDocument();
     expect(screen.queryByText(/verified/i)).not.toBeInTheDocument();
   });
 
@@ -45,9 +47,36 @@ describe('PeoplePanel', () => {
     expect(screen.getAllByRole('button', { name: /^report$/i })).toHaveLength(2);
   });
 
-  it('says there are no stories yet when there are none', async () => {
+  it('says once that there are no stories yet, with no empty headings, step lines or cost lines, when nobody has contributed', async () => {
     render(<PeoplePanel language="en" procedure={poa} backend={fakeBackend()} signedIn={false} legacy={legacy} />);
-    expect(await screen.findByText(/no stories yet/i)).toBeInTheDocument();
+    expect(await screen.findAllByText(/no stories yet/i)).toHaveLength(1);
+    expect(screen.queryByText('Not enough people yet')).not.toBeInTheDocument();
+    expect(screen.queryByText(/needs at least/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('No cost range yet.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Step by step, from people who did it' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Stories from people' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Personal accounts, not official rules.')).not.toBeInTheDocument();
+  });
+
+  it('shows a cost range on a step with enough cost reports even when too few people rated it, and says nothing about the rating', async () => {
+    const costsOnly = { observations: [], costs: stepWithFive.costs };
+    const backend = fakeBackend({ listPublicCheckIns: vi.fn().mockResolvedValue({ ok: true, value: { [poa.steps[1].id]: costsOnly } }) });
+    render(<PeoplePanel language="en" procedure={poa} backend={backend} signedIn={false} legacy={legacy} />);
+    expect(await screen.findByText(/people paid EGP 50 to EGP 70 for this step/i)).toBeInTheDocument();
+    expect(document.querySelectorAll('.people-steps li')).toHaveLength(1);
+    expect(screen.queryByText('Not enough people yet')).not.toBeInTheDocument();
+    expect(screen.queryByText(/needs at least/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/no stories yet/i)).not.toBeInTheDocument();
+  });
+
+  it('shows stories on their own, without an empty list of steps and without the no-stories line', async () => {
+    const backend = fakeBackend({ listStories: vi.fn().mockResolvedValue({ ok: true, value: [story] }) });
+    render(<PeoplePanel language="en" procedure={poa} backend={backend} signedIn={false} legacy={legacy} />);
+    expect(await screen.findByText('Do a remote power of attorney')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Stories from people' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Step by step, from people who did it' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/no stories yet/i)).not.toBeInTheDocument();
+    expect(screen.getByText('Personal accounts, not official rules.')).toBeInTheDocument();
   });
 
   it('asks the server for the procedure’s check-ins and stories, and for all stories without a procedure', async () => {
@@ -69,7 +98,8 @@ describe('PeoplePanel', () => {
 
   it('renders in Arabic', async () => {
     render(<PeoplePanel language="ar" procedure={poa} backend={fakeBackend()} signedIn={false} legacy={{ ...legacy, title: 'اللي الناس بتقوله' }} />);
-    expect((await screen.findAllByText('مفيش ناس كفاية لسه', { selector: 'b' })).length).toBe(poa.steps.length);
+    expect(await screen.findAllByText(/مفيش حكايات لسه/)).toHaveLength(1);
+    expect(screen.queryByText('مفيش ناس كفاية لسه')).not.toBeInTheDocument();
   });
 });
 

@@ -46,7 +46,7 @@ async function openJourney(user: User) {
 describe('Ma’aya core experience', () => {
   it('introduces the product and offers the four core actions', () => {
     render(<HomeScreen />);
-    expect(screen.getByRole('heading', { name: /what do you need help with/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /life in egypt, made simpler/i })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: /main navigation/i })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /get help/i }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: /share my experience/i }).length).toBeGreaterThan(0);
@@ -170,7 +170,7 @@ describe('Ma’aya core experience', () => {
   it('routes a typed question: a match preselects the procedure, no match says so and picks something else', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<HomeScreen />);
-    await user.type(screen.getByRole('textbox', { name: /start with what.s on your mind/i }), 'I need a power of attorney');
+    await user.type(screen.getByRole('textbox', { name: /what do you need help with/i }), 'I need a power of attorney');
     await user.click(screen.getByRole('button', { name: /find my next step/i }));
     expect(screen.getByRole('radio', { name: /remote general power of attorney/i })).toBeChecked();
     expect(screen.queryByText(/nothing we have checked matches/i)).toBeNull();
@@ -179,7 +179,7 @@ describe('Ma’aya core experience', () => {
     window.history.replaceState(null, '', '/');
 
     render(<HomeScreen />);
-    await user.type(screen.getByRole('textbox', { name: /start with what.s on your mind/i }), 'How do I get a mortgage?');
+    await user.type(screen.getByRole('textbox', { name: /what do you need help with/i }), 'How do I get a mortgage?');
     await user.click(screen.getByRole('button', { name: /find my next step/i }));
     expect(screen.getByRole('radio', { name: /something else/i })).toBeChecked();
     expect(screen.getByText(/nothing we have checked matches/i)).toBeInTheDocument();
@@ -188,7 +188,7 @@ describe('Ma’aya core experience', () => {
   it('opens the service at once when the question matches exactly one', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
-    await user.type(screen.getByRole('textbox', { name: /start with what.s on your mind/i }), 'ayez a3mel ta2meen se7y');
+    await user.type(screen.getByRole('textbox', { name: /what do you need help with/i }), 'ayez a3mel ta2meen se7y');
     await user.click(screen.getByRole('button', { name: /find my next step/i }));
     // The service itself, not the list of topics to pick from, and nothing is sent to the AI.
     expect(screen.queryByText(/what kind of paperwork/i)).toBeNull();
@@ -211,7 +211,7 @@ describe('Ma’aya core experience', () => {
   it('keeps the topic list when the question fits several services', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
-    await user.type(screen.getByRole('textbox', { name: /start with what.s on your mind/i }), 'ta2meen');
+    await user.type(screen.getByRole('textbox', { name: /what do you need help with/i }), 'ta2meen');
     await user.click(screen.getByRole('button', { name: /find my next step/i }));
     expect(screen.getByText(/what kind of paperwork/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /ask something else/i })).toBeNull();
@@ -235,7 +235,7 @@ describe('Ma’aya core experience', () => {
     render(<HomeScreen />);
     fireEvent.change(screen.getByRole('combobox', { name: /language/i }), { target: { value: 'ar' } });
     expect(screen.getByRole('main')).toHaveAttribute('dir', 'rtl');
-    expect(screen.getByRole('heading', { name: /محتاج مساعدة في إيه/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /حياتك في مصر، أبسط/i })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /محتاج مساعدة/i }).length).toBeGreaterThan(0);
   });
 
@@ -304,7 +304,8 @@ describe('Ma’aya core experience', () => {
     await user.click(screen.getByRole('button', { name: /show me what.s known/i }));
     expect(screen.getByRole('heading', { name: /^fees$/i })).toBeInTheDocument();
     expect(screen.getByText(/don.t have a confirmed fee/i)).toBeInTheDocument();
-    expect(screen.getByText(/no cost reports yet/i)).toBeInTheDocument();
+    // No cost reports yet: nothing is said about it, and a missing cost is never shown as a number.
+    expect(screen.queryByText(/no cost reports yet/i)).toBeNull();
     expect(screen.queryByText(/EGP\s?\d/)).toBeNull();
   });
 
@@ -519,7 +520,7 @@ describe('Topics', () => {
   it('follows what the person typed to the matching service and its topic', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
-    await user.type(screen.getByLabelText(/start with what.s on your mind/i), 'I lost my national ID');
+    await user.type(screen.getByLabelText(/what do you need help with/i), 'I lost my national ID');
     await user.click(screen.getAllByRole('button', { name: /get help/i })[0]);
     expect(screen.getByRole('radio', { name: /replace a lost national id card/i })).toBeChecked();
     expect(dropdown(/pick a topic/i)).toHaveTextContent('ID and civil records');
@@ -545,7 +546,7 @@ describe('Asking a question at the top', () => {
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     render(<HomeScreen />);
-    await user.type(screen.getByLabelText(/start with what.s on your mind/i), 'I lost my national ID');
+    await user.type(screen.getByLabelText(/what do you need help with/i), 'I lost my national ID');
     await user.click(screen.getByRole('button', { name: /find my next step/i }));
     // The help screen also reads the partner list; only the question goes to the AI, once.
     const asked = () => fetchMock.mock.calls.filter(call => String(call[0]).includes('/api/agent'));
@@ -568,7 +569,7 @@ describe('An answer with steps is the answer', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => body }));
     const user = userEvent.setup();
     render(<HomeScreen />);
-    await user.type(screen.getByLabelText(/start with what.s on your mind/i), 'مواعيد الشهر العقاري ايه؟');
+    await user.type(screen.getByLabelText(/what do you need help with/i), 'مواعيد الشهر العقاري ايه؟');
     await user.click(screen.getByRole('button', { name: /find my next step/i }));
     expect(await screen.findByText('المواعيد: مكاتب الشهر العقاري بتشتغل من السبت للخميس.')).toBeInTheDocument();
     expect(screen.queryByText('What kind of paperwork?')).not.toBeInTheDocument();
@@ -593,7 +594,7 @@ describe('Accounts', () => {
     await user.click(screen.getByRole('button', { name: /^account$/i }));
     expect(screen.getByRole('heading', { name: /join ma’aya/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /continue as guest/i }));
-    expect(screen.getByRole('heading', { name: /what do you need help with/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /life in egypt, made simpler/i })).toBeInTheDocument();
   });
 
   it('shows no extra-answers chip while nothing is sold, and shows it again with the switch on', async () => {

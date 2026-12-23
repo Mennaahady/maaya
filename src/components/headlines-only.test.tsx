@@ -9,8 +9,11 @@ import HomeScreen from './home-screen';
 
 vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 vi.mock('./places-map', () => ({ default: () => <div data-testid="map" /> }));
+// The sign-up page comes first only inside the store apps; on the website a first visit opens the guides.
+const where = vi.hoisted(() => ({ native: false }));
+vi.mock('@/infrastructure/native/platform', async importOriginal => ({ ...(await importOriginal<typeof import('@/infrastructure/native/platform')>()), isNative: () => where.native }));
 
-afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); vi.mocked(getBackend).mockReturnValue(null); });
+afterEach(() => { where.native = false; window.localStorage.clear(); window.history.replaceState(null, '', '/'); vi.mocked(getBackend).mockReturnValue(null); });
 
 /** The founder's ask, 13 December 2026: headlines, not an essay under each one. */
 function open(view: string) {
@@ -22,7 +25,8 @@ function open(view: string) {
 const none = (container: HTMLElement, sentences: RegExp[]) => sentences.forEach(sentence => expect(container.textContent).not.toMatch(sentence));
 
 describe('screens with headlines only', () => {
-  it('asks a new visitor to join without explaining the account', async () => {
+  it('asks a new visitor in the store app to join without explaining the account', async () => {
+    where.native = true;
     vi.mocked(getBackend).mockReturnValue(fakeBackend());
     const { container } = render(<HomeScreen />);
     await screen.findByRole('heading', { name: accountCopy.en.joinTitle });

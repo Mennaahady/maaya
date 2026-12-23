@@ -14,7 +14,7 @@ describe('the language the site starts in', () => {
   it('starts in Arabic on a phone set to Arabic', async () => {
     phoneSays(['ar-EG', 'en-US']);
     render(<HomeScreen />);
-    expect(await screen.findByRole('heading', { name: /محتاج مساعدة في إيه/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /حياتك في مصر، أبسط/ })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('ar');
     expect(document.documentElement.dir).toBe('rtl');
   });
@@ -22,7 +22,7 @@ describe('the language the site starts in', () => {
   it('starts in English on a phone set to English', () => {
     phoneSays(['en-US']);
     render(<HomeScreen />);
-    expect(screen.getByRole('heading', { name: /what do you need help with/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /life in egypt, made simpler/i })).toBeInTheDocument();
   });
 
   it('remembers a language chosen on an earlier visit', async () => {
@@ -32,7 +32,7 @@ describe('the language the site starts in', () => {
     await user.selectOptions(screen.getByRole('combobox', { name: /language/i }), 'ar');
     first.unmount();
     render(<HomeScreen />);
-    expect(await screen.findByRole('heading', { name: /محتاج مساعدة في إيه/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /حياتك في مصر، أبسط/ })).toBeInTheDocument();
   });
 
   it('keeps English when chosen, even on an Arabic phone', async () => {
@@ -42,6 +42,6 @@ describe('the language the site starts in', () => {
     await user.selectOptions(await screen.findByRole('combobox', { name: /اللغة/ }), 'en');
     first.unmount();
     render(<HomeScreen />);
-    expect(await screen.findByRole('heading', { name: /what do you need help with/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /life in egypt, made simpler/i })).toBeInTheDocument();
   });
 });

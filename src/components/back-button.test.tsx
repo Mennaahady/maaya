@@ -55,7 +55,7 @@ describe('The back button', () => {
   it('ignores an address that names no screen', () => {
     window.history.replaceState(null, '', '/#access_token=abc');
     render(<HomeScreen />);
-    expect(screen.getByLabelText(/start with what.s on your mind/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/what do you need help with/i)).toBeInTheDocument();
   });
 
   it('does not send a question to the assistant again when going back to it', async () => {
@@ -64,7 +64,7 @@ describe('The back button', () => {
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     render(<HomeScreen />);
-    await user.type(screen.getByLabelText(/start with what.s on your mind/i), 'I lost my national ID');
+    await user.type(screen.getByLabelText(/what do you need help with/i), 'I lost my national ID');
     await user.click(screen.getByRole('button', { name: /find my next step/i }));
     // The help screen also reads the partner list; only questions to the AI are counted.
     const asked = () => fetchMock.mock.calls.filter(call => String(call[0]).includes('/api/agent')).length;

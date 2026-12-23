@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { Backend } from '@/infrastructure/backend/backend';
 import type { PublicStory, StepPeople } from '@/infrastructure/backend/people';
-import { computeConsensus, DEFAULT_OPTIONS } from '@/features/consensus/consensus';
+import { computeConsensus } from '@/features/consensus/consensus';
 import { summarizeCosts } from '@/features/costs/costs';
 import type { Language } from '@/shared/i18n/direction';
 import type { Procedure } from '@/knowledge/procedures/types';
@@ -11,7 +11,7 @@ import { BlockButton } from './block-button';
 import { peopleCopy } from './people-copy';
 import { ReportButton } from './report-button';
 
-type Legacy = { title: string; empty: string; noCosts: string };
+type Legacy = { title: string; empty: string };
 
 type Props = {
   language: Language;
@@ -20,7 +20,7 @@ type Props = {
   backend: Backend | null;
   signedIn: boolean;
   onSignIn?: () => void;
-  /** What to show while there is no backend: the honest empty lines from before accounts existed. */
+  /** What to show while there is no backend: the one honest empty line from before accounts existed. */
   legacy: Legacy;
   /** Extra class on the section, for where it is placed. */
   className?: string;
@@ -58,51 +58,57 @@ export function PeoplePanel({ language, procedure = null, backend, signedIn, onS
       <section className={`people ${className}`.trim()} aria-labelledby="people-title">
         <h3 id="people-title">{legacy.title}</h3>
         <p className="gap">{legacy.empty}</p>
-        <p className="gap small-gap">{legacy.noCosts}</p>
       </section>
     );
   }
 
   const now = new Date();
   const data = state.status === 'ready' ? state.data : null;
+  // A step shows only what has enough people behind it. A step with nothing to say is left out, never listed with an
+  // empty line, so a guide with no contributions yet reads as clean as one that was never meant to have any.
+  const rows = data && procedure
+    ? procedure.steps.filter(step => !step.locked).flatMap(step => {
+      const people = data.steps[step.id] ?? { observations: [], costs: [] };
+      const consensus = computeConsensus(people.observations, {}, now);
+      const cost = summarizeCosts(people.costs, {}, now);
+      const rated = consensus.status !== 'insufficient';
+      const priced = cost.status === 'reported' && cost.low !== null && cost.median !== null && cost.high !== null;
+      return rated || priced ? [{ step, consensus, cost, rated, priced }] : [];
+    })
+    : [];
+  const hasStories = Boolean(data && data.stories.length > 0);
+  const hasAnything = rows.length > 0 || hasStories;
 
   return (
     <section className={`people ${className}`.trim()} aria-labelledby="people-title">
       <h3 id="people-title">{legacy.title}</h3>
-      <p className="hint">{t.note}</p>
+      {hasAnything && <p className="hint">{t.note}</p>}
       {state.status === 'loading' && <p className="hint" role="status">{t.loading}</p>}
       {state.status === 'failed' && <p className="error" role="alert">{t.failed}</p>}
 
-      {data && procedure && (
+      {rows.length > 0 && (
         <div className="people-steps">
           <h4>{t.stepsTitle}</h4>
           <ol>
-            {procedure.steps.filter(step => !step.locked).map(step => {
-              const people = data.steps[step.id] ?? { observations: [], costs: [] };
-              const consensus = computeConsensus(people.observations, {}, now);
-              const cost = summarizeCosts(people.costs, {}, now);
-              return (
-                <li key={step.id}>
-                  <p className="people-step-text">{step.text[language]}</p>
-                  <p className={`people-status ${consensus.status}`}><b>{t.status[consensus.status]}</b></p>
-                  {consensus.status === 'insufficient'
-                    ? <p className="hint">{t.needed.replace('{min}', numbers.format(DEFAULT_OPTIONS.minAccounts))}</p>
-                    : <p className="hint">{t.counts.replace('{same}', numbers.format(consensus.same)).replace('{different}', numbers.format(consensus.different)).replace('{total}', numbers.format(consensus.total))}</p>}
-                  {cost.status === 'reported' && cost.low !== null && cost.median !== null && cost.high !== null
-                    ? <p className="hint">{t.costRange.replace('{low}', money.format(cost.low)).replace('{high}', money.format(cost.high)).replace('{median}', money.format(cost.median)).replace('{n}', numbers.format(cost.n))}</p>
-                    : <p className="hint">{t.costNone}</p>}
-                </li>
-              );
-            })}
+            {rows.map(({ step, consensus, cost, rated, priced }) => (
+              <li key={step.id}>
+                <p className="people-step-text">{step.text[language]}</p>
+                {rated && <p className={`people-status ${consensus.status}`}><b>{t.status[consensus.status]}</b></p>}
+                {rated && <p className="hint">{t.counts.replace('{same}', numbers.format(consensus.same)).replace('{different}', numbers.format(consensus.different)).replace('{total}', numbers.format(consensus.total))}</p>}
+                {priced && cost.low !== null && cost.median !== null && cost.high !== null && <p className="hint">{t.costRange.replace('{low}', money.format(cost.low)).replace('{high}', money.format(cost.high)).replace('{median}', money.format(cost.median)).replace('{n}', numbers.format(cost.n))}</p>}
+              </li>
+            ))}
           </ol>
         </div>
       )}
 
-      {data && (
+      {data && !hasAnything && <p className="gap">{t.noStories}</p>}
+
+      {data && (hasStories || blocks > 0) && (
         <div className="people-stories">
           <h4>{t.storiesTitle}</h4>
           {blocks > 0 && <p className="notice" role="status">{t.blockDone}</p>}
-          {data.stories.length === 0 ? <p className="gap">{t.noStories}</p> : (
+          {data.stories.length > 0 && (
             <ul>
               {data.stories.map(story => (
                 <li key={story.id} className="story-card">

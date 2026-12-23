@@ -13,8 +13,11 @@ import { ShareFlow } from './share-flow';
 import { shareCopy } from './share-copy';
 
 vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
+// The sign-up page comes first only inside the store apps. On the website a visitor goes straight to the guides.
+const where = vi.hoisted(() => ({ native: false }));
+vi.mock('@/infrastructure/native/platform', async importOriginal => ({ ...(await importOriginal<typeof import('@/infrastructure/native/platform')>()), isNative: () => where.native }));
 
-afterEach(() => { window.localStorage.clear(); window.history.replaceState(null, '', '/'); vi.mocked(getBackend).mockReturnValue(null); vi.restoreAllMocks(); vi.unstubAllEnvs(); });
+afterEach(() => { where.native = false; window.localStorage.clear(); window.history.replaceState(null, '', '/'); vi.mocked(getBackend).mockReturnValue(null); vi.restoreAllMocks(); vi.unstubAllEnvs(); });
 
 const browsing = (agent: string) => vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(agent);
 
@@ -23,7 +26,32 @@ const signedOut = () => vi.mocked(getBackend).mockReturnValue(fakeBackend());
 const signedIn = () => vi.mocked(getBackend).mockReturnValue(fakeBackend({ getSession: vi.fn().mockResolvedValue({ userId: 'u1', email: 'a@example.com', firstName: 'Nour' }) }));
 const signUpHeading = () => screen.findByRole('heading', { name: t.joinTitle });
 
-describe('the sign-up page', () => {
+describe('a first visit on the website', () => {
+  it('opens the guides straight away, with no sign-up page before or after the account check', async () => {
+    signedOut();
+    render(<HomeScreen />);
+    expect(screen.getByRole('heading', { name: copy.en.title })).toBeInTheDocument();
+    await screen.findByRole('button', { name: /^account$/i });
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(screen.queryByRole('heading', { name: t.joinTitle })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: copy.en.title })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: copy.en.navLabel })).toBeInTheDocument();
+  });
+
+  it('keeps sign-in one tap away, on the person icon', async () => {
+    const user = userEvent.setup();
+    signedOut();
+    render(<HomeScreen />);
+    await user.click(await screen.findByRole('button', { name: /^account$/i }));
+    expect(await signUpHeading()).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: t.skip }));
+    expect(screen.getByRole('heading', { name: copy.en.title })).toBeInTheDocument();
+  });
+});
+
+describe('the sign-up page in the store apps', () => {
+  beforeEach(() => { where.native = true; });
+
   it('is what a new visitor sees first, on its own with no app bars around it', async () => {
     signedOut();
     render(<HomeScreen />);
@@ -129,6 +157,7 @@ describe('a visitor inside Facebook or Instagram', () => {
   });
 
   it('changes nothing for a visitor in Chrome', async () => {
+    where.native = true;
     browsing(CHROME_ANDROID);
     signedOut();
     render(<HomeScreen />);
@@ -143,6 +172,7 @@ describe('counting the screens people open', () => {
   beforeEach(() => { const page = window as Window & { va?: unknown; vaq?: unknown[] }; delete page.va; delete page.vaq; });
 
   it('counts the sign-up page, getting past it, and each screen after', async () => {
+    where.native = true;
     const user = userEvent.setup();
     signedOut();
     render(<HomeScreen />);

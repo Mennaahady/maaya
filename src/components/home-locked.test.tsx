@@ -1,5 +1,5 @@
 /** The website with the lock on: its screens read the preview catalog, as the build swaps it in. */
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getBackend } from '@/infrastructure/backend';
@@ -82,13 +82,15 @@ describe('the locked website', () => {
     expect(JSON.parse(window.localStorage.getItem(JOURNEY_KEY)!).checked).toEqual(checked);
   });
 
-  it('shows nobody’s reported costs for a locked step', async () => {
-    const costs = [{ stepId: residence.steps[1].id, amount: 100, at: '2026-12-01' }];
+  it('shows nobody’s reported costs for a locked step, even when enough people reported one', async () => {
+    // Five reports would be enough to show a range, so only the lock keeps this step out of the list.
+    const costs = ['a', 'b', 'c', 'd', 'e'].map((id, index) => ({ accountId: id, amountEgp: 40 + index * 10, at: new Date().toISOString(), institution: 'unspecified', area: 'unspecified' }));
     vi.mocked(getBackend).mockReturnValue(fakeBackend({ listPublicCheckIns: vi.fn().mockResolvedValue({ ok: true, value: { [residence.steps[1].id]: { observations: [], costs } } }) }));
     openService('residence-apply');
     render(<HomeScreen />);
-    const list = await waitFor(() => { const found = document.querySelector<HTMLElement>('.people-steps ol'); expect(found).not.toBeNull(); return found!; });
-    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+    await screen.findByText(/no stories yet/i);
+    expect(document.querySelector('.people-steps')).toBeNull();
+    expect(screen.queryByText(/people paid/i)).toBeNull();
   });
 
   it('shares only the step a visitor can see', () => {

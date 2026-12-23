@@ -2,7 +2,7 @@ import type { Audience } from '@/features/audience/audience';
 import type { Language } from '@/shared/i18n/direction';
 
 export type Copy = {
-  tagline: string; title: string; ask: string; placeholder: string; privacy: string; go: string;
+  tagline: string; title: string; ask: string; about: string; freeNote: string; placeholder: string; privacy: string; go: string;
   get: string; share: string; explore: string; journeys: string; categories: string; procedures: string; legal: string;
   home: string; people: string; today: string; action: string; otherType: string; chooseTopic: string; showOnMap: string; continue: string;
   official: string; completed: string; checklist: string; clearJourney: string; shareSteps: string; shareFailed: string; reminderSet: string; reminderOn: string; reminderCancel: string; reminderDenied: string; reminderFailed: string;
@@ -21,13 +21,15 @@ export type Copy = {
   sampleTitle: string; sampleNote: string; sampleSteps: string[]; startChecklist: string; continueStep: string;
   openMap: string; askTitle: string; askAbout: string; egyptianArt: string; paidPartners: string; alsoHere: string; examples: Record<Audience, string[]>;
   collapseBar: string; expandBar: string; ideas: string; pauseRoad: string;
-  feesTitle: string; feeNone: string; noCosts: string; costCheckin: string; costCheckinHint: string; costInvalid: string;
+  feesTitle: string; feeNone: string; costCheckin: string; costCheckinHint: string; costInvalid: string;
 };
 
 export const copy: Record<Language, Copy> = {
   en: {
-    tagline: 'A little less figuring it out alone.', title: 'What do you need help with?',
-    ask: 'Start with what’s on your mind', placeholder: 'Tell us what you’re trying to do…', privacy: 'Leave out ID numbers and private details.', go: 'Find my next step',
+    tagline: 'A little less figuring it out alone.', title: 'Life in Egypt, made simpler.',
+    ask: 'What do you need help with?',
+    about: 'From residency permits to everyday paperwork, Ma’aya helps you understand where to go and what to prepare.',
+    freeNote: 'Guides are free and need no account. AI answers have a small daily limit.', placeholder: 'Tell us what you’re trying to do…', privacy: 'Leave out ID numbers and private details.', go: 'Find my next step',
     ideas: 'Suggestions', pauseRoad: 'Pause the moving picture',
     partners: 'Partners', partnersNone: 'No partners are listed right now.', maker: 'A product of MJOAT',
     weekendTitle: 'Weekend plans', weekendIntro: 'Things to see and do when the paperwork is done.',
@@ -70,12 +72,13 @@ export const copy: Record<Language, Copy> = {
     checkinSaved: 'Saved on this device only. Once stories launch, check-ins like this will help show what most people experienced.',
     collapseBar: 'Collapse the side bar', expandBar: 'Expand the side bar',
     feesTitle: 'Fees', feeNone: 'We don’t have a confirmed fee for this, so we are not showing one.',
-    noCosts: 'No cost reports yet. When people share what they paid, the typical range shows here with how many reported.',
     costCheckin: 'What did this step cost? (EGP)', costCheckinHint: 'Official fees and normal costs only. Leave it empty if you are not sure.', costInvalid: 'Enter a number above 0.',
   },
   ar: {
-    tagline: 'مش لازم تفهم كل حاجة لوحدك.', title: 'محتاج مساعدة في إيه؟',
-    ask: 'ابدأ من اللي في بالك', placeholder: 'احكيلنا بتحاول تعمل إيه…', privacy: 'من غير أرقام هوية أو تفاصيل خاصة.', go: 'اعرف خطوتك الجاية',
+    tagline: 'مش لازم تفهم كل حاجة لوحدك.', title: 'حياتك في مصر، أبسط.',
+    ask: 'محتاج مساعدة في إيه؟',
+    about: 'من تصاريح الإقامة لحد الورق اليومي، معايا بتساعدك تعرف تروح فين وتجهّز إيه.',
+    freeNote: 'الدليل مجاني ومن غير حساب. وأسئلة الذكاء الاصطناعي ليها حد يومي صغير.', placeholder: 'احكيلنا بتحاول تعمل إيه…', privacy: 'من غير أرقام هوية أو تفاصيل خاصة.', go: 'اعرف خطوتك الجاية',
     ideas: 'اقتراحات', pauseRoad: 'وقّف الصورة المتحركة',
     partners: 'شركاء', partnersNone: 'مفيش شركاء معروضين دلوقتي.', maker: 'منتج من MJOAT',
     weekendTitle: 'خطط الويك إند', weekendIntro: 'حاجات تشوفها وتعملها بعد ما تخلّص الورق.',
@@ -118,7 +121,6 @@ export const copy: Record<Language, Copy> = {
     checkinSaved: 'اتحفظت على جهازك ده بس. لما الحكايات تبدأ، تقييمات زي دي هتساعد تبيّن اللي حصل مع أغلب الناس.',
     collapseBar: 'صغّر القايمة الجانبية', expandBar: 'كبّر القايمة الجانبية',
     feesTitle: 'الرسوم', feeNone: 'معندناش رسوم متأكدين منها للموضوع ده، فمش هنعرض رقم.',
-    noCosts: 'لسه مافيش تقارير عن التكلفة. لما الناس تحكي دفعت كام، المدى المعتاد هيظهر هنا مع عدد اللي بلّغوا.',
     costCheckin: 'الخطوة دي كلّفتك كام؟ (جنيه)', costCheckinHint: 'الرسوم الرسمية والمصاريف العادية بس. سيبها فاضية لو مش متأكد.', costInvalid: 'اكتب رقم أكبر من صفر.',
   },
 };

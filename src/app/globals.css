@@ -211,6 +211,7 @@ textarea::placeholder { color: #7F6A86; }
 .wait-road svg { display: block; inline-size: 100%; block-size: 100%; }
 [dir="rtl"] .wait-road svg { transform: scaleX(-1); }
 @media (prefers-reduced-motion: no-preference) { .wait-road .scene-van { animation-duration: 2.4s; } }
+.hero-about { margin: 0; color: var(--muted); font-size: 14px; }
 .ask-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-top: 6px; }
 .privacy { flex: 1 1 190px; color: var(--muted); font-size: 13px; }
 
@@ -634,6 +635,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 /* legal pages */
 .legal-page { max-width: 760px; margin: 0 auto; padding: 24px 20px 64px; display: grid; gap: 22px; }
 .legal-page .back a { font-weight: 800; color: var(--plum); }
+.feedback-back { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+.feedback-back a { display: inline-flex; align-items: center; min-height: 44px; }
 .legal-page .legal-links { border-top: 0; padding-top: 0; }
 .legal-page .legal-links a[aria-current="page"] { color: var(--ink); text-decoration: none; border-bottom: 3px solid var(--sun); }
 .legal-version { display: grid; gap: 12px; padding-top: 22px; border-top: 2px solid var(--ink); }

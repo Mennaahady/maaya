@@ -25,7 +25,7 @@ const outside = (mock: ReturnType<typeof stub>) => mock.mock.calls.map(call => c
 afterEach(() => { vi.unstubAllGlobals(); window.localStorage.clear(); resetDirectoryCache(); });
 
 async function ask(user: ReturnType<typeof userEvent.setup>, text: string) {
-  await user.type(screen.getByLabelText(/start with what.s on your mind/i), text);
+  await user.type(screen.getByLabelText(/what do you need help with/i), text);
   await user.click(screen.getByRole('button', { name: /find my next step/i }));
 }
 
@@ -61,7 +61,7 @@ describe('Asking for a place at the top of the home page', () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
     fireEvent.change(screen.getByRole('combobox', { name: /language/i }), { target: { value: 'ar' } });
-    await user.type(screen.getByLabelText('ابدأ من اللي في بالك'), 'عايز سباك');
+    await user.type(screen.getByLabelText('محتاج مساعدة في إيه؟'), 'عايز سباك');
     await user.click(screen.getByRole('button', { name: /اعرف خطوتك الجاية/ }));
     const list = await screen.findByRole('list');
     expect(within(list).getByText('سباكة حسن')).toBeInTheDocument();

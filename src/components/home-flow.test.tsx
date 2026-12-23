@@ -14,7 +14,10 @@ vi.mock('@/infrastructure/backend', () => ({ getBackend: vi.fn(() => null) }));
 // The switch for everything that asks for money, off in the app for now. A test that needs it on says so.
 const sale = vi.hoisted(() => ({ on: false }));
 vi.mock('@/features/plus/monetization', () => ({ get MONETIZATION() { return sale.on; } }));
-afterEach(() => { sale.on = false; });
+afterEach(() => { sale.on = false; where.native = false; });
+// The sign-up page comes first only inside the store apps; on the website a first visit opens the guides.
+const where = vi.hoisted(() => ({ native: false }));
+vi.mock('@/infrastructure/native/platform', async importOriginal => ({ ...(await importOriginal<typeof import('@/infrastructure/native/platform')>()), isNative: () => where.native }));
 
 const QUESTION = 'How do I renew my residency?';
 const stub = () => {
@@ -117,6 +120,7 @@ describe('one question, from Home to Ask', () => {
 
 describe('a guest', () => {
   it('is offered the way in without an account before any sign-in form, in both languages', async () => {
+    where.native = true;
     window.localStorage.clear();
     vi.mocked(getBackend).mockReturnValue(fakeBackend());
     render(<HomeScreen />);
