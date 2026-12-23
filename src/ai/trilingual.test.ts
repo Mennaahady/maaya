@@ -37,3 +37,12 @@ describe('sizes, codes and units are not Franco', () => {
     expect(answerLanguage(question, 'en')).toBe('ar');
   });
 });
+
+describe('Franco without digits is answered in Arabic', () => {
+  it.each(['gensya masreya', 'shahadet gensya', 'tawkeel shamel', 'modad el eshterak', 'badal kaab amal', 'taghyeer el mehna fel kaab amal', 'e2amet da3wa madaneya', 'ayez tawkeel', 'katb ketab'])('%s', question => {
+    expect(answerLanguage(question, 'en')).toBe('ar');
+  });
+  it.each(['how do I get a passport', 'I need a replacement ID', 'is the charity open', 'power of attorney for a bank'])('stays English: %s', question => {
+    expect(answerLanguage(question, 'ar')).toBe('en');
+  });
+});
