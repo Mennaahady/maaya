@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Feedback } from './feedback';
 import { guideProcedures, guideState } from '@/knowledge/guides/guides';
+import { GuideAccountNudge } from './guide-account-nudge';
 import { guidePath, type GuideLang } from '@/knowledge/guides/metadata';
 import { SEARCH_META } from '@/knowledge/guides/search-meta';
 import { SEARCH_META_AR } from '@/knowledge/guides/search-meta-ar';
@@ -82,6 +83,7 @@ export function GuidePage({ procedure, lang = 'en', now = new Date() }: { proced
           <p>{t.stale.replace('{date}', date)}</p>
         )}
         {state.kind === 'steps' && <p className="hint">{t.checked} {date}</p>}
+        {state.kind === 'steps' && <GuideAccountNudge lang={lang} />}
         {state.kind === 'steps' && <Feedback language={lang} />}
         <p>{shown.locked && state.kind === 'steps'
           ? <Link className="btn" href={`/?scan=guide&open=${procedure.id}`}>{page.allSteps}</Link>

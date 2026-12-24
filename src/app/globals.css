@@ -636,6 +636,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .legal-page .back a { font-weight: 800; color: var(--plum); }
 .feedback-back { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
 .feedback-back a { display: inline-flex; align-items: center; min-height: 44px; }
+.guide-account { display: grid; gap: 10px; }
+.guide-account h2, .guide-account p { margin: 0; }
 .feedback-invite { display: grid; gap: 10px; }
 .feedback-invite h2, .feedback-invite p { margin: 0; }
 .feedback-invite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
