@@ -11,7 +11,7 @@ tiles the app loads on demand: Greater Cairo in public/places/tiles/<x>_<y>.json
 public/places/<id>/tiles/<x>_<y>.json, plus public/places/index.json. Tile numbers count cells from the south-west
 corner of the area's own box.
 
-Nothing is invented. A kind the dataset barely covers (kiosks, plumbers, electricians) stays thin, and the
+Nothing is invented. A kind the dataset barely covers (kiosks, plumbers, electricians, locksmiths, nanny agencies) stays thin, and the
 counts in index.json say so. Re-run it for each new Overture release, then commit the tiles.
 """
 import json
@@ -63,10 +63,59 @@ CATEGORIES = {
     'supermarket': ['grocery_store', 'supermarket'],
     'kiosk': ['kiosk', 'convenience_store'],
     'copy': ['printing_service'],
+    # Home help (added 24 December 2026). A nanny or housekeeper agency has no category of its own: see DOMESTIC below.
+    'cleaning': ['home_cleaning', 'carpet_cleaning', 'janitorial_service'],
+    'pest': ['pest_control_service'],
+    'mover': ['mover'],
+    'laundry': ['dry_cleaning', 'laundry_service'],
+    'painter': ['painting'],
+    'locksmith': ['key_and_locksmith'],
 }
 # Trades and small shops are thin in the dataset, so a lower confidence is accepted for them rather than showing nothing.
-LOW_CONFIDENCE_KINDS = {'plumber', 'electrician', 'carpenter', 'hvac', 'kiosk', 'hardware'}
+LOW_CONFIDENCE_KINDS = {'plumber', 'electrician', 'carpenter', 'hvac', 'kiosk', 'hardware',
+                        'cleaning', 'domestic', 'pest', 'mover', 'laundry', 'painter', 'locksmith'}
 MIN_CONFIDENCE, MIN_CONFIDENCE_LOW = 0.5, 0.3
+# A service nobody can call is no help, so these kinds are kept only when the listing has a phone number.
+PHONE_REQUIRED_KINDS = {'cleaning', 'domestic', 'pest', 'mover', 'laundry', 'painter', 'locksmith'}
+# Nanny and housekeeper agencies: the dataset has no category for them, so a place counts only when its name has a domestic
+# word AND an agency word. A name with only the first half could be one person's own listing, and a person's name and
+# mobile number do not belong in a public list. Whole words only.
+ARABIC_RANGE = '\u0600-\u06ff'
+DOMESTIC = rf'(^|[^a-zA-Z{ARABIC_RANGE}])(ال)?(nanny|nannies|maid|maids|housekeeper|housekeepers|babysitter|babysitters|مربي[ةه]|مربيات|عمالة منزلية|خادم[ةه]|شغال[ةه]|شغالات|جليس[ةه]|جليسات)([^a-zA-Z{ARABIC_RANGE}]|$)'
+AGENCY = rf'(^|[^a-zA-Z{ARABIC_RANGE}])(ال)?(agency|agencies|office|offices|company|companies|center|centre|centers|centres|مكتب|مكاتب|شرك[ةه]|شركات|مركز|مراكز)([^a-zA-Z{ARABIC_RANGE}]|$)'
+DOMESTIC_CATEGORIES = "('employment_agency', 'home_service', 'home_cleaning', 'janitorial_service', 'professional_services', 'b2b_service')"
+# Some listings are search spam: a phone number written into the name ("ونش رفع اثاث 01032428296"). Eight digits or more in a row, spaces and dashes allowed.
+PHONE_IN_NAME = re.compile(r'(?:[0-9\u0660-\u0669][\s\-.]?){8,}')
+
+
+def is_domestic_agency(en, ar):
+    """A nanny or housekeeper listing is kept only when the name has a domestic word AND an agency word: never a person's own listing."""
+    text = f'{en} | {ar}'
+    return bool(re.search(DOMESTIC, text, re.I) and re.search(AGENCY, text, re.I))
+
+
+def has_phone_in_name(en, ar):
+    return bool(PHONE_IN_NAME.search(f'{en} {ar}'))
+
+
+def phone_key(phone):
+    """The last ten digits, so +20 100 098 9701 and 0100 098 9701 are the same number."""
+    return re.sub(r'\D', '', phone or '')[-10:]
+
+
+def self_test():
+    """Run by the test suite: python scripts/build-places.py --self-test. No network."""
+    kept = ['Golden Nanny Agency', 'مكتب المربيات', 'شركه مربيات السعاده', 'Cairo Housekeeper Company', 'مكتب شغالات المعادي']
+    dropped = ['Fatma babysitter', 'مربية فاطمة', 'Mermaid Spa', 'Maidan Cars', 'Nanny\'s multinational nursery', 'شغالة احمد']
+    for name in kept:
+        assert is_domestic_agency(name, ''), f'should be kept: {name}'
+    for name in dropped:
+        assert not is_domestic_agency(name, ''), f'should be dropped: {name}'
+    assert has_phone_in_name('', 'ونش رفع اثاث 01032428296')
+    assert has_phone_in_name('Movers 010 3242 8296', '')
+    assert not has_phone_in_name('Cairo Movers 24 hours', '')
+    assert phone_key('+201000989701') == phone_key('01000989701')
+    print('self-test passed')
 # Whole words only: «فوريست» is a pharmaceutical company, not a Fawry point.
 FAWRY = r'(^|[^a-zA-Z؀-ۿ])(fawry|فوري|فورى)([^a-zA-Z؀-ۿ]|$)'
 # A shop that calls itself a kiosk, a mini market or a بقالة is a corner shop, though the dataset files most of them as
@@ -88,10 +137,12 @@ def build_area(con, bounds):
     box = f"bbox.xmin BETWEEN {bounds['west']} AND {bounds['east']} AND bbox.ymin BETWEEN {bounds['south']} AND {bounds['north']}"
     names = "lower(concat_ws(' | ', p.names.primary, p.names.common['ar'], p.names.common['en']))"
     corner = f"(p.taxonomy.primary IN {CORNER_CATEGORIES} AND regexp_matches({names}, '{CORNER}') AND NOT regexp_matches({names}, '{BIG}'))"
+    domestic = f"(p.taxonomy.primary IN {DOMESTIC_CATEGORIES} AND regexp_matches({names}, '{DOMESTIC}') AND regexp_matches({names}, '{AGENCY}'))"
     rows = con.execute(f"""
         SELECT p.id,
                CASE WHEN regexp_matches(lower(coalesce(p.names.primary, '')), '{FAWRY}')
                       OR regexp_matches(lower(coalesce(p.brand.names.primary, '')), '{FAWRY}') THEN 'fawry'
+                    WHEN {domestic} THEN 'domestic'
                     WHEN {corner} THEN 'kiosk' ELSE m.kind END AS kind,
                (p.bbox.ymin + p.bbox.ymax) / 2 AS lat, (p.bbox.xmin + p.bbox.xmax) / 2 AS lng,
                p.names.primary AS name, p.names.common['ar'] AS name_ar, p.names.common['en'] AS name_en,
@@ -100,7 +151,7 @@ def build_area(con, bounds):
         LEFT JOIN map m ON m.category = p.taxonomy.primary
         WHERE {box}
           AND coalesce(p.operating_status, 'open') = 'open'
-          AND (m.kind IS NOT NULL OR {corner} OR regexp_matches(lower(coalesce(p.names.primary, '')), '{FAWRY}'))
+          AND (m.kind IS NOT NULL OR {corner} OR {domestic} OR regexp_matches(lower(coalesce(p.names.primary, '')), '{FAWRY}'))
     """).fetchall()
     print(f'{len(rows)} candidate rows')
 
@@ -120,12 +171,27 @@ def build_area(con, bounds):
         en = (name_en or (primary if primary and not ARABIC.search(primary) else '') or '').strip()
         if not ar and not en:
             continue  # a place with no name is no use to someone looking for it
+        if kind in PHONE_REQUIRED_KINDS and not (phone or '').strip():
+            continue
+        if kind in PHONE_REQUIRED_KINDS and has_phone_in_name(en, ar):
+            continue  # search spam, and a person's own number in a public list
+        if kind == 'domestic' and not is_domestic_agency(en, ar):
+            continue  # only an agency, office or company, never a person's own listing
         # One entry per kind, name and spot (about 11 m): keep the most confident.
         key = (kind, round(lat, 4), round(lng, 4), (ar or en).lower())
         entry = [pid.replace('-', '')[:16], kind, round(lat, 5), round(lng, 5), en[:80], ar[:80], re.sub(r'\s+', ' ', (phone or '').strip())[:24], int(round((confidence or 0) * 100))]
         if key not in best or entry[7] > best[key][7]:
             best[key] = entry
-    entries = list(best.values())
+    # One row per kind and phone number: a chain or an account that lists one number on dozens of rows is one call, not dozens.
+    seen_phones = set()
+    entries = []
+    for entry in sorted(best.values(), key=lambda e: (-e[7], e[0])):
+        if entry[1] in PHONE_REQUIRED_KINDS:
+            key = (entry[1], phone_key(entry[6]))
+            if key in seen_phones:
+                continue
+            seen_phones.add(key)
+        entries.append(entry)
     print(f'{len(entries)} places kept')
     return entries
 
@@ -196,4 +262,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    if '--self-test' in sys.argv:
+        self_test()
+    else:
+        main()

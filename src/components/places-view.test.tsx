@@ -65,7 +65,7 @@ describe('Places view', () => {
     // One entry per kind, one per group, and the everyday set.
     const labels = await optionLabels(userEvent.setup(), /what are you looking for/i);
     expect(labels[0]).toBe('Everyday essentials');
-    expect(labels).toHaveLength(22 + 6 + 1);
+    expect(labels).toHaveLength(29 + 7 + 1);
     expect(screen.getByText('Banks and ATMs, Supermarkets and groceries, Kiosks and corner shops, Pharmacies, Hospitals')).toBeInTheDocument();
   });
 
@@ -129,7 +129,7 @@ describe('Place kinds', () => {
     vi.stubGlobal('fetch', fetchMock);
     render(<PlacesView language="en" audience="egyptian" onBack={() => {}} />);
     await user.click(dropdown(/what are you looking for/i));
-    for (const group of ['Money and offices', 'Shops and daily needs', 'Education', 'Health', 'Home repair', 'Cars']) expect(screen.getByRole('group', { name: group })).toBeInTheDocument();
+    for (const group of ['Money and offices', 'Shops and daily needs', 'Education', 'Health', 'Home repair', 'Home help', 'Cars']) expect(screen.getByRole('group', { name: group })).toBeInTheDocument();
     await user.keyboard('{Escape}');
     await pickOption(user, /what are you looking for/i, 'Plumbers and plumbing shops');
     await user.click(screen.getByRole('button', { name: /find places here/i }));
@@ -151,12 +151,21 @@ describe('Place kinds', () => {
     expect(screen.queryByText(/press .find places here. to look for this/i)).not.toBeInTheDocument();
   });
 
+  it('searches for home help: movers, cleaners and the rest, in their own group', async () => {
+    const user = userEvent.setup();
+    render(<PlacesView language="en" onBack={() => {}} />);
+    const labels = await optionLabels(user, /what are you looking for/i);
+    expect(labels).toEqual(expect.arrayContaining(['Everything in Home help', 'Home cleaning companies', 'Nanny and housekeeper agencies', 'Pest control', 'Movers', 'Laundry and dry cleaning', 'Painters and paint shops', 'Locksmiths']));
+  });
+
   it('offers every kind when adding a place, grouped, and names them in Arabic', async () => {
     const user = userEvent.setup();
     const { rerender } = render(<PlacesView language="en" onBack={() => {}} backend={fakeBackend()} signedIn />);
     const labels = await optionLabels(user, /what is it/i);
     expect(labels).toHaveLength(22);
     expect(labels).toEqual(expect.arrayContaining(['Electricians and electrical work', 'Kiosks and corner shops']));
+    // The home-help kinds are search-only: the shared-places table would refuse them.
+    for (const kind of ['Movers', 'Painters and paint shops', 'Locksmiths', 'Pest control', 'Home cleaning companies', 'Laundry and dry cleaning', 'Nanny and housekeeper agencies']) expect(labels).not.toContain(kind);
     rerender(<PlacesView language="ar" onBack={() => {}} backend={fakeBackend()} signedIn />);
     expect(await optionLabels(user, /إيه هو؟/)).toContain('سباكين وأدوات صحية');
   });
@@ -263,6 +272,57 @@ describe('Place directory', () => {
     render(<PlacesView language="en" audience="egyptian" onBack={() => {}} />);
     await user.click(screen.getByRole('button', { name: /find places here/i }));
     expect(await screen.findByText(/directory covers greater cairo/i)).toBeInTheDocument();
+  });
+});
+
+describe('Home help listings', () => {
+  const index = { release: '2026-11-18.0', builtOn: '2026-12-24', source: 'Overture', license: 'CDLA-Permissive-2.0', cell: 0.02, bounds: { south: 29.75, west: 30.85, north: 30.3, east: 31.75 }, tiles: 1, places: 2, counts: {} };
+  const tile = [
+    ['h1', 'domestic', 30.0446, 31.2359, 'Happy Nanny Agency', 'مكتب مربيات السعادة', '+20 100 111 2222', 60],
+    ['h2', 'mover', 30.0448, 31.2361, 'City Movers', 'سيتي موفرز', '+20 100 333 4444', 60],
+  ];
+  const route = (rows: unknown[] = tile) => vi.fn(async (url: string) => {
+    if (url === '/places/index.json') return { ok: true, status: 200, json: async () => index };
+    if (url.startsWith('/places/tiles/')) return { ok: true, status: 200, json: async () => rows };
+    return { ok: true, status: 200, json: async () => ({ elements: [] }) };
+  });
+
+  it('says plainly when no nanny agency is listed, and does not ask people to add one', async () => {
+    vi.stubGlobal('fetch', route([]));
+    render(<PlacesView language="en" onBack={() => {}} asked="domestic" />);
+    expect(await screen.findByText(/no nanny or housekeeper agencies are listed yet/i)).toBeInTheDocument();
+    expect(screen.queryByText(/zoom in or out, or add a place/i)).not.toBeInTheDocument();
+  });
+
+  it('does not ask people to add a place of a kind they cannot add, when a directory-only search finds nothing', async () => {
+    vi.stubGlobal('fetch', route([]));
+    render(<PlacesView language="en" onBack={() => {}} asked="mover" />);
+    expect(await screen.findByText(/nothing found around here\. zoom in or out\.$/i)).toBeInTheDocument();
+    expect(screen.queryByText(/zoom in or out, or add a place/i)).not.toBeInTheDocument();
+  });
+
+  it('says it in Arabic when no nanny agency is listed', async () => {
+    vi.stubGlobal('fetch', route([]));
+    render(<PlacesView language="ar" onBack={() => {}} asked="domestic" />);
+    expect(await screen.findByText(/مفيش مكاتب مربيات/)).toBeInTheDocument();
+  });
+
+  it('says a nanny agency listing is not a recommendation, and says nothing of the kind on a mover', async () => {
+    vi.stubGlobal('fetch', route());
+    render(<PlacesView language="en" onBack={() => {}} asked="group:home" />);
+    const list = await screen.findByRole('list');
+    expect(await within(list).findByText('Happy Nanny Agency')).toBeInTheDocument();
+    expect(within(list).getAllByText(/a listing is not a recommendation\. ask to see id and a written agreement/i)).toHaveLength(1);
+    const mover = within(list).getByText('City Movers').closest('li') as HTMLElement;
+    expect(within(mover).queryByText(/not a recommendation/i)).not.toBeInTheDocument();
+  });
+
+  it('says it in Arabic too', async () => {
+    vi.stubGlobal('fetch', route());
+    render(<PlacesView language="ar" onBack={() => {}} asked="group:home" />);
+    const list = await screen.findByRole('list');
+    expect(await within(list).findByText('مكتب مربيات السعادة')).toBeInTheDocument();
+    expect(within(list).getAllByText(/مش توصية بيه/)).toHaveLength(1);
   });
 });
 

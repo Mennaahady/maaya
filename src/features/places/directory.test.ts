@@ -212,6 +212,52 @@ describe('the built directory files', () => {
     for (const file of files.slice(0, 40)) for (const row of rowsOf(file)) expect(String(row[6])).toMatch(/^[+\d\s()-]*$/);
   });
 
+  // Cleaning, movers, pest control, laundry, painters, locksmiths and nanny agencies (added 24 December 2026).
+  describe('home help kinds', () => {
+    const HOME = ['cleaning', 'domestic', 'pest', 'mover', 'laundry', 'painter', 'locksmith'];
+    const readTiles = (folder: string) => fs.readdirSync(folder).flatMap(file => JSON.parse(fs.readFileSync(path.join(folder, file), 'utf8')) as unknown[][]);
+    const everyRow = [path.join(root, 'tiles'), ...(index.areas ?? []).map(area => path.join(root, area.id, 'tiles'))].flatMap(readTiles);
+    const homeRows = everyRow.filter(row => HOME.includes(String(row[1])));
+
+    it('has the kinds people look for in Greater Cairo and Giza', () => {
+      for (const kind of ['cleaning', 'pest', 'mover', 'laundry', 'painter']) expect(index.counts[kind], kind).toBeGreaterThan(0);
+      expect(index.counts.mover).toBeGreaterThan(50);
+    });
+
+    it('lists a phone number for every home help place: a service you cannot call is no help', () => {
+      expect(homeRows.length).toBeGreaterThan(0);
+      expect(homeRows.filter(row => String(row[6]).trim() === '').map(row => String(row[0])).slice(0, 10)).toEqual([]);
+    });
+
+    // Some listings are search spam: a phone number written into the name, or one number repeated on dozens of rows.
+    it('has no phone number written into a name', () => {
+      const spam = /(?:[0-9٠-٩][\s\-.]?){8,}/;
+      expect(homeRows.filter(row => spam.test([row[4], row[5]].join(' '))).map(row => String(row[5] || row[4])).slice(0, 10)).toEqual([]);
+    });
+
+    it('lists each phone number once per kind in each area', () => {
+      const folders = [path.join(root, 'tiles'), ...(index.areas ?? []).map(area => path.join(root, area.id, 'tiles'))];
+      const repeated: string[] = [];
+      for (const folder of folders) {
+        const seen = new Set<string>();
+        for (const row of readTiles(folder).filter(item => HOME.includes(String(item[1])))) {
+          const key = row[1] + '|' + String(row[6]).replace(/\D/g, '');
+          if (seen.has(key)) repeated.push(key);
+          seen.add(key);
+        }
+      }
+      expect(repeated.slice(0, 10)).toEqual([]);
+    });
+
+    // A nanny's own name and mobile number do not belong in a public list: only an agency, office or company is kept.
+    it('keeps only agencies under nanny and housekeeper agencies: a domestic word and an agency word in the name', () => {
+      const domestic = /(^|[^a-zA-Z؀-ۿ])(nanny|nannies|maid|maids|housekeeper|housekeepers|babysitter|babysitters|مربية|مربيات|عمالة منزلية|جليسة|جليسات)([^a-zA-Z؀-ۿ]|$)/i;
+      const agency = /(^|[^a-zA-Z؀-ۿ])(agency|agencies|office|offices|company|companies|center|centre|centers|centres|مكتب|مكاتب|شركة|شركات|مركز|مراكز)([^a-zA-Z؀-ۿ]|$)/i;
+      const wrong = homeRows.filter(row => row[1] === 'domestic').filter(row => { const names = [row[4], row[5]].join(' | '); return !(domestic.test(names) && agency.test(names)); });
+      expect(wrong.map(row => String(row[5] || row[4]))).toEqual([]);
+    });
+  });
+
   describe('the cities beside Greater Cairo', () => {
     const areas = index.areas ?? [];
     const rowsIn = (id: string, file: string) => JSON.parse(fs.readFileSync(path.join(root, id, 'tiles', file), 'utf8')) as unknown[][];

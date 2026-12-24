@@ -12,7 +12,7 @@ import { firstPage } from '@/features/places/first-page';
 import { fetchPlaces } from '@/features/places/overpass';
 import { rankPlaces, summarizeRatings, verdictOf, type PlaceRatingReport, type RankMode, type RatingSummary } from '@/features/reviews/ratings';
 import type { PlaceChoice } from '@/features/places/intent';
-import { groupOf, PLACE_GROUPS, type LatLng, type Place, type PlaceKind } from '@/features/places/types';
+import { ADDABLE_GROUPS, DIRECTORY_ONLY_KINDS, groupOf, PLACE_GROUPS, type LatLng, type Place, type PlaceKind } from '@/features/places/types';
 import { placesCopy } from './places-copy';
 import { Dropdown } from './dropdown';
 import { BlockButton } from './block-button';
@@ -66,6 +66,8 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
   const [zoom, setZoom] = useState(13);
   const [tilesFailed, setTilesFailed] = useState(false);
   const [choice, setChoice] = useState<Choice>(asked ?? 'common');
+  // These kinds come from the built-in directory only, so a search that finds nothing must not ask people to add one.
+  const noneText = choice === 'domestic' ? t.noneDomestic : choice === 'group:home' || DIRECTORY_ONLY_KINDS.includes(choice as PlaceKind) ? t.noneFoundHome : t.noneFound;
   // True while the list holds only the built-in directory, shown on arrival without asking any outside server.
   const [directoryOnly, setDirectoryOnly] = useState(false);
   // Kinds of places the person added themselves stay visible whatever the dropdown says, until they pick again.
@@ -315,7 +317,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
         <div aria-live="polite">
           {blockedNotice && <p className="notice" role="status">{peopleCopy[language].blockDone}</p>}
           {sorted.length === 0 ? (
-            <p className="gap">{status === 'done' ? t.noneFound : t.beforeSearch}</p>
+            <p className="gap">{status === 'done' ? noneText : t.beforeSearch}</p>
           ) : (
             <ul>
               {shown.map(({ place, meters }) => (
@@ -325,6 +327,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
                     <p className="place-name" dir="auto"><b>{nameOf(place)}</b> <span className="place-kind">{t.kinds[place.kind]}</span></p>
                     <p className="hint">{formatDistance(meters, locale)} · {place.source === 'osm' ? t.fromOsm : place.source === 'directory' ? t.fromDirectory : place.source === 'shared' ? (place.pending ? t.fromSharedPending : t.fromSharedConfirmed).replace('{n}', numbers.format(place.confirmations ?? 0)) : t.fromYou}</p>
                     {place.phone && <p className="hint"><a href={`tel:${place.phone.replace(/[^+\d]/g, '')}`}>{t.call} {place.phone}</a></p>}
+                    {place.kind === 'domestic' && <p className="hint">{t.domesticNote}</p>}
                     {summaries[place.id]?.status === 'ok' && overallOf(summaries[place.id] as Extract<RatingSummary, { status: 'ok' }>)}
                     {/* Without accounts there is no report button, so a listing can still be taken to support by its code. */}
                     {!backend && (place.source === 'directory' || place.source === 'osm') && (
@@ -371,7 +374,7 @@ export function PlacesView({ language, audience = null, ratings = [], backend = 
           label={t.addKind}
           value={addKind}
           onChange={next => setAddKind(next as PlaceKind)}
-          groups={PLACE_GROUPS.map(group => ({ label: t.groups[group.id], options: group.kinds.map(kind => ({ value: kind, label: t.kinds[kind], dot: `group-${group.id}` })) }))}
+          groups={ADDABLE_GROUPS.map(group => ({ label: t.groups[group.id], options: group.kinds.map(kind => ({ value: kind, label: t.kinds[kind], dot: `group-${group.id}` })) }))}
         />
         <div className="field">
           <label htmlFor="add-name">{t.addName}</label>

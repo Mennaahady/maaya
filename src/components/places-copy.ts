@@ -20,6 +20,10 @@ export type PlacesCopy = {
   privacy: string;
   searchFailed: string;
   noneFound: string;
+  /** Nothing found for a kind people cannot add themselves, so no "add a place" ask. */
+  noneFoundHome: string;
+  /** No nanny or housekeeper agency is listed. The list holds agencies only, never individual people. */
+  noneDomestic: string;
   found: string;
   beforeSearch: string;
   mapLabel: string;
@@ -31,6 +35,8 @@ export type PlacesCopy = {
   showingMixed: string;
   fromDirectory: string;
   call: string;
+  /** Shown under a nanny or housekeeper agency: a listing is open data, not an endorsement. */
+  domesticNote: string;
   outsideDirectory: string;
   fromYou: string;
   unnamed: string;
@@ -88,15 +94,18 @@ export const placesCopy: Record<Language, PlacesCopy> = {
       supermarket: 'Supermarkets and groceries', kiosk: 'Kiosks and corner shops', bakery: 'Bakeries', pharmacy: 'Pharmacies', copy: 'Copy and photo', hardware: 'Hardware shops',
       school: 'Schools', nursery: 'Nurseries', university: 'Universities and colleges',
       hospital: 'Hospitals', clinic: 'Clinics and doctors',
-      plumber: 'Plumbers and plumbing shops', electrician: 'Electricians and electrical work', carpenter: 'Carpenters', hvac: 'AC and appliance repair',
+      plumber: 'Plumbers and plumbing shops', electrician: 'Electricians and electrical work', carpenter: 'Carpenters', hvac: 'AC and appliance repair', painter: 'Painters and paint shops', locksmith: 'Locksmiths',
+      cleaning: 'Home cleaning companies', domestic: 'Nanny and housekeeper agencies', pest: 'Pest control', mover: 'Movers', laundry: 'Laundry and dry cleaning',
       mechanic: 'Car mechanics', fuel: 'Petrol stations',
     },
-    groups: { money: 'Money and offices', shops: 'Shops and daily needs', learning: 'Education', health: 'Health', repair: 'Home repair', cars: 'Cars' },
+    groups: { money: 'Money and offices', shops: 'Shops and daily needs', learning: 'Education', health: 'Health', repair: 'Home repair', home: 'Home help', cars: 'Cars' },
     search: 'Find places here',
     searching: 'Looking…',
     privacy: 'Only the map area is sent to OpenStreetMap, not your exact location.',
     searchFailed: 'The place data did not load. Try again in a minute.',
     noneFound: 'Nothing found around here. Zoom in or out, or add a place you know.',
+    noneFoundHome: 'Nothing found around here. Zoom in or out.',
+    noneDomestic: 'No nanny or housekeeper agencies are listed yet. This list holds agencies only, never individual people.',
     found: 'places found',
     beforeSearch: 'Move the map to your area, then press "Find places here".',
     mapLabel: 'Map of places',
@@ -108,6 +117,7 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     showingMixed: 'Showing {shown} of {total}, with the closest of each kind.',
     fromDirectory: 'From Overture Maps open data. Not checked by us, so call before you go.',
     call: 'Call',
+    domesticNote: 'A listing is not a recommendation. Ask to see ID and a written agreement before anyone works in your home.',
     outsideDirectory: 'The place directory covers Greater Cairo, Alexandria, Hurghada and Sharm el-Sheikh. Here you only see OpenStreetMap places, which are fewer.',
     fromYou: 'Added by you. Stays in this page only.',
     unnamed: 'Unnamed',
@@ -162,15 +172,18 @@ export const placesCopy: Record<Language, PlacesCopy> = {
       supermarket: 'سوبر ماركت وبقالة', kiosk: 'أكشاك وبقالات', bakery: 'مخابز', pharmacy: 'صيدليات', copy: 'تصوير وطباعة', hardware: 'محلات أدوات',
       school: 'مدارس', nursery: 'حضانات', university: 'جامعات وكليات',
       hospital: 'مستشفيات', clinic: 'عيادات ودكاترة',
-      plumber: 'سباكين وأدوات صحية', electrician: 'كهربائيين وأعمال كهرباء', carpenter: 'نجارين', hvac: 'تكييف وصيانة أجهزة',
+      plumber: 'سباكين وأدوات صحية', electrician: 'كهربائيين وأعمال كهرباء', carpenter: 'نجارين', hvac: 'تكييف وصيانة أجهزة', painter: 'نقاشين ودهانات', locksmith: 'كوالين ومفاتيح',
+      cleaning: 'شركات تنضيف', domestic: 'مكاتب مربيات وعمالة منزلية', pest: 'مكافحة حشرات', mover: 'نقل عفش', laundry: 'مغاسل وكي',
       mechanic: 'ميكانيكيين', fuel: 'محطات بنزين',
     },
-    groups: { money: 'فلوس ومكاتب', shops: 'محلات واحتياجات يومية', learning: 'تعليم', health: 'صحة', repair: 'صيانة البيت', cars: 'عربيات' },
+    groups: { money: 'فلوس ومكاتب', shops: 'محلات واحتياجات يومية', learning: 'تعليم', health: 'صحة', repair: 'صيانة البيت', home: 'خدمات البيت', cars: 'عربيات' },
     search: 'دوّر هنا',
     searching: 'بدوّر…',
     privacy: 'بنبعت منطقة الخريطة بس لـ OpenStreetMap، مش مكانك بالظبط.',
     searchFailed: 'بيانات الأماكن ماتحمّلتش. جرّب تاني بعد دقيقة.',
     noneFound: 'مالقيناش حاجة هنا. قرّب أو بعّد الخريطة، أو ضيف مكان تعرفه.',
+    noneFoundHome: 'مالقيناش حاجة هنا. قرّب أو بعّد الخريطة.',
+    noneDomestic: 'مفيش مكاتب مربيات أو عمالة منزلية في القايمة لسه. القايمة فيها مكاتب بس، مش أشخاص.',
     found: 'مكان اتلاقى',
     beforeSearch: 'حرّك الخريطة لمنطقتك وبعدين دوس «دوّر هنا».',
     mapLabel: 'خريطة الأماكن',
@@ -182,6 +195,7 @@ export const placesCopy: Record<Language, PlacesCopy> = {
     showingMixed: 'بتشوف {shown} من {total}، وفيهم الأقرب من كل نوع.',
     fromDirectory: 'من بيانات Overture Maps المفتوحة. إحنا مراجعناهاش، فاتصل قبل ما تروح.',
     call: 'اتصل',
+    domesticNote: 'ظهور المكتب هنا مش توصية بيه. اطلب تشوف البطاقة واتفاق مكتوب قبل ما حد يشتغل في بيتك.',
     outsideDirectory: 'دليل الأماكن بيغطي القاهرة الكبرى والإسكندرية والغردقة وشرم الشيخ. هنا بتشوف أماكن OpenStreetMap بس، وهي أقل.',
     fromYou: 'ضفته إنت. بيفضل في الصفحة دي بس.',
     unnamed: 'من غير اسم',

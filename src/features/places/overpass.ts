@@ -32,13 +32,22 @@ const FILTERS: Record<PlaceKind, string[]> = {
   hvac: ['["craft"="hvac"]'],
   mechanic: ['["shop"~"^(car_repair|tyres|motorcycle_repair)$"]', '["craft"="car_repair"]'],
   fuel: ['["amenity"="fuel"]'],
+  painter: ['["craft"="painter"]'],
+  locksmith: ['["craft"="locksmith"]', '["shop"="locksmith"]'],
+  mover: ['["office"="moving_company"]'],
+  laundry: ['["shop"~"^(laundry|dry_cleaning)$"]'],
+  // OpenStreetMap has no common tag for these: they come from the built-in directory only.
+  cleaning: [],
+  domestic: [],
+  pest: [],
 };
 
-/** The Overpass query for a box and the kinds wanted. Returns an empty string when no kind is chosen. */
+/** The Overpass query for a box and the kinds wanted. Returns an empty string when no kind is chosen, or none of them can be asked for here. */
 export function buildQuery(bbox: Bbox, kinds: PlaceKind[]): string {
   if (kinds.length === 0) return '';
   const box = `${bbox.south.toFixed(5)},${bbox.west.toFixed(5)},${bbox.north.toFixed(5)},${bbox.east.toFixed(5)}`;
   const lines = kinds.flatMap(kind => FILTERS[kind].map(filter => `  nwr${filter}(${box});`));
+  if (lines.length === 0) return '';
   return `[out:json][timeout:20];\n(\n${lines.join('\n')}\n);\nout center 300;`;
 }
 
@@ -74,6 +83,10 @@ export function classify(tags: Tags): PlaceKind | null {
   if (craft === 'hvac') return 'hvac';
   if (['car_repair', 'tyres', 'motorcycle_repair'].includes(shop) || craft === 'car_repair') return 'mechanic';
   if (amenity === 'fuel') return 'fuel';
+  if (shop === 'laundry' || shop === 'dry_cleaning') return 'laundry';
+  if (craft === 'locksmith' || shop === 'locksmith') return 'locksmith';
+  if (craft === 'painter') return 'painter';
+  if (tags.office === 'moving_company') return 'mover';
   return null;
 }
 

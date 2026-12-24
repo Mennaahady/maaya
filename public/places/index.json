@@ -1,6 +1,6 @@
 {
  "release": "2026-11-18.0",
- "builtOn": "2026-12-15",
+ "builtOn": "2026-12-24",
  "source": "Overture Maps Foundation, Places theme",
  "license": "CDLA-Permissive-2.0",
  "cell": 0.02,
@@ -20,8 +20,8 @@
   "phone",
   "confidence"
  ],
- "tiles": 592,
- "places": 23170,
+ "tiles": 596,
+ "places": 23519,
  "counts": {
   "clinic": 5830,
   "hospital": 2942,
@@ -39,12 +39,18 @@
   "copy": 412,
   "fuel": 325,
   "kiosk": 224,
+  "cleaning": 97,
   "police": 88,
+  "pest": 78,
   "post": 73,
+  "mover": 72,
+  "laundry": 70,
   "plumber": 70,
   "electrician": 59,
   "carpenter": 45,
-  "fawry": 16
+  "painter": 26,
+  "fawry": 16,
+  "locksmith": 6
  },
  "areas": [
   {
@@ -55,8 +61,8 @@
     "north": 31.35,
     "east": 30.1
    },
-   "tiles": 98,
-   "places": 5052,
+   "tiles": 99,
+   "places": 5125,
    "counts": {
     "clinic": 1278,
     "hospital": 667,
@@ -74,12 +80,18 @@
     "fuel": 58,
     "copy": 56,
     "kiosk": 48,
+    "cleaning": 32,
+    "laundry": 27,
     "police": 21,
     "carpenter": 14,
     "electrician": 12,
     "post": 10,
+    "mover": 8,
     "plumber": 7,
-    "fawry": 2
+    "pest": 3,
+    "painter": 2,
+    "fawry": 2,
+    "locksmith": 1
    }
   },
   {
@@ -91,13 +103,13 @@
     "east": 33.95
    },
    "tiles": 38,
-   "places": 475,
+   "places": 479,
    "counts": {
     "clinic": 86,
     "bank": 79,
     "pharmacy": 47,
-    "hospital": 46,
     "supermarket": 46,
+    "hospital": 46,
     "school": 43,
     "mechanic": 35,
     "nursery": 18,
@@ -105,11 +117,14 @@
     "hardware": 11,
     "bakery": 9,
     "hvac": 8,
-    "university": 7,
     "fuel": 7,
+    "university": 7,
     "kiosk": 6,
     "police": 5,
     "copy": 3,
+    "pest": 2,
+    "laundry": 1,
+    "painter": 1,
     "carpenter": 1,
     "fawry": 1
    }
@@ -131,13 +146,13 @@
     "hospital": 19,
     "clinic": 18,
     "school": 11,
-    "mechanic": 6,
     "office": 6,
+    "mechanic": 6,
     "bakery": 4,
     "plumber": 2,
-    "copy": 2,
     "hardware": 2,
     "police": 2,
+    "copy": 2,
     "fuel": 1
    }
   }

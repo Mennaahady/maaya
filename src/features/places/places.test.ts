@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { bboxAround, directionsUrl, distanceMeters, formatDistance, isValidPoint, MAX_RADIUS_M } from './geo';
 import { buildQuery, classify, fetchPlaces, parseElements, type FetchLike } from './overpass';
-import { PLACE_GROUPS, PLACE_KINDS } from './types';
+import { DIRECTORY_ONLY_KINDS, PLACE_GROUPS, PLACE_KINDS } from './types';
 
 describe('distanceMeters', () => {
   it('is zero for the same point and about 964 m for 0.01 degrees of longitude at latitude 30', () => {
@@ -97,6 +97,8 @@ describe('classify', () => {
       [{ amenity: 'hospital' }, 'hospital'], [{ amenity: 'clinic' }, 'clinic'], [{ amenity: 'dentist' }, 'clinic'], [{ healthcare: 'doctor' }, 'clinic'],
       [{ craft: 'plumber' }, 'plumber'], [{ craft: 'electrician' }, 'electrician'], [{ shop: 'electrical' }, 'electrician'], [{ craft: 'carpenter' }, 'carpenter'], [{ craft: 'hvac' }, 'hvac'],
       [{ shop: 'car_repair' }, 'mechanic'], [{ amenity: 'fuel' }, 'fuel'],
+      [{ shop: 'laundry' }, 'laundry'], [{ shop: 'dry_cleaning' }, 'laundry'], [{ craft: 'locksmith' }, 'locksmith'], [{ shop: 'locksmith' }, 'locksmith'],
+      [{ craft: 'painter' }, 'painter'], [{ office: 'moving_company' }, 'mover'],
     ];
     for (const [tags, kind] of cases) expect(classify(tags)).toBe(kind);
   });
@@ -111,16 +113,27 @@ describe('classify', () => {
     expect(classify({ shop: 'motorcycle_repair' })).toBe('mechanic');
   });
 
+  it('asks only for the kinds OpenStreetMap can tag, and sends nothing when none of them can be', () => {
+    const box = { south: 29.95, west: 31.2, north: 29.97, east: 31.22 };
+    expect(buildQuery(box, ['pest'])).toBe('');
+    const mixed = buildQuery(box, ['pest', 'laundry']);
+    expect(mixed).toContain('["shop"~"^(laundry|dry_cleaning)$"]');
+    expect(mixed.split('\n').filter(line => line.startsWith('  nwr')).every(line => line.includes('(29.95000,'))).toBe(true);
+  });
+
   it('keeps Fawry ahead of the kind the shop would otherwise be', () => {
     expect(classify({ shop: 'kiosk', name: 'Fawry' })).toBe('fawry');
   });
 
   it('has a filter for every kind', () => {
     const box = { south: 29.95, west: 31.2, north: 29.97, east: 31.22 };
-    for (const kind of PLACE_KINDS) {
+    // Cleaning, nanny agencies and pest control have no OpenStreetMap tag: they come from the built-in directory only.
+    const noTag = ['cleaning', 'domestic', 'pest'];
+    for (const kind of PLACE_KINDS.filter(kind => !noTag.includes(kind))) {
       const query = buildQuery(box, [kind]);
       expect(query).toContain('nwr');
     }
+    for (const kind of noTag) expect(buildQuery(box, [kind as (typeof PLACE_KINDS)[number]])).toBe('');
     expect(buildQuery(box, ['plumber'])).toContain('["craft"="plumber"]');
     expect(buildQuery(box, ['kiosk'])).toContain('kiosk|convenience');
     expect(buildQuery(box, ['school'])).toContain('["amenity"="school"]');
@@ -138,7 +151,8 @@ describe('place groups', () => {
   it('match the kinds the database accepts', () => {
     const sql = fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/20261204000000_more_place_kinds.sql'), 'utf8');
     const accepted = [...(/check \(kind in \(([^)]*)\)\)/.exec(sql)?.[1] ?? '').matchAll(/'([a-z]+)'/g)].map(match => match[1]);
-    expect([...accepted].sort()).toEqual([...PLACE_KINDS].sort());
+    // The home-help kinds are in the built-in directory only: a person cannot add a place of those kinds.
+    expect([...accepted].sort()).toEqual(PLACE_KINDS.filter(kind => !DIRECTORY_ONLY_KINDS.includes(kind)).sort());
   });
 });
 

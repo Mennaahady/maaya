@@ -28,15 +28,42 @@ describe('placeIntent', () => {
     ['corner shops near me', 'kiosk'],
     ['a convenience store', 'kiosk'],
     ['فين أقرب ميني ماركت', 'kiosk'],
+    ['I need a cleaning company', 'cleaning'],
+    ['looking for a nanny agency', 'domestic'],
+    ['pest control near me', 'pest'],
+    ['best movers in Cairo', 'mover'],
+    ['laundry nearby', 'laundry'],
+    ['I need a painter', 'painter'],
+    ['I am locked out, need a locksmith', 'locksmith'],
+    ['household services near me', 'group:home'],
+    ['عايز شركة تنضيف', 'cleaning'],
+    ['محتاج مربية', 'domestic'],
+    ['مكافحة حشرات', 'pest'],
+    ['نقل عفش', 'mover'],
+    ['فين مغسلة', 'laundry'],
+    ['محتاج نقاش', 'painter'],
+    ['كوالين', 'locksmith'],
+    ['خدمات منزلية', 'group:home'],
   ];
   for (const [query, expected] of cases) it(`"${query}" asks for ${expected}`, () => expect(placeIntent(query)).toBe(expected));
 
   for (const query of [
     'I need a police certificate', 'renew my car licence', 'I lost my national ID', 'replace a lost ration card', 'Get electricity and water in my name', 'how do I book an appointment at the notary',
-    'أنقل الكهربا والمية على اسمي', 'محتاج فيش وتشبيه', 'أجدد رخصة العربية', 'بطاقتي الشخصية ضاعت', '', '???',
+    'moving to Egypt', 'moving my residence permit', 'which service do I need', 'help me with my papers', 'How many people in my household', 'I want a clean criminal record', 'moving my company to Egypt', 'ايه الخدمات المتاحة', 'الموقع مش شغال', 'الكارت مش شغال', 'أنقل ملكية العربية', 'أنقل الكهربا والمية على اسمي', 'محتاج فيش وتشبيه', 'أجدد رخصة العربية', 'بطاقتي الشخصية ضاعت', '', '???',
   ]) {
     it(`"${query}" is not a request for a place`, () => expect(placeIntent(query)).toBeNull());
   }
+});
+
+/** A home-help search opens the map. It must not be taken by a paperwork guide on the way. */
+describe('home help searches', () => {
+  const phrases: [string, 'en' | 'ar'][] = [
+    ['I need a cleaning company', 'en'], ['looking for a nanny agency', 'en'], ['pest control near me', 'en'], ['best movers in Cairo', 'en'], ['laundry nearby', 'en'], ['I need a painter', 'en'],
+    ['عايز شركة تنضيف', 'ar'], ['محتاج مربية', 'ar'], ['مكافحة حشرات', 'ar'], ['فين مغسلة', 'ar'], ['محتاج نقاش', 'ar'],
+  ];
+  // «نقل عفش» is left out on purpose: «نقل» also starts the transfer guides (ration card, car ownership, electricity), so the
+  // ask box shows the assistant with a "show on the map" button for it, not the map straight away.
+  for (const [query, language] of phrases) it(`"${query}" finds no guide, so the ask box opens the map`, () => expect(searchProcedures(catalog, query, language)).toEqual([]));
 });
 
 /** Every suggestion on the home page has to lead somewhere, and to the right thing. */

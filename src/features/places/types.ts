@@ -7,13 +7,25 @@ export const PLACE_GROUPS = [
   { id: 'shops', kinds: ['supermarket', 'kiosk', 'bakery', 'pharmacy', 'copy', 'hardware'] },
   { id: 'learning', kinds: ['school', 'nursery', 'university'] },
   { id: 'health', kinds: ['hospital', 'clinic'] },
-  { id: 'repair', kinds: ['plumber', 'electrician', 'carpenter', 'hvac'] },
+  { id: 'repair', kinds: ['plumber', 'electrician', 'carpenter', 'hvac', 'painter', 'locksmith'] },
+  { id: 'home', kinds: ['cleaning', 'domestic', 'pest', 'mover', 'laundry'] },
   { id: 'cars', kinds: ['mechanic', 'fuel'] },
 ] as const;
 
 export type PlaceGroup = (typeof PLACE_GROUPS)[number]['id'];
 export type PlaceKind = (typeof PLACE_GROUPS)[number]['kinds'][number];
 export const PLACE_KINDS: readonly PlaceKind[] = PLACE_GROUPS.flatMap(group => [...group.kinds]);
+
+/**
+ * Kinds found only in the built-in directory (Overture open data). The shared-places table accepts a fixed list of
+ * kinds (user_places_kind_check), so a person cannot add a place of these from the app.
+ */
+export const DIRECTORY_ONLY_KINDS: readonly PlaceKind[] = ['cleaning', 'domestic', 'pest', 'mover', 'laundry', 'painter', 'locksmith'];
+
+/** The groups and kinds the add-a-place picker offers: every kind except the directory-only ones. */
+export const ADDABLE_GROUPS: { id: PlaceGroup; kinds: PlaceKind[] }[] = PLACE_GROUPS
+  .map(group => ({ id: group.id, kinds: (group.kinds as readonly PlaceKind[]).filter(kind => !DIRECTORY_ONLY_KINDS.includes(kind)) }))
+  .filter(group => group.kinds.length > 0);
 
 /** The group a kind is listed under. */
 export const groupOf = (kind: PlaceKind): PlaceGroup => PLACE_GROUPS.find(group => (group.kinds as readonly string[]).includes(kind))?.id ?? 'shops';
