@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { buildCsp, newNonce } from '@/infrastructure/http/csp';
 import { parseBackendConfig } from '@/infrastructure/backend/config';
+import { PAGE_LANGUAGE_HEADER, pageLanguage } from '@/infrastructure/http/page-language';
 
 /**
  * Puts a Content-Security-Policy with a fresh nonce on every page of the website. Not used in the store
@@ -15,6 +16,7 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('Content-Security-Policy', csp);
+  requestHeaders.set(PAGE_LANGUAGE_HEADER, pageLanguage(request.nextUrl.pathname));
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set('Content-Security-Policy', csp);

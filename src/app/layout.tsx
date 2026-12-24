@@ -1,9 +1,12 @@
 import { AppUpdate } from '@/components/app-update';
+import { HtmlLang } from '@/components/html-lang';
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import { connection } from 'next/server';
 import { Aref_Ruqaa, Baloo_Bhaijaan_2, Cairo, El_Messiri, IBM_Plex_Sans_Arabic, Lalezar } from 'next/font/google';
 import './globals.css';
 import { VisitCounter } from '@/components/visit-counter';
+import { PAGE_LANGUAGE_HEADER } from '@/infrastructure/http/page-language';
 import { countsVisits, isTestCopy } from '@/infrastructure/http/switches';
 
 // Lalezar sets the headlines, after Cairo's painted film posters; Baloo stays for the wordmark it matches; Cairo carries text; Aref Ruqaa is for people's quotes.
@@ -29,11 +32,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // The website's Content-Security-Policy carries a fresh nonce for each request (src/proxy.ts), and Next.js can only
   // put it on a page that is rendered per request. The store apps' pages are exported once, with no server, so skip it there.
   if (process.env.MAAYA_NATIVE_BUILD !== '1') await connection();
+  // The proxy says which language the page is in, so <html lang> matches it. The app's exported pages have no proxy and are English.
+  const lang = nativeBuild ? 'en' : (await headers()).get(PAGE_LANGUAGE_HEADER) === 'ar' ? 'ar' : 'en';
   return (
-    <html lang="en" dir="ltr" data-native={nativeBuild ? 'true' : undefined} className={`${display.variable} ${mark.variable} ${ui.variable} ${hand.variable} ${sekkaHead.variable} ${sekkaText.variable}`}>
+    <html lang={lang} dir="ltr" data-native={nativeBuild ? 'true' : undefined} className={`${display.variable} ${mark.variable} ${ui.variable} ${hand.variable} ${sekkaHead.variable} ${sekkaText.variable}`}>
       <body>
         {isTestCopy(process.env) && <p className="test-copy-strip" role="note">Test · <span lang="ar" dir="rtl">تجربة</span></p>}
         {children}
+        <HtmlLang />
         {countsVisits(process.env) && <VisitCounter />}
         {nativeBuild && <AppUpdate />}
       </body>
