@@ -8,6 +8,7 @@ import './globals.css';
 import { VisitCounter } from '@/components/visit-counter';
 import { PAGE_LANGUAGE_HEADER } from '@/infrastructure/http/page-language';
 import { countsVisits, isTestCopy } from '@/infrastructure/http/switches';
+import { TAGLINE } from '@/shared/site';
 
 // Lalezar sets the headlines, after Cairo's painted film posters; Baloo stays for the wordmark it matches; Cairo carries text; Aref Ruqaa is for people's quotes.
 const display = Lalezar({ subsets: ['arabic', 'latin'], weight: '400', variable: '--font-display', display: 'swap' });
@@ -19,8 +20,8 @@ const sekkaHead = El_Messiri({ subsets: ['arabic', 'latin'], weight: '700', vari
 const sekkaText = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '600'], variable: '--font-sekka', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
-  title: 'Ma’aya | Visa, residency and paperwork help for foreigners in Egypt',
-  description: 'Guide for people new to Cairo: residence permit, visa extension, customs, SIM card and driving licence steps, in English and Arabic.',
+  title: `Ma’aya | ${TAGLINE.en}`,
+  description: `${TAGLINE.en}, in English and Arabic.`,
 };
 
 // The iPhone app draws the page under the status bar and the home bar. viewport-fit=cover lets the page read those

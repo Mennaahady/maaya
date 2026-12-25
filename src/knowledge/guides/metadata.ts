@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { siteUrl } from '@/shared/site';
+import { siteUrl, TAGLINE } from '@/shared/site';
 import type { Procedure } from '@/knowledge/procedures/types';
 import { guideState } from './guides';
 import { SEARCH_META } from './search-meta';
@@ -32,8 +32,8 @@ export function guideMetadata(procedure: Procedure, lang: GuideLang): Metadata {
 }
 
 const INDEX = {
-  en: { title: 'Living in Egypt as a foreigner: visa and residency guides', description: 'Moving to Cairo or visiting Egypt: visa extension, residence permit, customs, SIM card and driving licence steps.' },
-  ar: { title: 'دليل الأجانب في مصر: الإقامة والتأشيرة والأوراق', description: 'للمقيمين والزائرين في مصر: تمديد التأشيرة، الإقامة، الجمارك، شريحة الموبايل ورخصة القيادة.' },
+  en: { title: `Guides: ${TAGLINE.en}`, description: `Step-by-step guides. ${TAGLINE.en}, in English and Arabic.` },
+  ar: { title: `الأدلة: ${TAGLINE.ar}`, description: `خطوات مرتّبة خطوة بخطوة. ${TAGLINE.ar}، بالعربي والإنجليزي.` },
 } as const;
 
 export const guideIndexMetadata = (lang: GuideLang): Metadata => ({
