@@ -20,13 +20,13 @@ Built from release `2026-11-18.0`, on 2 December 2026, and rebuilt from the same
 
 ## What is in it (Greater Cairo, release 2026-11-18.0)
 
-Numbers as built on 24 December 2026 (Greater Cairo total 23,519).
+Numbers as built on 25 December 2026 (Greater Cairo total 23,509).
 
 | Kind | Places | | Kind | Places |
 |---|---|---|---|---|
 | Clinics and doctors | 5,830 | | Movers | 72 |
 | Hospitals | 2,942 | | Kiosks and corner shops | 224 |
-| Schools | 2,146 | | Home cleaning companies | 97 |
+| Schools | 2,146 | | Home cleaning companies | 85 |
 | Pharmacies | 1,880 | | Pest control | 78 |
 | Banks and ATMs | 1,684 | | Police stations | 88 |
 | Car mechanics | 1,563 | | Post offices | 73 |
@@ -37,14 +37,14 @@ Numbers as built on 24 December 2026 (Greater Cairo total 23,519).
 | Hardware shops | 649 | | Painters and paint shops | 26 |
 | AC and appliance repair | 633 | | Fawry | 16 |
 | Bakeries | 447 | | Locksmiths | 6 |
-| Copy and photo | 412 | | Nanny and housekeeper agencies | 0 |
+| Copy and photo | 412 | | Nanny and housekeeper agencies | 2 |
 | Petrol stations | 325 | | | |
 
 ## What it cannot do (be honest about this)
 
 - **Tradespeople are thin.** Plumbers, electricians and carpenters mostly work by word of mouth and are not in any open dataset. The 70 "plumbers" are mostly sanitary-ware shops and a few contractors, which is why the label says "plumbers and plumbing shops". The same goes for electricians. Real coverage of tradespeople has to come from people adding and rating them in the app, or from a partnership. Do not describe this as a plumber directory in the store listing.
-- **Home help (added 24 December 2026):** cleaning companies, movers, pest control, laundry, painters and locksmiths come from Overture categories (`home_cleaning`, `carpet_cleaning`, `janitorial_service`, `mover`, `pest_control_service`, `dry_cleaning`, `laundry_service`, `painting`, `key_and_locksmith`). Confidence 0.3 or higher, and a phone number is required: a service nobody can call is no help. Two more rules keep out search spam: a name with a phone number written into it (eight digits or more) is dropped, and one phone number is listed once per kind in each area (movers fell from 264 to 72 this way: one number was on 30 rows). Locksmiths (6) are very thin, and two of the seven rows are loose matches (an engineering consultancy, an automotive services shop). The 26 "painters" are almost all paint shops, hence the label "Painters and paint shops". Alexandria, Hurghada and Sharm el-Sheikh get the same kinds, thinner.
-- **Nanny and housekeeper agencies: none.** Overture has no category for them. Only three listings in all of Greater Cairo have a nanny or maid word in the name (one is a nursery, two are small home-service entries), and the build keeps a place only when the name also has an agency, office or company word (spellings with ة or ه, and an «ال» prefix, both count), so that one person's own listing, name and mobile number never appear in a public list. None passed. The search words, the label and the "a listing is not a recommendation" note are in place, and a search for it says plainly that none are listed yet; the kind stays empty until a newer release or a hand-checked list fills it. `python scripts/build-places.py --self-test` checks the name rules without any network, and the test suite runs it.
+- **Home help (added 24 December 2026):** cleaning companies, movers, pest control, laundry, painters and locksmiths come from Overture categories (`home_cleaning`, `carpet_cleaning`, `janitorial_service`, `mover`, `pest_control_service`, `dry_cleaning`, `laundry_service`, `painting`, `key_and_locksmith`). Confidence 0.3 or higher, and a phone number is required: a service nobody can call is no help. Two more rules keep out search spam: a name with a phone number written into it (eight digits or more) is dropped, and one phone number is listed once per kind in each area (movers fell from 264 to 72 this way: one number was on 30 rows). Names with a detergent, car, spare-parts, security or stove-repair word are dropped from cleaning (12 rows on 25 December 2026, two of them agencies that moved to the nanny kind), because Overture's cleaning categories also hold those shops. Locksmiths (6) are very thin, and two of the seven rows are loose matches (an engineering consultancy, an automotive services shop). The 26 "painters" are almost all paint shops, hence the label "Painters and paint shops". Alexandria, Hurghada and Sharm el-Sheikh get the same kinds, thinner.
+- **Nanny and housekeeper agencies: only 2, both in Greater Cairo.** Overture has no category for them, so the build looks for a nanny, maid or housekeeper word in the name of a listing in the home-service, employment-agency and cleaning categories. A place is kept only when the name also has an agency, office or company word, so that one person's own listing, name and mobile number never appear in a public list. Spellings with ة or ه count, and so does a prefix on the word («ال», «و», «ب», «ل»): the two agencies kept are named «مكتب خدم وشغالات ومربيات ...», and an earlier version missed them because the «و» was attached. Alexandria, Hurghada and Sharm el-Sheikh have none. The label and the "a listing is not a recommendation" note are in place, and a search that finds none says so plainly. `python scripts/build-places.py --self-test` checks the name rules without any network, and the test suite runs it.
 - **Home help is search-only.** The add-a-place picker does not offer these kinds, because the shared-places table only accepts the older ones (`user_places_kind_check`). To allow adding them, write a migration that widens that check, run it, and take the kinds out of `DIRECTORY_ONLY_KINDS` in `src/features/places/types.ts`.
 - **Kiosks:** the dataset has almost none tagged as kiosks. The 224 here are mostly convenience stores, hence "kiosks and corner shops".
 - **Fawry:** only 16 outlets are identifiable. Most are small shops that never list it. OpenStreetMap adds a few more.

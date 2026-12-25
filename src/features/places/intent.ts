@@ -16,7 +16,7 @@ const WORDS: { choice: PlaceChoice; en: string[]; ar: string[] }[] = [
   { choice: 'hvac', en: ['ac repair', 'air conditioner', 'air conditioning', 'appliance repair', 'washing machine repair', 'fridge repair'], ar: ['تكييف', 'صيانة غسالة', 'صيانة تلاجة', 'صيانة ثلاجة', 'صيانة اجهزة'] },
   { choice: 'group:repair', en: ['repair person', 'handyman', 'home repair'], ar: ['صنايعي', 'صنايعية', 'صيانة البيت'] },
   { choice: 'cleaning', en: ['cleaning company', 'cleaning companies', 'apartment cleaning', 'carpet cleaning', 'cleaner', 'cleaners'], ar: ['شركة تنضيف', 'شركات تنضيف', 'شركة تنظيف', 'شركات تنظيف', 'تنضيف شقق', 'تنظيف شقق', 'تنضيف', 'تنظيف'] },
-  { choice: 'domestic', en: ['nanny', 'nannies', 'nanny agency', 'maid', 'maids', 'housekeeper', 'housekeepers', 'babysitter', 'babysitters'], ar: ['مربية', 'مربيات', 'عمالة منزلية', 'جليسة اطفال', 'جليسة أطفال'] },
+  { choice: 'domestic', en: ['nanny', 'nannies', 'nanny agency', 'maid', 'maids', 'housekeeper', 'housekeepers', 'babysitter', 'babysitters'], ar: ['مربية', 'مربيات', 'عمالة منزلية', 'خادمة', 'خادمه', 'خدامة', 'خدامه', 'جليسة اطفال', 'جليسة أطفال'] },
   { choice: 'pest', en: ['pest control', 'exterminator', 'exterminators', 'cockroach', 'cockroaches'], ar: ['مكافحة حشرات', 'رش حشرات', 'حشرات', 'صراصير'] },
   { choice: 'mover', en: ['movers', 'furniture movers', 'furniture removal'], ar: ['نقل عفش', 'نقل اثاث', 'نقل أثاث'] },
   { choice: 'laundry', en: ['laundry', 'laundries', 'dry cleaner', 'dry cleaners', 'dry cleaning'], ar: ['مغسلة', 'مغاسل', 'غسيل هدوم', 'دراي كلين'] },
@@ -50,11 +50,22 @@ const FORMS = {
   ar: WORDS.flatMap(entry => entry.ar.map(form => ({ choice: entry.choice, tokens: tokenize(form, 'ar') }))),
 };
 
+// «شغالة» is the everyday word for a housekeeper. It also means "working" («الصفحة شغالة»), and the search words cannot tell
+// the two apart, so it counts only alone, as the plural «شغالات», or beside a word about hiring or a home.
+const HOUSEKEEPER_ALONE = /^(?:ال)?شغال[ةه]$/;
+const HOUSEKEEPER = /شغالات|(?:^|\s)(?:ال)?شغال[ةه](?:\s|$)/;
+const HIRING = /عايز|محتاج|ادور|أدور|دور|مكتب|مكاتب|بالساعة|نضاف|تنضيف|تنظيف|منزل|بيت|شقة|شقه|اجيب|أجيب|هات|ترشيح|توصية/;
+const housekeeperAsked = (query: string) => {
+  const text = query.trim();
+  return HOUSEKEEPER_ALONE.test(text) || /شغالات/.test(text) || (HOUSEKEEPER.test(text) && HIRING.test(text));
+};
+
 /** The kind of place, or group of kinds, that was asked for. Null when no place was asked for. */
 export function placeIntent(query: string): PlaceChoice | null {
   const language = isArabic(query) ? 'ar' : 'en';
   const words = tokenize(query, language);
   const found: PlaceChoice[] = [];
+  if (language === 'ar' && housekeeperAsked(query)) found.push('domestic');
   for (const form of FORMS[language]) {
     if (form.tokens.length === 0) continue;
     for (let start = 0; start <= words.length - form.tokens.length; start += 1) {

@@ -290,7 +290,7 @@ describe('Home help listings', () => {
   it('says plainly when no nanny agency is listed, and does not ask people to add one', async () => {
     vi.stubGlobal('fetch', route([]));
     render(<PlacesView language="en" onBack={() => {}} asked="domestic" />);
-    expect(await screen.findByText(/no nanny or housekeeper agencies are listed yet/i)).toBeInTheDocument();
+    expect(await screen.findByText(/no nanny or housekeeper agencies found around here/i)).toBeInTheDocument();
     expect(screen.queryByText(/zoom in or out, or add a place/i)).not.toBeInTheDocument();
   });
 

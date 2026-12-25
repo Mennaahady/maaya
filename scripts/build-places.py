@@ -81,10 +81,12 @@ PHONE_REQUIRED_KINDS = {'cleaning', 'domestic', 'pest', 'mover', 'laundry', 'pai
 # word AND an agency word. A name with only the first half could be one person's own listing, and a person's name and
 # mobile number do not belong in a public list. Whole words only.
 ARABIC_RANGE = '\u0600-\u06ff'
-DOMESTIC = rf'(^|[^a-zA-Z{ARABIC_RANGE}])(ال)?(nanny|nannies|maid|maids|housekeeper|housekeepers|babysitter|babysitters|مربي[ةه]|مربيات|عمالة منزلية|خادم[ةه]|شغال[ةه]|شغالات|جليس[ةه]|جليسات)([^a-zA-Z{ARABIC_RANGE}]|$)'
+DOMESTIC = rf'(^|[^a-zA-Z{ARABIC_RANGE}])(ال|و|وال|ب|بال|ل|لل)?(nanny|nannies|maid|maids|housekeeper|housekeepers|babysitter|babysitters|مربي[ةه]|مربيات|عمالة منزلية|خادم[ةه]|شغال[ةه]|شغالات|جليس[ةه]|جليسات)([^a-zA-Z{ARABIC_RANGE}]|$)'
 AGENCY = rf'(^|[^a-zA-Z{ARABIC_RANGE}])(ال)?(agency|agencies|office|offices|company|companies|center|centre|centers|centres|مكتب|مكاتب|شرك[ةه]|شركات|مركز|مراكز)([^a-zA-Z{ARABIC_RANGE}]|$)'
 DOMESTIC_CATEGORIES = "('employment_agency', 'home_service', 'home_cleaning', 'janitorial_service', 'professional_services', 'b2b_service')"
 # Some listings are search spam: a phone number written into the name ("ونش رفع اثاث 01032428296"). Eight digits or more in a row, spaces and dashes allowed.
+# Overture's cleaning categories also hold detergent shops, car washes, spare-parts shops, security firms and stove repairers. A name with one of these words is not a cleaning service.
+CLEANING_NOISE = re.compile(r'منظفات|قطع غيار|spare parts|سيارات|car ?wash|nano ceramic|حراسة|security|بوتاجاز|بوتجاز|أكلات|اكلات|اليكتريك|electric|detergent|chemipack', re.I)
 PHONE_IN_NAME = re.compile(r'(?:[0-9\u0660-\u0669][\s\-.]?){8,}')
 
 
@@ -92,6 +94,10 @@ def is_domestic_agency(en, ar):
     """A nanny or housekeeper listing is kept only when the name has a domestic word AND an agency word: never a person's own listing."""
     text = f'{en} | {ar}'
     return bool(re.search(DOMESTIC, text, re.I) and re.search(AGENCY, text, re.I))
+
+
+def is_cleaning_noise(en, ar):
+    return bool(CLEANING_NOISE.search(f'{en} {ar}'))
 
 
 def has_phone_in_name(en, ar):
@@ -105,12 +111,16 @@ def phone_key(phone):
 
 def self_test():
     """Run by the test suite: python scripts/build-places.py --self-test. No network."""
-    kept = ['Golden Nanny Agency', 'مكتب المربيات', 'شركه مربيات السعاده', 'Cairo Housekeeper Company', 'مكتب شغالات المعادي']
+    kept = ['Golden Nanny Agency', 'مكتب المربيات', 'شركه مربيات السعاده', 'Cairo Housekeeper Company', 'مكتب شغالات المعادي', 'مكتب خدم وشغالات ومربيات اجانب الرضاء', 'مكتب للمربيات والشغالات']
     dropped = ['Fatma babysitter', 'مربية فاطمة', 'Mermaid Spa', 'Maidan Cars', 'Nanny\'s multinational nursery', 'شغالة احمد']
     for name in kept:
         assert is_domestic_agency(name, ''), f'should be kept: {name}'
     for name in dropped:
         assert not is_domestic_agency(name, ''), f'should be dropped: {name}'
+    for name in ['معجزه لقطع غيار الاسكوتر', 'مركز فاست لغسيل السيارات', 'شركة السيف للأمن والحراسة', 'اليسر للمنظفات', 'العالمية لصيانة البوتجازت والسخانات', 'أكلات بيتي', 'Fast Car Wash']:
+        assert is_cleaning_noise(name, ''), f'should be kept out of cleaning: {name}'
+    for name in ['Ultra Clean Company', 'شركة جادو كلين', 'مركز النور لغسيل السجاد والمفروشات', 'Cleanea Housekeeping Services', 'دراى كلين الأميرة']:
+        assert not is_cleaning_noise(name, ''), f'should stay in cleaning: {name}'
     assert has_phone_in_name('', 'ونش رفع اثاث 01032428296')
     assert has_phone_in_name('Movers 010 3242 8296', '')
     assert not has_phone_in_name('Cairo Movers 24 hours', '')
@@ -175,6 +185,8 @@ def build_area(con, bounds):
             continue
         if kind in PHONE_REQUIRED_KINDS and has_phone_in_name(en, ar):
             continue  # search spam, and a person's own number in a public list
+        if kind == 'cleaning' and is_cleaning_noise(en, ar):
+            continue  # a shop or firm that is not a cleaning service
         if kind == 'domestic' and not is_domestic_agency(en, ar):
             continue  # only an agency, office or company, never a person's own listing
         # One entry per kind, name and spot (about 11 m): keep the most confident.

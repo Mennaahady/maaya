@@ -222,6 +222,13 @@ describe('the built directory files', () => {
     it('has the kinds people look for in Greater Cairo and Giza', () => {
       for (const kind of ['cleaning', 'pest', 'mover', 'laundry', 'painter']) expect(index.counts[kind], kind).toBeGreaterThan(0);
       expect(index.counts.mover).toBeGreaterThan(50);
+      // Real agencies exist, spelled «مكتب خدم وشغالات ومربيات ...» with the و attached to the word.
+      expect(index.counts.domestic, 'domestic').toBeGreaterThan(0);
+    });
+
+    it('keeps shops and firms that are not cleaning services out of the cleaning list', () => {
+      const notCleaning = /منظفات|قطع غيار|السيارات|حراسة|بوتاجاز|بوتجاز|أكلات|اكلات|اليكتريك|detergent|car wash|security/i;
+      expect(homeRows.filter(row => row[1] === 'cleaning' && notCleaning.test([row[4], row[5]].join(' '))).map(row => String(row[5] || row[4]))).toEqual([]);
     });
 
     it('lists a phone number for every home help place: a service you cannot call is no help', () => {
@@ -251,8 +258,8 @@ describe('the built directory files', () => {
 
     // A nanny's own name and mobile number do not belong in a public list: only an agency, office or company is kept.
     it('keeps only agencies under nanny and housekeeper agencies: a domestic word and an agency word in the name', () => {
-      const domestic = /(^|[^a-zA-Z؀-ۿ])(nanny|nannies|maid|maids|housekeeper|housekeepers|babysitter|babysitters|مربية|مربيات|عمالة منزلية|جليسة|جليسات)([^a-zA-Z؀-ۿ]|$)/i;
-      const agency = /(^|[^a-zA-Z؀-ۿ])(agency|agencies|office|offices|company|companies|center|centre|centers|centres|مكتب|مكاتب|شركة|شركات|مركز|مراكز)([^a-zA-Z؀-ۿ]|$)/i;
+      const domestic = /(^|[^a-zA-Z؀-ۿ])(ال|و|وال|ب|بال|ل|لل)?(nanny|nannies|maid|maids|housekeeper|housekeepers|babysitter|babysitters|مربي[ةه]|مربيات|عمالة منزلية|خادم[ةه]|شغال[ةه]|شغالات|جليس[ةه]|جليسات)([^a-zA-Z؀-ۿ]|$)/i;
+      const agency = /(^|[^a-zA-Z؀-ۿ])(ال)?(agency|agencies|office|offices|company|companies|center|centre|centers|centres|مكتب|مكاتب|شرك[ةه]|شركات|مركز|مراكز)([^a-zA-Z؀-ۿ]|$)/i;
       const wrong = homeRows.filter(row => row[1] === 'domestic').filter(row => { const names = [row[4], row[5]].join(' | '); return !(domestic.test(names) && agency.test(names)); });
       expect(wrong.map(row => String(row[5] || row[4]))).toEqual([]);
     });
