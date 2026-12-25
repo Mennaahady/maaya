@@ -61,7 +61,7 @@ describe('the privacy policy matches what the code does', () => {
 
   it('is built with every feature it describes switched on, by a file that holds public switches only', () => {
     const lines = read('.env.production').split(/\r?\n/).filter(line => line && !line.startsWith('#'));
-    expect(lines.sort()).toEqual(['ALERTS_ANDROID', 'ALERTS_IOS', 'COMPANION_MEMORY', 'EXPIRY_REMINDERS', 'RECENT_REPORTS', 'TAILORED_JOURNEYS'].map(name => `NEXT_PUBLIC_MAAYA_${name}=1`));
+    expect(lines.sort()).toEqual(['ALERTS_ANDROID', 'ALERTS_IOS', 'COMPANION_MEMORY', 'EXPIRY_REMINDERS', 'RECENT_REPORTS', 'SHARE_INVITE', 'TAILORED_JOURNEYS'].map(name => `NEXT_PUBLIC_MAAYA_${name}=1`));
   });
 
   it('names every outside service the code talks to', () => {

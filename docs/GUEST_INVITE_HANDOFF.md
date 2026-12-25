@@ -1,6 +1,6 @@
 # Optional account invitation: hand-over (25 Dec 2026)
 
-Branch `guest-invite-sign-in`, cut from `origin/feat/store-build` at `78221c5`. Nothing deployed, no production setting changed, no real account created, no real email sent, no migration run.
+Branch `guest-invite-sign-in`, cut from `origin/feat/store-build` at `78221c5`. On 25 Dec the founder asked for it to be deployed with the invitation on: the switch line is in `.env.production`. No Supabase or Vercel setting was changed, no real account created, no real email sent, no migration run.
 
 ## What changed, in plain words
 
@@ -11,7 +11,7 @@ Branch `guest-invite-sign-in`, cut from `origin/feat/store-build` at `78221c5`. 
 3. The code step: a wrong or old code now says it may have expired and a **Send a new code** button sits next to the box. An offline phone is told so instead of "could not send". Inside Facebook, Instagram and LinkedIn the "email sent" message says to type the code, because the link opens in another browser that does not have the checklist.
 4. The sign-in title reads "Sign in or create a free account" / «سجّل دخولك أو اعمل حساب مجاني».
 
-**The invitation (one switch).** `NEXT_PUBLIC_MAAYA_SHARE_INVITE=1`. Off by default, like every other switch in `src/shared/switches.ts`, and **not** in `.env.production`.
+**The invitation (one switch).** `NEXT_PUBLIC_MAAYA_SHARE_INVITE=1`. Off in code like every switch in `src/shared/switches.ts`; turned on for production by one line in `.env.production`.
 
 - Where: My journeys, below the checklist, once a guest has at least one ticked step. One automatic placement only. The public guide pages are static and have no checklist, so they get no card (the existing "free account" card there is about AI questions and is unchanged).
 - Shows at most once per browser session. "Maybe later" hides it for seven days (a date in `localStorage`; memory if storage is blocked). Never for a signed-in person, never where accounts are off. It does not move the page, take focus or announce itself.
@@ -53,8 +53,8 @@ Open `http://localhost:3010/#journeys` (needs the Supabase URL and anon key in `
 
 ## Turn on, turn off
 
-- On: add `NEXT_PUBLIC_MAAYA_SHARE_INVITE=1` to `.env.production` and add `'SHARE_INVITE'` to the list in `src/features/legal/legal.test.ts` (that test pins the file's exact lines). Deploy.
-- Off: delete that line (and the test entry). The sign-in and check-in fixes stay. Nothing in the database depends on it.
+- On (done 25 Dec): `NEXT_PUBLIC_MAAYA_SHARE_INVITE=1` in `.env.production`, and `'SHARE_INVITE'` in the list in `src/features/legal/legal.test.ts` (that test pins the file's exact lines).
+- Off: delete that line (and the test entry), then deploy. The sign-in and check-in fixes stay. Nothing in the database depends on it.
 - Full rollback: revert the branch's merge commit.
 
 ## Differences between the branch base and the deployed site
