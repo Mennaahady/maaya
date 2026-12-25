@@ -7,6 +7,7 @@
  * expiryReminders   no expiry reminders; the two-day journey reminder stays
  * companionMemory   no "what Ma'aya remembers" screen and no next-step card
  * nativeAlerts      reminders are shown as a list in the app, with no phone notification
+ * shareInvite       no invitation to share an experience under the checklist (sign-in and check-in fixes stay)
  *
  * Each name is written out in full because the build replaces these with their values.
  */
@@ -16,6 +17,7 @@ export type Switches = {
   expiryReminders: boolean;
   companionMemory: boolean;
   nativeAlerts: { android: boolean; ios: boolean };
+  shareInvite: boolean;
 };
 
 export function switches(): Switches {
@@ -24,6 +26,7 @@ export function switches(): Switches {
     tailoredJourneys: process.env.NEXT_PUBLIC_MAAYA_TAILORED_JOURNEYS === '1',
     expiryReminders: process.env.NEXT_PUBLIC_MAAYA_EXPIRY_REMINDERS === '1',
     companionMemory: process.env.NEXT_PUBLIC_MAAYA_COMPANION_MEMORY === '1',
+    shareInvite: process.env.NEXT_PUBLIC_MAAYA_SHARE_INVITE === '1',
     nativeAlerts: {
       android: process.env.NEXT_PUBLIC_MAAYA_ALERTS_ANDROID === '1',
       ios: process.env.NEXT_PUBLIC_MAAYA_ALERTS_IOS === '1',

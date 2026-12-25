@@ -35,6 +35,24 @@ export function countScreen(name: string) {
   send('pageview', { path: `/screen/${name}` });
 }
 
+/**
+ * The few actions counted for the invitation to share an experience. Each is a fixed name from this list, counted as a page
+ * under /event/, the same way screens are: a total per day, with no account, no cookie and nothing the person typed.
+ * Whether it was a service, a step, an email or an error is never sent.
+ */
+export const COUNTED_EVENTS = [
+  'step-ticked',
+  'invite-shown', 'invite-opened', 'invite-dismissed',
+  'sign-in-started', 'sign-in-done', 'sign-in-failed-email', 'sign-in-failed-code', 'sign-in-failed-provider',
+  'story-sent',
+] as const;
+export type CountedEvent = (typeof COUNTED_EVENTS)[number];
+
+export function countEvent(name: CountedEvent) {
+  if (!(COUNTED_EVENTS as readonly string[]).includes(name)) return;
+  send('pageview', { path: `/event/${name}` });
+}
+
 export function VisitCounter() {
   const pathname = usePathname();
 

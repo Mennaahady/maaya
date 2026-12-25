@@ -26,7 +26,11 @@ import { placeIntent, type PlaceChoice } from '@/features/places/intent';
 import { groupOf } from '@/features/places/types';
 import { placesCopy } from './places-copy';
 import { AccountPanel } from './account-panel';
-import { countScreen } from './visit-counter';
+import { countEvent, countScreen } from './visit-counter';
+import { ShareInvite } from './share-invite';
+import { inviteCopy } from './invite-copy';
+import { clearReturn, loadReturn, saveReturn, type ReturnTarget } from '@/features/invite/return-target';
+import { takeSignInStarted } from '@/features/invite/sign-in-flag';
 import { Feedback, FeedbackInvite } from './feedback';
 import { feedbackCopy } from './feedback-copy';
 import { PeoplePanel } from './people-panel';
@@ -173,6 +177,10 @@ export default function HomeScreen() {
     owner.current = next;
   }, [session]);
   const [sessionKnown, setSessionKnown] = useState(false);
+  // Where a prompt to sign in came from, so signing in (or "Back to guide") brings the person back there.
+  const [returnTo, setReturnTo] = useState<ReturnTarget | null>(null);
+  // Set while the story form is open because of the invitation: it adds a short note and a way to cancel.
+  const [shareFrom, setShareFrom] = useState<string | null>(null);
   // Starts as passed, so the server, the website and a returning visitor draw the app straight away.
   const [welcomed, setWelcomed] = useState(true);
   useEffect(() => {
@@ -215,6 +223,7 @@ export default function HomeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedInNow, backend]);
   const firstRender = useRef(true);
+  const tickCounted = useRef(false);
   // Set on the way Home from "Change who this is for", so the screen opens at the setting and not at its top.
   const toSetting = useRef(false);
   const t = copy[language];
@@ -279,7 +288,39 @@ export default function HomeScreen() {
     return () => { alive = false; stop(); };
   }, [backend]);
 
-  useCheckInSync(backend, Boolean(session), journey);
+  // A pending return is read once the page is up: signing in with Google or a link reloads the site, and this is how it finds its way back.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setReturnTo(loadReturn(deviceTab(), returnCheck, Date.now()));
+    // Read once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Leaving the sign-in screen without signing in drops the return, so a later sign-in from the person icon starts fresh.
+  const wasOn = useRef<View>('home');
+  useEffect(() => {
+    if (wasOn.current === 'account' && view !== 'account') { clearReturn(deviceTab()); setReturnTo(null); }
+    wasOn.current = view;
+  }, [view]);
+  // A sign-in finished: count it once, then bring the person back to where they were, or to the story form they asked for.
+  const signedInId = session?.userId ?? null;
+  useEffect(() => {
+    if (!signedInId || !sessionKnown) return;
+    if (takeSignInStarted()) countEvent('sign-in-done');
+    const target = loadReturn(deviceTab(), returnCheck, Date.now());
+    if (!target) return;
+    clearReturn(deviceTab());
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setReturnTo(null);
+    if (target.share) {
+      setShareProcedure(target.share.procedureId);
+      setShareFrom(target.back);
+      openView('share');
+    } else openView(target.back as View);
+    // Runs when someone signs in; the helpers it calls read the latest screen themselves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signedInId, sessionKnown]);
+
+  useCheckInSync(backend, me, journey);
   // On the locked website the screens hold previews. These swap in the whole service for someone with Plus.
   const answerService = useFullProcedure(evaluation && evaluation.status !== 'not-covered' ? evaluation.procedure : null, backend, Boolean(session), view);
   const journeyService = useFullProcedure(saved, backend, Boolean(session), view);
@@ -291,7 +332,7 @@ export default function HomeScreen() {
     return t.stale.replace('{date}', formatDate(procedure.sources.map(source => source.checkedAt).sort()[0]));
   };
   const lockNotice = (procedure: Procedure, service: { state: typeof answerService.state; retry: () => void }) => lockedCount(procedure) > 0 && (
-    <LockedSteps language={language} count={lockedCount(procedure)} state={service.state} signedIn={Boolean(session)} onPlus={backend ? () => openView('account') : undefined} onRetry={service.retry} hasFees={Boolean(procedure.hasFees)} stale={overdue(procedure, service.state)} />
+    <LockedSteps language={language} count={lockedCount(procedure)} state={service.state} signedIn={Boolean(session)} onPlus={backend ? () => askSignIn() : undefined} onRetry={service.retry} hasFees={Boolean(procedure.hasFees)} stale={overdue(procedure, service.state)} />
   );
   const credits = useAiCredits(MONETIZATION ? backend : null, Boolean(session), view);
 
@@ -371,7 +412,30 @@ export default function HomeScreen() {
     toSetting.current = false;
   }, [view]);
 
+  const deviceTab = (): Storage | undefined => { try { return window.sessionStorage; } catch { return undefined; } };
+  const returnCheck = { views: VIEWS as readonly string[], isProcedure: (id: string) => Boolean(findProcedure(id)) };
+
+  /**
+   * Opens the sign-in screen from a prompt to sign in, remembering the screen it came from. `share` is set when it is the
+   * invitation to share an experience: after signing in the story form opens, for that service, with nothing filled in.
+   */
+  function askSignIn(share?: { procedureId: string | null }) {
+    const target = { back: view, ...(share ? { share } : {}) };
+    saveReturn(deviceTab(), target, Date.now());
+    setReturnTo({ ...target, at: Date.now() });
+    openView('account');
+  }
+
+  /** "Back to guide" and the like: where the person was before signing in, without signing in. */
+  function leaveSignIn() {
+    const back = returnTo?.back ?? 'home';
+    clearReturn(deviceTab());
+    setReturnTo(null);
+    openView(back as View);
+  }
+
   function openView(next: View) {
+    if (next !== 'share') setShareFrom(null);
     // The screen already showing: back to its top, since what it holds may be about to change.
     if (next === view) toTop();
     setAskedPlace(null);
@@ -532,11 +596,17 @@ export default function HomeScreen() {
   const here = rows.findIndex(row => !row.checked);
   const reworded = active ? diffPlan(active, active.steps, findFull).changed.length > 0 : false;
   function tick(ref: string, on: boolean) {
+    // The first tick of a visit, as a total. Which service or step it was is never sent.
+    if (on && !tickCounted.current) { tickCounted.current = true; countEvent('step-ticked'); }
     if (collectionOn) { if (active) setCollection(current => updateJourney(current, active.id, item => ({ ...item, done: on ? [...item.done.filter(done => done !== ref), ref] : item.done.filter(done => done !== ref) }))); return; }
     const index = keptSteps.findIndex(step => step.id === ref);
     setJourney(current => (current ? { ...current, checked: current.checked.map((value, i) => (i === index ? on : value)) } : current));
   }
   function checkIn(stepId: string, next: CheckIn) {
+    // Written while signed in, it belongs to this account and may be sent. Written as a guest, it is a draft that stays here.
+    const plain: CheckIn = { ...next };
+    delete plain.by;
+    next = me ? { ...plain, by: me } : plain;
     if (collectionOn) { if (active) setCollection(current => updateJourney(current, active.id, item => ({ ...item, checkIns: { ...item.checkIns, [stepId]: next } }))); return; }
     setJourney(current => (current ? { ...current, checkIns: { ...current.checkIns, [stepId]: next } } : current));
   }
@@ -730,13 +800,13 @@ export default function HomeScreen() {
   const progress = saved && journey && (!companion || shareTicks) ? { procedureId: saved.id, done: saved.steps.filter((_, index) => journey.checked[index]).map(step => step.id) } : null;
   // Before there is anything to follow, the screen is for asking.
   const hasResults = picked || agentAnswered || Boolean(evaluation);
-  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel titled={hasResults} memory={askMemory} onDraft={setQuestion} language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} onAnswered={onAgentAnswered} progress={progress} partners={partners} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} onChangeAudience={() => { toSetting.current = true; openView('home'); }} /></>) };
+  const agentStop = { key: 'agent', state: evaluation ? ('done' as const) : ('here' as const), content: (<>{dot}{mapOffer}<AgentPanel titled={hasResults} memory={askMemory} onDraft={setQuestion} language={language} audience={audience} initialQuestion={question} askNow={askNonce} onOpenService={openService} onAnswered={onAgentAnswered} progress={progress} partners={partners} backend={backend} signedIn={Boolean(session)} onSignIn={() => askSignIn()} onChangeAudience={() => { toSetting.current = true; openView('home'); }} /></>) };
 
   const answerStops: Stop[] = evaluation
     ? [
         { key: 'source', state: 'here', content: (<>{dot}{sourcePanel(evaluation)}</>) },
         ...(evaluation.status !== 'not-covered' && OFFICE_REPORT_SERVICES.includes(evaluation.procedure.id)
-          ? [{ key: 'office-reports', state: 'todo' as const, content: (<>{dot}<OfficesButton language={language} onOpen={() => openView('offices')} /><OfficeReportsPanel language={language} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} /></>) }]
+          ? [{ key: 'office-reports', state: 'todo' as const, content: (<>{dot}<OfficesButton language={language} onOpen={() => openView('offices')} /><OfficeReportsPanel language={language} backend={backend} signedIn={Boolean(session)} onSignIn={() => askSignIn()} /></>) }]
           : []),
         {
           key: 'people',
@@ -749,7 +819,7 @@ export default function HomeScreen() {
                 procedure={evaluation.status === 'not-covered' ? null : answerService.procedure}
                 backend={backend}
                 signedIn={Boolean(session)}
-                onSignIn={() => openView('account')}
+                onSignIn={() => askSignIn()}
                 legacy={{ title: t.whatPeopleSay, empty: t.empty }}
               />
             </>
@@ -890,7 +960,13 @@ export default function HomeScreen() {
             <h1 id="view-title" tabIndex={-1} className="view-title">{t.share}</h1>
             {backend ? (
               <>
-                <ShareFlow language={language} t={t} draft={draft} onDraft={setDraft} stage={shareStage} onStage={setShareStage} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} accountName={session?.firstName} procedureId={shareProcedure} onProcedure={setShareProcedure} procedures={CATEGORIES.flatMap(topic => catalog.filter(procedure => procedure.category === topic.id).map(procedure => ({ id: procedure.id, title: procedure.title[language], group: topic.label[language] })))} />
+                {shareFrom && session && shareStage !== 'submitted' && (
+                  <section className="notice share-ready" aria-label={inviteCopy[language].shareReady}>
+                    <p>{inviteCopy[language].shareReady}</p>
+                    <button type="button" className="btn ghost" onClick={() => { const back = shareFrom; setShareFrom(null); openView(back as View); }}>{inviteCopy[language].shareCancel}</button>
+                  </section>
+                )}
+                <ShareFlow language={language} t={t} draft={draft} onDraft={setDraft} stage={shareStage} onStage={setShareStage} backend={backend} signedIn={Boolean(session)} onSignIn={() => askSignIn()} accountName={session?.firstName} procedureId={shareProcedure} onProcedure={setShareProcedure} procedures={CATEGORIES.flatMap(topic => catalog.filter(procedure => procedure.category === topic.id).map(procedure => ({ id: procedure.id, title: procedure.title[language], group: topic.label[language] })))} />
               </>
             ) : (
               <>
@@ -926,7 +1002,7 @@ export default function HomeScreen() {
               language={language}
               backend={backend}
               signedIn={Boolean(session)}
-              onSignIn={() => openView('account')}
+              onSignIn={() => askSignIn()}
               legacy={{ title: t.whatPeopleSay, empty: t.empty }}
             />
             {/* After what helps with the errand: the art, and the businesses that pay to be listed. */}
@@ -954,15 +1030,17 @@ export default function HomeScreen() {
             backend={backend}
             session={session}
             onLanguage={chooseLanguage}
-            onBack={() => { if (!session) passWelcome(); if (view !== 'home') openView('home'); }}
+            onBack={() => { if (!session) passWelcome(); if (returnTo) { leaveSignIn(); return; } if (view !== 'home') openView('home'); }}
+            onReturn={leaveSignIn}
+            returning={returnTo && view === 'account' ? { share: Boolean(returnTo.share) } : null}
             onDeleted={forgetEverything}
           />
         )}
 
-        {view === 'places' && <PlacesView asked={askedPlace} language={language} audience={audience} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} backLabel={origin === 'explore' ? placesCopy[language].backExplore : origin === 'help' ? placesCopy[language].backAsk : placesCopy[language].back} onBack={() => { setAskedPlace(null); goBack(); }} extra={<OfficesButton language={language} label="short" onOpen={() => openView('offices')} />} />}
+        {view === 'places' && <PlacesView asked={askedPlace} language={language} audience={audience} backend={backend} signedIn={Boolean(session)} onSignIn={() => askSignIn()} backLabel={origin === 'explore' ? placesCopy[language].backExplore : origin === 'help' ? placesCopy[language].backAsk : placesCopy[language].back} onBack={() => { setAskedPlace(null); goBack(); }} extra={<OfficesButton language={language} label="short" onOpen={() => openView('offices')} />} />}
 
-        {view === 'offices' && <OfficeList language={language} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} backLabel={officeCopy[language].back} onBack={goBack} onOpen={office => openView(`office-${office}`)} />}
-        {officeId && <OfficeView key={officeId} officeId={officeId} language={language} backend={backend} signedIn={Boolean(session)} onSignIn={() => openView('account')} backLabel={officeCopy[language].back} onBack={goBack} onOpenService={id => { const procedure = findProcedure(id); if (procedure) openAnswer(procedure); }} />}
+        {view === 'offices' && <OfficeList language={language} backend={backend} signedIn={Boolean(session)} onSignIn={() => askSignIn()} backLabel={officeCopy[language].back} onBack={goBack} onOpen={office => openView(`office-${office}`)} />}
+        {officeId && <OfficeView key={officeId} officeId={officeId} language={language} backend={backend} signedIn={Boolean(session)} onSignIn={() => askSignIn()} backLabel={officeCopy[language].back} onBack={goBack} onOpenService={id => { const procedure = findProcedure(id); if (procedure) openAnswer(procedure); }} />}
 
         {view === 'journeys' && (
           <div className="view journeys">
@@ -1002,6 +1080,8 @@ export default function HomeScreen() {
                             t={t}
                             stepId={row.ref}
                             syncNote={backend ? (session ? t.checkinCounted : t.checkinSignIn) : undefined}
+                            draft={Boolean(backend && me && journey?.checkIns[row.ref] && journey.checkIns[row.ref].by !== me)}
+                            onSend={() => { const written = journey?.checkIns[row.ref]; if (written) checkIn(row.ref, written); }}
                             checkIn={journey?.checkIns[row.ref]}
                             onChange={next => checkIn(row.ref, next)}
                           />
@@ -1011,6 +1091,9 @@ export default function HomeScreen() {
                   }))}
                 />
                 {kept && lockNotice(kept, journeyService)}
+                {switches().shareInvite && (
+                  <ShareInvite language={language} ready={Boolean(backend) && sessionKnown && !session && doneCount > 0} onSignIn={() => askSignIn({ procedureId: saved.id })} />
+                )}
               </>
             ) : (
               <div className="empty">

@@ -132,9 +132,13 @@ function parseCheckIns(value: unknown): Record<string, CheckIn> {
   if (!isRecord(value)) return out;
   for (const [stepId, item] of Object.entries(value)) {
     if (!isRecord(item)) continue;
-    const { stance, note, at, cost } = item;
+    const { stance, note, at, cost, by } = item;
     if ((stance !== 'same' && stance !== 'different') || typeof note !== 'string' || note.length > NOTE_MAX || typeof at !== 'string') continue;
-    out[stepId] = typeof cost === 'number' && Number.isFinite(cost) && cost >= 0 ? { stepId, stance, note, at, cost } : { stepId, stance, note, at };
+    out[stepId] = {
+      stepId, stance, note, at,
+      ...(typeof cost === 'number' && Number.isFinite(cost) && cost >= 0 ? { cost } : {}),
+      ...(typeof by === 'string' && by !== '' ? { by } : {}),
+    };
   }
   return out;
 }

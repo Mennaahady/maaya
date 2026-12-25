@@ -3,7 +3,16 @@ import type { CostReport } from '@/features/costs/costs';
 import { findIssues, type Issue } from '@/features/share/redaction';
 
 /** One person's quick report on one step: it went as listed, or it was different. */
-export type CheckIn = { stepId: string; stance: Stance; note: string; at: string; /** What the step cost, in EGP, if the person said. */ cost?: number };
+export type CheckIn = {
+  stepId: string; stance: Stance; note: string; at: string;
+  /** What the step cost, in EGP, if the person said. */
+  cost?: number;
+  /**
+   * The account that wrote or chose to send this check-in. Without it the check-in is a guest draft: it stays on
+   * this device, and signing in does not send it. Only the person's own tap on "Send it" (or writing it while signed in) sets it.
+   */
+  by?: string;
+};
 
 export const NOTE_MAX = 280;
 

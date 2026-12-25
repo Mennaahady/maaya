@@ -9,6 +9,7 @@ import type { Copy } from './home-copy';
 import { MONETIZATION } from '@/features/plus/monetization';
 import { shareCopy } from './share-copy';
 import { Icon } from './ahwa/icons';
+import { countEvent } from './visit-counter';
 
 /** Drafts on their way to the server, so leaving Share and coming back cannot send one twice. */
 const inFlight = new WeakSet<ShareDraft>();
@@ -102,7 +103,7 @@ export function ShareFlow({ language, t, draft, onDraft, stage, onStage, backend
     setSendState('sending');
     const result = await backend.submitStory(draft, procedureId);
     inFlight.delete(draft);
-    if (result.ok) { setSendState('idle'); onStage('submitted'); } else setSendState(result.reason === 'signed-out' ? 'signin' : 'failed');
+    if (result.ok) { setSendState('idle'); countEvent('story-sent'); onStage('submitted'); } else setSendState(result.reason === 'signed-out' ? 'signin' : 'failed');
   }
 
   function review(event: React.FormEvent) {

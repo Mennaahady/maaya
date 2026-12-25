@@ -645,6 +645,15 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .feedback-invite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .feedback-invite-actions > .feedback { flex: 1 1 100%; }
 .feedback .link-btn, .feedback-invite .link-btn { min-height: 44px; display: inline-flex; align-items: center; }
+.share-invite .link-btn { min-height: 44px; display: inline-flex; align-items: center; }
+.share-invite { display: grid; gap: 10px; margin-block-start: 18px; }
+.share-invite h2, .share-invite p { margin: 0; }
+.share-invite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.share-invite-actions .btn { flex: 1 1 auto; text-align: center; }
+.checkin-draft { display: grid; gap: 8px; justify-items: start; }
+.checkin-draft p { margin: 0; }
+.share-ready { display: grid; gap: 10px; }
+.share-ready p { margin: 0; }
 .legal-page .legal-links { border-top: 0; padding-top: 0; }
 .legal-page .legal-links a[aria-current="page"] { color: var(--ink); text-decoration: none; border-bottom: 3px solid var(--sun); }
 .legal-version { display: grid; gap: 12px; padding-top: 22px; border-top: 2px solid var(--ink); }

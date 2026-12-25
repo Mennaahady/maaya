@@ -13,6 +13,9 @@ import { inSocialBrowser } from '@/infrastructure/native/in-app-browser';
 import { accountCopy } from './account-copy';
 import { RoadScene } from './ahwa/road-scene';
 import { copy } from './home-copy';
+import { inviteCopy } from './invite-copy';
+import { countEvent } from './visit-counter';
+import { markSignInStarted } from '@/features/invite/sign-in-flag';
 import { BlockedList } from './blocked-list';
 import { CreditsPanel } from './credits-panel';
 import { PlusPanel } from './plus-panel';
@@ -27,6 +30,12 @@ type Props = {
   onDeleted: () => void;
   /** The sign-up page has no app bars around it, so it carries the language choice itself. */
   onLanguage?: (language: Language) => void;
+  /**
+   * Set when the person came here from a prompt to sign in, so "back" returns to where they were. `share` says it was the
+   * invitation to share an experience: the screen then says what comes next, and the way back is "Back to guide".
+   */
+  returning?: { share: boolean } | null;
+  onReturn?: () => void;
 };
 
 type Step = 'idle' | 'working';
@@ -48,7 +57,7 @@ function offeredMethods(): Method[] {
 }
 
 /** Signed out, this is the sign-up and sign-in page. Signed in, it is the account. */
-export function AccountPanel({ language, backend, session, onBack, onDeleted, onLanguage }: Props) {
+export function AccountPanel({ language, backend, session, onBack, onDeleted, onLanguage, returning, onReturn }: Props) {
   const t = accountCopy[language];
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState(false);
@@ -79,12 +88,22 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
   async function sendLink(event: React.FormEvent) {
     event.preventDefault();
     if (!isEmail(email)) { setEmailError(true); setNote(null); return; }
+    await sendCode(email);
+  }
+
+  /** Sends a code to this address, for the first time or again. */
+  async function sendCode(address: string) {
     setEmailError(false);
+    // Nothing leaves a phone that is offline, so say so instead of "could not send".
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { setNote({ kind: 'error', text: t.offline }); return; }
     setStep('working');
-    const result = await backend.signInWithEmail(email, redirect);
+    markSignInStarted();
+    // A new code for the same address is not a new sign-in.
+    if (!sentTo) countEvent('sign-in-started');
+    const result = await backend.signInWithEmail(address, redirect);
     setStep('idle');
-    if (result.ok) { setSentTo(email); setCode(''); }
-    setNote(result.ok ? { kind: 'ok', text: t.linkSent } : { kind: 'error', text: t.linkFailed });
+    if (result.ok) { setSentTo(address); setCode(''); } else countEvent('sign-in-failed-email');
+    setNote(result.ok ? { kind: 'ok', text: inApp ? t.linkSentInApp : t.linkSent } : { kind: 'error', text: t.linkFailed });
   }
 
   async function checkCode(event: React.FormEvent) {
@@ -92,31 +111,37 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
     const digits = asDigits(code);
     // Supabase codes are 6 to 10 digits, as set in the project.
     if (!sentTo || !/^\d{6,10}$/.test(digits)) { setNote({ kind: 'error', text: t.codeFailed }); return; }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { setNote({ kind: 'error', text: t.offline }); return; }
     setChecking(true);
     const result = await backend.verifyEmailCode(sentTo, digits);
     setChecking(false);
+    if (!result.ok) countEvent('sign-in-failed-code');
     // On success the session arrives and this page becomes the account.
     setNote(result.ok ? null : { kind: 'error', text: t.codeFailed });
   }
 
   async function provider(name: 'apple' | 'google') {
+    markSignInStarted();
+    countEvent('sign-in-started');
     // iPhone app: the phone's own Apple sheet. If it is closed, nothing happens; if it cannot open, the browser sheet below is the way in.
     if (name === 'apple') {
       const sheet = await appleSheet();
       if (sheet.ok) {
         const signed = await backend.signInWithAppleToken(sheet.token, sheet.nonce, sheet.name);
-        if (!signed.ok) setNote({ kind: 'error', text: byEmail ? t.providerFailed : t.providerRetry });
+        if (!signed.ok) { countEvent('sign-in-failed-provider'); setNote({ kind: 'error', text: byEmail ? t.providerFailed : t.providerRetry }); }
         return;
       }
       if (sheet.reason === 'cancelled') return;
     }
     const result = await backend.signInWithProvider(name, redirect);
-    if (!result.ok) setNote({ kind: 'error', text: byEmail ? t.providerFailed : t.providerRetry });
+    if (!result.ok) { countEvent('sign-in-failed-provider'); setNote({ kind: 'error', text: byEmail ? t.providerFailed : t.providerRetry }); }
   }
 
   async function googleToken(token: string, nonce: string) {
+    markSignInStarted();
+    countEvent('sign-in-started');
     const result = await backend.signInWithGoogleToken(token, nonce);
-    if (!result.ok) setNote({ kind: 'error', text: byEmail ? t.providerFailed : t.providerRetry });
+    if (!result.ok) { countEvent('sign-in-failed-provider'); setNote({ kind: 'error', text: byEmail ? t.providerFailed : t.providerRetry }); }
   }
 
   async function signOut() {
@@ -164,7 +189,7 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
         <div className="join-field">
           <h1 id="view-title" tabIndex={-1}>{t.joinTitle}</h1>
           {/* First, so nobody has to scroll past the sign-in form to find that they need no account. */}
-          <button type="button" className="btn on-dark join-skip" onClick={onBack}>{t.skip}</button>
+          <button type="button" className="btn on-dark join-skip" onClick={returning?.share ? (onReturn ?? onBack) : onBack}>{returning?.share ? inviteCopy[language].backToGuide : t.skip}</button>
           <RoadScene pauseLabel={copy[language].pauseRoad} />
         </div>
 
@@ -172,7 +197,7 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
 
         <section className="account-signin" aria-labelledby="signin-title">
           <h2 id="signin-title">{t.signInTitle}</h2>
-          <p className="hint">{t.signInWhy}</p>
+          {returning?.share ? <p className="notice" role="status">{inviteCopy[language].accountNext}</p> : <p className="hint">{t.signInWhy}</p>}
           {inApp && <p className="notice">{byEmail ? t.useEmail : t.openInBrowser}</p>}
           {byEmail && (
             <form onSubmit={sendLink} noValidate>
@@ -190,7 +215,10 @@ export function AccountPanel({ language, backend, session, onBack, onDeleted, on
                 <label htmlFor="account-code">{t.codeLabel}</label>
                 <input id="account-code" type="text" inputMode="numeric" autoComplete="one-time-code" dir="ltr" value={code} onChange={e => setCode(e.target.value)} />
               </div>
-              <button type="submit" className="btn" disabled={checking}>{checking ? t.codeChecking : t.codeSubmit}</button>
+              <div className="actions">
+                <button type="submit" className="btn" disabled={checking}>{checking ? t.codeChecking : t.codeSubmit}</button>
+                <button type="button" className="btn ghost" disabled={step === 'working' || checking} onClick={() => { void sendCode(sentTo); }}>{t.resend}</button>
+              </div>
             </form>
           )}
           {byEmail && methods.length > 1 && <p className="hint">{t.or}</p>}

@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { countsVisits } from '@/infrastructure/http/switches';
-import { countScreen, VisitCounter, VISIT_SCRIPT } from './visit-counter';
+import { COUNTED_EVENTS, countEvent, countScreen, VisitCounter, VISIT_SCRIPT, type CountedEvent } from './visit-counter';
 
 type Event = { type: 'pageview'; url: string };
 type Queue = Window & { va?: unknown; vaq?: unknown[][] };
@@ -51,5 +51,20 @@ describe('counting visits to the website', () => {
     expect(countsVisits({ VERCEL_ENV: 'production', MAAYA_NATIVE_BUILD: '1' })).toBe(false);
     expect(countsVisits({ VERCEL_ENV: 'preview' })).toBe(false);
     expect(countsVisits({})).toBe(false);
+  });
+
+  it('counts the few named actions under /event/, as names alone', () => {
+    render(<VisitCounter />);
+    countEvent('invite-shown');
+    countEvent('sign-in-failed-code');
+    expect(views()).toEqual([window.location.pathname, '/event/invite-shown', '/event/sign-in-failed-code']);
+    expect(JSON.stringify(queue().vaq)).not.toMatch(/\?|#|@/);
+  });
+
+  it('refuses a name that is not on the list, so nothing typed or chosen can be sent', () => {
+    countEvent('anything-else' as CountedEvent);
+    countEvent('national-id-renew' as CountedEvent);
+    expect(views()).toEqual([]);
+    expect(COUNTED_EVENTS.every(name => /^[a-z]+(-[a-z]+)*$/.test(name))).toBe(true);
   });
 });

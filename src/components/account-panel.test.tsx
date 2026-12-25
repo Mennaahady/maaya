@@ -5,6 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Backend, Result } from '@/infrastructure/backend/backend';
 import { fakeBackend } from '@/test/fake-backend';
 import { AccountPanel } from './account-panel';
+import { accountCopy } from './account-copy';
+import { inviteCopy } from './invite-copy';
+import { CHROME_ANDROID, INSTAGRAM } from '@/test/user-agents';
 
 // The switch for everything that asks for money, off in the app for now. A test that needs it on says so.
 const sale = vi.hoisted(() => ({ on: false }));
@@ -63,6 +66,85 @@ describe('signing in with the code from the email', () => {
   it('shows no code box when the email could not be sent', async () => {
     await askForCode(fakeBackend({ signInWithEmail: vi.fn().mockResolvedValue(bad) }));
     expect(screen.queryByLabelText(/code from the email/i)).not.toBeInTheDocument();
+  });
+});
+
+type Queue = Window & { vaq?: unknown[][]; va?: unknown };
+const counted = () => ((window as Queue).vaq ?? []).filter(call => call[0] === 'pageview').map(call => (call[1] as { path: string }).path).filter(path => path.startsWith('/event/'));
+
+describe('trouble signing in with a code', () => {
+  afterEach(() => { vi.restoreAllMocks(); delete (window as Queue).vaq; delete (window as Queue).va; window.sessionStorage.clear(); });
+  const t = accountCopy.en;
+  const askForCode = async (backend: Backend) => {
+    const user = userEvent.setup();
+    setup(backend);
+    await user.type(screen.getByLabelText(/your email/i), 'menna@example.com');
+    await user.click(screen.getByRole('button', { name: t.sendLink }));
+    return user;
+  };
+
+  it('offers a new code next to the code box, which says an old code may have expired', async () => {
+    const backend = fakeBackend({ verifyEmailCode: vi.fn().mockResolvedValue(bad) });
+    const user = await askForCode(backend);
+    await user.type(screen.getByLabelText(t.codeLabel), '000000');
+    await user.click(screen.getByRole('button', { name: t.codeSubmit }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/may have expired/i);
+    await user.click(screen.getByRole('button', { name: t.resend }));
+    expect(backend.signInWithEmail).toHaveBeenCalledTimes(2);
+    expect(backend.signInWithEmail).toHaveBeenLastCalledWith('menna@example.com', expect.anything());
+  });
+
+  it('says so when the phone is offline, sends nothing, and works again once it is back', async () => {
+    const backend = fakeBackend();
+    vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(false);
+    const user = await askForCode(backend);
+    expect(await screen.findByRole('alert')).toHaveTextContent(t.offline);
+    expect(backend.signInWithEmail).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText(t.codeLabel)).not.toBeInTheDocument();
+    vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(true);
+    await user.click(screen.getByRole('button', { name: t.sendLink }));
+    expect(backend.signInWithEmail).toHaveBeenCalledTimes(1);
+    expect(await screen.findByLabelText(t.codeLabel)).toBeInTheDocument();
+  });
+
+  it('keeps the person on the page inside Facebook, Instagram and LinkedIn: the code, not the link', async () => {
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(INSTAGRAM);
+    await askForCode(fakeBackend());
+    expect(await screen.findByRole('status')).toHaveTextContent(t.linkSentInApp);
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(CHROME_ANDROID);
+  });
+
+  it('counts the attempt and its outcome by name only, never the address, the code or the error', async () => {
+    const user = await askForCode(fakeBackend({ verifyEmailCode: vi.fn().mockResolvedValue(bad) }));
+    await user.type(screen.getByLabelText(t.codeLabel), '000000');
+    await user.click(screen.getByRole('button', { name: t.codeSubmit }));
+    await screen.findByRole('alert');
+    expect(counted()).toEqual(['/event/sign-in-started', '/event/sign-in-failed-code']);
+    expect(JSON.stringify((window as Queue).vaq)).not.toMatch(/menna|000000|example/);
+  });
+
+  it('counts a failed send as its own kind, and a resend is not a second sign-in', async () => {
+    const send = vi.fn().mockResolvedValueOnce({ ok: true, value: undefined }).mockResolvedValueOnce(bad);
+    const user = await askForCode(fakeBackend({ signInWithEmail: send }));
+    await user.click(await screen.findByRole('button', { name: t.resend }));
+    await screen.findByRole('alert');
+    expect(counted()).toEqual(['/event/sign-in-started', '/event/sign-in-failed-email']);
+  });
+
+  it('opened from the invitation, says what comes next and keeps "Back to guide" first', async () => {
+    const onReturn = vi.fn();
+    const user = userEvent.setup();
+    render(<AccountPanel language="en" backend={fakeBackend()} session={null} onBack={() => {}} onDeleted={() => {}} returning={{ share: true }} onReturn={onReturn} />);
+    expect(screen.getByRole('heading', { name: t.signInTitle })).toHaveTextContent('Sign in or create a free account');
+    expect(screen.getByText(inviteCopy.en.accountNext)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: inviteCopy.en.backToGuide }));
+    expect(onReturn).toHaveBeenCalledTimes(1);
+  });
+
+  it('says the same in Egyptian Arabic', () => {
+    render(<AccountPanel language="ar" backend={fakeBackend()} session={null} onBack={() => {}} onDeleted={() => {}} returning={{ share: true }} onReturn={() => {}} />);
+    expect(screen.getByRole('heading', { name: 'سجّل دخولك أو اعمل حساب مجاني' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ارجع للدليل' })).toBeInTheDocument();
   });
 });
 

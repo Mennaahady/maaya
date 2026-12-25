@@ -11,14 +11,14 @@ export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-function parseCheckIn(stepId: string, value: unknown): CheckIn | null {
+export function parseCheckIn(stepId: string, value: unknown): CheckIn | null {
   if (!isRecord(value)) return null;
-  const { stance, note, at, cost } = value;
+  const { stance, note, at, cost, by } = value;
   if (stance !== 'same' && stance !== 'different') return null;
   if (typeof note !== 'string' || note.length > NOTE_MAX) return null;
   if (typeof at !== 'string' || Number.isNaN(Date.parse(at))) return null;
   if (cost !== undefined && (typeof cost !== 'number' || !Number.isFinite(cost) || cost < 0)) return null;
-  return cost === undefined ? { stepId, stance, note, at } : { stepId, stance, note, at, cost };
+  return { stepId, stance, note, at, ...(cost === undefined ? {} : { cost }), ...(typeof by === 'string' && by !== '' ? { by } : {}) };
 }
 
 /**

@@ -9,6 +9,9 @@ export type AccountCopy = {
   codeSubmit: string;
   codeChecking: string;
   codeFailed: string;
+  resend: string;
+  offline: string;
+  linkSentInApp: string;
   skip: string;
   signInWhy: string;
   hello: string;
@@ -57,13 +60,16 @@ export const accountCopy: Record<Language, AccountCopy> = {
     codeLabel: 'Code from the email',
     codeSubmit: 'Sign in',
     codeChecking: 'Checking…',
-    codeFailed: 'That code did not work. Check it, or send a new one.',
+    codeFailed: 'That code did not work. It may have expired, so check it or send a new one.',
+    resend: 'Send a new code',
+    offline: 'You seem to be offline. Check your connection and try again.',
+    linkSentInApp: 'Check your email, and the spam folder. Type the code below to stay on this page: the link would open in another browser, which does not have your checklist.',
     skip: 'Continue as guest',
     signInWhy: 'An account gives you more AI questions every day, and lets you share your experience and count your check-ins.',
     hello: 'Hi, {name}',
     providerRetry: 'Sign-in did not start. Try again.',
     back: 'Back to home',
-    signInTitle: 'Sign in or create an account',
+    signInTitle: 'Sign in or create a free account',
     email: 'Your email',
     sendLink: 'Email me a sign-in code',
     sending: 'Sending…',
@@ -104,13 +110,16 @@ export const accountCopy: Record<Language, AccountCopy> = {
     codeLabel: 'الكود اللي في الإيميل',
     codeSubmit: 'دخول',
     codeChecking: 'بنتأكد…',
-    codeFailed: 'الكود مانفعش. راجعه، أو ابعت واحد جديد.',
+    codeFailed: 'الكود مانفعش. ممكن يكون انتهى، فراجعه أو ابعت واحد جديد.',
+    resend: 'ابعت كود جديد',
+    offline: 'باين إنك مش متصل بالإنترنت. اتأكد من الاتصال وجرّب تاني.',
+    linkSentInApp: 'بصّ على إيميلك (والـ Spam). اكتب الكود تحت عشان تفضل في الصفحة دي: اللينك هيفتح في متصفح تاني مفيهوش قايمة خطواتك.',
     skip: 'كمّل من غير حساب',
     signInWhy: 'الحساب بيدّيك أسئلة ذكاء اصطناعي أكتر كل يوم، وبيخليك تحكي تجربتك وتتحسب تقييماتك.',
     hello: 'أهلاً يا {name}',
     providerRetry: 'الدخول ماابتداش. جرّب تاني.',
     back: 'ارجع للرئيسية',
-    signInTitle: 'سجّل الدخول أو اعمل حساب',
+    signInTitle: 'سجّل دخولك أو اعمل حساب مجاني',
     email: 'إيميلك',
     sendLink: 'ابعتلي كود الدخول على الإيميل',
     sending: 'بيتبعت…',
