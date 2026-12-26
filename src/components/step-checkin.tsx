@@ -1,11 +1,12 @@
 'use client';
 
 import { useId, useState } from 'react';
-import type { Language } from '@/lib/i18n/direction';
-import { noteIssues, NOTE_MAX, type CheckIn } from '@/lib/checkins/checkin';
-import { parseAmount } from '@/lib/costs/costs';
+import type { Language } from '@/shared/i18n/direction';
+import { noteIssues, NOTE_MAX, type CheckIn } from '@/features/checkins/checkin';
+import { parseAmount } from '@/features/costs/costs';
 import type { Copy } from './home-copy';
 import { shareCopy } from './share-copy';
+import { inviteCopy } from './invite-copy';
 
 type Props = {
   language: Language;
@@ -13,10 +14,15 @@ type Props = {
   stepId: string;
   checkIn: CheckIn | undefined;
   onChange: (next: CheckIn) => void;
+  /** With a backend, says whether this counts toward what people say. Replaces the on-this-device note. */
+  syncNote?: string;
+  /** Signed in, but this check-in was written before (as a guest, or by another account). It stays here until "Send it". */
+  draft?: boolean;
+  onSend?: () => void;
 };
 
 /** Two taps to say how a step went. "Different" adds an optional note, checked for sensitive details. */
-export function StepCheckIn({ language, t, stepId, checkIn, onChange }: Props) {
+export function StepCheckIn({ language, t, stepId, checkIn, onChange, syncNote, draft, onSend }: Props) {
   const uid = useId();
   const [costText, setCostText] = useState(checkIn?.cost !== undefined ? String(checkIn.cost) : '');
   const costInvalid = costText.trim() !== '' && parseAmount(costText) === null;
@@ -65,7 +71,14 @@ export function StepCheckIn({ language, t, stepId, checkIn, onChange }: Props) {
           {costInvalid && <p className="error" id={`${uid}-cost-error`}>{t.costInvalid}</p>}
         </div>
       )}
-      {checkIn && <p className="muted small">{t.checkinSaved}</p>}
+      {checkIn && draft && onSend
+        ? (
+          <div className="checkin-draft">
+            <p className="muted small">{inviteCopy[language].draftNote}</p>
+            <button type="button" className="btn ghost" onClick={onSend}>{inviteCopy[language].draftSend}</button>
+          </div>
+        )
+        : checkIn && <p className="muted small">{syncNote ?? t.checkinSaved}</p>}
     </fieldset>
   );
 }

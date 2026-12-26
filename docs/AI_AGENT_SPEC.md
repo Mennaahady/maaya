@@ -30,7 +30,7 @@ Contradictions are surfaced with dates and source links, not silently resolved. 
 
 ## Community agreement
 
-The product intent is an agent fed by trusted internet sources and by experiences people agree on. "Agree" is defined in code (`src/lib/consensus/consensus.ts`), not left to the model:
+The product intent is an agent fed by trusted internet sources and by experiences people agree on. "Agree" is defined in code (`src/features/consensus/consensus.ts`), not left to the model:
 
 - The unit is one claim, for example "they asked for an extra copy of the lease", which a moderator links to the stories that describe it.
 - Each person counts once, with their most recent stance. A person's own story counts as "same"; "I experienced this too" is "same"; "My experience was different" is "different". Reports outside the window, in the future, or with unreadable dates are ignored.

@@ -1,0 +1,18 @@
+{
+  "plugins": [
+    "@capacitor/app",
+    "@capacitor/browser",
+    "@capacitor/core",
+    "@capacitor/geolocation",
+    "@capacitor/local-notifications",
+    "@capacitor/network",
+    "@capacitor/share",
+    "@capacitor/splash-screen",
+    "@capacitor/status-bar",
+    "@capgo/capacitor-updater"
+  ],
+  "minBuild": {
+    "android": 4,
+    "ios": 9
+  }
+}

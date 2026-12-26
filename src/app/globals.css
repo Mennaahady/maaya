@@ -18,7 +18,8 @@
 }
 
 * { box-sizing: border-box; }
-html { background: var(--cream); }
+/* The page never moves sideways: nothing wider than the window can be dragged into view, and a sideways swipe is not taken for back or forward. */
+html { background: var(--cream); overflow-x: clip; overscroll-behavior-x: none; }
 body {
   margin: 0; background: var(--cream); color: var(--ink);
   font-family: var(--font-ui), "Cairo", system-ui, sans-serif; font-size: 16px; line-height: 1.6;
@@ -28,9 +29,12 @@ body {
 ::selection { background: var(--sun); color: var(--ink); }
 button, textarea, select, input { font: inherit; color: inherit; }
 a { color: inherit; }
-h1, h2, h3 { margin: 0; font-family: var(--font-display), "Baloo Bhaijaan 2", system-ui, sans-serif; font-weight: 800; line-height: 1.15; text-wrap: balance; }
-h2 { font-size: clamp(24px, 5vw, 32px); }
-h3 { font-size: 20px; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display), "Lalezar", system-ui, sans-serif; font-weight: 400; line-height: 1.1; text-wrap: balance; }
+/* Lalezar has one weight: never let the browser fake a heavier one. Its Arabic needs more room between lines. */
+html { font-synthesis-weight: none; }
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 { line-height: 1.35; }
+h2 { font-size: clamp(30px, 7vw, 40px); }
+h3 { font-size: 24px; }
 p { margin: 0; }
 :lang(ar), :lang(ar) * { letter-spacing: normal !important; }
 .app:lang(ar) { line-height: 1.85; }
@@ -58,13 +62,13 @@ h1:focus, h2:focus { outline: none; }
 
 /* ---------- chrome: top bar, tab bar ---------- */
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 6px 20px; }
-.brand { display: block; line-height: 0; }
+.brand { display: flex; align-items: center; min-height: 44px; line-height: 0; }
 .lockup { display: inline-flex; align-items: center; gap: 9px; direction: ltr; }
 .lockup-mark { width: auto; height: 38px; display: block; }
 .lockup-text { display: grid; line-height: 1; }
-.lockup-text b { font-family: var(--font-display), "Baloo Bhaijaan 2", system-ui, sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -.02em; color: var(--ink); }
+.lockup-text b { font-family: var(--font-mark), "Baloo Bhaijaan 2", system-ui, sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -.02em; color: var(--ink); }
 .lockup-text i { font-style: normal; color: var(--coral); }
-.lockup-text span { margin-top: 3px; font-family: var(--font-display), "Baloo Bhaijaan 2", system-ui, sans-serif; font-weight: 600; font-size: 15px; color: var(--ink); text-align: end; }
+.lockup-text span { margin-top: 3px; font-family: var(--font-mark), "Baloo Bhaijaan 2", system-ui, sans-serif; font-weight: 600; font-size: 15px; color: var(--ink); text-align: end; }
 .language-picker select {
   min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 8px; background: var(--cream); cursor: pointer; font-weight: 800;
 }
@@ -78,20 +82,58 @@ h1:focus, h2:focus { outline: none; }
 }
 .tab .icon { width: 24px; height: 24px; }
 .tab[aria-current="page"] { color: var(--sun); }
+/* The face is the ink of both the mark and the bar: one solid hump, with no outline to get lost against the page. */
 .tab.is-agent .tab-icon {
-  display: grid; place-items: center; width: 68px; height: 70px; margin-top: -34px; background: var(--cream);
-  border: 4px solid var(--ink); border-radius: 36px 36px 10px 10px;
+  display: grid; place-items: center; width: 68px; height: 70px; margin-top: -34px; background: var(--ink);
+  border: 0; border-radius: 36px 36px 10px 10px; overflow: hidden;
 }
 .tab.is-agent { color: var(--on-ink); }
 .tab.is-agent[aria-current="page"] .tab-icon { box-shadow: 0 0 0 3px var(--sun); }
 .agent-mark { width: 88%; height: auto; display: block; }
+.tab.is-agent .icon { display: none; }
 
 /* ---------- stage and views ---------- */
 .stage { padding-block-end: calc(130px + env(safe-area-inset-bottom)); }
+/* In the store apps the page is drawn under the phone's status bar. The page leaves that strip to the cream behind it,
+   and the app below is that much shorter. The bottom bar already adds the home bar's height itself. */
+html[data-native] { padding-block-start: env(safe-area-inset-top); }
+@media (min-width: 960px) {
+  html[data-native] .app { min-height: calc(100dvh - env(safe-area-inset-top)); }
+}
+/* On a phone the page itself does not scroll: the app inside it does. The header goes up with the screen and the bar
+   stays. A bar fixed over a scrolling page moves on iPhone, with the browser's toolbar, with the keyboard and when the
+   page changes height. */
+@media (max-width: 959px) {
+  .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }
+  /* The screen scrolls inside .app. Anything that sticks out below it (a dev badge, an extension) must not make the page scroll and carry the bar with it. */
+  html:has(.app) { overflow: hidden; }
+  .chrome { display: contents; }
+  .topbar { flex: none; }
+  html[data-native] .app { height: calc(100vh - env(safe-area-inset-top)); height: calc(100dvh - env(safe-area-inset-top)); }
+  .stage { position: relative; order: 1; flex: 1 0 auto; padding-block-end: 56px; }
+  .tabbar { order: 2; position: sticky; inset-block-end: 0; flex: none; }
+  .tab { white-space: nowrap; }
+}
+/* On a phone "My journeys", the longest label, fills its column and ran nearer its edge than "Home" ran to the other. The two end
+   tabs sit against the bar's padding instead, which leaves the same room on both sides; the three in the middle stay centred.
+   On a wider screen the columns are roomy, and pushing the end tabs out only spaces them unevenly, so it stops here. */
+@media (max-width: 479px) {
+  .tabbar { padding-inline: 24px; }
+  .tab:first-child { justify-self: start; margin-inline-start: -8px; }
+  .tab:last-child { justify-self: end; margin-inline-end: -8px; }
+  /* Shrunk to its label, the end tab was only 35px wide to press. The padding makes the target 44px or more, and the
+     matching negative margin keeps the label where it was. */
+  .tab:first-child, .tab:last-child { padding-inline: 10px; }
+}
+/* On the narrowest phones "Share" and "My journeys" would touch, so the bar gives up some of its side room. */
+@media (max-width: 339px) { .tabbar { padding-inline: 12px; } }
+/* An iPhone shows no scrollbar until a finger moves, so what is further down is pointed at, just above the bar. */
+@media (prefers-reduced-motion: no-preference) {
+}
 .view { display: grid; gap: 44px; }
 .view:not(.home) { padding: 24px 20px 0; gap: 22px; }
 .home > :not(.hero) { margin-inline: 20px; }
-.view-title { font-size: clamp(30px, 8vw, 44px); }
+.view-title { font-size: clamp(42px, 12.5vw, 64px); }
 .lede { max-width: 56ch; margin-top: 14px; font-size: 17px; }
 .lede.dark { color: var(--muted); margin-top: 0; }
 
@@ -100,7 +142,8 @@ h1:focus, h2:focus { outline: none; }
   padding: 28px 20px 30px; background: var(--plum); color: var(--cream); overflow: hidden;
   border-start-start-radius: 44px; border-start-end-radius: 44px; border-end-start-radius: 24px; border-end-end-radius: 24px;
 }
-.hero h1 { color: var(--cream); font-size: clamp(34px, 10vw, 56px); line-height: 1.08; }
+.hero h1 { color: var(--cream); font-size: clamp(46px, 13.5vw, 76px); line-height: 1.02; }
+[dir="rtl"] .hero h1 { line-height: 1.3; }
 .hero .lede { color: #F4E6F5; }
 .ask {
   clear: both; margin-top: 24px; padding: 18px 18px 16px; background: var(--cream); color: var(--ink);
@@ -115,6 +158,59 @@ h1:focus, h2:focus { outline: none; }
 }
 .ask textarea:focus-visible { outline: 3px solid var(--plum); outline-offset: 4px; }
 textarea::placeholder { color: #7F6A86; }
+/* The home road. The sun of the mark, a road and a microbus, drawn with the palette. */
+.scene { display: block; inline-size: calc(100% + 40px); block-size: clamp(72px, 12vh, 108px); margin-inline: -20px; margin-block: 6px 4px; padding: 0; border: 0; background: none; cursor: pointer; }
+.scene > svg { display: block; inline-size: 100%; block-size: 100%; }
+.scene:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
+[dir="rtl"] .scene > svg { transform: scaleX(-1); }
+.scene-sun { fill: var(--sun); }
+.scene-far { fill: var(--ink); }
+.scene-road { fill: none; stroke: var(--coral); stroke-width: 22; }
+.scene-lane { fill: none; stroke: var(--cream); stroke-width: 2.5; stroke-dasharray: 11 10; }
+/* Where the microbus waits when nothing is moving. */
+.scene-van { transform: translateX(150px); }
+.van-shell { fill: var(--cream); }
+.van-glass { fill: var(--plum); }
+.van-wheel { fill: var(--sun); stroke: var(--ink); stroke-width: 2; }
+/* The picture fills its box and trims the top, so a wide, short box would cut the sun off. */
+@media (min-width: 521px) and (max-width: 959px) { .scene { inline-size: 100%; max-inline-size: 480px; block-size: 108px; margin-inline: 0; border-radius: 8px; overflow: hidden; } }
+/* Under the button, and wrapped, so each one is read whole. */
+.ideas { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; padding-block: 3px; }
+.idea { min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--plum); border-radius: 8px; background: var(--lilac); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; text-align: start; cursor: pointer; transition: background .15s, color .15s; }
+.idea:hover { background: var(--ink); color: var(--cream); }
+@media (prefers-reduced-motion: no-preference) {
+  .pop { display: inline-block; animation: pop .5s cubic-bezier(.16, 1, .3, 1) both; }
+  .pop:nth-of-type(2) { animation-delay: .06s; }
+  .pop:nth-of-type(3) { animation-delay: .12s; }
+  .pop:nth-of-type(4) { animation-delay: .18s; }
+  .pop:nth-of-type(5) { animation-delay: .24s; }
+  .pop:nth-of-type(n+6) { animation-delay: .3s; }
+  /* The loops start part-way through, so a picture held still from the first frame (a tap, a pause off the screen, a
+     language change) still shows the sun up and the microbus on the road, not an empty road. */
+  .scene-sun { animation: sunrise 6s cubic-bezier(.45, 0, .25, 1) -6s infinite alternate; }
+  .scene-van { animation: drive 7s linear -3.1s infinite; }
+  .scene-body { animation: rumble .35s ease-in-out infinite alternate; }
+  .scene-lane { animation: lane .6s linear infinite; }
+  .scene.held * { animation-play-state: paused; }
+  /* The road waits while someone is writing. */
+  .hero:focus-within .scene * { animation-play-state: paused; }
+  .idea { animation: pop .45s cubic-bezier(.16, 1, .3, 1) both; }
+  .idea:nth-child(2) { animation-delay: .08s; }
+  .idea:nth-child(3) { animation-delay: .16s; }
+  .idea:active { transform: scale(.96); }
+}
+@keyframes pop { from { opacity: 0; transform: translateY(.55em); } }
+@keyframes sunrise { from { transform: translateY(26px); } to { transform: translateY(-13px); } }
+@keyframes drive { from { transform: translateX(-60px); } to { transform: translateX(410px); } }
+@keyframes rumble { to { transform: translateY(-1.5px); } }
+@keyframes lane { to { stroke-dashoffset: -21; } }
+/* End of the home road. */
+/* The same road while something is fetched: a strip under the button, with a quicker microbus. */
+/* It keeps the home picture's plum behind it, or the cream microbus would vanish on a light page. */
+.wait-road { max-inline-size: 400px; block-size: 46px; border-radius: 8px; overflow: hidden; background: var(--plum); }
+.wait-road svg { display: block; inline-size: 100%; block-size: 100%; }
+[dir="rtl"] .wait-road svg { transform: scaleX(-1); }
+@media (prefers-reduced-motion: no-preference) { .wait-road .scene-van { animation-duration: 2.4s; } }
 .ask-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-top: 6px; }
 .privacy { flex: 1 1 190px; color: var(--muted); font-size: 13px; }
 
@@ -131,6 +227,7 @@ textarea::placeholder { color: #7F6A86; }
 
 /* starting points: ruled rows, tap to prefill */
 .starts h2 { margin-bottom: 14px; }
+.starts > .btn { margin-top: 14px; }
 .starts ul { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
 .start-row {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 12px 6px; border: 0;
@@ -140,7 +237,6 @@ textarea::placeholder { color: #7F6A86; }
 .start-row .icon { color: var(--plum); }
 
 /* the road: signature move */
-.road-section { display: grid; gap: 18px; justify-items: start; }
 .road { width: 100%; margin: 0; padding: 0; list-style: none; }
 .road-stop { position: relative; min-height: 62px; padding-block-end: 26px; padding-inline-start: 64px; }
 .road-stop:last-child { padding-block-end: 0; min-height: 0; }
@@ -162,11 +258,9 @@ input.stop-dot:checked {
 }
 .road-body { min-width: 0; }
 .stop-text { font-weight: 600; font-size: 17px; }
-.road-section .stop-text { font-size: 19px; }
-.road-section .road-stop { min-height: 88px; }
-.road-section .road-stop:last-child { min-height: 0; }
 .step { display: block; cursor: pointer; }
 .step b { color: var(--coral-deep); }
+.step-continue { margin-block-start: 10px; }
 .is-done .stop-text { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
 /* step check-ins: two taps, then an optional note */
 .checkin { display: grid; gap: 12px; margin: 14px 0 0; padding: 14px 0 0; border: 0; border-top: 1.5px solid rgba(55, 17, 68, .28); min-width: 0; }
@@ -181,29 +275,28 @@ input.stop-dot:checked {
 .empty { display: grid; gap: 22px; justify-items: start; }
 
 /* three voices: AI = dark arch, source = ruled document with a tab, people = peach speech bubble */
-.assistant { display: grid; gap: 14px; padding: 22px 20px; background: var(--ink); color: var(--cream); border-radius: 36px 36px 10px 10px; }
+.assistant { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 22px 20px; background: var(--ink); color: var(--cream); border-radius: 36px 36px 10px 10px; }
 .assistant .note-tag { background: var(--plum); color: var(--cream); }
 .say { font-family: var(--font-display), system-ui, sans-serif; font-size: 22px; font-weight: 800; line-height: 1.25; }
 .on-dark-note { padding: 8px 12px; border-radius: 4px; background: rgba(254, 249, 239, .14); font-size: 14px; font-weight: 600; }
 .options { display: grid; gap: 8px; }
 .option { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid rgba(254, 249, 239, .45); border-radius: 8px; cursor: pointer; font-weight: 700; }
 .option.selected { background: var(--cream); color: var(--ink); border-color: var(--cream); }
-.check-line { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; }
+.check-line { display: flex; align-items: flex-start; gap: 10px; padding-block: 11px; font-size: 15px; }
 input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--plum); flex: none; }
 .assistant input { accent-color: var(--sun); }
 .option.selected input { accent-color: var(--plum); }
 .option input { margin: 0; }
 .source { display: grid; gap: 14px; padding: 22px 20px 20px; min-width: 0; background: var(--card); border: 2px solid var(--ink); border-radius: 4px; }
-.source h3 { font-size: 22px; }
+.source h2, .source h3 { font-size: 22px; }
 .proc { font-weight: 800; font-size: 18px; }
 .source ol { margin: 0; padding-inline-start: 24px; display: grid; gap: 10px; }
 .source:lang(ar) ol, :lang(ar) .source ol { list-style-type: arabic-indic; }
 .fees { display: grid; gap: 6px; padding-top: 6px; border-top: 1.5px solid rgba(55, 17, 68, .28); }
-.fees h4 { margin: 0; font-family: var(--font-display), "Baloo Bhaijaan 2", system-ui, sans-serif; font-weight: 800; font-size: 18px; }
+.fees h3, .fees h4 { margin: 0; font-family: var(--font-display), "Baloo Bhaijaan 2", system-ui, sans-serif; font-weight: 800; font-size: 18px; }
 .fees ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .small-gap { font-size: 15px; font-weight: 500; }
 .source-line { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 13px; }
-.source-line a { color: var(--coral-deep); font-weight: 800; }
 .source .btn { justify-self: start; }
 .people { display: grid; gap: 10px; padding: 22px 22px 22px; background: var(--peach); border-radius: 30px 30px 30px 4px; min-width: 0; }
 .people h2, .people h3 { font-size: 22px; }
@@ -224,7 +317,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
   width: 100%; min-height: 48px; padding: 11px 14px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); font-size: 17px; line-height: 1.6;
 }
 .field input { text-overflow: ellipsis; }
-.field textarea { resize: vertical; min-height: 96px; }
+/* A long answer scrolls inside the box. The box itself keeps its size, so a corner handle cannot push the form around. */
+.field textarea { resize: none; overflow-y: auto; min-height: 96px; }
 .field [aria-invalid="true"] { border-color: var(--coral-deep); background: #FFF1EC; }
 .error { color: var(--coral-deep); font-weight: 800; font-size: 14px; }
 .error.summary { padding: 10px 14px; border: 2px solid var(--coral-deep); border-radius: 4px; }
@@ -243,48 +337,125 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn:disabled { background: #CFC2D3; color: #5B4A62; cursor: not-allowed; }
 .draft .btn { justify-self: start; }
-.how { display: grid; gap: 10px; padding-top: 16px; border-top: 2px solid var(--ink); }
-.how-demo { display: flex; flex-wrap: wrap; gap: 10px; }
-.how-demo span { padding: 6px 14px; border: 2px solid var(--ink); border-radius: 6px; font-weight: 800; font-size: 14px; }
 
 /* partner (paid) */
-.partner { display: grid; gap: 8px; padding: 20px; border: 2px dashed var(--ink); border-radius: 4px; }
-.partner-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.partner h2 { font-size: 22px; }
-.partner p { color: var(--muted); }
+.finds { display: grid; gap: 10px; padding: 20px; border: 2px dashed var(--ink); border-radius: 4px; min-width: 0; }
+.finds h2 { font-size: 22px; }
+.finds p { color: var(--muted); }
+.finds ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.finds li { display: grid; }
+.finds button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-weight: 800; font-size: 15px; line-height: 1.35; text-align: start; cursor: pointer; }
+.finds button:hover { background: var(--sun-tint); }
+.finds .chip-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+/* A free app we recommend, in its maker's own look, not ours. Colours below are each maker's own: Sekka's from sekka-eg.com, Egypt Trains' from its logo. */
+.friend { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--f-line); border-top: 6px solid var(--f-accent); border-radius: 16px; background: #fff; color: var(--f-ink); font-family: var(--f-font); min-width: 0; }
+.friend p { margin: 0; color: var(--f-text); }
+.friend-head { display: flex; align-items: center; gap: 12px; }
+.friend-head img { flex: none; width: 56px; height: 56px; }
+.friend h3 { margin: 0; font-family: var(--f-head); font-size: 28px; font-weight: 700; color: var(--f-ink); }
+.friend-flag { padding: 3px 10px; border-radius: 999px; background: var(--f-mark); color: var(--f-brand); font-size: 13px; font-weight: 600; }
+.friend-get { justify-self: start; padding: 12px 24px; border-radius: 8px; background: var(--f-ink); color: #fff; font-weight: 600; text-decoration: none; }
+.friend-get:hover { background: var(--f-brand); }
+.friend-egypt-trains { --f-ink: #1f2328; --f-text: #4a4f55; --f-line: #eadfdc; --f-brand: #a32a20; --f-accent: #d0382b; --f-mark: #f9dcd8; --f-head: var(--font-ui), sans-serif; --f-font: var(--font-ui), system-ui, sans-serif; }
+.friend-egypt-trains .friend-head img { border-radius: 12px; }
+.friend-sekka { --f-ink: #0f1a14; --f-text: #36433c; --f-line: #e4e8e5; --f-brand: #1a3a2a; --f-accent: #4fc08d; --f-mark: #cdefdc; --f-head: var(--font-sekka-head), serif; --f-font: var(--font-sekka), system-ui, sans-serif; }
+.friend-inegypt { --f-ink: #101c23; --f-text: #28425d; --f-line: #e6e6ea; --f-brand: #28425d; --f-accent: #f25c00; --f-mark: #f5f5f7; --f-head: system-ui, sans-serif; --f-font: system-ui, sans-serif; }
+
+.partner > p:first-child { margin: 0; }
+.partner h3 a { display: inline-block; max-width: 100%; }
+.partner-logo { display: block; width: 220px; max-width: 100%; height: auto; }
+.partner .btn { justify-self: start; text-decoration: none; }
+/* Weekend plans: a page of ruled rows (src/components/weekend-view.tsx). */
+.hero-side { display: grid; min-width: 0; }
+.weekend-intro { max-width: 52ch; margin: 0 0 8px; }
+.weekend-list { margin: 0; padding: 0; list-style: none; display: grid; border-top: 2px solid var(--ink); }
+.weekend-list > li { padding: 18px 0; border-bottom: 1.5px solid rgba(55, 17, 68, .2); }
+.weekend-list article { display: grid; gap: 8px; justify-items: start; }
+.weekend-list h2, .weekend-list p { margin: 0; }
+.weekend-list h2 { font-size: 22px; }
+.weekend-line { max-width: 40ch; font-weight: 700; }
+.weekend-list .btn { text-decoration: none; }
+.weekend-note { color: var(--muted); font-size: 13px; }
 .paid-flag { padding: 2px 12px; border-radius: 4px; background: var(--sun); color: var(--ink); font-size: 12px; font-weight: 800; }
 .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin: 40px 20px 0; padding-top: 14px; border-top: 2px solid var(--ink); color: var(--muted); font-size: 13px; }
 
-/* ---------- desktop: ink rail, wide column ---------- */
+/* ---------- desktop: plum arch rail, wide column ---------- */
+/* Collapsing is for the side bar. A phone has the bar at the bottom instead. */
+.rail-toggle { display: none; }
 @media (min-width: 960px) {
   .app { display: grid; grid-template-columns: 296px minmax(0, 1fr); min-height: 100dvh; }
-  .chrome { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 28px; padding: 24px 18px; background: var(--ink); overflow-y: auto; }
-  .topbar { flex-wrap: wrap; padding: 0; gap: 14px; }
-  .brand { padding: 10px 14px; background: var(--cream); border-radius: 36px 36px 8px 8px; }
+  .chrome { position: sticky; top: 12px; height: calc(100dvh - 24px); margin: 12px; margin-inline-end: 0; display: flex; flex-direction: column; gap: 32px; padding: 28px 16px 20px; background: var(--plum); border-radius: 56px 56px 12px 12px; overflow-y: auto; overflow-x: hidden; }
+  /* The header's two parts take their own places on the bar: the logo at the top, partners and language at the foot. */
+  .topbar { display: contents; }
+  .brand { order: 1; align-self: flex-start; padding-inline: 16px; }
   .lockup-mark { height: 44px; }
-  .lockup-text b { font-size: 30px; }
-  .lockup-text span { font-size: 17px; }
+  .lockup-text b { font-size: 30px; color: var(--cream); }
+  .lockup-text span { font-size: 17px; color: var(--cream); }
+  .topbar-actions { order: 3; width: 100%; margin: auto 0 0; gap: 8px; }
   .language-picker select { background: transparent; color: var(--cream); border-color: var(--cream); }
-  .language-picker select option { color: var(--ink); }
-  .tabbar { position: static; display: grid; grid-template-columns: 1fr; gap: 4px; padding: 0; background: none; border-radius: 0; }
-  .tab { display: flex; flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 52px; padding: 10px 16px; border-radius: 8px; font-size: 16px; }
-  .tab:hover { background: rgba(254, 249, 239, .1); }
-  .tab[aria-current="page"] { background: var(--sun); color: var(--ink); }
-  .tab.is-agent { margin-block: 10px; background: var(--cream); color: var(--ink); border-radius: 30px 30px 8px 8px; }
-  .tab.is-agent:hover { background: var(--sun-tint); }
-  .tab.is-agent[aria-current="page"] { background: var(--sun); }
-  .tab.is-agent .tab-icon { width: 44px; height: 36px; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-  .tab.is-agent[aria-current="page"] .tab-icon { box-shadow: none; }
+  .language-picker select option { background: var(--cream); color: var(--ink); }
+  .tabbar { order: 2; position: static; display: grid; grid-template-columns: 1fr; gap: 10px; padding: 0; background: none; border-radius: 0; }
+  .tab { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; min-height: 56px; padding: 7px 10px; border-radius: 20px 20px 10px 10px; font-size: 16px; }
+  /* Each icon stands in a small arch, the shape of the doorway in the home icon. */
+  .tab .tab-icon { display: grid; place-items: center; flex: none; width: 40px; height: 42px; border-radius: 20px 20px 9px 9px; background: var(--plum); }
+  /* Each row is a small ink arch standing on the plum, with a hard edge under it. No blur: depth is colour. */
+  .tab { background: var(--ink); box-shadow: 0 4px 0 rgba(0, 0, 0, .22); }
+  .tab:hover { box-shadow: 0 6px 0 rgba(0, 0, 0, .22); }
+  .topbar-actions .account-button, .topbar-actions select { background: var(--ink); border-color: var(--ink); box-shadow: 0 3px 0 rgba(0, 0, 0, .22); }
+  /* The page you are on is a raised key: sun on a coral edge. */
+  .tab[aria-current="page"] { background: var(--sun); color: var(--ink); box-shadow: 0 5px 0 var(--coral); }
+  .tab[aria-current="page"] .tab-icon { background: var(--ink); color: var(--sun); box-shadow: none; }
+  /* In the side bar this is an ordinary row: the logo at the top is the only mark. */
+  .tab.is-agent .tab-icon { width: 40px; height: 42px; margin: 0; border-radius: 20px 20px 9px 9px; background: var(--plum); box-shadow: none; }
+  .tab.is-agent[aria-current="page"] { color: var(--ink); }
+  .tab.is-agent[aria-current="page"] .tab-icon { background: var(--ink); box-shadow: none; }
+  .tab.is-agent .agent-mark { display: none; }
+  .tab.is-agent .icon { display: block; }
+  .rail-toggle { display: grid; place-items: center; position: absolute; inset-block-start: 30px; inset-inline-end: 12px; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--cream); cursor: pointer; }
+  .rail-toggle:hover { background: rgba(254, 249, 239, .1); }
+  .rail-toggle > span { display: grid; transform: rotate(180deg); }
+  /* Collapsed: the mark and the icons. Names stay as tooltips and for screen readers. */
+  .app.rail-closed { grid-template-columns: 96px minmax(0, 1fr); }
+  /* The room it gives up is shared between both sides of the screen. */
+  .rail-closed .stage { margin-inline: auto; }
+  .rail-closed .chrome { padding-inline: 10px; gap: 20px; }
+  .rail-closed .brand { align-self: center; padding: 0; }
+  .rail-closed .rail-toggle { order: 1; position: static; align-self: center; }
+  .rail-closed .rail-toggle > span { transform: none; }
+  .rail-closed .tab { justify-content: center; padding: 8px 0; }
+  .rail-closed .tab-label, .rail-closed .lockup-text { display: none; }
+  .rail-closed .topbar-actions { flex-direction: column; gap: 8px; }
+  .rail-closed .topbar-actions > * { width: 100%; }
+  .rail-closed .language-picker select { width: 100%; padding: 0 4px; }
+  .rail-closed .account-button { align-self: center; width: 44px; }
+  @media (prefers-reduced-motion: no-preference) { .tab { transition: background .15s, box-shadow .15s, translate .15s; } .tab:hover { translate: 0 -2px; } }
   .stage { padding: 36px 40px 56px; max-width: 980px; width: 100%; }
   .view:not(.home) { padding: 8px 0 0; }
   .home > :not(.hero) { margin-inline: 0; }
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 440px); gap: 40px; align-items: end; padding: 40px 40px 36px; border-radius: 56px 56px 12px 12px; }
+  .hero { padding: 40px 40px 36px; border-radius: 56px 56px 12px 12px; }
   .hero-copy { min-width: 0; }
-  .hero .ask { margin-top: 0; clear: none; }
+  .scene { inline-size: 100%; margin-inline: 0; margin-block-start: 20px; block-size: 128px; border-radius: 8px; overflow: hidden; }
   .site-footer { margin-inline: 0; }
 }
+/* The heading and the ask box sit side by side only where both fit beside the rail. */
+@media (min-width: 1160px) {
+  .hero { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(340px, 440px); gap: 40px; align-items: end; }
+  .hero .ask { margin-top: 0; clear: none; }
+  .hero-side { align-self: stretch; align-content: space-between; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .road-animate .road-path { clip-path: inset(0 0 100% 0); animation: lay .7s cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: calc(var(--i, 0) * 160ms); }
+  .road-animate .road-path { clip-path: inset(0 0 100% 0); animation: lay .7s cubic-bezier(.16, 1, .3, 1) forwards; }
+  .road-animate .road-stop:nth-child(2) .road-path { animation-delay: 160ms; }
+  .road-animate .road-stop:nth-child(3) .road-path { animation-delay: 320ms; }
+  .road-animate .road-stop:nth-child(4) .road-path { animation-delay: 480ms; }
+  .road-animate .road-stop:nth-child(5) .road-path { animation-delay: 640ms; }
+  .road-animate .road-stop:nth-child(6) .road-path { animation-delay: 800ms; }
+  .road-animate .road-stop:nth-child(7) .road-path { animation-delay: 960ms; }
+  .road-animate .road-stop:nth-child(8) .road-path { animation-delay: 1120ms; }
+  .road-animate .road-stop:nth-child(9) .road-path { animation-delay: 1280ms; }
+  .road-animate .road-stop:nth-child(10) .road-path { animation-delay: 1440ms; }
+  .road-animate .road-stop:nth-child(11) .road-path { animation-delay: 1600ms; }
+  .road-animate .road-stop:nth-child(12) .road-path { animation-delay: 1760ms; }
 }
 @keyframes lay { to { clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) {
@@ -293,6 +464,25 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 
 /* places: map, filters, list */
 .places-entry { display: grid; gap: 8px; justify-items: start; padding-top: 16px; border-top: 2px solid var(--ink); }
+/* Passport offices: the list, and one office's ruled sections. */
+.view.offices, .view.office { align-content: start; }
+.view.offices > .btn, .view.office > .btn { justify-self: start; }
+.office-index, .office-services { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.office-index .start-row > span { display: grid; gap: 4px; text-align: start; min-width: 0; }
+.office-index small { color: var(--muted); font-size: 14px; font-weight: 500; }
+.view.office section { display: grid; gap: 8px; padding-block-start: 14px; border-top: 2px solid var(--ink); }
+.view.office section.office-reports { border-top-width: 2px; }
+.view.office h2, .view.office h3 { margin: 0; font-size: 22px; }
+.current-queue ul { margin: 0; padding-inline-start: 22px; }
+.current-queue .link-btn { justify-self: start; }
+.saved-controls, .tailor, .expiry { display: grid; gap: 12px; }
+.expiry h2, .next-step h2 { margin: 0; font-size: 22px; }
+.next-step { display: grid; gap: 10px; }
+.memory { display: grid; gap: 10px; }
+.memory h3 { margin: 12px 0 0; font-size: 18px; }
+.expiry ul { margin: 0; padding-inline-start: 22px; }
+.tailor ol, .tailor ul, .saved-controls ul { margin: 0; padding-inline-start: 22px; }
+.view.office ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; }
 .places .back { justify-self: start; min-height: 44px; }
 .kinds { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
 .kinds legend { padding: 0; margin-bottom: 8px; font-weight: 800; font-size: 17px; }
@@ -302,13 +492,24 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .chip:focus-within { outline: 3px solid var(--plum); outline-offset: 2px; }
 .chip-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
-.kind-fawry .chip-dot { background: #F36C51; }
-.kind-copy .chip-dot { background: #782679; }
-.kind-bank .chip-dot { background: #371144; }
-.kind-office .chip-dot { background: #B94029; }
-.kind-supermarket .chip-dot { background: #FD9C5F; }
-.places-map-wrap { border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.kind-choice { display: grid; gap: 6px; }
+.group-money .chip-dot { background: #371144; }
+.group-shops .chip-dot { background: #FD9C5F; }
+.group-learning .chip-dot { background: #782679; }
+.group-health .chip-dot { background: #B94029; }
+.group-repair .chip-dot { background: #F36C51; }
+.group-cars .chip-dot { background: #5E4B6B; }
+.group-home .chip-dot { background: #1F9E96; }
+/* The map library stacks its layers up to z-index 1000. `isolation` keeps them inside the map, under the bottom bar. */
+.places-map-wrap { position: relative; z-index: 0; isolation: isolate; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
 .places-map { width: 100%; height: min(60vh, 420px); min-height: 280px; background: var(--lilac); }
+.place-pin span.group-money { background: #371144; }
+.place-pin span.group-shops { background: #FD9C5F; }
+.place-pin span.group-learning { background: #782679; }
+.place-pin span.group-health { background: #B94029; }
+.place-pin span.group-repair { background: #F36C51; }
+.place-pin span.group-cars { background: #5E4B6B; }
+.place-pin span.group-home { background: #1F9E96; }
 .place-pin span { display: block; width: 22px; height: 22px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px var(--ink); }
 .places-list { display: grid; gap: 10px; }
 .places-list ul { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
@@ -327,12 +528,313 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 .agent-form .btn { justify-self: start; }
 .agent-result { display: grid; gap: 10px; }
 .agent-text { margin: 0; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
-.cite { margin-inline: 2px; padding: 0 5px; border-radius: 4px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 800; }
+.agent-text p { margin: 0 0 10px; }
+.urgent-numbers { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; }
+.urgent-numbers a { display: inline-block; min-block-size: 44px; padding: 10px 14px; border-radius: 8px; background: var(--ink); color: var(--cream); text-decoration: none; }
 .agent-passages { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
-.agent-sources h4 { margin: 0 0 4px; font-size: 15px; }
-.agent-sources ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; font-size: 14px; }
+
+/* follow-up and the Plus offer, under the free full answer */
+.follow-up, .plus-offer { display: grid; gap: 10px; padding: 16px; border: 2px solid var(--ink); border-radius: 20px 20px 10px 10px; background: var(--card); box-shadow: 0 4px 0 rgba(55, 17, 68, .22); }
+.follow-title { margin: 0; font-weight: 800; font-size: 18px; }
+.follow-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.follow-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--sun-tint); color: var(--ink); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; text-align: start; }
+.follow-chip:hover { background: var(--sun); }
+.follow-row { display: flex; gap: 8px; }
+.follow-row input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--cream); color: var(--ink); font: inherit; }
+.plus-waiting { padding: 10px 14px; border-radius: 12px; background: var(--sun-tint); }
+.plus-waiting p { margin: 0; overflow-wrap: anywhere; }
+.plus-offer h4 { margin: 0; font-family: var(--font-display), "Baloo Bhaijaan 2", system-ui, sans-serif; font-weight: 800; font-size: 24px; line-height: 1.2; }
+.plus-points { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.plus-points li { display: flex; gap: 8px; }
+.plus-points li::before { content: "✓"; color: var(--coral-deep); font-weight: 800; }
+.pass-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; border: 0; }
+.pass-card { position: relative; display: grid; gap: 2px; align-content: start; padding: 12px; border: 2px solid var(--hair); border-radius: 12px; cursor: pointer; }
+.pass-card.on { border-color: var(--ink); background: var(--warm); }
+.pass-card:focus-within { outline: 3px solid var(--plum); outline-offset: 2px; }
+.pass-card input { position: absolute; opacity: 0; pointer-events: none; }
+.pass-card b { font-family: var(--font-display), system-ui, sans-serif; font-size: 22px; }
+.pass-card small { color: var(--coral-deep); font-weight: 800; }
+.plus-offer .plus-buy { justify-content: center; justify-self: stretch; }
+.plus-once { margin: 0; text-align: center; }
 
 /* places: ratings and ordering */
 .sort { display: flex; flex-wrap: wrap; gap: 8px; }
 .place-rating { margin: 4px 0 0; font-weight: 700; font-size: 15px; }
+.star-counts span { white-space: nowrap; }
 .link-btn { padding: 0; min-height: 36px; border: 0; background: none; color: var(--plum); font-weight: 800; font-size: 14px; text-decoration: underline; cursor: pointer; text-align: start; }
+
+/* account */
+.topbar-actions { display: flex; align-items: center; gap: 10px; margin-inline-start: auto; }
+.account-button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 2px solid var(--ink); border-radius: 8px; background: transparent; color: var(--ink); cursor: pointer; }
+.account-button:hover { background: var(--sun-tint); }
+.account-button .icon { width: 24px; height: 24px; }
+.credits-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 8px; background: var(--sun-tint); color: var(--ink); font-weight: 800; font-size: 13px; white-space: nowrap; cursor: pointer; }
+.credits-chip b { font-size: 16px; }
+.credits-chip:hover { background: var(--sun); }
+@media (max-width: 599px) { .credits-chip span { display: none; } }
+/* Four things share the top bar. On a narrow phone they close up, and on the narrowest the buttons take a line of their own. */
+@media (max-width: 419px) {
+  .topbar { flex-wrap: wrap; gap: 8px; padding-inline: 10px; }
+  .lockup { gap: 6px; }
+  .lockup-mark { height: 32px; }
+  .lockup-text b { font-size: 21px; }
+  .lockup-text span { font-size: 13px; }
+  .topbar-actions { gap: 6px; }
+  .language-picker select { padding: 0 6px; }
+  /* The road takes less of the width, so the steps get more of it. */
+  .road-stop { padding-inline-start: 50px; }
+  .road-path { width: 40px; }
+  .stop-dot { inset-inline-start: 0; }
+  .side-b .stop-dot { inset-inline-start: 19px; }
+}
+.account-signin { display: grid; gap: 14px; }
+.account-signin form { display: grid; gap: 14px; }
+.account-signin .btn { justify-self: start; }
+.account-blocked ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.account-blocked li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.account-blocked li span { min-width: 0; overflow-wrap: anywhere; }
+.btn.danger { background: #8E2B18; color: #fff; }
+.btn.ghost.danger { background: transparent; color: #8E2B18; border-color: #8E2B18; }
+.btn.ghost.danger:hover { background: #FFE3DB; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-top: 16px; border-top: 2px solid var(--ink); font-weight: 700; }
+.legal-links a { color: var(--plum); }
+@media (min-width: 960px) {
+  .account-button { border-color: var(--cream); color: var(--cream); }
+  .account-button:hover { background: rgba(255, 255, 255, .12); }
+  /* In the side bar the chip has a row of its own above partners, the account and the language. */
+  .topbar-actions { flex-wrap: wrap; }
+  .credits-chip { order: -1; flex: 1 1 100%; background: var(--sun); border-color: var(--sun); box-shadow: 0 3px 0 rgba(0, 0, 0, .22); }
+  .credits-chip span { display: inline; }
+  .rail-closed .credits-chip span { display: none; }
+}
+
+/* people */
+.people-steps ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.people-steps li { display: grid; gap: 2px; padding-bottom: 12px; border-bottom: 1.5px solid rgba(55, 17, 68, .2); }
+.people-step-text { margin: 0; font-weight: 700; }
+.people-status { margin: 0; }
+.people-status.agreed b { color: #1F6B3A; }
+.people-status.contradicted b { color: var(--coral-deep); }
+.people-status.split b { color: var(--plum); }
+.people-status.insufficient b { color: var(--muted); }
+.people-stories ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.story-card { display: grid; gap: 4px; padding: 14px; background: var(--peach); border-radius: 12px 12px 12px 2px; }
+.story-card p { margin: 0; overflow-wrap: anywhere; }
+.report-form { display: grid; gap: 10px; padding: 10px 0; }
+
+.place-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.stars { display: inline-flex; gap: 6px; }
+.star { width: 44px; height: 44px; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); color: var(--ink); font-weight: 800; font-size: 16px; cursor: pointer; }
+.star[aria-pressed="true"] { background: var(--sun); }
+
+/* moderation */
+.moderation-page { max-width: 760px; margin: 0 auto; padding: 24px 20px 60px; display: grid; gap: 18px; }
+.moderation { display: grid; gap: 28px; }
+.moderation section { display: grid; gap: 12px; }
+.moderation ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+
+/* legal pages */
+.legal-page { max-width: 760px; margin: 0 auto; padding: 24px 20px 64px; display: grid; gap: 22px; }
+.legal-page .back a { font-weight: 800; color: var(--plum); }
+.feedback-back { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+.feedback-back a { display: inline-flex; align-items: center; min-height: 44px; }
+.guide-account { display: grid; gap: 10px; }
+.guide-account h2, .guide-account p { margin: 0; }
+.feedback-invite { display: grid; gap: 10px; }
+.feedback-invite h2, .feedback-invite p { margin: 0; }
+.feedback-invite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.feedback-invite-actions > .feedback { flex: 1 1 100%; }
+.feedback .link-btn, .feedback-invite .link-btn { min-height: 44px; display: inline-flex; align-items: center; }
+.share-invite .link-btn { min-height: 44px; display: inline-flex; align-items: center; }
+.share-invite { display: grid; gap: 10px; margin-block-start: 18px; }
+.share-invite h2, .share-invite p { margin: 0; }
+.share-invite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.share-invite-actions .btn { flex: 1 1 auto; text-align: center; }
+.checkin-draft { display: grid; gap: 8px; justify-items: start; }
+.checkin-draft p { margin: 0; }
+.share-ready { display: grid; gap: 10px; }
+.share-ready p { margin: 0; }
+.legal-page .legal-links { border-top: 0; padding-top: 0; }
+.legal-page .legal-links a[aria-current="page"] { color: var(--ink); text-decoration: none; border-bottom: 3px solid var(--sun); }
+.legal-version { display: grid; gap: 12px; padding-top: 22px; border-top: 2px solid var(--ink); }
+.legal-version h3 { margin: 10px 0 0; font-size: 20px; }
+.legal-version p, .legal-version li { overflow-wrap: anywhere; }
+.legal-version ul { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; }
+
+.site-footer .maker { flex-basis: 100%; }
+/* The name MJOAT opens the maker’s website. The padding makes it easy to press without changing the line. */
+.maker a { color: var(--plum); font-weight: 800; text-decoration: underline; padding-block: 10px; padding-inline: 4px; }
+.site-footer .legal-links { flex-basis: 100%; border-top: 0; padding-top: 0; font-size: 13px; }
+/* The footer links were 21px tall on a phone. The padding makes each one easy to press without moving the text. */
+.site-footer .legal-links a { display: inline-block; min-width: 44px; min-height: 44px; padding-block: 11px; text-align: center; }
+.check-line-wrap { display: grid; gap: 4px; }
+
+.notice.offline { margin: 12px 20px 0; border: 2px solid var(--ink); }
+
+.agent-services { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.agent-services .btn { text-align: start; height: auto; padding-block: 10px; }
+
+.agent-group { display: grid; gap: 6px; }
+.agent-group h5 { margin: 0; font-size: 15px; }
+
+/* The app's own dropdown. Everything is a class: the Content-Security-Policy forbids inline styles. */
+.dd { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
+.dd-label { font-weight: 800; font-size: 17px; cursor: default; }
+.dd-button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 10px 16px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-weight: 800; font-size: 17px; text-align: start; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+.dd-button:hover { background: var(--sun-tint); }
+.dd.open .dd-button { box-shadow: 0 1px 0 var(--ink); transform: translateY(2px); background: var(--sun-tint); }
+.dd-value { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.dd-chevron { flex: none; width: 10px; height: 10px; margin-block-start: -4px; border-inline-end: 3px solid currentColor; border-block-end: 3px solid currentColor; transform: rotate(45deg); transition: transform .15s ease; }
+:dir(rtl) .dd-chevron { transform: rotate(-45deg); }
+.dd.open .dd-chevron { margin-block-start: 6px; transform: rotate(225deg); }
+:dir(rtl).dd.open .dd-chevron, :dir(rtl) .dd.open .dd-chevron { transform: rotate(135deg); }
+.dd-list { position: absolute; z-index: 1200; inset-inline: 0; top: calc(100% + 8px); max-height: min(340px, 55vh); overflow-y: auto; overscroll-behavior: contain; padding: 8px; border: 2px solid var(--ink); border-radius: 22px; background: var(--card); color: var(--ink); box-shadow: 0 14px 30px rgba(55, 17, 68, .28); }
+.dd-group + .dd-group { margin-block-start: 6px; padding-block-start: 6px; border-block-start: 2px dotted rgba(55, 17, 68, .25); }
+.dd-group-label { padding: 8px 12px 4px; font-weight: 800; font-size: 13px; color: var(--plum); }
+.dd-option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border-radius: 14px; font-weight: 700; font-size: 16px; cursor: pointer; }
+.dd-option.active { background: var(--sun-tint); }
+.dd-option[aria-selected="true"] { background: var(--ink); color: var(--cream); }
+.dd-option[aria-selected="true"].active { box-shadow: inset 0 0 0 3px var(--sun); }
+.dd-option-label { flex: 1; min-width: 0; }
+.dd-check { flex: none; width: 7px; height: 13px; margin-inline-end: 4px; border-right: 3px solid transparent; border-bottom: 3px solid transparent; transform: rotate(45deg); }
+.dd-option[aria-selected="true"] .dd-check { border-color: var(--sun); }
+.dd-dot { display: inline-flex; flex: none; }
+.dd-dot .chip-dot { display: block; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 2px var(--cream); }
+.dd-dark .dd-button { border-color: var(--sun); box-shadow: 0 3px 0 var(--sun); background: var(--cream); }
+.dd-dark.open .dd-button { box-shadow: 0 1px 0 var(--sun); background: var(--sun-tint); }
+.dd-dark .dd-list { border-color: var(--sun); }
+.dd-dark .dd-label { font-size: 15px; }
+.assistant .dd-button:focus-visible { outline-color: var(--sun); }
+@media (prefers-reduced-motion: reduce) { .dd-chevron { transition: none; } }
+
+.map-offer { margin-block-end: 12px; justify-self: start; }
+
+/* A missing or broken page. */
+.stranded { max-width: 640px; margin: 0 auto; padding: 40px 20px 64px; display: grid; gap: 24px; }
+.stranded-brand { font-family: var(--font-display), system-ui, sans-serif; font-size: 28px; font-weight: 800; }
+.stranded-brand i { color: var(--coral); font-style: normal; }
+.stranded section { display: grid; gap: 8px; }
+.stranded h1, .stranded h2 { font-size: 28px; line-height: 1.25; }
+.stranded p { color: var(--muted); }
+.stranded a.btn { text-decoration: none; }
+
+/* The website's home page, which points to the apps. */
+.get-app { max-width: 640px; margin: 0 auto; padding: 40px 20px 64px; display: grid; gap: 24px; }
+.get-app-mark { width: 150px; height: auto; justify-self: center; }
+.get-app h1 { font-family: var(--font-display), system-ui, sans-serif; font-size: 40px; text-align: center; }
+.get-app h1 i { color: var(--coral); font-style: normal; }
+.get-app section { display: grid; gap: 8px; }
+.get-app h2 { font-size: 24px; line-height: 1.3; }
+.get-app section p { color: var(--muted); }
+.get-app a.btn { text-decoration: none; }
+.get-app .maker { color: var(--muted); font-size: 13px; text-align: center; }
+
+/* ---------- the sign-up page: no bars, one column, the hero's plum arch ---------- */
+.app.joining { display: block; }
+.app.joining .stage { max-width: 560px; width: 100%; margin-inline: auto; padding: 0 0 40px; }
+.app.joining .view.join { display: grid; gap: 18px; padding: 16px 20px 0; }
+.join-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.join-top .lockup-text b, .join-top .lockup-text span { color: var(--ink); }
+.join-top .language-picker select { color: var(--ink); border-color: var(--ink); }
+.join-field { display: grid; gap: 12px; padding: 36px 24px 0; overflow: hidden; border-radius: 56px 56px 12px 12px; background: var(--plum); color: var(--cream); }
+.join-field h1, .join-field h2 { color: var(--cream); font-size: clamp(52px, 15vw, 72px); }
+.join-field .scene { inline-size: calc(100% + 48px); max-inline-size: none; block-size: 108px; margin-inline: -24px; margin-block: 0; border-radius: 0; }
+/* Several places drawn as one pin, with how many. */
+.place-cluster span { display: grid; place-items: center; width: 100%; height: 100%; border: 3px solid var(--cream); border-radius: 50%; background: var(--plum); color: var(--cream); font-weight: 800; box-shadow: 0 4px 10px rgba(55, 17, 68, .3); }
+.join-ways { display: grid; gap: 10px; }
+.join-field .join-skip { justify-self: stretch; justify-content: center; }
+
+/* Under what helps with the errand on Explore: the art and the paid listings. */
+.also-here { display: grid; gap: 10px; justify-items: start; padding-block-start: 14px; border-top: 2px solid var(--ink); }
+.also-here h2 { margin: 0; }
+
+/* A short phone (360 by 640): the question box and its button fit on the first screen. */
+@media (max-width: 959px) and (max-height: 700px) {
+  .hero { padding-block: 14px 18px; }
+  .hero h1 { font-size: clamp(34px, 10vw, 44px); }
+  .scene { block-size: 56px; margin-block: 2px 0; }
+  /* So short a strip leaves no sky: the hills sit lower and the sun shows above them. */
+  .scene-far { transform: translateY(14px); }
+  .ask { margin-top: 10px; padding: 12px 14px; gap: 6px; }
+  .ask textarea { min-height: 58px; }
+}
+/* Google's own sign-in button (src/components/google-button.tsx) arrives a moment after the page: keep its room so nothing jumps. */
+.google-slot { position: relative; display: grid; min-block-size: 44px; }
+.google-button { min-block-size: 44px; display: flex; justify-content: center; }
+/* Until it is drawn properly Google's button (its logo alone is hundreds of pixels tall without Google's stylesheet) stays out of sight
+   and out of the way, and our own button holds the place. */
+.google-button[data-ready="false"] { position: absolute; inset-inline: 0; inset-block-start: 0; max-block-size: 44px; overflow: hidden; visibility: hidden; pointer-events: none; align-items: flex-start; }
+.join .account-signin .btn { justify-self: stretch; justify-content: center; }
+.hello { margin-block-end: 6px; color: var(--sun); font-size: 18px; font-weight: 800; }
+
+/* ---------- the signed-in account: a plum arch for who you are, then flat cards with a hard edge ---------- */
+.view.profile { display: grid; gap: 18px; align-content: start; }
+.profile-hero { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 16px; padding: 28px 22px 22px; border-radius: 56px 56px 12px 12px; background: var(--plum); color: var(--cream); }
+.avatar { display: grid; place-items: center; inline-size: 68px; block-size: 68px; border-radius: 50%; background: var(--sun); color: var(--ink); border: 3px solid var(--cream); font-family: var(--font-display), system-ui, sans-serif; font-size: 32px; font-weight: 800; line-height: 1; }
+.profile-who { min-width: 0; }
+.profile-who h2 { margin: 0; color: var(--cream); font-size: clamp(22px, 6vw, 28px); line-height: 1.2; overflow-wrap: anywhere; }
+.profile-email { margin: 2px 0 0; color: var(--on-ink); font-size: 14px; overflow-wrap: anywhere; }
+.btn.ghost.profile-signout { grid-column: 1 / -1; justify-self: start; margin-block-start: 8px; border-color: var(--cream); color: var(--cream); }
+.btn.ghost.profile-signout:hover { background: rgba(255, 255, 255, .14); }
+.profile-note { grid-column: 1 / -1; margin: 6px 0 0; color: var(--on-ink); font-size: 14px; }
+.account-cards { display: grid; gap: 16px; }
+/* Under the plum arch the sections are not boxes: each starts at an ink rule, like the lists on Home, so the screen reads as one road. */
+.account-plus, .account-credits, .account-blocked, .account-delete { display: grid; gap: 10px; padding: 18px 0 6px; border-block-start: 2px solid var(--ink); }
+.account-plus h2, .account-credits h2, .account-blocked h2 { margin: 0; font-size: 22px; }
+.account-plus .btn, .account-blocked .btn, .account-delete .btn { justify-self: start; }
+.account-plus .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.account-plus .actions .btn { flex: 1 1 100%; justify-content: center; justify-self: stretch; }
+@media (min-width: 480px) { .account-plus .actions .btn { flex-basis: 190px; } }
+.promo-row { display: flex; gap: 8px; }
+.promo-row input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--cream); color: var(--ink); font: inherit; text-transform: uppercase; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card-head h2, .card-head h3 { margin: 0; font-size: 22px; }
+.pill { padding: 2px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--lilac); color: var(--ink); font-size: 13px; font-weight: 800; white-space: nowrap; }
+.pill.on { background: var(--sun); }
+.account-blocked ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.account-blocked li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 8px; background: var(--cream); }
+.account-blocked li span { min-width: 0; overflow-wrap: anywhere; }
+.account-delete { border-block-start-color: #8E2B18; }
+.account-delete h2 { margin: 0; color: #8E2B18; font-size: 18px; }
+.account-delete p { font-size: 14px; }
+
+/* The language menu, open. Where the browser lets a select be styled (Chrome and Edge), its list looks like the app's own
+   dropdown: a white panel with an ink edge, the current language in ink, a sun tint under the pointer, instead of the
+   system's blue highlight on a square box. Other browsers keep their usual list. */
+@supports (appearance: base-select) {
+  .language-picker select, .language-picker select::picker(select) { appearance: base-select; }
+  .language-picker select { display: inline-flex; align-items: center; gap: 6px; }
+  /* The same chevron as the app's own dropdown, not the browser's triangle. */
+  .language-picker select::picker-icon {
+    content: ""; inline-size: 8px; block-size: 8px; margin-block-start: -4px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+    rotate: 45deg; transition: rotate .15s ease, margin .15s ease;
+  }
+  .language-picker select:open::picker-icon { rotate: 225deg; margin-block-start: 4px; }
+  .language-picker select::picker(select) {
+    margin-block: 8px; padding: 6px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); color: var(--ink);
+    box-shadow: 0 14px 30px rgba(55, 17, 68, .28);
+  }
+  .language-picker option { min-block-size: 44px; padding: 8px 16px; border-radius: 10px; background: none; color: var(--ink); font-weight: 800; cursor: pointer; }
+  .language-picker option::checkmark { display: none; }
+  .language-picker option:hover, .language-picker option:focus-visible { background: var(--sun-tint); outline: none; }
+  .language-picker option:checked { background: var(--ink); color: var(--cream); }
+}
+
+/* Office reports on the passports services: a flat section from a 2px ink rule, ruled rows, no cards. */
+.office-reports { display: grid; gap: 12px; padding-top: 16px; border-top: 2px solid var(--ink); min-width: 0; }
+.office-reports h3 { font-family: var(--font-display, inherit); font-size: 22px; }
+.office-list { margin: 0; padding: 0; list-style: none; display: grid; }
+.office-list > li { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1.5px solid rgba(55, 17, 68, .2); }
+.office-line, .office-note p { margin: 0; overflow-wrap: anywhere; }
+.office-note { display: grid; gap: 2px; padding-inline-start: 14px; border-inline-start: 2px solid var(--ink); }
+.office-form { display: grid; gap: 16px; padding-top: 12px; border-top: 2px solid var(--ink); }
+.office-form .display-choice { min-width: 0; }
+
+/* A copy that is not the live website says so across its top (src/infrastructure/http/switches.ts, isTestCopy). It lets every
+   tap through and never appears on maayaapp.com or in the store apps. */
+.test-copy-strip {
+  /* A small tab in the middle of the top edge, in the gap between the logo and the buttons on a phone. */
+  position: fixed; z-index: 2000; inset-block-start: 0; inset-inline: 0; inline-size: fit-content; margin: 0 auto; padding: 1px 10px 2px;
+  border: 2px solid var(--ink); border-block-start: 0; border-end-start-radius: 8px; border-end-end-radius: 8px;
+  background: var(--sun); color: var(--ink); font-size: 11px; font-weight: 800; line-height: 1.5; white-space: nowrap; pointer-events: none;
+}
