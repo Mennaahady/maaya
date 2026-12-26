@@ -43,6 +43,8 @@ export type Procedure = {
   fees: Fee[];
   /** Things the sources do not establish, shown so nobody assumes them. */
   notEstablished: Localized[];
+  /** Set on a guide that rests on news reports alone: what it rests on and when, shown above the steps. It is not a step, so it is never numbered and never saved to a checklist. */
+  basis?: Localized;
   /** Set on the website's preview of a service: later steps, fees and source notes are left out. */
   locked?: true;
   /** On a preview, what search reads in place of the step sentences: their words and ideas, sorted. */

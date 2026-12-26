@@ -703,6 +703,7 @@ export default function HomeScreen() {
         {result.status === 'supported' && (
           <>
             <p className="proc">{procedure.title[language]}</p>
+            {procedure.basis && <p className="hint">{procedure.basis[language]}</p>}
             <ol>{procedure.steps.filter(step => !step.locked).map(step => <li key={step.id}>{step.text[language]}</li>)}</ol>
             {lockNotice(procedure, answerService)}
             {/* A preview has no fees to show, which is not the same as there being none. */}

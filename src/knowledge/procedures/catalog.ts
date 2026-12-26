@@ -5,6 +5,7 @@ import { workProcedures } from './work';
 import { moreTopicProcedures } from './more-topics';
 import { addedSiteProcedures } from './added-sites';
 import { withHours } from './hours';
+import { withNewsBasis } from './news-basis';
 import { withRenewals } from './renewals';
 import { phoneProcedures } from './phones';
 import { transportProcedures } from './transport';
@@ -743,6 +744,6 @@ export const residencePermitAppointment: Procedure = {
   ],
 };
 
-export const catalog: Procedure[] = withRenewals(withHours(withPapers([remoteGeneralPoaCases, egyptEVisa, rationCardReplacement, rationCardActivation, helpNumbers, customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck, residencePermitAppointment, ...digitalEgyptProcedures, ...ministryProcedures, ...otherSiteProcedures, ...gapsWorkProcedures, ...workProcedures, ...moreTopicProcedures, ...addedSiteProcedures, ...phoneProcedures, ...transportProcedures, ...dailyCoverage20261212, ...gapsWelfareProcedures, ...gapsMarriageProcedures, ...gapsPapersProcedures, ...gapsHomeProcedures, ...gapsServiceProcedures, ...gapsRightsProcedures, ...dailyCoverage20261214, ...dailyCoverage20261213, ...charityProcedures, ...dailyCoverage20261216, ...dailyCoverage20261215, ...dailyCoverage20261223])));
+export const catalog: Procedure[] = withNewsBasis(withRenewals(withHours(withPapers([remoteGeneralPoaCases, egyptEVisa, rationCardReplacement, rationCardActivation, helpNumbers, customsVisitorAllowance, customsReturningResident, customsRestrictedItems, customsBaggageCheck, residencePermitAppointment, ...digitalEgyptProcedures, ...ministryProcedures, ...otherSiteProcedures, ...gapsWorkProcedures, ...workProcedures, ...moreTopicProcedures, ...addedSiteProcedures, ...phoneProcedures, ...transportProcedures, ...dailyCoverage20261212, ...gapsWelfareProcedures, ...gapsMarriageProcedures, ...gapsPapersProcedures, ...gapsHomeProcedures, ...gapsServiceProcedures, ...gapsRightsProcedures, ...dailyCoverage20261214, ...dailyCoverage20261213, ...charityProcedures, ...dailyCoverage20261216, ...dailyCoverage20261215, ...dailyCoverage20261223]))));
 
 export const findProcedure = (id: string): Procedure | null => catalog.find(procedure => procedure.id === id) ?? null;

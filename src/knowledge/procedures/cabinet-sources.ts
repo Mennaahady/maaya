@@ -37,6 +37,20 @@ export const hostDecision: Source = {
   ...READ,
 };
 
+/** The Prime Minister's visit to the Consumer Protection Agency, 29 May 2025: the hotline and the app. */
+export const consumerHotline: Source = {
+  id: 'cabinet-consumer-hotline-2026-12-26',
+  title: { en: 'Cabinet: the Prime Minister visits the Consumer Protection Agency', ar: 'مجلس الوزراء: رئيس الوزراء في زيارة لجهاز حماية المستهلك' },
+  publisher: cabinet,
+  url: 'https://www.cabinet.gov.eg/News/Details/82384',
+  scope: {
+    en: 'What the head of the Consumer Protection Agency told the Prime Minister on a visit in May 2025: the hotline and the smartphone app. It does not give the time limits for returns or for the agency’s answer, or what a complaint must contain.',
+    ar: 'اللي قاله رئيس جهاز حماية المستهلك لرئيس الوزراء في زيارة في مايو 2025: الخط الساخن وتطبيق الموبايل. المعلومات دي مش بتحدد مدد الاسترجاع ولا مدة رد الجهاز ولا بيانات الشكوى.',
+  },
+  publishedDate: '2025-05-29',
+  ...READ,
+};
+
 /** The Cabinet meeting of 9 September 2026: one more year to regularise. */
 export const regularisationExtended: Source = {
   id: 'cabinet-regularisation-2026-12-26',

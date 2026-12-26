@@ -61,6 +61,7 @@ export function GuidePage({ procedure, lang = 'en', now = new Date() }: { proced
             )}
             <section aria-labelledby="guide-steps">
               <h2 id="guide-steps">{t.official}</h2>
+              {procedure.basis && <p className="hint">{procedure.basis[lang]}</p>}
               <ol>{state.steps.filter(step => !step.locked).map(step => <li key={step.id}>{step.text[lang]}</li>)}</ol>
               {lockedCount > 0 && <p className="notice">{lockCopy[lang][shown.hasFees ? 'locked' : 'lockedNoFees'].replace('{n}', new Intl.NumberFormat(page.numbers).format(lockedCount)).replace('{month}', priceLabel('month', lang))}</p>}
             </section>

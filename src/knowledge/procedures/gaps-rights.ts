@@ -1,4 +1,4 @@
-import { hostDecision, regularisationExtended } from './cabinet-sources';
+import { consumerHotline, hostDecision, regularisationExtended } from './cabinet-sources';
 import { L, procedure, steps } from './ministries';
 import { trafficFaq } from './more-topics';
 import type { Localized, Procedure, Source } from './types';
@@ -186,7 +186,7 @@ export const consumerComplaint = procedure({
     ar: ['حماية المستهلك', 'شكوى ضد محل', 'استرجاع سلعة', 'منتج فيه عيب', 'المحل رافض يرجع الفلوس', 'اشتكي محل', 'اشتكي من محل', 'اشتكي على محل', 'المحل باعلي', 'باعلي حاجة مضروبة', 'رجعت المنتج'],
   },
   audiences: ['egyptian', 'expat', 'tourist'],
-  sources: [complaintPapers, returnRights, complaintChannels, complaintRules],
+  sources: [complaintPapers, returnRights, consumerHotline, complaintChannels, complaintRules],
   steps: [
     ...steps(complaintPapers, [
       ['seller', 'Try to settle it with the seller first.', 'حاول تحل المشكلة مع البائع الأول.'],
@@ -194,6 +194,9 @@ export const consumerComplaint = procedure({
     ...steps(returnRights, [
       ['return', 'You can exchange or return most goods within 14 days of receiving them, without giving a reason. Some goods are excluded, such as perishables and custom-made items.', 'تقدر تستبدل أو ترجع أغلب السلع خلال 14 يوم من استلامها من غير ما تبدي سبب. وفيه استثناءات زي السلع اللي بتتلف بسرعة والمتفصلة مخصوص.'],
       ['defect', 'If the goods are faulty or not as described, you have 30 days from receiving them, and the seller has a week to exchange or refund.', 'لو السلعة فيها عيب أو مش مطابقة، عندك 30 يوم من الاستلام، والبائع قدامه أسبوع يستبدلها أو يرد تمنها.'],
+    ]),
+    ...steps(consumerHotline, [
+      ['hotline', 'The agency’s hotline, 19588, takes complaints and questions around the clock, every day, official holidays included. The agency also has a smartphone app for contacting it.', 'الخط الساخن للجهاز 19588 بيستقبل الشكاوى والاستفسارات على مدار الساعة، كل يوم حتى الإجازات الرسمية. وللجهاز كمان تطبيق على الموبايل للتواصل معاه.'],
     ]),
     ...steps(complaintChannels, [
       ['contact', 'Complain to the Consumer Protection Agency: call 19588 from a landline, message 01577779999 on WhatsApp, use its app or website, or visit.', 'قدم شكوى لجهاز حماية المستهلك: كلم 19588 من تليفون أرضي، أو ابعت واتساب على 01577779999، أو من التطبيق أو الموقع، أو روح بنفسك.'],
