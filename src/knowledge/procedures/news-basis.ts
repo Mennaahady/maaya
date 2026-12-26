@@ -52,7 +52,7 @@ const monthOf = (date: string | null): { en: string; ar: string } | null => {
 
 const framed = (step: Step, source: Source): Step => {
   const when = monthOf(source.publishedDate);
-  const en = EN_NAMES_A_REPORT.test(step.text.en) ? step.text.en : `${step.text.en} (From a ${when ? `${when.en} ` : ''}news report.)`;
+  const en = EN_NAMES_A_REPORT.test(step.text.en) ? step.text.en : `${step.text.en} (From ${when ? `${/^[AEIOU]/.test(when.en) ? 'an' : 'a'} ${when.en}` : 'a'} news report.)`;
   const ar = AR_NAMES_A_REPORT.test(step.text.ar) ? step.text.ar : `${step.text.ar} (من خبر صحفي${when ? ` في ${when.ar}` : ''}.)`;
   return en === step.text.en && ar === step.text.ar ? step : { ...step, text: { en, ar } };
 };

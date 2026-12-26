@@ -53,6 +53,16 @@ describe('the words that are added', () => {
     expect(hours.text.ar).toMatch(/ \(من خبر صحفي في مارس 2026\.\)$/);
   });
 
+  it('say "an" before a month that starts with a vowel', () => {
+    const make = (date: string): Source => ({ id: 'n', title: { en: 'T', ar: 'ع' }, publisher: { en: 'P', ar: 'ن' }, url: 'https://www.youm7.com/story/1', publishedDate: date, checkedAt: '2026-12-13', reviewBy: '2027-01-12', owner: 'founder', scope: { en: 'S', ar: 'م' } });
+    const said = (date: string) => withNewsFraming([{ ...get('bank-account-open'), basis: undefined, sources: [make(date)], steps: [{ id: 'x', sourceId: 'n', text: { en: 'Do X.', ar: 'اعمل X.' } }] }])[0].steps[0].text.en;
+    expect(said('2023-08-22')).toBe('Do X. (From an August 2023 news report.)');
+    expect(said('2025-04-02')).toBe('Do X. (From an April 2025 news report.)');
+    expect(said('2026-10-29')).toBe('Do X. (From an October 2026 news report.)');
+    expect(said('2026-06-08')).toBe('Do X. (From a June 2026 news report.)');
+    expect(said('2026-09-03')).toBe('Do X. (From a September 2026 news report.)');
+  });
+
   it('do not repeat what a step already says', () => {
     const traffic = step(get('vehicle-licence-renew'), 'hours-traffic');
     expect(traffic.text.en).not.toContain('(From a');
