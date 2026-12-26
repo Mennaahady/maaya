@@ -1,4 +1,5 @@
 import { L, procedure, residenceContact, steps } from './ministries';
+import { fiveYearVisa } from './cabinet-sources';
 import { residenceOffices, residenceSections } from './residence-sections';
 import type { Fee, Localized, Procedure, Source } from './types';
 
@@ -102,9 +103,12 @@ export const touristStayExtension = procedure({
     ar: ['تمديد التأشيرة', 'تمديد الإقامة السياحية', 'إقامة سياحية', 'الإقامة المؤقتة للسياحة'],
   },
   audiences: ['tourist'],
-  sources: [residenceSections, residenceContact.source],
+  sources: [residenceSections, fiveYearVisa, residenceContact.source],
   steps: [...steps(residenceSections, [
     ['what', 'A visitor can be licensed for temporary residence for tourism, a visit or medical treatment. On renewal the most it can be given for is one year, and the length is not guaranteed.', 'الزائر ممكن ياخد ترخيص إقامة مؤقتة للسياحة أو الزيارة أو العلاج. والتجديد أقصى مدة له سنة، والمدة مش مضمونة.'],
+  ]), ...steps(fiveYearVisa, [
+    ['five-year-visa', 'A visa’s validity and the length of each stay it allows are not the same. In September 2025 the Cabinet approved that holders of a five-year visa may stay up to 180 days at a time, and may apply on arrival for a tourist residence card valid for 180 days instead of 90. The card stays valid if they leave and come back. This is only for that visa.', 'مدة صلاحية التأشيرة حاجة، ومدة الإقامة المسموحة في كل زيارة حاجة تانية. في سبتمبر 2025 وافق مجلس الوزراء إن حامل التأشيرة الخماسية يقعد لحد 180 يوم في المرة، وإنه يقدم أول ما يوصل على كارت إقامة للسياحة صالح 180 يوم بدل 90. والكارت يفضل ساري لو سافر ورجع. ده للتأشيرة دي بس.'],
+  ]), ...steps(residenceSections, [
     residenceForm,
     residenceOffices,
     ['return', 'With tourist residence, to travel and come back without a new entry visa, get a return visa before you leave, and come back while it is still valid.', 'لو معاك إقامة مؤقتة للسياحة وعايز تسافر وترجع من غير تأشيرة دخول جديدة، اطلع تأشيرة عودة قبل ما تسافر وارجع وهي لسه سارية.'],
@@ -180,7 +184,8 @@ export const foreignerWorkPermit = procedure({
       ['rises', 'The fee rises every year the permit is renewed, and is higher for workers beyond the company’s 10% share.', 'الرسم بيزيد كل سنة تجديد، وبيكون أعلى للعمالة اللي خارج نسبة الـ10%.'],
     ]),
     ...steps(residenceSections, [
-      ['residence', 'Private-sector workers with a Ministry of Labour work permit get temporary residence (not for tourism), and so do their spouses and children.', 'العاملين في القطاع الخاص بترخيص عمل من وزارة العمل بياخدوا إقامة مؤقتة لغير السياحة، وزوجاتهم وأولادهم كمان.'],
+      ['residence', 'Private-sector workers with a Ministry of Labour work permit can be given temporary residence (not for tourism), and so can their spouses and children.', 'العاملين في القطاع الخاص بترخيص عمل من وزارة العمل ممكن ياخدوا إقامة مؤقتة لغير السياحة، وزوجاتهم وأولادهم كمان.'],
+      ['separate', 'A work permit is separate from residence. Residence is applied for at the passports administration, and it can be given only if that administration approves.', 'ترخيص العمل منفصل عن الإقامة. الإقامة بتتقدم عليها في الإدارة العامة للجوازات، وبتتمنح لو الإدارة وافقت.'],
     ]),
   ],
   fees: [

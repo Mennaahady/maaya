@@ -1,3 +1,4 @@
+import { hostDecision, regularisationExtended } from './cabinet-sources';
 import { L, procedure, steps } from './ministries';
 import { trafficFaq } from './more-topics';
 import type { Localized, Procedure, Source } from './types';
@@ -71,7 +72,7 @@ export const visaOverstay = procedure({
     ar: ['التأشيرة خلصت', 'الفيزا خلصت', 'غرامة التخلف'],
   },
   audiences: ['tourist', 'expat'],
-  sources: [ukEntry, residenceRules],
+  sources: [ukEntry, residenceRules, hostDecision, regularisationExtended],
   steps: [
     ...steps(ukEntry, [
       ['extend', 'You can apply for a visa extension at the passport and immigration offices.', 'تقدر تقدم على مد التأشيرة في مكاتب الجوازات والهجرة.'],
@@ -81,8 +82,14 @@ export const visaOverstay = procedure({
       ['convert', 'If you are applying for residence, change foreign currency into pounds for the card fees and any late fines, at a bank in Egypt or an approved exchange company.', 'لو بتقدم على إقامة، حول عملة أجنبية لجنيه بقيمة رسوم البطاقة وأي غرامات تخلف، في بنك في مصر أو شركة صرافة معتمدة.'],
       ['receipt', 'Attach the exchange receipt to the application. It is accepted for 15 days from the date of exchange.', 'ارفق إيصال التحويل مع الطلب. صالح 15 يوم من تاريخ التحويل.'],
     ]),
+    ...steps(hostDecision, [
+      ['regularise-host', 'A foreigner living in Egypt without legal residence can regularise their stay, provided they have a host who is an Egyptian citizen. An administrative fee is paid, under the rules the Ministry of Interior sets.', 'الأجنبي المقيم في مصر من غير إقامة قانونية يقدر يوفّق وضعه بشرط يكون له مستضيف مصري. بيتدفع مصروفات إدارية، حسب الضوابط اللي وزارة الداخلية بتحددها.'],
+    ]),
+    ...steps(regularisationExtended, [
+      ['regularise-extended', 'On 9 September 2026 the Cabinet approved a draft decision to extend, by one more year, the time to regularise a stay under the host system. The time was due to end on 12 September.', 'في 9 سبتمبر 2026 وافق مجلس الوزراء على مشروع قرار بمد مهلة توفيق الأوضاع بنظام المستضيف سنة تانية. وكانت المهلة هتنتهي في 12 سبتمبر.'],
+    ]),
   ],
-  notEstablished: [L('The current fine amount', 'قيمة الغرامة الحالية'), L('Any grace period for travellers who are not British', 'لو فيه فترة سماح لغير البريطانيين'), L('Whether a long overstay affects coming back', 'التخلف الطويل بيأثر على الرجوع لمصر ولا لأ')],
+  notEstablished: [L('The current fine amount', 'قيمة الغرامة الحالية'), L('The amount of the administrative fee for regularising a stay, and the date the extended time ends', 'قيمة المصروفات الإدارية لتوفيق الوضع، وتاريخ انتهاء المهلة بعد المد'), L('Any grace period for travellers who are not British', 'لو فيه فترة سماح لغير البريطانيين'), L('Whether a long overstay affects coming back', 'التخلف الطويل بيأثر على الرجوع لمصر ولا لأ')],
 });
 
 // ——— Electricity meter in your name ———

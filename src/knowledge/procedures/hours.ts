@@ -159,7 +159,7 @@ const elbaladLabourHours: Source = {
 const labourOffices: Place = {
   sources: [elbaladLabourHours],
   steps: steps(elbaladLabourHours, [
-    ['hours-labour', 'Opening hours: labour offices work Sunday to Thursday, 9 a.m. to 2 p.m., and are closed on Friday and Saturday.', 'المواعيد: مكاتب العمل بتشتغل من الأحد للخميس، من 9 الصبح لـ 2 الضهر، وبتقفل الجمعة والسبت.'],
+    ['hours-labour', 'Opening hours: a September 2025 news report gave labour offices as working Sunday to Thursday, 9 a.m. to 2 p.m., and closed on Friday and Saturday. An office may keep other hours.', 'المواعيد: تقرير صحفي من سبتمبر 2025 ذكر إن مكاتب العمل بتشتغل من الأحد للخميس، من 9 الصبح لـ 2 الضهر، وبتقفل الجمعة والسبت. وممكن مكتب يكون له مواعيد تانية.'],
   ]),
   hoursWords: [{
     procedureId: 'employment-registration',

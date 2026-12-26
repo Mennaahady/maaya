@@ -87,7 +87,7 @@ OFFICIAL SOURCES INCLUDE
 • University admission coordination: https://tansik.digital.gov.eg
 • Ministry of Defence conscription department: https://tagned.mod.gov.eg
 • Holding Company for Water and Wastewater: https://dsp.hcww.com.eg
-• Ministries: https://mfa.gov.eg https://moss.gov.eg https://pod.mohp.gov.eg
+• Ministries and Cabinet: mfa.gov.eg moss.gov.eg pod.mohp.gov.eg cabinet.gov.eg
 • Office notices (photos)
 • Supreme Council of Universities, equivalence: https://equ.scu.eg
 • Ministry of Labour: https://labour.gov.eg
@@ -182,6 +182,7 @@ Support: support@maayaapp.com
 • مصر الرقمية: https://digital.gov.eg
 • وزارة الاتصالات وتكنولوجيا المعلومات: https://mcit.gov.eg
 • مصلحة الجمارك المصرية: https://www.customs.gov.eg
+• رئاسة مجلس الوزراء: https://cabinet.gov.eg
 • الجهاز القومي لتنظيم الاتصالات، تطبيق تليفوني: https://www.telephony.gov.eg
 • بوابة التأشيرة الإلكترونية: https://visa2egypt.gov.eg
 • وزارة الداخلية: https://moi.gov.eg

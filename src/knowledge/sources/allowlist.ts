@@ -37,6 +37,12 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     reviewedAt: '2026-12-01',
   },
   {
+    host: 'cabinet.gov.eg',
+    publisher: { en: 'Egyptian Cabinet (Presidency of the Council of Ministers)', ar: 'رئاسة مجلس الوزراء' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-26',
+  },
+  {
     host: 'customs.gov.eg',
     publisher: { en: 'Egyptian Customs Authority (Ministry of Finance)', ar: 'مصلحة الجمارك المصرية (وزارة المالية)' },
     addedBy: 'Ma’aya founder',

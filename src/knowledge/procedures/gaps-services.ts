@@ -59,7 +59,7 @@ export const companyForeigner = procedure({
       ['result', 'The authority completes the rest with other bodies and issues the tax number, social insurance number and company documents, by courier or at an investor service centre.', 'الهيئة بتكمل الباقي مع الجهات التانية وتطلع الرقم الضريبي والتأميني ومستندات الشركة، بالبريد أو من مركز خدمات المستثمرين.'],
     ]),
   ],
-  notEstablished: [L('The fees', 'الرسوم'), L('Whether your activity allows full foreign ownership', 'نشاطك بيسمح بملكية أجنبية كاملة ولا لأ'), L('The minimum capital for other company types', 'الحد الأدنى لرأس المال لأنواع الشركات التانية')],
+  notEstablished: [L('The fees', 'الرسوم'), L('What a foreign investor must show to get investor residence, and whether setting up the company is enough', 'المستثمر الأجنبي محتاج يثبت إيه عشان ياخد إقامة المستثمر، وهل تأسيس الشركة لوحده كفاية'), L('Whether your activity allows full foreign ownership', 'نشاطك بيسمح بملكية أجنبية كاملة ولا لأ'), L('The minimum capital for other company types', 'الحد الأدنى لرأس المال لأنواع الشركات التانية')],
 });
 
 // ——— Attestation at the Foreign Ministry ———
