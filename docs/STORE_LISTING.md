@@ -85,9 +85,9 @@ OFFICIAL SOURCES INCLUDE
 • State Information Service: https://sis.gov.eg
 • Public Prosecution: https://ppo.gov.eg
 • University admission coordination: https://tansik.digital.gov.eg
-• Ministry of Defence: https://tagned.mod.gov.eg https://seglat.mod.gov.eg
+• Ministry of Defence: tagned.mod.gov.eg seglat.mod.gov.eg
 • Holding Company for Water and Wastewater: https://dsp.hcww.com.eg
-• Ministries and Cabinet: mfa.gov.eg moss.gov.eg pod.mohp.gov.eg cabinet.gov.eg
+• Ministries and Cabinet: mfa.gov.eg moss.gov.eg pod.mohp.gov.eg cabinet.gov.eg petroleum.gov.eg
 • Office notices (photos)
 • Supreme Council of Universities, equivalence: https://equ.scu.eg
 • Ministry of Labour: https://labour.gov.eg
@@ -196,7 +196,7 @@ Support: support@maayaapp.com
 • مكتب التنسيق: https://tansik.digital.gov.eg
 • وزارة الدفاع: https://tagned.mod.gov.eg https://seglat.mod.gov.eg
 • القابضة لمياه الشرب والصرف الصحي: https://dsp.hcww.com.eg
-• وزارات: https://mfa.gov.eg https://moss.gov.eg https://pod.mohp.gov.eg
+• وزارات: https://mfa.gov.eg https://moss.gov.eg https://pod.mohp.gov.eg https://petroleum.gov.eg
 • لوحات المكاتب (صور)
 • المجلس الأعلى للجامعات، المعادلات: https://equ.scu.eg
 • وزارة العمل: https://www.labour.gov.eg

@@ -32286,6 +32286,26 @@
     "checkedAt": "2026-12-17",
     "reviewBy": "2027-01-16",
     "owner": "Ma’aya founder (reviewer to be assigned)"
+   },
+   {
+    "id": "mop-gas-instalments-2026-12-26",
+    "title": {
+     "en": "Instalments for a home gas connection are back, with no down payment or interest",
+     "ar": "عودة نظام التقسيط لتوصيل الغاز الطبيعي للمنازل دون مقدم أو فوائد"
+    },
+    "publisher": {
+     "en": "Ministry of Petroleum and Mineral Resources",
+     "ar": "وزارة البترول والثروة المعدنية"
+    },
+    "url": "https://www.petroleum.gov.eg/ar-eg/media-center/news/news-pages/Pages/mop_210112024_07.aspx",
+    "scope": {
+     "en": "",
+     "ar": ""
+    },
+    "publishedDate": "2024-11-21",
+    "checkedAt": "2026-12-26",
+    "reviewBy": "2027-01-25",
+    "owner": "Ma’aya founder (reviewer to be assigned)"
    }
   ],
   "steps": [
@@ -32308,7 +32328,7 @@
    },
    {
     "id": "instalments",
-    "sourceId": "youm7-gas-contract-2026-12-13",
+    "sourceId": "mop-gas-instalments-2026-12-26",
     "locked": true,
     "text": {
      "en": "",
@@ -32318,8 +32338,8 @@
   ],
   "notEstablished": [],
   "basis": {
-   "en": "This guide follows an April 2025 news report, because we found no official text for it. Papers, fees and time limits may have changed, so check with the office or company before you go.",
-   "ar": "الدليل ده مبني على تقرير صحفي من أبريل 2025، لأننا ملقيناش نص رسمي ليه. الورق والرسوم والمدد ممكن تكون اتغيرت، فاتأكد من الجهة قبل ما تروح."
+   "en": "Apart from the instalments, this guide follows an April 2025 news report, because we found no official text for the rest. Papers, fees and time limits may have changed, so check with the gas company before you go.",
+   "ar": "غير التقسيط، الدليل ده مبني على تقرير صحفي من أبريل 2025، لأننا ملقيناش نص رسمي لباقي المعلومات. الورق والرسوم والمدد ممكن تكون اتغيرت، فاتأكد من شركة الغاز قبل ما تروح."
   },
   "locked": true,
   "searchFeatures": {
@@ -32333,23 +32353,30 @@
     "c:passport",
     "c:pay",
     "c:subscription",
+    "w:2024",
     "w:bill",
+    "w:brought",
     "w:collect",
     "w:company",
+    "w:connection",
     "w:contract",
     "w:down",
+    "w:gas",
     "w:instalment",
     "w:interest",
+    "w:ministry",
     "w:name",
+    "w:november",
     "w:original",
     "w:over",
     "w:ownership",
+    "w:petroleum",
     "w:receipt",
     "w:recent",
-    "w:report",
     "w:seven",
     "w:show",
     "w:sign",
+    "w:statement",
     "w:year",
     "x:copy",
     "x:electricity",
@@ -32369,26 +32396,31 @@
     "c:passport",
     "c:update",
     "c:utilities",
+    "w:2024",
     "w:اتعاقد",
-    "w:اتنشر",
     "w:اصل",
     "w:اطلاع",
     "w:باسم",
+    "w:بترول",
+    "w:بيان",
     "w:بيتحصل",
     "w:تقسيط",
     "w:حديث",
-    "w:سبع",
+    "w:رجعت",
     "w:سنين",
     "w:شركه",
     "w:شهري",
     "w:علي",
     "w:فوايد",
-    "w:فيه",
+    "w:لتوصيل",
     "w:مستندات",
     "w:مقدم",
     "w:ملكي",
+    "w:منازل",
+    "w:نوفمبر",
     "w:هات",
     "w:وايصال",
+    "w:وزار",
     "w:وصور",
     "x:ايجار",
     "x:جواز",

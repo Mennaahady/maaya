@@ -97,6 +97,17 @@ const gasName = source('elwatan-gas-name', elwatan, L('Moving a home gas meter t
   'https://www.elwatannews.com/news/details/7584114',
   L('The steps and papers to change the name, as reported from the Ministry of Petroleum.', 'خطوات وورق تغيير الاسم نقلًا عن وزارة البترول.'), '2024-09-28');
 
+// Read on 2026-12-26: the Ministry's own statement, which says the same about instalments as the 2025 news report.
+const gasInstalments: Source = {
+  ...source('mop-gas-instalments', { en: 'Ministry of Petroleum and Mineral Resources', ar: 'وزارة البترول والثروة المعدنية' },
+    L('Instalments for a home gas connection are back, with no down payment or interest', 'عودة نظام التقسيط لتوصيل الغاز الطبيعي للمنازل دون مقدم أو فوائد'),
+    'https://www.petroleum.gov.eg/ar-eg/media-center/news/news-pages/Pages/mop_210112024_07.aspx',
+    L('That on 21 November 2024 the Ministry brought back instalments for the national home gas connection project: no down payment, no interest, collected with the monthly bill over seven years. It does not say whether this still applies.', 'إن في 21 نوفمبر 2024 الوزارة رجّعت نظام تقسيط مساهمة عملاء المشروع القومي لتوصيل الغاز للمنازل: من غير مقدم ولا فوايد، بيتحصل مع الفاتورة الشهرية على 7 سنين. مش بيقول لو لسه ساري.'), '2024-11-21'),
+  id: 'mop-gas-instalments-2026-12-26',
+  checkedAt: '2026-12-26',
+  reviewBy: '2027-01-25',
+};
+
 export const gasNewConnection = procedure({
   id: 'gas-new-connection',
   category: 'utilities',
@@ -106,12 +117,16 @@ export const gasNewConnection = procedure({
     ar: ['توصيل الغاز', 'الغاز الطبيعي', 'عداد الغاز', 'تعاقد الغاز'],
   },
   audiences: ['egyptian', 'expat'],
-  sources: [gasContract],
-  steps: steps(gasContract, [
-    ['papers', 'Bring your lease or ownership papers (with the original to show), a recent electricity receipt in your name, and your national ID or passport with a copy.', 'هات عقد الإيجار أو مستندات الملكية (والأصل للاطلاع)، وإيصال كهربا حديث باسمك، وبطاقتك أو جواز السفر وصورة.'],
-    ['apply', 'Sign the contract with the gas company.', 'اتعاقد مع شركة الغاز.'],
-    ['instalments', 'Instalments without a down payment or interest, collected with the monthly bill, have been reported, over seven years.', 'اتنشر إن فيه تقسيط من غير مقدم ولا فوايد بيتحصل مع الفاتورة الشهرية، على سبع سنين.'],
-  ]),
+  sources: [gasContract, gasInstalments],
+  steps: [
+    ...steps(gasContract, [
+      ['papers', 'Bring your lease or ownership papers (with the original to show), a recent electricity receipt in your name, and your national ID or passport with a copy.', 'هات عقد الإيجار أو مستندات الملكية (والأصل للاطلاع)، وإيصال كهربا حديث باسمك، وبطاقتك أو جواز السفر وصورة.'],
+      ['apply', 'Sign the contract with the gas company.', 'اتعاقد مع شركة الغاز.'],
+    ]),
+    ...steps(gasInstalments, [
+      ['instalments', 'In a statement of 21 November 2024 the Ministry of Petroleum brought back instalments for a home gas connection: no down payment and no interest, collected with the monthly bill over seven years.', 'في بيان 21 نوفمبر 2024 وزارة البترول رجّعت التقسيط لتوصيل الغاز للمنازل: من غير مقدم ولا فوايد، بيتحصل مع الفاتورة الشهرية على 7 سنين.'],
+    ]),
+  ],
   notEstablished: [L('The connection fee', 'تكلفة التوصيل'), L('How long the connection takes', 'التوصيل بياخد قد إيه')],
 });
 

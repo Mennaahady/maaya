@@ -67,6 +67,12 @@ export const TRUSTED_HOSTS: TrustedHost[] = [
     reviewedAt: '2026-12-26',
   },
   {
+    host: 'petroleum.gov.eg',
+    publisher: { en: 'Ministry of Petroleum and Mineral Resources', ar: 'وزارة البترول والثروة المعدنية' },
+    addedBy: 'Ma’aya founder',
+    reviewedAt: '2026-12-26',
+  },
+  {
     host: 'te.eg',
     publisher: { en: 'Telecom Egypt (a company)', ar: 'المصرية للاتصالات (شركة)' },
     addedBy: 'Ma’aya founder',

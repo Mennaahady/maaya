@@ -12,16 +12,16 @@ const get = (id: string) => {
 
 describe('a guide that rests on news reports', () => {
   it('shows what it rests on above the steps, outside the numbered list', () => {
-    const guide = get('gas-new-connection');
+    const guide = get('gas-name-change');
     const { container } = render(<GuidePage procedure={guide} now={now} />);
-    expect(container).toHaveTextContent('This guide follows an April 2025 news report');
+    expect(container).toHaveTextContent('This guide follows a September 2024 news report');
     expect(container.querySelectorAll('ol li')).toHaveLength(guide.steps.length);
     expect(container.querySelector('ol')).not.toHaveTextContent('news report');
   });
 
   it('says the same in Arabic', () => {
-    const { container } = render(<GuidePage procedure={get('gas-new-connection')} lang="ar" now={now} />);
-    expect(container).toHaveTextContent('الدليل ده مبني على تقرير صحفي من أبريل 2025');
+    const { container } = render(<GuidePage procedure={get('gas-name-change')} lang="ar" now={now} />);
+    expect(container).toHaveTextContent('الدليل ده مبني على تقرير صحفي من سبتمبر 2024');
   });
 
   it('shows nothing of the kind on a guide with an official source', () => {

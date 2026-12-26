@@ -15,7 +15,10 @@ const BASIS: Record<string, Localized> = {
   'medical-form-111': alone({ en: 'a September 2026 news report', ar: 'تقرير صحفي من سبتمبر 2026' }),
   'state-treatment': alone({ en: 'news reports from January 2025 and November 2026', ar: 'تقارير صحفية من يناير 2025 ونوفمبر 2026' }),
   'marriage-egyptians': alone({ en: 'news reports from 2019 to July 2026', ar: 'تقارير صحفية من 2019 لحد يوليو 2026' }),
-  'gas-new-connection': alone({ en: 'an April 2025 news report', ar: 'تقرير صحفي من أبريل 2025' }),
+  'gas-new-connection': {
+    en: 'Apart from the instalments, this guide follows an April 2025 news report, because we found no official text for the rest. Papers, fees and time limits may have changed, so check with the gas company before you go.',
+    ar: 'غير التقسيط، الدليل ده مبني على تقرير صحفي من أبريل 2025، لأننا ملقيناش نص رسمي لباقي المعلومات. الورق والرسوم والمدد ممكن تكون اتغيرت، فاتأكد من شركة الغاز قبل ما تروح.',
+  },
   'gas-name-change': alone({ en: 'a September 2024 news report', ar: 'تقرير صحفي من سبتمبر 2024' }),
   'divorce-steps': alone({ en: 'news reports from 2023 to March 2026', ar: 'تقارير صحفية من 2023 لحد مارس 2026' }),
   'inheritance-declaration': alone({ en: 'an August 2026 news report', ar: 'تقرير صحفي من أغسطس 2026' }),

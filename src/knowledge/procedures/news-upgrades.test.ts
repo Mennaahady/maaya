@@ -109,3 +109,28 @@ describe('a second copy of the military service certificate comes from the milit
     expect(guide.notEstablished.some(item => /papers/.test(item.en))).toBe(true);
   });
 });
+
+describe('the gas instalments come from the Ministry of Petroleum', () => {
+  const guide = get('gas-new-connection');
+  const step = stepOf(guide, 'instalments');
+  const cited = sourceOf(guide, step.sourceId);
+
+  it('cites the Ministry’s own statement of 21 November 2024, read on 26 December 2026', () => {
+    expect(hostOf(cited.url)).toBe('www.petroleum.gov.eg');
+    expect(cited.url).toContain('mop_210112024_07');
+    expect(cited.publishedDate).toBe('2024-11-21');
+    expect(cited.checkedAt).toBe('2026-12-26');
+  });
+
+  it('says what the statement says: no down payment, no interest, with the monthly bill, over seven years, and when', () => {
+    for (const word of ['21 November 2024', 'no down payment', 'no interest', 'monthly bill', 'seven years']) expect(step.text.en).toContain(word);
+    for (const word of ['21 نوفمبر 2024', 'مقدم', 'فوايد', 'الفاتورة الشهرية', '7 سنين']) expect(step.text.ar).toContain(word);
+    expect(step.text.en).not.toMatch(/news report|reported/);
+  });
+
+  it('leaves the contract steps on their news source, and the guide’s note says only the instalments are official', () => {
+    expect(NEWS_HOST.test(hostOf(sourceOf(guide, stepOf(guide, 'papers').sourceId).url))).toBe(true);
+    expect(guide.basis?.en).toMatch(/^Apart from the instalments, this guide follows an April 2025 news report/);
+    expect(guide.basis?.ar).toContain('غير التقسيط');
+  });
+});
