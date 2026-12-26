@@ -1,4 +1,4 @@
-import type { Localized, Procedure } from './types';
+import type { Localized, Procedure, Source, Step } from './types';
 
 /**
  * Guides that rest on news reports alone. A news report points to a rule; it is not the rule, and a rule can
@@ -30,3 +30,43 @@ const BASIS: Record<string, Localized> = {
 /** Gives each guide listed above its "what this rests on" note. */
 export const withNewsBasis = (procedures: Procedure[]): Procedure[] =>
   procedures.map(procedure => (BASIS[procedure.id] ? { ...procedure, basis: BASIS[procedure.id] } : procedure));
+
+/** The news sites the app reads. A step that cites one of them rests on a news report, not on an official page. */
+const NEWS_HOST = /(^|\.)(elwatannews\.com|elbalad\.news|youm7\.com)$/;
+const isNewsSource = (source: Source) => {
+  try { return NEWS_HOST.test(new URL(source.url).hostname); } catch { return false; }
+};
+
+const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const EN_NAMES_A_REPORT = /report/i;
+const AR_NAMES_A_REPORT = /خبر|تقرير|تقارير|المنشور|صحف/;
+
+/** The month and year of a report, from the source's own date. Null when the publisher shows none. */
+const monthOf = (date: string | null): { en: string; ar: string } | null => {
+  const match = date ? /^(\d{4})-(\d{2})-\d{2}$/.exec(date) : null;
+  const month = match ? Number(match[2]) - 1 : -1;
+  if (!match || month < 0 || month > 11) return null;
+  return { en: `${EN_MONTHS[month]} ${match[1]}`, ar: `${AR_MONTHS[month]} ${match[1]}` };
+};
+
+const framed = (step: Step, source: Source): Step => {
+  const when = monthOf(source.publishedDate);
+  const en = EN_NAMES_A_REPORT.test(step.text.en) ? step.text.en : `${step.text.en} (From a ${when ? `${when.en} ` : ''}news report.)`;
+  const ar = AR_NAMES_A_REPORT.test(step.text.ar) ? step.text.ar : `${step.text.ar} (من خبر صحفي${when ? ` في ${when.ar}` : ''}.)`;
+  return en === step.text.en && ar === step.text.ar ? step : { ...step, text: { en, ar } };
+};
+
+/**
+ * Makes every step that rests on a news report say so, in each language that does not already, with the month of
+ * the report taken from the source's own date. A guide with a note of its own (above) is left alone: the note
+ * already says it. A step that cites an official page is never touched.
+ */
+export const withNewsFraming = (procedures: Procedure[]): Procedure[] =>
+  procedures.map(procedure => {
+    if (procedure.basis) return procedure;
+    const news = new Map(procedure.sources.filter(isNewsSource).map(source => [source.id, source]));
+    if (news.size === 0) return procedure;
+    const steps = procedure.steps.map(step => { const source = news.get(step.sourceId); return source ? framed(step, source) : step; });
+    return steps.every((step, index) => step === procedure.steps[index]) ? procedure : { ...procedure, steps };
+  });
