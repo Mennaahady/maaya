@@ -1,5 +1,6 @@
 import type { Audience } from '@/features/audience/audience';
 import type { CategoryId } from './categories';
+import { residenceOffices, residenceSections } from './residence-sections';
 import type { Fee, Localized, Procedure, Source, Step } from './types';
 
 /**
@@ -48,7 +49,7 @@ const passportsHeadquarters: Source = { ...page('moi-passports-headquarters', in
 export const residenceContact = {
   source: passportsHeadquarters,
   steps: steps(passportsHeadquarters, [
-    ['headquarters', 'The General Administration of Passports, Immigration and Nationality has its headquarters in Abbasiya, Cairo. It works Saturday to Thursday, 8 am to 2:30 pm, and is closed on Fridays and official holidays. Phone: 0227956301.', 'المقر الرئيسي للإدارة العامة للجوازات والهجرة والجنسية في العباسية بالقاهرة. مواعيد العمل من السبت للخميس من 8 الصبح لـ 2:30 الضهر، والإجازة الجمعة والعطلات الرسمية. التليفون: 0227956301.'],
+    ['headquarters', 'The General Administration of Passports, Immigration and Nationality has its headquarters in Abbasiya, Cairo. Phone: 0227956301.', 'المقر الرئيسي للإدارة العامة للجوازات والهجرة والجنسية في العباسية بالقاهرة. التليفون: 0227956301.'],
   ]),
   ask: L('Call or visit the General Administration of Passports, Immigration and Nationality before you go and ask for the current list.', 'اتصل أو روح الإدارة العامة للجوازات والهجرة والجنسية قبل ما تقدّم واسأل على القايمة الحالية.'),
 };
@@ -212,13 +213,13 @@ export const residenceApply = procedure({
   title: L('Apply for or renew residence in Egypt', 'استخراج أو تجديد الإقامة للأجانب'),
   keywords: { en: ['renew residence', 'apply for residence', 'residence renewal', 'renew residence permit', 'residence permit renewal', 'residence permit expires'], ar: ['تجديد إقامة', 'تجديد الإقامة', 'استخراج إقامة'] },
   audiences: ['expat'],
-  sources: [residence, residenceContact.source],
+  sources: [residence, residenceSections, residenceContact.source],
   steps: [...steps(residence, [
     ['apply', 'Every foreigner living in Egypt applies to the passports, emigration and nationality administration on its form to get or renew residence, for any purpose.', 'كل أجنبي مقيم يقدم للإدارة العامة للجوازات والهجرة والجنسية على النموذج المعد للحصول على الإقامة لأي غرض أو تجديدها.'],
     ['transfer', 'Attach the receipt showing you changed the value of the residence card fees and any overstay fines from dollars or another free currency into Egyptian pounds, at a bank in Egypt or an approved exchange company, no more than fifteen days old.', 'أرفق إيصال تحويل ما يعادل رسوم بطاقة الإقامة وغرامات التخلف من الدولار أو عملة حرة للجنيه من بنك في مصر أو شركة صرافة معتمدة، بصلاحية لا تزيد عن 15 يوم.'],
     ['where', 'Only certain passport offices handle residence for foreigners.', 'خدمات إقامة الأجانب في أقسام جوازات معينة بس.'],
-  ]), ...residenceContact.steps],
-  notEstablished: [L(`The documents for each type of residence. ${residenceContact.ask.en}`, `مستندات كل نوع إقامة. ${residenceContact.ask.ar}`), L('Which passport offices these are (the list is not in the app yet)', 'أنهي أقسام الجوازات دي (القايمة لسه مش في التطبيق)'), L('The fee amounts and how long it takes', 'قيمة الرسوم والمدة')],
+  ]), ...steps(residenceSections, [residenceOffices]), ...residenceContact.steps],
+  notEstablished: [L(`The documents for each type of residence. ${residenceContact.ask.en}`, `مستندات كل نوع إقامة. ${residenceContact.ask.ar}`), L('The fee amounts and how long it takes', 'قيمة الرسوم والمدة')],
 });
 
 // ——— University admission ———

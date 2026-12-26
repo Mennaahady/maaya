@@ -1,4 +1,5 @@
 import { L, procedure, residenceContact, steps } from './ministries';
+import { residenceOffices, residenceSections } from './residence-sections';
 import type { Fee, Localized, Procedure, Source } from './types';
 
 /**
@@ -20,7 +21,6 @@ const page = (id: string, publisher: Localized, title: Localized, url: string, s
   ({ id: `${id}-${READ.checkedAt}`, title, publisher, url, scope, ...READ });
 
 const trafficPortal = L('Ministry of Interior, Egypt traffic portal', 'وزارة الداخلية، بوابة مرور مصر');
-const passports = L('Ministry of Interior, passports, emigration and nationality', 'وزارة الداخلية، الجوازات والهجرة والجنسية');
 const labour = L('Ministry of Labour', 'وزارة العمل');
 const portal = L('Digital Egypt portal', 'بوابة مصر الرقمية');
 const telecom = L('Telecom Egypt (WE), a company', 'المصرية للاتصالات (WE)، شركة');
@@ -91,15 +91,6 @@ export const drivingLicenceRenew = procedure({
 
 // ——— Visas and residence ———
 
-// The residence sections open from the menu of one address; each was read on 2026-12-10.
-const residenceSections = page('moi-residence-sections', passports,
-  L('Ministry of Interior: residence types and general instructions', 'وزارة الداخلية: أنواع الإقامة والتعليمات العامة'),
-  'https://moi.gov.eg/passports/accommodation/index/1',
-  L('The types of residence for foreigners, who can get each, return visas, and where to apply. It does not establish the documents for each type, the fee amounts or how long it takes.', 'أنواع إقامة الأجانب ومين يقدر ياخد كل نوع، وتأشيرات العودة، ومكان التقديم. المعلومات دي مش بتحدد مستندات كل نوع ولا قيمة الرسوم ولا المدة.'));
-
-const residenceOffices: [string, string, string] = ['offices',
-  'Residence for foreigners is handled at the main passports office and these passport sections: New Cairo, Amiriya, Bouooth, Heliopolis, Investment Authority Cairo, 10th of Ramadan, Investment Authority 6th of October, 6th of October, Giza, Alexandria, Investment Authority Alexandria, Dabaa, Tanta, Shebin El Kom, Kafr El Sheikh, Port Said, Suez, Zagazig, Mansoura, Assiut, Luxor, Aswan, Hurghada, Arish and Sharm El Sheikh.',
-  'خدمات إقامة الأجانب في الديوان العام وأقسام جوازات: القاهرة الجديدة، الأميرية، البعوث، مصر الجديدة، هيئة الاستثمار بالقاهرة، العاشر من رمضان، هيئة الاستثمار بالسادس من أكتوبر، 6 أكتوبر، الجيزة، الإسكندرية، هيئة الاستثمار بالإسكندرية، الضبعة، طنطا، شبين الكوم، كفر الشيخ، بورسعيد، السويس، الزقازيق، المنصورة، أسيوط، الأقصر، أسوان، الغردقة، العريش، شرم الشيخ.'];
 const residenceForm: [string, string, string] = ['apply', 'Apply to the passports, emigration and nationality administration on its form, with the receipt showing you changed the value of the residence card fees and any overstay fines from dollars or another free currency into Egyptian pounds, at a bank in Egypt or an approved exchange company, no more than fifteen days before.', 'قدّم للإدارة العامة للجوازات والهجرة والجنسية على النموذج المعد، ومعاك إيصال تحويل ما يعادل رسوم بطاقة الإقامة وغرامات التخلف من الدولار أو عملة حرة للجنيه المصري، من بنك في مصر أو شركة صرافة معتمدة، بصلاحية ماتزيدش عن 15 يوم.'];
 
 export const touristStayExtension = procedure({
@@ -113,7 +104,7 @@ export const touristStayExtension = procedure({
   audiences: ['tourist'],
   sources: [residenceSections, residenceContact.source],
   steps: [...steps(residenceSections, [
-    ['what', 'A visitor can be licensed for temporary residence for tourism, a visit or medical treatment. On renewal it is given for up to one year.', 'الزائر ممكن ياخد ترخيص إقامة مؤقتة للسياحة أو الزيارة أو العلاج. والتجديد بيكون لمدة أقصاها سنة.'],
+    ['what', 'A visitor can be licensed for temporary residence for tourism, a visit or medical treatment. On renewal the most it can be given for is one year, and the length is not guaranteed.', 'الزائر ممكن ياخد ترخيص إقامة مؤقتة للسياحة أو الزيارة أو العلاج. والتجديد أقصى مدة له سنة، والمدة مش مضمونة.'],
     residenceForm,
     residenceOffices,
     ['return', 'With tourist residence, to travel and come back without a new entry visa, get a return visa before you leave, and come back while it is still valid.', 'لو معاك إقامة مؤقتة للسياحة وعايز تسافر وترجع من غير تأشيرة دخول جديدة، اطلع تأشيرة عودة قبل ما تسافر وارجع وهي لسه سارية.'],
@@ -122,6 +113,12 @@ export const touristStayExtension = procedure({
   ]), ...residenceContact.steps],
   notEstablished: [L(`The documents, the fee amounts and how long it takes. ${residenceContact.ask.en}`, `المستندات وقيمة الرسوم والمدة. ${residenceContact.ask.ar}`), L('The overstay fine amounts', 'قيمة غرامات التخلف'), L('Whether an e-Visa can be extended online', 'لو التأشيرة الإلكترونية ممكن تتمد أونلاين')],
 });
+
+// The Labour page is read here, before the guide that cites it for the work permit step.
+const workPermitPage = page('labour-foreign-work-permit', labour,
+  L('Ministry of Labour: work permits for foreigners', 'وزارة العمل: ترخيص عمل الأجانب'),
+  'https://www.labour.gov.eg/ar/%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA/%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%A7%D8%B5%D8%AD%D8%A7%D8%A8-%D8%A7%D9%84%D8%A7%D8%B9%D9%85%D8%A7%D9%84/%D8%A7%D9%84%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D9%88%D9%85%D8%B9%D9%84%D9%88%D9%85%D8%A7%D8%AA-%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D8%B9%D9%85%D9%84/',
+  L('How a company in Egypt gets a work permit for a foreigner, the documents, the steps and the yearly fees set by decree 146 of 2019. It does not establish how long it takes.', 'إزاي الشركة في مصر تطلع ترخيص عمل لأجنبي، والمستندات والخطوات والرسوم السنوية حسب القرار 146 لسنة 2019. المعلومات دي مش بتحدد المدة.'));
 
 export const residenceTypes = procedure({
   id: 'residence-types',
@@ -132,28 +129,28 @@ export const residenceTypes = procedure({
     ar: ['أنواع الإقامة', 'إقامة بالعقار', 'إقامة بشراء شقة', 'إقامة بوديعة', 'الإقامة الخماسية', 'إقامة خماسية', 'الإقامة الثلاثية', 'إقامة ثلاثية', 'إقامة زوج مصرية', 'إقامة زوجة مصري', 'إقامة لمولود أجنبي'],
   },
   audiences: ['expat'],
-  sources: [residenceSections, residenceContact.source],
+  sources: [residenceSections, workPermitPage, residenceContact.source],
   steps: [...steps(residenceSections, [
-    ['temporary', 'Temporary residence (not for tourism) is given, among others, to: people working for the government or public sector; private-sector workers with a Ministry of Labour work permit; students at a university, institute or school, on their enrolment certificate; parents of students living here to study; volunteers at their own cost; husbands of Egyptian women (one year, sponsored by the wife); and the spouses and children of each.', 'الإقامة المؤقتة لغير السياحة من ضمن اللي بياخدوها: العاملين في الحكومة والقطاع العام، والعاملين في القطاع الخاص بترخيص عمل من وزارة العمل، والدارسين في الجامعات والمعاهد والمدارس بناءً على شهادة القيد الدراسية، وأولياء أمور الطلبة الدارسين، والمتطوعين على نفقتهم، وأزواج المصريات (سنة بكفالة الزوجة)، وزوجاتهم وأولادهم.'],
+    ['scope', 'This guide lists the kinds of residence that the Ministry of Interior names: temporary, three-year and five-year. Other kinds of residence may exist that the Ministry does not name, and this guide does not cover them. Residence is never automatic: it can be given only if you meet the conditions and the passports administration approves.', 'الدليل ده فيه أنواع الإقامة اللي وزارة الداخلية بتذكرها: المؤقتة والثلاثية والخماسية. ممكن يكون في أنواع إقامة تانية الوزارة مش بتذكرها، والدليل ده مش بيغطيها. الإقامة مش بتيجي أوتوماتيك: بتتمنح بس لو استوفيت الشروط ووافقت الإدارة العامة للجوازات.'],
+    ['temporary', 'Temporary residence (not for tourism) can be given, among others, to: people working for the government or public sector; private-sector workers with a Ministry of Labour work permit; students at a university, institute or school, on their enrolment certificate; parents of students living here to study; volunteers at their own cost; husbands of Egyptian women (one year, sponsored by the wife); and the spouses and children of each.', 'الإقامة المؤقتة لغير السياحة من ضمن اللي ممكن ياخدوها: العاملين في الحكومة والقطاع العام، والعاملين في القطاع الخاص بترخيص عمل من وزارة العمل، والدارسين في الجامعات والمعاهد والمدارس بناءً على شهادة القيد الدراسية، وأولياء أمور الطلبة الدارسين، والمتطوعين على نفقتهم، وأزواج المصريات (سنة بكفالة الزوجة)، وزوجاتهم وأولادهم.'],
     ['temporary-family', 'It is also for: the parents of an investor who has five-year residence, sponsored by the investor and with a recommendation letter from the Investment Authority; a woman divorced from an Egyptian who has custody of his Egyptian children; and the husband and minor children of a foreign woman who has temporary residence in her own right.', 'وكمان لـ: والدين المستثمر الحاصل على الإقامة الخماسية، بكفالة ابنهم المستثمر وبخطاب توصية من هيئة الاستثمار، ومطلقة المصري الحاضنة لأولاد مصريين، والزوج والأولاد القصر للأجنبية الحاصلة على إقامة مؤقتة بصفتها الشخصية.'],
     ['temporary-more', 'It is also for: relatives of Egyptians up to the second degree (one year, renewable, sponsored by them); people over 50 who have lived here five years without a break and have an income or a relative to sponsor them; owners of property registered at the real estate registry worth at least 50,000 US dollars; and holders of a bank deposit of 50,000 dollars transferred from abroad, tied to the same period.', 'وكمان لـ: أقارب المصريين حتى الدرجة التانية (سنة قابلة للتجديد بكفالتهم)، واللي عدوا 50 سنة وعاشوا هنا 5 سنين متصلة ولهم مورد عيش أو كفيل قريب، وملاك عقار مسجل في الشهر العقاري بقيمة 50 ألف دولار على الأقل، وأصحاب وديعة بنكية 50 ألف دولار محولة من الخارج ومربوطة بنفس المدة.'],
-    ['three-year', 'Three-year residence, renewable, is given, among others, to: foreign husbands of Egyptian women; people with a Ministry of Labour work permit for the same period; foreigners receiving a monthly pension from the social insurance authority; owners of registered property worth at least 100,000 dollars; holders of a 100,000-dollar deposit transferred from abroad; and their spouses and children.', 'الإقامة الثلاثية (3 سنين قابلة للتجديد) من ضمن اللي بياخدوها: الأجانب أزواج المصريات، واللي معاهم ترخيص عمل من وزارة العمل بنفس المدة، واللي بياخدوا معاش شهري من التأمينات، وملاك عقار مسجل بقيمة 100 ألف دولار على الأقل، وأصحاب وديعة 100 ألف دولار محولة من الخارج، وزوجاتهم وأولادهم.'],
-    ['five-year', 'Five-year residence, renewable, is given, among others, to: foreign investors and their families; Egyptians who lost their nationality by taking another; children of an Egyptian mother; wives and widows of Egyptians; and owners of registered property worth at least 200,000 dollars, with their families.', 'الإقامة الخماسية (5 سنين قابلة للتجديد) من ضمن اللي بياخدوها: المستثمرين الأجانب وأسرهم، والمصريين اللي فقدوا جنسيتهم بالتجنس بجنسية تانية، وأبناء الأم المصرية، وزوجات وأرامل المصريين، وملاك عقار مسجل بقيمة 200 ألف دولار على الأقل وأسرهم.'],
+    ['three-year', 'Three-year residence, renewable, can be given, among others, to: foreign husbands of Egyptian women; people with a Ministry of Labour work permit for the same period; foreigners receiving a monthly pension from the social insurance authority; owners of registered property worth at least 100,000 dollars; holders of a 100,000-dollar deposit transferred from abroad; and their spouses and children.', 'الإقامة الثلاثية (3 سنين قابلة للتجديد) من ضمن اللي ممكن ياخدوها: الأجانب أزواج المصريات، واللي معاهم ترخيص عمل من وزارة العمل بنفس المدة، واللي بياخدوا معاش شهري من التأمينات، وملاك عقار مسجل بقيمة 100 ألف دولار على الأقل، وأصحاب وديعة 100 ألف دولار محولة من الخارج، وزوجاتهم وأولادهم.'],
+    ['five-year', 'Five-year residence, renewable, can be given, among others, to: foreign investors and their families; Egyptians who lost their nationality by taking another; children of an Egyptian mother; wives and widows of Egyptians; and owners of registered property worth at least 200,000 dollars, with their families.', 'الإقامة الخماسية (5 سنين قابلة للتجديد) من ضمن اللي ممكن ياخدوها: المستثمرين الأجانب وأسرهم، والمصريين اللي فقدوا جنسيتهم بالتجنس بجنسية تانية، وأبناء الأم المصرية، وزوجات وأرامل المصريين، وملاك عقار مسجل بقيمة 200 ألف دولار على الأقل وأسرهم.'],
+    ['value', 'The property and deposit amounts above are the least value that counts, in US dollars. They are not fees.', 'مبالغ العقار والوديعة اللي فوق هي أقل قيمة بتتحسب، بالدولار. مش رسوم.'],
     ['property-money', 'For residence through property, show that the purchase money came from abroad in dollars or another free currency and was changed into pounds at an approved bank in Egypt, or a customs declaration that you had the money with you on arrival.', 'للإقامة بالعقار لازم تقدم ما يثبت إن تمن الشراء اتحول من الخارج بالدولار أو عملة حرة واتغير لجنيه في بنك معتمد في مصر، أو إقرار جمركي إنك دخلت الفلوس معاك وانت داخل البلد.'],
-    ['travel', 'With temporary residence not for tourism, you need no return visa if you are away no more than six months or the rest of your residence, whichever is shorter. To be away longer, up to a year, get a return visa before you leave.', 'بالإقامة المؤقتة لغير السياحة مش محتاج تأشيرة عودة لو غبت مدة ماتزيدش عن 6 شهور أو مدة الإقامة، أيهما أقل. ولو هتغيب أكتر (لحد سنة) اطلع تأشيرة عودة قبل السفر.'],
+    ]), ...steps(workPermitPage, [
+      ['work', 'A work permit is separate from residence. It comes from the Ministry of Labour, and the employer applies for it. See the guide on work permits for foreign staff.', 'ترخيص العمل حاجة منفصلة عن الإقامة. بيطلع من وزارة العمل وصاحب الشغل هو اللي بيقدم عليه. شوف دليل ترخيص عمل للأجانب.'],
+    ]), ...steps(residenceSections, [
+    ['travel', 'With temporary residence not for tourism, you need no return visa if you are away no more than six months or the rest of your residence, whichever is shorter. To be away longer, get a return visa before you leave. It can be valid for at most a year or the rest of your residence, whichever is shorter.', 'بالإقامة المؤقتة لغير السياحة مش محتاج تأشيرة عودة لو غبت مدة ماتزيدش عن 6 شهور أو مدة الإقامة، أيهما أقل. ولو هتغيب أكتر اطلع تأشيرة عودة قبل السفر. وتأشيرة العودة صالحة لحد سنة أو مدة الإقامة، أيهما أقل.'],
     ['newborn', 'A foreign baby born in Egypt: first add the baby to a parent’s passport, or get the baby a passport, at your embassy. Then apply to the residence administration with the Egyptian birth certificate for the first-settlement stamp and residence, so the baby can leave with you.', 'لو الأجنبي جاله مولود في مصر: يضيفه في جواز أحد الوالدين أو يطلعله جواز مستقل من سفارة بلده، وبعدين يقدم لإدارة الإقامة بشهادة الميلاد المصرية لختم أول تسوية ومنحه الإقامة، عشان يقدر يسافر مع والديه.'],
     residenceForm,
     residenceOffices,
   ]), ...residenceContact.steps],
-  notEstablished: [L(`The documents for each type of residence. ${residenceContact.ask.en}`, `مستندات كل نوع إقامة. ${residenceContact.ask.ar}`), L('The fee amounts and how long it takes', 'قيمة الرسوم والمدة')],
+  notEstablished: [L(`The documents for each type of residence. ${residenceContact.ask.en}`, `مستندات كل نوع إقامة. ${residenceContact.ask.ar}`), L('The fee amounts and how long it takes', 'قيمة الرسوم والمدة'), L('Other kinds of residence that the Ministry does not name', 'أنواع إقامة تانية الوزارة مش بتذكرها')],
 });
 
 // ——— Work permits for foreigners ———
-
-const workPermitPage = page('labour-foreign-work-permit', labour,
-  L('Ministry of Labour: work permits for foreigners', 'وزارة العمل: ترخيص عمل الأجانب'),
-  'https://www.labour.gov.eg/ar/%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA/%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%A7%D8%B5%D8%AD%D8%A7%D8%A8-%D8%A7%D9%84%D8%A7%D8%B9%D9%85%D8%A7%D9%84/%D8%A7%D9%84%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D9%88%D9%85%D8%B9%D9%84%D9%88%D9%85%D8%A7%D8%AA-%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D8%B9%D9%85%D9%84/',
-  L('How a company in Egypt gets a work permit for a foreigner, the documents, the steps and the yearly fees set by decree 146 of 2019. It does not establish how long it takes.', 'إزاي الشركة في مصر تطلع ترخيص عمل لأجنبي، والمستندات والخطوات والرسوم السنوية حسب القرار 146 لسنة 2019. المعلومات دي مش بتحدد المدة.'));
 
 const permitFee = (id: string, en: string, ar: string, amountEgp: number): Fee => ({ id, label: L(en, ar), amountEgp, sourceId: workPermitPage.id });
 
