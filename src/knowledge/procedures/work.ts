@@ -38,7 +38,7 @@ export const employmentRegistration = procedure({
   notEstablished: [L('How long it takes and how long the certificate stays valid', 'المدة وصلاحية الشهادة'), L('Whether your employer asks for it', 'لو صاحب الشغل هيطلبها منك')],
 });
 
-const formSixPage = page('nosi-form-six',
+export const formSixPage = page('nosi-form-six',
   L('National Organization for Social Insurance', 'الهيئة القومية للتأمين الاجتماعي'),
   L('Social insurance: notice that a worker has left', 'التأمينات: الإخطار بانتهاء اشتراك مؤمن عليه لدى صاحب العمل'),
   'https://www.nosi.gov.eg/ar/Services/Pages/Info/NotifyTermSecuredSubsEmp.aspx',

@@ -67,9 +67,15 @@ export const companyForeigner = procedure({
 const attestation = source('mfa-attestation', mfa, L('Dealing with the attestation offices', 'اجراءات التعامل مع مكاتب التصديقات'),
   'https://www.mfa.gov.eg/ar/RatificationOffices/AuthenticationProcedure',
   L('Which approvals each document needs before the ministry attests it, and the two amounts.', 'كل مستند محتاج اعتماد من مين قبل تصديق الخارجية، وقيمة التصديق.'));
-const offices = source('youm7-attestation-offices', youm7, L('Some attestation offices work longer hours', 'مد العمل في بعض مكاتب التصديقات'),
-  'https://www.youm7.com/story/2026/6/8/%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%AE%D8%A7%D8%B1%D8%AC%D9%8A%D8%A9-%D9%85%D8%AF-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D9%81%D9%8A-%D8%A8%D8%B9%D8%B6-%D9%85%D9%83%D8%A7%D8%AA%D8%A8-%D8%A7%D9%84%D8%AA%D8%B5%D8%AF%D9%8A%D9%82%D8%A7%D8%AA-%D9%84%D9%84%D8%AA%D9%8A%D8%B3%D9%8A%D8%B1-%D8%B9%D9%84%D9%89/7441971',
-  L('Offices with evening and Saturday hours from June 2026.', 'المكاتب اللي بتشتغل بالليل ويوم السبت من يونيو 2026.'), '2026-06-08');
+// Read on 2026-12-26: the Ministry's own announcement, which names the same six offices a news report named in June.
+const officeHours: Source = {
+  ...source('mfa-attestation-hours', mfa, L('Longer hours at six attestation offices', 'مد العمل في بعض مكاتب التصديقات'),
+    'https://www.mfa.gov.eg/ar/Ministers/Details/MinistryNews/5659',
+    L('That from 14 June 2026 six offices work Sunday to Thursday 9 a.m. to 7 p.m. and Saturday 10 a.m. to 1 p.m., which six they are, and that the other offices keep the official hours, Sunday to Thursday. It gives no hours for the other offices and does not say when the longer hours end.', 'إن من 14 يونيو 2026 ستة مكاتب بتشتغل من الأحد للخميس من 9 الصبح لـ 7 المسا ويوم السبت من 10 الصبح لـ 1 الضهر، وأسماؤهم، وإن باقي المكاتب على المواعيد الرسمية من الأحد للخميس. مش بيحدد مواعيد باقي المكاتب ولا إمتى بتنتهي المواعيد الأطول.')),
+  id: 'mfa-attestation-hours-2026-12-26',
+  checkedAt: '2026-12-26',
+  reviewBy: '2027-01-25',
+};
 
 export const mfaAttestation = procedure({
   id: 'mfa-attestation',
@@ -80,7 +86,7 @@ export const mfaAttestation = procedure({
     ar: ['تصديق الخارجية', 'تصديقات الخارجية', 'مكتب التصديقات', 'أصدق الشهادة', 'تصديق الشهادة'],
   },
   audiences: ['egyptian', 'expat'],
-  sources: [attestation, offices],
+  sources: [attestation, officeHours],
   steps: [
     ...steps(attestation, [
       ['civil', 'First get the approval your document needs. Birth, death, marriage, divorce, family and individual records: Civil Status (Abbasiya, Giza by Cairo Mall, City Stars, the Tagamoa registry, or your governorate’s accredited registry).', 'الأول خد الاعتماد اللي مستندك محتاجه. شهادات الميلاد والوفاة والجواز والطلاق والقيد العائلي والفردي: الأحوال المدنية (العباسية، الجيزة جنب كايرو مول، سيتي ستارز، سجل التجمع، أو السجل المعتمد في محافظتك).'],
@@ -92,15 +98,15 @@ export const mfaAttestation = procedure({
       ['translation', 'For a translation, attest the original first, then the translation at the same place. The fee is charged on both.', 'للترجمة، صدق على الأصل الأول وبعدين الترجمة من نفس الجهة. الرسم على الاتنين.'],
       ['office', 'Then take it to a Foreign Ministry attestation office.', 'بعدين روح لمكتب تصديقات وزارة الخارجية.'],
     ]),
-    ...steps(offices, [
-      ['late', 'Offices at Ahmed Orabi Street in Mohandessin, Merryland in Heliopolis, 6th of October, Smouha, San Stefano and Minya open Sunday to Thursday 9 a.m. to 7 p.m., and Saturday 10 a.m. to 1 p.m.', 'مكاتب أحمد عرابي بالمهندسين والمريلاند بمصر الجديدة و6 أكتوبر وسموحة وسان ستيفانو والمنيا شغالة من الأحد للخميس 9 الصبح لـ7 بالليل، والسبت من 10 لـ1.'],
+    ...steps(officeHours, [
+      ['late', 'Since 14 June 2026 the Ministry has kept six offices open longer: Ahmed Orabi Street in Mohandessin, Merryland in Heliopolis, 6th of October, Smouha, San Stefano and Minya. They open Sunday to Thursday 9 a.m. to 7 p.m., and Saturday 10 a.m. to 1 p.m. The other offices keep the official hours, Sunday to Thursday.', 'من 14 يونيو 2026 الوزارة مدّت ساعات العمل في ستة مكاتب: أحمد عرابي بالمهندسين، والمريلاند بمصر الجديدة، و6 أكتوبر، وسموحة، وسان استيفانو، والمنيا. بتشتغل من الأحد للخميس من 9 الصبح لـ 7 المسا، ويوم السبت من 10 الصبح لـ 1 الضهر. باقي المكاتب على المواعيد الرسمية من الأحد للخميس.'],
     ]),
   ],
   fees: [
     { id: 'ordinary', label: L('Ordinary attestation', 'التصديق العادي'), amountEgp: 115, sourceId: attestation.id },
     { id: 'commercial', label: L('Commercial attestation', 'التصديق التجاري'), amountEgp: 410, sourceId: attestation.id },
   ],
-  notEstablished: [L('Whether a 2025 charge of up to EGP 50 is added to these amounts', 'لو فيه رسم 2025 لحد 50 جنيه بيتضاف على المبالغ دي')],
+  notEstablished: [L('Whether a 2025 charge of up to EGP 50 is added to these amounts', 'لو فيه رسم 2025 لحد 50 جنيه بيتضاف على المبالغ دي'), L('Which hours apply at an office if the Ministry’s offices page and its June 2026 announcement differ', 'المواعيد الصح لأي مكتب لو صفحة المكاتب على موقع الوزارة وإعلان يونيو 2026 مختلفين')],
 });
 
 // ——— Disability card ———

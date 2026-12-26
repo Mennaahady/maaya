@@ -130,7 +130,6 @@ export const RENEWALS = [
     reviewBy: '2027-01-13',
     ids: [
       'elwatan-register-divorce-2026-12-13',
-      'elwatan-retirement-steps-2026-12-13',
       'elwatan-state-treatment-2026-12-13',
       'elwatan-telecom-shop-hours-2026-12-11',
       'elwatan-traffic-unit-hours-2026-12-11',
@@ -182,7 +181,6 @@ export const RENEWALS = [
       'te-mobile-faq-2026-12-10',
       'traffic-faq-2026-12-10',
       'unicef-egypt-bullying-2026-12-11',
-      'youm7-attestation-offices-2026-12-13',
       'youm7-company-documents-2026-12-13',
       'youm7-consumer-channels-2026-12-13',
       'youm7-consumer-rules-2026-12-13',

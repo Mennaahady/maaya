@@ -1,4 +1,5 @@
 import { L, procedure, steps } from './ministries';
+import { formSixPage } from './work';
 import type { Localized, Procedure, Source } from './types';
 
 /**
@@ -110,10 +111,6 @@ export const pensionSurvivors = procedure({
 
 // ——— Old-age pension ———
 
-const retiring = source('elwatan-retirement-steps', elwatan,
-  L('Steps for private-sector employees to get a pension at retirement age', 'خطوات الحصول على المعاش بعد الوصول للسن القانونية'),
-  'https://www.elwatannews.com/news/details/7391863',
-  L('What happens at the end of service for a private-sector employee: form 6 and where it goes.', 'اللي بيحصل عند انتهاء الخدمة في القطاع الخاص: استمارة 6 وبتروح فين.'), '2024-06-20');
 
 export const pensionOldAge = procedure({
   id: 'pension-old-age',
@@ -124,14 +121,14 @@ export const pensionOldAge = procedure({
     ar: ['معاش الشيخوخة', 'المعاش المبكر', 'سن المعاش', 'طلعت على المعاش', 'اصرف معاشي'],
   },
   audiences: ['egyptian', 'expat'],
-  sources: [law, retiring],
+  sources: [law, formSixPage],
   steps: [
     ...steps(law, [
       ['age', 'The law sets the old-age age at 60 for some groups of insured people and 65 for others, rising in steps to 65 for all from July 2040.', 'القانون محدد سن الشيخوخة 60 سنة لبعض فئات المؤمن عليهم و65 لفئات تانية، وبيزيد تدريجيًا لحد 65 للكل من يوليو 2040.'],
       ['contributions', 'You need at least 180 months of actual contributions, which is 15 years.', 'لازم مدة اشتراك فعلية 180 شهر على الأقل، يعني 15 سنة.'],
     ]),
-    ...steps(retiring, [
-      ['form-6', 'In the private sector, the end of service is recorded on form 6, handed to the social insurance office within a week. Keep your copy.', 'في القطاع الخاص، انتهاء الخدمة بيتسجل على استمارة 6 وبتتسلم لمكتب التأمينات خلال أسبوع. احتفظ بنسختك.'],
+    ...steps(formSixPage, [
+      ['form-6', 'In the private sector, your employer files form 6, the notice that your insurance with them has ended, at their social insurance office within a week of the day your work ended.', 'في القطاع الخاص صاحب الشغل هو اللي بيقدم استمارة 6، إخطار انتهاء اشتراكك عنده، في مكتب التأمينات التابع له خلال أسبوع من يوم انتهاء خدمتك.'],
     ]),
     ...steps(law, [
       ['deadline', 'Claim within five years. A later claim is paid from the month you ask, plus the five years before.', 'قدم خلال خمس سنين. لو بعد كده بيتصرف من شهر الطلب وخمس سنين قبله.'],
