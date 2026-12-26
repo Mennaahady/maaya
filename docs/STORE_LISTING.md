@@ -85,7 +85,7 @@ OFFICIAL SOURCES INCLUDE
 • State Information Service: https://sis.gov.eg
 • Public Prosecution: https://ppo.gov.eg
 • University admission coordination: https://tansik.digital.gov.eg
-• Ministry of Defence conscription department: https://tagned.mod.gov.eg
+• Ministry of Defence: https://tagned.mod.gov.eg https://seglat.mod.gov.eg
 • Holding Company for Water and Wastewater: https://dsp.hcww.com.eg
 • Ministries and Cabinet: mfa.gov.eg moss.gov.eg pod.mohp.gov.eg cabinet.gov.eg
 • Office notices (photos)
@@ -194,7 +194,7 @@ Support: support@maayaapp.com
 • الهيئة العامة للاستعلامات: https://sis.gov.eg
 • النيابة العامة: https://www.ppo.gov.eg
 • مكتب التنسيق: https://tansik.digital.gov.eg
-• وزارة الدفاع، إدارة التجنيد: https://tagned.mod.gov.eg
+• وزارة الدفاع: https://tagned.mod.gov.eg https://seglat.mod.gov.eg
 • القابضة لمياه الشرب والصرف الصحي: https://dsp.hcww.com.eg
 • وزارات: https://mfa.gov.eg https://moss.gov.eg https://pod.mohp.gov.eg
 • لوحات المكاتب (صور)

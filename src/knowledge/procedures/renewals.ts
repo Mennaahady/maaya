@@ -195,7 +195,6 @@ export const RENEWALS = [
       'youm7-foreigners-office-moved-2026-12-13',
       'youm7-gas-contract-2026-12-13',
       'youm7-inheritance-steps-2026-12-13',
-      'youm7-lost-military-certificate-2026-12-13',
       'youm7-marriage-medical-check-2026-12-13',
       'youm7-marriage-papers-2026-12-13',
       'youm7-ntra-conditions-2026-12-13',

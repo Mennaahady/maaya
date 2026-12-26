@@ -82,3 +82,30 @@ describe('form 6 in the old-age pension guide comes from the social insurance au
     expect(guide.sources.some(source => NEWS_HOST.test(hostOf(source.url)))).toBe(false);
   });
 });
+
+describe('a second copy of the military service certificate comes from the military records department', () => {
+  const guide = get('military-certificate');
+  const step = stepOf(guide, 'lost');
+  const cited = sourceOf(guide, step.sourceId);
+
+  it('cites the department’s own site, read on 26 December 2026', () => {
+    expect(hostOf(cited.url)).toBe('seglat.mod.gov.eg');
+    expect(cited.checkedAt).toBe('2026-12-26');
+    expect(cited.publishedDate).toBeNull();
+  });
+
+  it('says to register a request, follow it with your details, upload what is asked and choose where to collect', () => {
+    for (const word of ['second copy', 'Military Records', 'register', 'upload', 'collect']) expect(step.text.en).toContain(word);
+    for (const word of ['إصدار تالٍ', 'إدارة السجلات العسكرية', 'سجل طلب', 'ارفع', 'مكان الاستلام']) expect(step.text.ar).toContain(word);
+  });
+
+  it('keeps nothing the department’s site does not say: no police report, no stamp, no 2019 report', () => {
+    expect(step.text.en).not.toMatch(/police|stamp|2019|report/i);
+    expect(step.text.ar).not.toMatch(/محضر|ختم|2019|خبر/);
+  });
+
+  it('has no news source left, and says the papers and the fee are not established', () => {
+    expect(guide.sources.some(source => NEWS_HOST.test(hostOf(source.url)))).toBe(false);
+    expect(guide.notEstablished.some(item => /papers/.test(item.en))).toBe(true);
+  });
+});

@@ -7,8 +7,7 @@ import type { Fee, Localized, Procedure, Source, Step } from './types';
  * department and, where no official text was readable, two news sites. All were already trusted. The English is a
  * translation or summary of the Arabic.
  *
- * Looked for and not found: replacing a foreigner's lost or damaged residence card, the Defence Ministry's own way
- * of replacing a lost military certificate or getting one for completed service, official document lists for a
+ * Looked for and not found: replacing a foreigner's lost or damaged residence card, official document lists for a
  * residence extension, and the documents and fee for a minor's travel permit.
  */
 const READ = { checkedAt: '2026-12-13', reviewBy: '2027-01-12', owner: 'Ma’aya founder (reviewer to be assigned)' } as const;
@@ -124,8 +123,16 @@ const exemptionCases = source('tagned-exemption-cases', conscription, L('Cases o
   L('Who is exempt for good or for a time, and the papers.', 'مين معفي نهائي أو مؤقت، والورق.'));
 const overAge = source('tagned-over-thirty', conscription, L('Passing the age of thirty without settling military status', 'تخطي سن الثلاثين دون تحديد الموقف'), 'https://tagned.mod.gov.eg/19militaryServiceOverAge.aspx',
   L('What a man over thirty with no settled status does.', 'اللي عدى التلاتين من غير موقف تجنيدي بيعمل ايه.'));
-const lostReport = source('youm7-lost-military-certificate', youm7, L('Replacing a lost certificate of military service', 'بدل فاقد شهادة تأدية الخدمة العسكرية'), 'https://www.youm7.com/Article/NewsPrint/4201381',
-  L('A 2019 report of the steps after losing the certificate. No official text was found.', 'خبر من 2019 عن خطوات بدل الفاقد. مفيش نص رسمي.'), '2019-04-10');
+// Read on 2026-12-26 on the department's own site, which was added to the trusted list the same day.
+const secondCopy: Source = {
+  ...source('mod-records-second-copy', { en: 'Ministry of Defence (military records department)', ar: 'وزارة الدفاع (إدارة السجلات العسكرية)' },
+    L('A second copy of the certificate of completed service', 'إصدار تالٍ لشهادة إنهاء الخدمة العسكرية'),
+    'https://seglat.mod.gov.eg/Application.aspx',
+    L('That a second copy of form 25 or 26 is asked for on the department’s site, followed with your basic details and the attachments it asks for, and collected from the department or its governorate offices. The papers it lists and any fee could not be read.', 'إن الإصدار التالي لشهادة إنهاء الخدمة (نموذج 25س أو 26س) بيتطلب من موقع الإدارة، ويتابع ببياناتك الأساسية والمرفقات المطلوبة، ويتسلم من الإدارة أو مكاتبها في المحافظات. الورق اللي بتطلبه وأي رسوم ماقدرتش أقراهم.')),
+  id: 'mod-records-second-copy-2026-12-26',
+  checkedAt: '2026-12-26',
+  reviewBy: '2027-01-25',
+};
 
 export const militaryCertificate = procedure({
   id: 'military-certificate',
@@ -136,7 +143,7 @@ export const militaryCertificate = procedure({
     ar: ['شهادة التجنيد', 'شهادة الجيش', 'إعفاء من التجنيد', 'إعفاء من الجيش', 'شهادة تأدية الخدمة العسكرية', 'الموقف من التجنيد', 'وحيد والده'],
   },
   audiences: ['egyptian'],
-  sources: [certificateTypes, exemptionRequest, exemptionCases, overAge, lostReport],
+  sources: [certificateTypes, exemptionRequest, exemptionCases, overAge, secondCopy],
   steps: [
     ...steps(certificateTypes, [
       ['kinds', 'The certificates are: final exemption, temporary exemption, on call, not reached in turn, and exception.', 'الشهادات هي: الإعفاء النهائي، والإعفاء المؤقت، وتحت الطلب، ولم يصبه الدور، والاستثناء.'],
@@ -153,11 +160,11 @@ export const militaryCertificate = procedure({
     ...steps(overAge, [
       ['over-thirty', 'Past thirty with no settled status: take a criminal record certificate, birth certificate, national ID and military service card (form 6) to your conscription area. The case goes to the military prosecution first; the law sets a fine of 3,000 to 10,000 pounds, imprisonment, or both.', 'لو عديت التلاتين من غير موقف تجنيدي: روح منطقة التجنيد بفيش جنائي وشهادة الميلاد والبطاقة وبطاقة الخدمة العسكرية (6 جند). الموضوع بيروح للنيابة العسكرية الأول، والقانون محدد غرامة من 3000 لـ10 آلاف جنيه أو الحبس أو الاتنين.'],
     ]),
-    ...steps(lostReport, [
-      ['lost', 'For a lost certificate of completed service, a 2019 report says: file a police report, take it with a copy of the certificate to the conscription office, have it stamped at the security directorate, then go to the military records at your conscription area with your ID copy.', 'لو شهادة تأدية الخدمة ضاعت، خبر من 2019 بيقول: اعمل محضر في القسم، وروح بيه وبصورة الشهادة لمكتب التجنيد، واختمه من مديرية الأمن، وبعدين السجلات العسكرية في منطقة التجنيد ومعاك صورة البطاقة.'],
+    ...steps(secondCopy, [
+      ['lost', 'For a second copy of your certificate of completed service, ask the Military Records Department: register a request on its website, follow it with your basic details, upload the attachments it asks for, and choose where to collect the copy, at the Department or at its offices in the governorates.', 'لإصدار تالٍ لشهادة إنهاء الخدمة، اطلبه من إدارة السجلات العسكرية: سجل طلب على موقعها، وتابعه ببياناتك الأساسية، وارفع المرفقات اللي يطلبوها، واختار مكان الاستلام: الإدارة أو مكاتبها في المحافظات.'],
     ]),
   ],
-  notEstablished: [L('The Defence Ministry’s own way of replacing a lost certificate', 'طريقة وزارة الدفاع الرسمية لبدل الفاقد'), L('The fees', 'الرسوم')],
+  notEstablished: [L('Which papers the second-copy request needs', 'الورق اللي طلب الإصدار التالي محتاجه'), L('The fees', 'الرسوم')],
 });
 
 export const gapsPapersProcedures: Procedure[] = [militaryCertificate];
